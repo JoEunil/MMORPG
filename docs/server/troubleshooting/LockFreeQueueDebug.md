@@ -2,10 +2,10 @@
 
 ## 1. 개요
 
-[BaseLib/MPMCQueue](BaseLib/MPMCQueue.h)는 Vyukov의 bounded MPMC queue를 참고하여 구현한 다중 생산자·다중 소비자 큐다. 이 문서는 slot별 sequence 계산 오류를 찾고 수정한 테스트 및 디버깅 과정을 정리하며, formal progress guarantee의 한계는 [Lock-Free Queue 문서](LockFreeQueue.md)에 별도로 명시한다.
+[BaseLib/MPMCQueue](../../../BaseLib/MPMCQueue.h)는 Vyukov의 bounded MPMC queue를 참고하여 구현한 다중 생산자·다중 소비자 큐다. 이 문서는 slot별 sequence 계산 오류를 찾고 수정한 테스트 및 디버깅 과정을 정리하며, formal progress guarantee의 한계는 [Lock-Free Queue 문서](../design/LockFreeQueue.md)에 별도로 명시한다.
 
 ## 2. 테스트 시나리오
-[MPMCQueue unit test 코드](UnitTests/BaseLib/MPMCQueue.cpp)  
+[MPMCQueue unit test 코드](../../../UnitTests/BaseLib/MPMCQueue.cpp)  
 - 큐 크기: 1024  
 - producer 스레드: 4개
 - consumer 스레드: 4개
@@ -22,11 +22,11 @@
 ## 4. 테스트 결과
 유닛테스트 통과 실패.
 
-![이미지 로드 실패](images/LockFreeQueue1.png)
+![이미지 로드 실패](../../../images/LockFreeQueue1.png)
 > 스레드 상태    
 producer와 consumer 스레드 모두 join 되지 않고 계속 돌아가는 모습을 확인할 수 있다.
 
-![이미지 로드 실패](images/LockFreeQueue2.png)
+![이미지 로드 실패](../../../images/LockFreeQueue2.png)
 > producer 스레드 상태 
 
 ```cpp
@@ -40,7 +40,7 @@ bool push(T& data) {
 - Producer 스레드는 모두 저 지점에서 관측 되었다.
 - tail 값 관측: 1024 -> 큐가 full 상태
 
-![이미지 로드 실패](images/LockFreeQueue3.png)
+![이미지 로드 실패](../../../images/LockFreeQueue3.png)
 > Consumer 스레드 상태
 - head와 seq 값이 비정상적으로 증가하는 형태 관측
 ```cpp
@@ -101,7 +101,7 @@ __문제 상황 예시 (큐 크기 1024)__
 ```
 pop에서 seq 갱신을 head + QSize로 변경  
 
-![이미지 로드 실패](images/LockFreeQueue4.png)
+![이미지 로드 실패](../../../images/LockFreeQueue4.png)
 > Unit test 통과
 단위 테스트 정상 통과 확인
 

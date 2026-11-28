@@ -2,7 +2,8 @@
 
 ## 1. 개요
 
-이 문서는 [DummyTest2.md](DummyTest2.md)에서 서버 Freeze로 실패했던 **5,000명 부하 테스트**를 CPU 업그레이드 후 다시 수행한 결과를 정리한 문서이다.
+**요약.** CPU 업그레이드와 더미 클라이언트 최적화 후 5,000명 부하를 다시 수행한 기록이다.  
+**현재 상태.** 접속과 동작은 유지됐지만 단일 PC에서 서버와 CPU를 나눠 쓰는 환경이라 더미의 목표 액션 20Hz는 완전히 유지하지 못했다. 서버 단독 상한은 측정하지 않았다.
 
 
 ## 2. 테스트 환경
@@ -63,7 +64,7 @@ BIOS 업데이트 이후 동일한 현상이 재현되지 않았다.
 #### 현상
 이전 테스트처럼 시작 직후 전체 연결이 종료되지는 않았지만, 일부 세션에서 간헐적인 연결 종료가 발생하였다.  
 
-![이미지 로드 실패](images/Ecore.png)
+![이미지 로드 실패](../../../images/Ecore.png)
 > E-Core 사용률이 지속적으로 100%에 도달하는 것을 확인하였다.  
 
 #### 원인 분석
@@ -74,7 +75,7 @@ BIOS 업데이트 이후 동일한 현상이 재현되지 않았다.
 서버(Zone, IOCP)와 더미 클라이언트의 주요 스레드를 **P-Core 및 P-Core의 하이퍼스레드**로 제한하였다.  
 이후 E-Core 사용률이 정상 수준으로 감소하였으며 연결 종료 현상도 발생하지 않았다.  
 
-![이미지 로드 실패](images/Pcore_Affinity.png)
+![이미지 로드 실패](../../../images/Pcore_Affinity.png)
 
 > P-Core Affinity 적용 후 E-Core 사용률
 
@@ -82,7 +83,7 @@ BIOS 업데이트 이후 동일한 현상이 재현되지 않았다.
 
 최종적으로 **5,000명 부하 테스트**를 안정적으로 수행하였으며 서버 성능 지표를 수집하였다.  
 
-![이미지 로드 실패](images/5000_Success.png)
+![이미지 로드 실패](../../../images/5000_Success.png)
 
 관측 사항  
 * Zone 스레드를 코어에 고정하였음에도 TPS가 일시적으로 흔들리는 구간이 있었다. 단일 PC에서 서버, 더미 클라이언트, 모니터링 프로세스가 동일한 CPU 자원을 공유하기 때문으로 판단된다.
@@ -93,16 +94,16 @@ BIOS 업데이트 이후 동일한 현상이 재현되지 않았다.
 
 5,000명 모두 준비를 마친 뒤 Action 부하를 실행하고, VisualStudio의 성능 프로파일러를 사용하여 CPU 사용량을 분석했다.
 
-![이미지 로드 실패](images/DummyTest_CPU_Profile.png)
+![이미지 로드 실패](../../../images/DummyTest_CPU_Profile.png)
 
 - **결과**: 측정한 테스트 시나리오에서 별도로 개선할 CPU 병목은 관측되지 않았다.
 - **주요 비용**: 월드 스냅샷을 전파하는 `BroadcastSnapshot → SendDataChunks → BeginSend → WSASend` 경로에 CPU 비용이 집중됐다.
 - **호출 트리**: `BeginSend`의 총 CPU는 약 71.92%, 셀프 CPU는 약 0.07%였다. 하위 `ws2_32.dll` 송신 호출은 약 70.95%로, 송신 준비 코드보다 소켓 송신 경로가 대부분을 차지했다.
 - **최적화**: AOI로 전송 범위를 제한하고, Cell별로 조립한 Chunk를 여러 수신자가 공유하는 구조다. Chunk는 `shared_ptr`로 송신 완료까지 수명을 유지해 수신자별 페이로드 재조립·복사를 줄이도록 설계했다.
 
-![이미지 로드 실패](images/DummyTest_CPU_SendPath.png)
+![이미지 로드 실패](../../../images/DummyTest_CPU_SendPath.png)
 
-![이미지 로드 실패](images/DummyTest_CPU_Debug_Verification.png)
+![이미지 로드 실패](../../../images/DummyTest_CPU_Debug_Verification.png)
 
 > 성능 측정은 Release 빌드로 수행했다. `WSASend` 다음 줄인 `HandleSendResult`에 비용이 표시돼, 호출 위치를 확인하기 위해 Debug 빌드로 다시 프로파일링했다. 아래 캡처에서는 `WSASend` 줄에 비용이 집중되고 `HandleSendResult`의 비중은 작게 나타나, 주요 비용이 소켓 송신 경로에 있음을 확인했다.
 
@@ -128,5 +129,5 @@ CPU·BIOS·스레드 설정·더미 구현이 함께 바뀌었고 목표 액션 
 
 * [DummyTest.md](DummyTest.md)
 * [DummyTest2.md](DummyTest2.md)
-* [Monitoring.md](Monitoring.md)
-* [DummyClient](DummyClients/Program.cs)
+* [Monitoring.md](../design/Monitoring.md)
+* [DummyClient](../../../DummyClients/Program.cs)

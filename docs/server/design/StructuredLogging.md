@@ -1,7 +1,8 @@
 ﻿# 로그 구조화
 
 ## 1. 개요
-이 문서는 로그 구조화의 목적과 구현 방법에 대한 문서이다. 
+**요약.** 문자열 로그를 key-value 구조로 남겨 검색과 모니터링에 쓰도록 바꾼 목적과 구현이다.  
+**현재 상태.** 성능 지표 로그는 [모니터링](Monitoring.md) 경로로 수집한다.
 
 ## 2. 로그 구조화란?
 기존 로그는 문자열 기반이라 검색/분석이 어렵다.
@@ -79,4 +80,4 @@ data: 부가 데이터. key-value 형식의 JSON 객체로 필요한 정보를 �
 - 성능 민감 구간은 “집계 후 1초 단위 perf log 출력” 형태로 제한한다.
 
 ## 7. 참고
-- [JsonUtility.h](ExternalLib/JsonUtility.h)
+- [JsonUtility.h](../../../ExternalLib/JsonUtility.h)

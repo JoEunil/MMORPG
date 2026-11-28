@@ -98,7 +98,7 @@ CV는 반복별 처리량의 표본 표준편차를 평균으로 나눈 값이�
 x64\Release\Benchmark.exe --benchmark_filter="^BM_WalFsyncInterval/fsync_ms:(20|25)/writers:3/payload_bytes:512" --benchmark_min_time=0.5s --benchmark_enable_random_interleaving=true
 ```
 
-전체 측정과 추가 비교의 원본 출력은 [WAL_Result.txt](Benchmark/WAL_Result.txt)에 보관했다. 두 측정의 실행 시간 합은 약 7분 15초이며, 전체 2,100회에서 쓰기·fsync 실패는 없었다.
+전체 측정과 추가 비교의 원본 출력은 [WAL_Result.txt](../../../Benchmark/WAL_Result.txt)에 보관했다. 두 측정의 실행 시간 합은 약 7분 15초이며, 전체 2,100회에서 쓰기·fsync 실패는 없었다.
 
 #### Writer 1개·3개 — 15B payload
 

@@ -32,7 +32,7 @@ Visual Studio 2022의 C++ 데스크톱 개발 도구와 Windows SDK가 필요하
 
 **DB**
 - 새 DB는 `Resources/DB/init.sql` → `Resources/DB/procedure.sql` 순서로 초기화한다. 테스트 계정과 캐릭터는 5절에서 생성한다.
-- 기존 DB의 거래소 취소 저장 프로시저를 갱신하려면 `Resources/DB/procedure.sql`만 다시 적용한다. `init.sql`과 캐릭터 시딩은 재실행하지 않는다. 자세한 내용은 [CANCEL 처리](Bazaar.md#cancel-처리-상세-sp_bazaar_cancel) 참고.
+- 기존 DB의 거래소 취소 저장 프로시저를 갱신하려면 `Resources/DB/procedure.sql`만 다시 적용한다. `init.sql`과 캐릭터 시딩은 재실행하지 않는다. 자세한 내용은 [CANCEL 처리](docs/server/design/Bazaar.md#cancel-처리-상세-sp_bazaar_cancel) 참고.
 - Host: localhost
 - ID/PW: root / 1234
 

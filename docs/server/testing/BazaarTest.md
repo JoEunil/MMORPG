@@ -2,7 +2,8 @@
 
 ## 1. 개요
 
-이 문서는 [통합 거래소 시스템](Bazaar.md)의 기능 테스트, 경합 상황 테스트, Crash 시나리오 테스트, 부하 테스트를 기록한다.
+**요약.** 거래소의 기능, 동시 구매 경합, 크래시 복구, 부하를 실제 DB에 연결해 검증한 기록이다.  
+**현재 상태.** 구매·취소 배송이 크래시 후에도 정확히 한 번으로 수렴하는 것을 확인했다(Test 6). 등록 중 크래시 보상은 구현되지 않아 검증 범위에 없다.
 
 
 ## 2. 목적
@@ -31,7 +32,7 @@
 | Test5 | Seller 오프라인 상태에서 BUY + Seller 재접속 CLAIM + Buyer 재접속 CHECK_OUTBOX 수령 |
 
 __결과__   
-![이미지 로드 실패](images/TestBazaar.png)
+![이미지 로드 실패](../../../images/TestBazaar.png)
 
 - Test1: 아이템 추가/제거 정상 동작 확인 (인벤토리 상태 변화 확인)
 - Test2: Gold 추가 및 조회 정상 동작 확인 (Gold 상태 변화 확인)
@@ -69,16 +70,16 @@ DELIVER 케이스는 재배송으로 유실이 없는지를, CLAIM 케이스는 
 
 __결과__:  
 
-![이미지 로드 실패](images/TestBazaar6-1.png)
+![이미지 로드 실패](../../../images/TestBazaar6-1.png)
 > DELIVER 크래시: 배송 반영 후 flush 전 abort — outbox READY, 인벤토리 미반영 상태
 
-![이미지 로드 실패](images/TestBazaar6-2.png)
+![이미지 로드 실패](../../../images/TestBazaar6-2.png)
 > 복구: 재배송(delivered=1)으로 수량 6 → 7 (재시도 전 + delivered), outbox CLAIMED — **유실 없음**
 
-![이미지 로드 실패](images/TestBazaar6-3.png)
+![이미지 로드 실패](../../../images/TestBazaar6-3.png)
 > CLAIM 크래시: 인벤토리 flush 후 outbox CLAIM 전 abort — 배송 자체는 이미 durable, outbox만 READY로 남음
 
-![이미지 로드 실패](images/TestBazaar6-4.png)
+![이미지 로드 실패](../../../images/TestBazaar6-4.png)
 > 복구: CLAIM 크래시는 인벤토리가 이미 DB에 반영된 상태이므로, dedup이 재배송을 스킵(duplicated=1)하고
 > **아이템 수량 변화 없이 outbox만 READY → CLAIMED로 전환** — **중복 없음**.
 
@@ -98,7 +99,7 @@ __목적__: 동시 구매 경합 상황에서 CAS로 중복 구매가 발생하�
 
 __결과__
 
-![이미지 로드 실패](images/TestBazaar7.png)
+![이미지 로드 실패](../../../images/TestBazaar7.png)
 
 | 항목 | 결과 |
 |------|------|
@@ -124,7 +125,7 @@ __시나리오__: 40개 buyer가 단일 listing에 동시 구매 요청
 
 __결과__ 
 
-![이미지 로드 실패](images/TestBazaar8-1.png)
+![이미지 로드 실패](../../../images/TestBazaar8-1.png)
 
 | 항목 | 결과 |
 |------|------|
@@ -137,7 +138,7 @@ __결과__
 | lock_time_avg | 1 ms |
 
 __slow query 관측 결과__
-![이미지 로드 실패](images/TestBazaar8-2.png)
+![이미지 로드 실패](../../../images/TestBazaar8-2.png)
 
 전부 2ms 내외로 측정되었으며, stored procedure의 max_rows_examined도 4~5로 측정되어 풀스캔 없이 필요한 row만 접근하는 것을 확인할 수 있다.  
 stored procedure 40회 호출 중 3회만 slow query로 기록되었으며, 이는 lock contention으로 인해 query_time이 1ms 임계값을 초과한 것으로 추정된다.   
@@ -160,7 +161,7 @@ __lock_waits는 발생했지만 lock_time은 짧았던 이유__
 
 ## 6. 참고
 
-- [Bazaar.md](Bazaar.md)
+- [Bazaar.md](../design/Bazaar.md)
 ## 취소 반환 회귀 검증
 
 `TEST_BAZAAR=1`, `TEST_MODE=CANCEL`로 `Test9_CancelOutbox`를 별도 실행할 수 있다. 기본 전체 모드에도 포함된다. 새 테스트는 40,000개짜리 테스트 listing을 취소하고, 캐시 배송과 독립적으로 반환 Outbox가 남는지, 반복 취소가 동일 event_id와 단일 행을 유지하는지, CLAIMED 이후 재취소가 `delivery_pending=0`을 반환하는지를 Release에서도 활성인 검사로 확인한다. 기존 DB에 `sp_bazaar_cancel`을 적용해야 한다.

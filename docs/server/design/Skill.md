@@ -1,7 +1,8 @@
 ﻿# Skill 구현
 
 ## 1. 개요
-이 문서는 게임 로직 중 Skill 구현에 대해 설명한다.
+**요약.** 캐릭터와 몬스터의 스킬 시전, Phase(Ready/Hit), 범위 판정, 쿨다운 구현을 정리한다.  
+**현재 상태.** 캐릭터는 Action 패킷, 몬스터는 Monster Data의 AI 동작으로 시전하며, 보스 스킬은 여러 Phase를 순서대로 반복한다.
 
 ## 2. 구현 범위
 
@@ -60,16 +61,16 @@ Monster AI 로직에 대한 추가 내용은 [Monster 구현 설명](Monster.md)
 
 
 ## 3. 시연
-![이미지 로드 실패](images/SkillAOI.gif)
-![이미지 로드 실패](images/BossMonster.gif)
+![이미지 로드 실패](../../../images/SkillAOI.gif)
+![이미지 로드 실패](../../../images/BossMonster.gif)
 - 각 SkillPhase는 실행 시점의 시전자 위치를 기준으로 타격을 판정하고 이펙트를 전송한다. Cell을 이동했으면 현재 위치의 Cell 주변을 검색한다. 방향은 최초 시전 방향을 유지한다.
 - dirtyBit 필드를 잘못 사용하여 몬스터 움직임 처리가 Delta Update에서 제대로 처리되지 못했다. 
 - 보간 처리 때문에 이를 인지하지 못했다. (수정 완료)
 
 ## 4. 참고 
 
-[SkillData.h](CoreLib/Data/SkillData.h)  
-[SkillData.cpp](CoreLib/Data/SkillData.cpp)  
-[SkillData_Range.cpp](CoreLib/Data/SkillData_Range.cpp)  
-[ZoneState_Skills.cpp](CoreLib/World/ZoneState_Skills.cpp)  
-[ZoneState_Actions.cpp](CoreLib/World/ZoneState_Actions.cpp)  
+[SkillData.h](../../../CoreLib/Data/SkillData.h)  
+[SkillData.cpp](../../../CoreLib/Data/SkillData.cpp)  
+[SkillData_Range.cpp](../../../CoreLib/Data/SkillData_Range.cpp)  
+[ZoneState_Skills.cpp](../../../CoreLib/World/ZoneState_Skills.cpp)  
+[ZoneState_Actions.cpp](../../../CoreLib/World/ZoneState_Actions.cpp)  

@@ -2,7 +2,8 @@
 
 ## 1. 개요
 
-이 문서는 [DummyTest.md](DummyTest.md)에서 실패한 테스트 원인을 다시 분석하고 테스트한 결과를 기술한다.
+**요약.** 1,000명 실패 원인을 더미 클라이언트 I/O 병목으로 다시 분석하고, 스레드·우선순위 설정을 바꿔 1,000~5,000명 부하를 비교한 기록이다.  
+**현재 상태.** 2,000명까지 목표 처리량에 근접했고 5,000명은 서버 freeze로 실패했다. 5,000명 재시험은 [DummyTest3](DummyTest3.md)에 있다.
 
 ## 2. 이전 테스트 실패 원인 재분석
 
@@ -21,7 +22,7 @@ IO-bound 스레드이기 때문에 넉넉하게 10개의 스레드풀을 설정�
 
 ### 3.2 더미 클라이언트 분리하지 않기
 
-![이미지 로드 실패](images/1000_Bandwidth.png)
+![이미지 로드 실패](../../../images/1000_Bandwidth.png)
 랩탑에서 더미클라이언트를 실행해 부하를 분산하려 하였지만, 1000명 테스트(채팅 제거한 후)에서 서버 송신 대역폭이 400~500Mbps로 측정되었다.
 서버의 NIC 한계가 1Gbps이고, 랩탑은 Wifi 환경이기 때문에 네트워크에서 병목이 발생할 것이 보여서
 더미 클라이언트를 분리하지 않기로 결정하였다.
@@ -59,10 +60,10 @@ PC의 코어 수가 충분하지 않고, Zone 수를 줄일 경우 탐색 Depth,
 
 ### 4.1 스레드 우선순위 제거 전 - 3000명
 
-![이미지 로드 실패](images/3000_before_remove_priority.png)
+![이미지 로드 실패](../../../images/3000_before_remove_priority.png)
 스레드 우선순위를 제거하기 전 3000명 부하테스트의 지표이다.
 
-![이미지 로드 실패](images/broadcast_drop.png)
+![이미지 로드 실패](../../../images/broadcast_drop.png)
 Broadcast에서 pop이 push count를 따라잡지 못하는 현상이 지속적으로 관측되었다.  
 broadcast 스레드 수가 2개로 부족했던 것이 주요 원인으로 보이며, 스레드 우선순위 설정으로 인해 broadcast 스레드의 스케줄링 기회가 줄어든 것도 영향을 미쳤을 가능성이 있다.  
 broadcast 스레드 수를 늘리고, 스레드 우선순위 설정을 완전히 제거하였다.  
@@ -70,66 +71,66 @@ broadcast 스레드 수를 늘리고, 스레드 우선순위 설정을 완전히
 broadcast 스레드가 여러 개이기 때문에 같은 zone에 대한 패킷이 순서 보장 없이 처리될 수 있다.  
 따라서 클라이언트에서는 seq를 기반으로 zone 내부 로직을 순차적으로 처리해야 하며, 순서가 어긋난 패킷은 재시도 없이 버리는 방식으로 처리해야 한다.  
 
-> 순서 역전은 인지하고 있었지만, 이후 클라이언트 구현에서 계획한 seq 처리와 검증을 놓쳤다. 다시 검토한 뒤 같은 Zone의 작업을 같은 Broadcast 워커 큐로 보내 서버에서 송신 순서를 유지하도록 변경했다. → [현재 설계 결정](DesignDecisions.md#24-작업-큐와-triple-buffer)
+> 순서 역전은 인지하고 있었지만, 이후 클라이언트 구현에서 계획한 seq 처리와 검증을 놓쳤다. 다시 검토한 뒤 같은 Zone의 작업을 같은 Broadcast 워커 큐로 보내 서버에서 송신 순서를 유지하도록 변경했다. → [현재 설계 결정](../design/DesignDecisions.md#24-작업-큐와-triple-buffer)
 
 Lock-free 작업 큐의 push 실패 여부를 별도로 추적할 필요성을 인지하고, 이후 push 실패 시 count를 로그로 남기는 지표를 추가하였다.
 
 ### 4.2 1000명 테스트
 
-![이미지 로드 실패](images/1000_grafana.png)
+![이미지 로드 실패](../../../images/1000_grafana.png)
 **관측 지표**
 packetProcessed - 유저수 × 15 정도 수준. 클라이언트 틱 처리 방식(지연 보정 없음)을 고려하면 정상적인 수준.
 
 > 채팅패킷 제거 전
 
-![이미지 로드 실패](images/1000_CPU.png)
+![이미지 로드 실패](../../../images/1000_CPU.png)
 CPU 40~50%
 
 ### 4.3 2000명 테스트
 
-![이미지 로드 실패](images/2000_grafana.png)
+![이미지 로드 실패](../../../images/2000_grafana.png)
 **문제 지표**
 packetProcessed - 유저수 × 10~11 정도 수준으로, 20FPS에 미치지 못함.
 
-![이미지 로드 실패](images/2000_CPU.png)
+![이미지 로드 실패](../../../images/2000_CPU.png)
 CPU 50~60%
 
 유니티 클라이언트 접속 테스트 영상: https://youtu.be/Rb85hnGldNQ
 ### 4.4 3000명 테스트
 
-![이미지 로드 실패](images/3000_grafana.png)
+![이미지 로드 실패](../../../images/3000_grafana.png)
 objectPool, packetPool, bigPacketPool 리소스는 모두 안정적임.
 **문제 지표**
 packetProcessed - 유저수 × 4~5 정도 수준으로, 20FPS에 크게 미치지 못함.
 
-![이미지 로드 실패](images/3000_CPU.png)
+![이미지 로드 실패](../../../images/3000_CPU.png)
 CPU 70~80%
 
 유니티 클라이언트 접속 테스트 영상: https://youtu.be/zosQ-nD3ZnI
 
 ### 4.5 4000명 테스트
 
-![이미지 로드 실패](images/4000_grafana.png)
+![이미지 로드 실패](../../../images/4000_grafana.png)
 **문제 지표**
 overlappedPool, packetPool, bigPacketPool - 리소스 사용량이 안정적이지 않음.
 packetProcessed - 유저 수 × 0.5 수준으로 측정됨 (기준치 대비 매우 낮음).
 packet drop은 발생하지 않고, IOCP 워커의 작업량도 높지 않은 것으로 보아
 더미 클라이언트에서 스레드 부족이나 코어 선점이 늦어져 TPS가 떨어진 것으로 보임.
 
-![이미지 로드 실패](images/4000_CPU.png)
+![이미지 로드 실패](../../../images/4000_CPU.png)
 CPU 90% 이상
 
 유니티 클라이언트 접속 테스트 영상: https://youtu.be/LCpZS3XKpos
 ### 4.6 5000명 테스트
 
-![이미지 로드 실패](images/5000_grafana.png)  
+![이미지 로드 실패](../../../images/5000_grafana.png)  
 테스트 중 서버에서 freeze가 발생하였다. 마우스 포인터도 버벅이는 상태였고 프로세스를 강제 종료할 수 없는 상황이어서, PC를 강제종료하고 재부팅한 뒤
 Loki에 남아있는 모니터링 지표를 확인하였다.  
 초기에 리소스를 많이 사용하는 것까지는 관측되었지만, 이후 CPU 병목으로 인해 로그를 남기지 못한 것으로 보인다.  
 
 ### 4.7 2000명 최종 테스트 - 더미 클라이언트 틱 스레드 우선순위 적용
 
-![이미지 로드 실패](images/2000_grafana_latest.png)
+![이미지 로드 실패](../../../images/2000_grafana_latest.png)
 4.2 ~ 4.5 테스트에서 packetProcessed가 목표치(유저수 × 20)에 미치지 못하는 원인이 더미 클라이언트의 틱 스레드가 서버 및 모니터링 프로세스와 코어를 경합하면서 제때 스케줄링되지 못하기 때문임을 파악하였다.    
 더미 클라이언트 틱 스레드에 __Above Normal__ 우선순위를 부여한 결과, 2000명 기준으로 packetProcessed가 유저수 × 20 수준에 근접하는 것을 확인하며 안정적인 테스트 수행에 성공하였다.  
 
@@ -150,7 +151,7 @@ CPU 이용률은 이전의 테스트 결과와 달리 80~90% 수준으로 더 �
 
 ## 6. 참고
 - [DummyTest.md](DummyTest.md)
-- [Monitoring.md](Monitoring.md)
-- [DummyClient](DummyClients/Program.cs)
-- [NetPerfCollector.h](NetLibrary/NetPerfCollector.h)
-- [CorePerfCollector.h](CoreLib/CorePerfCollector.h)
+- [Monitoring.md](../design/Monitoring.md)
+- [DummyClient](../../../DummyClients/Program.cs)
+- [NetPerfCollector.h](../../../NetLibrary/NetPerfCollector.h)
+- [CorePerfCollector.h](../../../CoreLib/CorePerfCollector.h)

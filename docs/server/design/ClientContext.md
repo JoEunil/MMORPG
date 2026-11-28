@@ -4,7 +4,7 @@
 TCP 수신 처리 시 누적버퍼 처리를 위해 사용되는 ClientContext를 설명하는 문서이다.
 
 ##  2. TCP vs UDP 메시지 처리
-![이미지 로드 실패](images/TCP&UDP.png)
+![이미지 로드 실패](../../../images/TCP&UDP.png)
 > TCP와 UDP 패킷 처리 차이  
 
 UDP
@@ -75,6 +75,6 @@ IOCP와 NetHandler는 `IReceiveContext`로 수신 버퍼 확보·수신 처리·
   - Session 관련 상태는 `SessionManager` 및 `SessionState`에서 관리
 
 ## 7. 참고
-- [PacketView.h](NetLibrary/PacketView.h)
-- [SessionManager.h](NetLibrary/SessionManager.h)
-- [RingBuffer.h](NetLibrary/RingBuffer.h)
+- [PacketView.h](../../../NetLibrary/PacketView.h)
+- [SessionManager.h](../../../NetLibrary/SessionManager.h)
+- [RingBuffer.h](../../../NetLibrary/RingBuffer.h)

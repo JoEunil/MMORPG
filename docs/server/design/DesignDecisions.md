@@ -1,6 +1,6 @@
 # MMORPG 서버 설계 결정
 
-현재 서버 구조의 선택 근거와 보장 범위를 정리했다. 변경 사례는 [서버 리팩토링](ServerRefactoring.md)에 남겼다.
+현재 서버 구조의 선택 근거와 보장 범위를 정리했다. 변경 사례는 [서버 리팩터링](../refactoring/ServerRefactoring.md)에 남겼다.
 
 ## 0. 출발점
 
@@ -21,7 +21,7 @@
 직렬화 결과를 공유해도 실제 송신량은 수신자 수만큼 늘어난다.  
 맵과 시야가 고정된 상태에서 밀집도가 높아지면 관측 대상과 수신자가 함께 늘어 전송량이 제곱에 가까워질 수 있다.  
 주변 최대 9개 Cell로 전파 대상을 제한하고, Delta로 변경 필드만 보내며, 여러 Cell의 Chunk를 묶어서 송신한다.  
-→ [Snapshot](Snapshot.md), [AOI](AOI.md), [송신 파이프라인](IOCPSendPipeline.md)  
+→ [Snapshot](Snapshot.md), [AOI](../refactoring/AOI.md), [송신 파이프라인](IOCPSendPipeline.md)  
 
 ## 2. 시뮬레이션과 스레드 경계
 
@@ -44,7 +44,7 @@ FPS의 히트스캔은 쏜 순간에 보였던 위치가 중요하지만, 이 �
 2,000명 벤치마크에서는 평균 0.399~1.010ms, p99 최대 6.346ms로 50ms 예산에 여유가 있었다.  
 관측 최대는 42.750ms였고, 50ms를 넘긴 틱은 없었다.  
 CPU 자원 사용은 따로 측정하지 않았으며, 실제 송신과 여러 Zone의 동시 실행도 측정에서 빠져 있다.  
-→ [Zone Tick 벤치마크](Benchmark_ZoneTick.md)  
+→ [Zone Tick 벤치마크](../testing/Benchmark_ZoneTick.md)  
 
 ### 2.3 엔티티별 Actor 대신 Zone
 
@@ -58,10 +58,10 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 - **작업 전달.** Zone은 틱마다 `NonBlockingBackPressureQueue<ZoneEvent>`를 확인한다. 일반 이벤트·Transfer는 혼잡 시 거절하고, 프로필 갱신·접속 종료는 `EnqueueDeferred()`로 동적 보관한다. 동적 보관도 메모리 할당에 실패하면 접수를 거절한다. Transfer는 기존 실패 응답·출발 상태 유지 경로를 따른다.
 - **송신 큐.** Broadcast는 워커별 큐를 사용하며 전체 대기 작업 예산을 넘으면 drop을 집계한다. 같은 Zone의 작업은 같은 워커로 보낸다.
 - **송신 순서.** 같은 Zone의 작업은 같은 Broadcast 워커 큐에서 순서대로 송신한다. Delta는 변경 필드만 담으므로 오래된 패킷을 버리면 그 패킷에만 있던 변경이 누락될 수 있다.
-- **초기 계획.** 클라이언트에서 seq로 오래된 패킷을 거를 계획이었으며, 당시 seq 처리와 순서 역전 검증은 구현에 반영되지 않았다. [DummyTest2](DummyTest2.md)
+- **초기 계획.** 클라이언트에서 seq로 오래된 패킷을 거를 계획이었으며, 당시 seq 처리와 순서 역전 검증은 구현에 반영되지 않았다. [DummyTest2](../testing/DummyTest2.md)
 - **전송 대상.** Cell별 session ID 목록은 `ZoneState`가 Triple Buffer로 발행한다. Broadcast는 `ISessionSnapshotReader`를 통해 작업을 처리할 때 목록을 읽으며, `SessionManager`나 `ZoneState`를 직접 조회하지 않는다. 기존 읽기 참조가 모두 반환된 뒤 새 읽기에서 최신 목록으로 교체한다.
 
-→ [작업 큐](WorkQueue.md), [Triple Buffer](TripleBuffer.md), [WorkerQueue 벤치마크](Benchmark_WorkerQueue.md)  
+→ [작업 큐](WorkQueue.md), [Triple Buffer](TripleBuffer.md), [WorkerQueue 벤치마크](../testing/Benchmark_WorkerQueue.md)  
 
 ### 2.5 채팅과 DB 작업의 실행 경계
 
@@ -78,7 +78,7 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 - `PacketDispatcher`는 `IZonePacketQueue`·`INonSimulationQueue`로 요청을 보내고, `ISessionStatusReader`로 세션 상태를 읽는다. 역할별 인터페이스는 사용하는 기능의 범위에 맞췄다.
 - 스레드를 넘는 작업은 생산자 → 큐 → 소비자 → 반납 지점을 따라간다.
 
-![이미지 로드 실패](images/Architecture_CoreLib.png)
+![이미지 로드 실패](../../../images/Architecture_CoreLib.png)
 
 ### 2.7 Zone 이동과 초기 상태 전송
 
@@ -111,7 +111,7 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 - **세션 조회.** `SessionManager`는 소켓별 상태·수신 Context와 송신·Pong에 필요한 세션 ID 역방향 조회를 제공한다. 등록·해제 시 두 샤드의 mutex를 함께 잠근다.
 - **버퍼 수명.** `ClientContext`는 TCP 수신 데이터를 누적해 패킷을 조립한다. 마지막 `PacketView` 반환, 미완료 I/O 정리, 종료 통지가 끝나면 Context를 재사용한다.
 
-[Ping 처리](PingLoop.md) · [ClientContext](ClientContext.md) · [세션 데드락 디버깅](SessionManagerDeadLock.md)
+[Ping 처리](PingLoop.md) · [ClientContext](ClientContext.md) · [세션 데드락 디버깅](../troubleshooting/SessionManagerDeadLock.md)
 
 ## 4. 고정 객체풀
 
@@ -119,7 +119,7 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 그 순간 추가 할당까지 수행하지 않도록 패킷·Overlapped·Message 풀을 고정 크기로 바꿨다.  
 예상 수요를 넘으면 할당이 실패하므로, 버려도 되는 작업은 drop하고 저장 작업은 해당 경로의 재시도·실패 정책을 따른다.  
 객체를 스레드 사이에 넘길 때는 복사 비용을 줄이도록 소유권이나 참조를 전달한다. 풀 반환을 맡는 스마트 포인터는 중간 반환에서도 객체를 반납하며, 마지막 참조가 반환되기까지 풀이 살아 있어야 한다.
-→ [ObjectPool](ObjectPool.md), [Back Pressure](BackPressure.md)  
+→ [ObjectPool](../refactoring/ObjectPool.md), [Back Pressure](BackPressure.md)  
 
 ## 5. 영속 데이터와 장애 복구
 
@@ -136,4 +136,4 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 구매·취소 트랜잭션에서 Outbox를 만들고, 아이템과 중복 확인용 Inbox를 같은 인벤토리 blob으로 DB에 저장한 뒤 배송을 완료 처리한다.  
 저장 전에 죽으면 Outbox로 재배송하고, 저장 후 완료 처리 전에 죽으면 Inbox로 중복 지급을 막는다.  
 등록은 아이템 차감 후 매물을 만드는 Saga다. 차감이 WAL이나 DB에 남은 뒤 매물 생성 전에 죽으면 보상할 기록이 없어 유실될 수 있다.  
-→ [캐시](CacheLib.md), [WAL](WAL.md), [거래소](Bazaar.md), [복구 테스트](CacheDurabilityTest.md), [거래소 테스트](BazaarTest.md)  
+→ [캐시](CacheLib.md), [WAL](WAL.md), [거래소](Bazaar.md), [복구 테스트](../testing/CacheDurabilityTest.md), [거래소 테스트](../testing/BazaarTest.md)  

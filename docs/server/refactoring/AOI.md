@@ -1,7 +1,8 @@
 ﻿# AOI(Area of Interest) 적용
 
 ## 1. 개요
-이 문서는 MMORPG 서버에서 Zone을 Cell 단위로 분리하고 AOI(Area of Interest)를 적용한 개선 작업에 대한 기술적 설명이다.  
+**요약.** Zone을 Cell 단위로 나누고 주변 Cell에만 상태를 전파하도록 바꾼 개선 작업이다.  
+**현재 상태.** Grid 기반 AOI로 주변 최대 9개 Cell에 전파하고, Cell별 Chunk를 묶어 한 번에 송신한다. 현재 전파 정책은 [Snapshot](../design/Snapshot.md)과 [설계 결정](../design/DesignDecisions.md#1-상태-전파)을 따른다.
 
 ## 2. 문제상황
 - 스킬 기능을 추가하면서, Zone 내 유저 수가 많아지면 AOI 탐색 Depth가 깊어지고,
@@ -18,7 +19,7 @@ __구조 변경__
 - overlapped 구조체를 일부 수정하고, 별도의 Send 메서드를 추가하여 Chunk 전송 처리
 
 __처리 방식__  
-[IOCP.cpp chunk 패킷 send 메서드](NetLibrary/IOCP.cpp)
+[IOCP.cpp chunk 패킷 send 메서드](../../../NetLibrary/IOCP.cpp)
 ```cpp   
 void IOCP::SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet, std::vector<std::shared_ptr<Core::IPacket>>& packetChunks)
 {
@@ -42,7 +43,7 @@ Chunk 단위 전송 처리 방식
 - 현재 Grid 기반 AOI를 사용하며, 각 Cell의 AOI 단위는 미리 정의되어 있음
 
 ## 4. 설계 결정 및 트레이드오프
-- [ClientContext 리팩토링](ClientContextRefactor.md)에서 Chunk 단위 전송을 고려했으나, 당시에는 필요성 낮음 판단 → 보류
+- [ClientContext 리팩터링](ClientContextRefactor.md)에서 Chunk 단위 전송을 고려했으나, 당시에는 필요성 낮음 판단 → 보류
 - Cell, AOI 적용
 	- 패킷 크기 감소, Skill 처리 탐색 범위 감소
 	- 대역폭 계산  

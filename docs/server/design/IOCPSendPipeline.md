@@ -5,7 +5,7 @@ IOCP 환경에서 Send 처리는 Recv와 달리 여러 스레드에서 동시에
 또한 AOI Cell 단위로 생성되는 대량의 패킷을 효율적으로 처리해야 하는 요구사항이 존재한다.  
 
 ## 2. 목적
-![이미지 로드 실패](images/IOCPSend.png)
+![이미지 로드 실패](../../../images/IOCPSend.png)
 >IOCP Send 처리 흐름
 
 다음과 같은 요구사항을 충족해야 한다.  

@@ -16,12 +16,12 @@ RECV 횟수 제한: 데이터 크기와 별도로 수신 완료마다 토큰을 
 
 ## 3. 요구사항
 1. 매 RECV 완료 시 검사하고, 실패 시 NetHandler에서 연결을 종료하여 다음 수신 작업의 등록을 막는다.
-2. 저비용 연산 (Hot Path): 매 수신마다 별도의 시계 조회나 타이머를 추가하지 않고 NetTimer의 캐시된 시간값과 정수 연산을 사용한다.
+2. 저비용 연산 (Hot Path): 매 수신마다 별도의 시계 조회나 타이머를 추가하지 않고 `CachedClock`의 캐시된 시간값과 정수 연산을 사용한다.
 
-![이미지 로드 실패](images/FloodCheckFlowChart.png)
+![이미지 로드 실패](../../../images/FloodCheckFlowChart.png)
 > iocp 수신완료 처리 work flow 
 
-![이미지 로드 실패](images/IOCPWorkerThreadRecv.png)
+![이미지 로드 실패](../../../images/IOCPWorkerThreadRecv.png)
 > IOCP 워커스레드 내부 동작 구조
 
 ### 왜 NetHandler에서 Flood를 처리해야하는가?  
@@ -165,7 +165,7 @@ class TrafficFloodDetector {
 ### 토큰 버킷 방식(현재 구현)
 
 ```cpp
-bool ByteReceived(uint32_t receivedBytes, uint64_t now = NetTimer::GetTimeMS()) {
+bool ByteReceived(uint32_t receivedBytes, uint64_t now) {
     uint64_t elapsed = now - m_lastRefill;
     uint64_t elapsedForRefill = (std::min<uint64_t>)(elapsed, 5000);
 
@@ -186,10 +186,10 @@ bool ByteReceived(uint32_t receivedBytes, uint64_t now = NetTimer::GetTimeMS()) 
 
 - 수신 바이트와 RECV 횟수에 각각 토큰을 두고, 패킷 조립 전에 검사한다.
 - 버킷 용량은 순간 허용량, 시간당 보충량은 지속 허용량을 결정한다. 둘 중 하나라도 부족하면 감지하고, 통과할 때만 차감한다.
-- 시간은 `NetTimer` 캐시값을 사용하며, 큰 곱셈을 피하도록 보충 계산용 경과 시간만 최대 5초로 trim한다.
+- 시간은 호출부가 넘긴 `CachedClock` 캐시값을 사용하며, 큰 곱셈을 피하도록 보충 계산용 경과 시간만 최대 5초로 trim한다.
 - 같은 ms 시각의 수신은 차감만 하고, 다음 시간값에서 경과분을 보충한다. 현재 정수 계산에는 소수점 절삭에 의한 누적 손실이 없다.
 - 평균 소비량이 보충량 이하면 장기 접속에서도 회복된다. 지속 초과는 보충률, 정상적인 순간 몰림은 용량을 조정하며 주기적 초기화는 하지 않는다.
 - 감지 상태는 세션 종료까지 유지하고 새 세션에서 초기화한다. TCP 분할·몰림에 따른 오탐은 실제 환경에서 확인한다.
 
 
-[TrafficFloodDetector.h](NetLibrary/TrafficFloodDetector.h) · [Config.h](NetLibrary/Config.h)
+[TrafficFloodDetector.h](../../../NetLibrary/TrafficFloodDetector.h) · [Config.h](../../../NetLibrary/Config.h)

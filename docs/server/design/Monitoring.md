@@ -1,7 +1,8 @@
 ﻿# Monitoring 시스템 구현
 
 ## 1. 개요
-이 문서는 모니터링 시스템의 구조와 지표 수집 방법에 대해 설명한다.
+**요약.** 구조화 로그로 TPS·접속자 수·지연 시간 같은 성능 지표를 수집해 Grafana로 보는 모니터링 구성이다.  
+**현재 상태.** 서버 내부 수집기가 지표를 로그 파일로 남기고, Promtail → Loki → Grafana 경로로 조회한다.
 
 ## 2. 목적
 [구조화 로그](StructuredLogging.md)를 활용하여 TPS, 접속자 수, 지연 시간 등 핵심 성능 지표를 실시간으로 추적하고,
@@ -29,7 +30,7 @@
 
 
 ## 4. 모니터링 지표
-![이미지 로드 실패](images/2000_grafana_latest.png)
+![이미지 로드 실패](../../../images/2000_grafana_latest.png)
 > Grafana 대시보드
 
 Jitter - Ping 처리 과정에서 RTT가 평균보다 크게 벗어난 횟수를 추적한다. TCP에서 사용되는 Jacobson/Karels 알고리즘을 기반으로 jitter를 판단하였다. (EWMA 기반)  
@@ -86,7 +87,7 @@ __정확도 및 오차__
 - 이에 따라 TPS 값은 보통 19 ~ 21 범위에서 측정된다.
 
 ## 6. 참고
-- [NetPerfCollector](NetLibrary/NetPerfCollector.h)  
-- [CorePerfCollector](CoreLib/CorePerfCollector.h)  
-- [Logger.h](ExternalLib/Logger.h)  
-- [JsonUtility.h](ExternalLib/JsonUtility.h)  
+- [NetPerfCollector](../../../NetLibrary/NetPerfCollector.h)  
+- [CorePerfCollector](../../../CoreLib/CorePerfCollector.h)  
+- [Logger.h](../../../ExternalLib/Logger.h)  
+- [JsonUtility.h](../../../ExternalLib/JsonUtility.h)  

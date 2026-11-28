@@ -2,7 +2,8 @@
 # CacheLib ACID 설계
 
 ## 1. 개요
-본 문서는 CacheLib의 ACID 설계에 대해 설명한다.
+**요약.** 캐시 상태값(EVICTING·DB_READING)과 WAL로 캐시와 DB의 정합성을 유지하는 방식을 ACID 관점에서 정리한다.  
+**현재 상태.** 상태 전이와 WAL 복구는 인벤토리 캐시에 적용했고, 골드는 WAL 없이 Write-Back만 사용한다.
 
 ## 2. 목적
 
@@ -128,4 +129,4 @@ __Durability (지속성)__
 ## 5. 참고
 - [CacheLib](CacheLib.md)
 - [WAL 설계 문서](WAL.md)
-- [Cache Durability Test](CacheDurabilityTest.md)
+- [Cache Durability Test](../testing/CacheDurabilityTest.md)

@@ -1,6 +1,7 @@
 ﻿# memory_order
 ## 1. 개요 
-이 문서는 atomic 변수의 메모리 가시성과 가시성을 보장하는 memory_order semantic에 대해 설명한다.
+**요약.** atomic 변수의 메모리 재배치와 가시성, 이를 제어하는 memory_order별 의미를 정리한 개념 문서다.  
+**현재 상태.** 서버 코드에 적용하며 겪은 사례는 [memory order 디버그](../troubleshooting/MemoryOrderDebug.md)에 정리했다.
 
 ## 2. 메모리 재배치
 
@@ -137,7 +138,7 @@ Thread 2도 동시에 똑같은 상황이라면, 두 load 모두 상대방의 st
 
 	};
 ```
-[SpinLockGuard.h](BaseLib/SpinLockGuard.h)
+[SpinLockGuard.h](../../../BaseLib/SpinLockGuard.h)
 
 SpinLock에서 memory_order가 적용된것을 직관적으로 확인할 수 있다.  
 lock 획득 시 공유 데이터 조작을 하고 block을 빠져나가면서 소멸자를 호출하여 unlock을 하게 된다.  

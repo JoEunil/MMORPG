@@ -1,8 +1,8 @@
 ﻿# WAL (Write-Ahead Log)
 
 ## 1. 개요
-본 문서는 CacheLib에 도입한 WAL의 구조와 설계 근거를 설명한다.  
-WAL을 넣은 목적은 Write-Back 캐시가 flush하기 전에 죽었을 때 생기는 유실 창을 좁히는 것이다.  
+**요약.** Write-Back 캐시가 DB에 반영하기 전에 죽었을 때의 유실 구간을 좁히려고, 인벤토리 변경을 먼저 로그로 남기는 WAL의 구조와 설계 근거다.  
+**현재 상태.** 인벤토리에만 적용한다. 매 기록마다 fflush하고 fsync는 20ms 주기로 비동기 수행하며, 기록에 실패하면 Degraded Mode로 서비스를 유지한다.  
 
 ## 2. 도입 배경
 
@@ -97,7 +97,7 @@ FlushFileBuffers() ->  3. 디스크                 — 정전에도 생존
 - **Write**: `fwrite()`와 `fflush()` 성공 후 LSN을 반환한다. OS 페이지 캐시까지 전달하며, 디스크 영속화 완료를 뜻하지 않는다.
 - **Fsync**: 별도 스레드가 목표 20ms 간격으로 `FlushFileBuffers()`를 수행한다. 스케줄링·I/O 지연이 더해지므로 최대 유실 시간이 20ms로 제한되는 것은 아니다.
 
-처리량 비교와 주기 선택 근거는 [WAL 벤치마크 결과](Benchmark_WAL.md#3-fsync-주기별-벤치마크)를 참고한다.
+처리량 비교와 주기 선택 근거는 [WAL 벤치마크 결과](../testing/Benchmark_WAL.md#3-fsync-주기별-벤치마크)를 참고한다.
 
 | 장애 종류 | 손실 범위 |
 |---|---|
@@ -172,12 +172,12 @@ WAL 기록에 실패하거나 일시 차단된 동안에도 인벤토리 작업�
 | WAL append (레코드 조립 → 버퍼 memcpy → `fwrite` → `fflush`) | 호출마다 OS 페이지 캐시로 전달하며 I/O 대기 가능 | 직렬 |
 
 캐시 조작은 shard별 병렬로 남고, WAL의 `fwrite()`와 `fflush()`는 같은 append mutex 안에서 직렬화된다. 따라서 writer 수를 늘려도 WAL 처리량이 함께 증가한다고 볼 수 없다.
-주기적 fsync는 별도 스레드로 분리했고, dirty 상태를 확인·조정하는 구간만 append mutex를 사용한다. `FlushFileBuffers()`는 그 mutex를 풀어놓은 뒤 실행하고 sync mutex로 rotation·종료 시 handle 수명을 보호한다. 주기적 fsync의 `fflush()`와 writer 사이의 경합은 제거됐지만 writer 간 경합과 저장장치 I/O 영향은 남는다. 주기별 처리량은 [WAL 성능 벤치마크](Benchmark_WAL.md)에서 비교한다.
+주기적 fsync는 별도 스레드로 분리했고, dirty 상태를 확인·조정하는 구간만 append mutex를 사용한다. `FlushFileBuffers()`는 그 mutex를 풀어놓은 뒤 실행하고 sync mutex로 rotation·종료 시 handle 수명을 보호한다. 주기적 fsync의 `fflush()`와 writer 사이의 경합은 제거됐지만 writer 간 경합과 저장장치 I/O 영향은 남는다. 주기별 처리량은 [WAL 성능 벤치마크](../testing/Benchmark_WAL.md)에서 비교한다.
 
 ## 12. 참고
 - [CacheLib](CacheLib.md) — Write-Back/Read-Through 구조, WAL이 얹히는 지점
 - [CacheLib ACID](CacheLib_ACID.md) — 캐시 상태값과 ACID 관점의 WAL 위치
-- [Cache Durability Test](CacheDurabilityTest.md) — Crash 복구 검증
-- [WAL 성능 벤치마크](Benchmark_WAL.md) — fsync 주기 및 writer 경합에 따른 처리량 측정, 20ms 선택 근거
-- [WAL.h](BaseLib/WAL.h) 
-- [WALManager.h](CacheLib/Persistence/WALManager.h)
+- [Cache Durability Test](../testing/CacheDurabilityTest.md) — Crash 복구 검증
+- [WAL 성능 벤치마크](../testing/Benchmark_WAL.md) — fsync 주기 및 writer 경합에 따른 처리량 측정, 20ms 선택 근거
+- [WAL.h](../../../BaseLib/WAL.h) 
+- [WALManager.h](../../../CacheLib/Persistence/WALManager.h)

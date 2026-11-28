@@ -83,8 +83,8 @@ Tick 처리의 주요 목적은 다음과 같다.
 - **원격 엔티티:** 현재 AI Agent Unity 클라이언트는 최근 좌표 표본을 저장하고 과거 시각을 렌더하는 보간을 사용한다. 이전의 ‘마지막 좌표를 향한 스무딩만 사용’ 설명과 구분한다. 수신 틱 제거 단계에서는 보간을 바꾸지 않았고, 후속 개선에서 최근8개 좌표를150ms 지연해 보간하도록 조정했다. 메인 스레드 큐 대기 시간도 좌표 표본 시각에서 빼서 같은 프레임에 처리된 패킷의 수신 간격을 보존한다. 서버 시각이 없는 현재 패킷에서 네트워크 자체의 묶음 도착까지 복원하는 것은 아니다.
 
 ## 6. 참고
-- [ZoneThread.cpp](CoreLib/World/ZoneThread.cpp)
-- [ZoneHandler.h](CoreLib/World/ZoneHandler.h) — 틱 처리 순서
-- [ZoneEventRouter.h](CoreLib/World/ZoneEventRouter.h) — Zone별 소유와 요청 경계
-- [CachedClock.h](ExternalLib/CachedClock.h) · [ICachedClock.h](CoreLib/Interface/ICachedClock.h)
+- [ZoneThread.cpp](../../../CoreLib/World/ZoneThread.cpp)
+- [ZoneHandler.h](../../../CoreLib/World/ZoneHandler.h) — 틱 처리 순서
+- [ZoneEventRouter.h](../../../CoreLib/World/ZoneEventRouter.h) — Zone별 소유와 요청 경계
+- [CachedClock.h](../../../ExternalLib/CachedClock.h) · [ICachedClock.h](../../../CoreLib/Interface/ICachedClock.h)
 - [PingLoop](PingLoop.md) — RTT 측정 경로

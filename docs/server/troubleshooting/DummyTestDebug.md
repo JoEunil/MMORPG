@@ -10,9 +10,9 @@
 ## 3. 원인 분석
 
 ### 3.1. 패킷 파싱 에러
-![이미지 로드 실패](images/ParsingErrorLogs.png)
+![이미지 로드 실패](../../../images/ParsingErrorLogs.png)
 패킷 헤더 파싱 과정에서 비정상적인 opcode 값이 읽히고, zone 내부 로직에서 비정상적인 skill slot 값이 읽히는 현상이 관측되었다.  
-![이미지 로드 실패](images/ParsingErrorLogs2.png)
+![이미지 로드 실패](../../../images/ParsingErrorLogs2.png)
 정확한 발생 지점을 추적하기 위해 패킷 파싱 실패 지점에 로그를 추가하였다.   
 로그 분석 결과 front = 32767, rear = 10인 상태에서 packetLen 등 파싱 결과가 비정상적으로 나타나는 것을 확인하였다.  
 32767은 RingBuffer의 마지막 인덱스로, wrap-around가 발생하는 경계 지점이다.
@@ -37,7 +37,7 @@ RING_BUFFER_SIZE를 32768로 확장 이후에, int16_t로 head/tail을 관리하
 관련 타입을 전부 uint16_t로 교체하여 해결하였다.
 
 ### 3.2 Pointer Access Violation
-![이미지 로드 실패](images/PointerAccessViolation.png)
+![이미지 로드 실패](../../../images/PointerAccessViolation.png)
 0xC0000005(ACCESS_VIOLATION) 코드와 함께 서버가 비정상 종료되었다.  
 디버그 모드로 실행하여 콜스택을 확인한 결과, 패킷에 Write하는 과정 중 fullPacket 필드에 접근할 때 메모리 접근 위반이 발생한 것을 확인하였다.  
 

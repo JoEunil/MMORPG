@@ -1,12 +1,13 @@
-﻿# ClientContext 및 SessionManager 리팩토링
+﻿# ClientContext 및 SessionManager 리팩터링
 
 ## 1. 개요
-이 문서는 ClientContext에 집중되던 책임을 분리하고, 세션 관리 구조를 재정비한 리팩토링 과정과 그 결과를 설명한다.
+**요약.** ClientContext에 몰린 세션 상태를 SessionManager로 옮기고, ClientContext는 수신 버퍼 관리만 맡도록 나눈 리팩터링 기록이다.  
+**현재 상태.** 세션 상태와 Context는 SessionManager의 샤드에서 관리한다. 현재 구조는 [ClientContext](../design/ClientContext.md)와 [설계 결정](../design/DesignDecisions.md#33-소켓과-세션-수신-버퍼)을 따른다.
 
 ## 2. 문제상황
-[ClientContext 설명 문서](ClientContext.md)  
+[ClientContext 설명 문서](../design/ClientContext.md)  
 
-이전에 [Ping 루프 기반 세션 종료 리팩토링](PingRefactor.md)에서 ClientContext의 복잡성을 인지하였고  
+이전에 [Ping 루프 기반 세션 종료 리팩터링](PingRefactor.md)에서 ClientContext의 복잡성을 인지하였고  
 다음과 같이 이슈를 정리했었다. [Refactor God Object: ClientContext](https://github.com/JoEunil/MMORPG/issues/5)  
 
 - 기존 구조에서 ClientContext가 세션 상태까지 관리하며 책임이 과도하게 집중됨
@@ -54,7 +55,7 @@ __구조 변경__
 
 __주의 사항__
 - ClientContext는 게임 로직 큐로 들어가기 전까지 패킷 파싱 등을 수행하므로 의도적으로 포인터로 사용
-	- [ClientContext로 인한 데드락 디버깅](SessionManagerDeadLock.md)
+	- [ClientContext로 인한 데드락 디버깅](../troubleshooting/SessionManagerDeadLock.md)
 - ClientContext는 Pool의 flush 시점에 `workingCnt == 0`, `pendingIOCnt == 0`, 종료 통지 완료를 모두 확인한 뒤 재사용한다. 종료 통지 전의 마지막 PacketView 반환과 취소된 RECV completion도 수명 조건에 포함한다.
 
 
@@ -74,5 +75,5 @@ PacketView
 	- ClientContext의 책임 분리가 명확해지고, Zero-copy로 인한 로직의 복잡성은 컨트롤 가능한 수준
     
 ## 5. 참고
-- 관련 PR: [Context, Session 리팩토링 #13](https://github.com/JoEunil/MMORPG/pull/13)
+- 관련 PR: [Context, Session 리팩터링 #13](https://github.com/JoEunil/MMORPG/pull/13)
 - 관련 PR: [데드락 해결 및 SessionManager 수정#14](https://github.com/JoEunil/MMORPG/pull/14)

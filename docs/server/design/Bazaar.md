@@ -60,7 +60,7 @@
 상세 계약(복구 테이블, 배송 불변식)은 [DB.md](DB.md)에 정리했다.  
 
 ## 3. 거래 흐름
-![이미지 로드 실패](images/Bazaar.png)
+![이미지 로드 실패](../../../images/Bazaar.png)
 
 | 저장소 | 관리 데이터 | 전략 |
 |--------|------------|------|
@@ -80,7 +80,7 @@
 아이템 지급은 트랜잭션에 포함되지 않는다. 클라이언트의 `CHECK_OUTBOX` 요청이 outbox의 `READY` event를 인벤토리로 배송(DeliverItem)하고,   
 인벤토리 blob flush가 완료된 뒤 CacheFlush가 outbox를 `CLAIMED`로 전환한다.  
 
-__Crash 시나리오별 수렴__ (검증: [BazaarTest.md](BazaarTest.md) Test 6)  
+__Crash 시나리오별 수렴__ (검증: [BazaarTest.md](../testing/BazaarTest.md) Test 6)  
 
 | 크래시 시점 | 크래시 직후 상태 | 복구 동작 |
 |------|------|------|
@@ -93,7 +93,7 @@ __Crash 시나리오별 수렴__ (검증: [BazaarTest.md](BazaarTest.md) Test 6)
 
 같은 취소를 다시 요청하면 기존 event_id를 반환한다. 이미 `CLAIMED`인 이벤트는 즉시 배송도 다시 시도하지 않아, dedup ring에서 오래된 이벤트가 밀려난 뒤의 재취소로 재지급되는 것을 막는다. 인벤토리 blob 저장과 Outbox CLAIM 순서는 구매 배송과 동일하다. 구매와 취소가 경쟁하면 동일한 listing 행 잠금으로 직렬화되어 하나만 성공한다.
 
-새 프로시저가 추가되었으므로 기존 DB에는 [procedure.sql](Resources/DB/procedure.sql)을 다시 적용해야 한다. 파일의 `DROP PROCEDURE IF EXISTS`는 해당 프로시저 정의만 교체하며 테이블 데이터는 삭제하지 않는다.
+새 프로시저가 추가되었으므로 기존 DB에는 [procedure.sql](../../../Resources/DB/procedure.sql)을 다시 적용해야 한다. 파일의 `DROP PROCEDURE IF EXISTS`는 해당 프로시저 정의만 교체하며 테이블 데이터는 삭제하지 않는다.
 
 ## 5. CLAIM 처리 상세 (sp_bazaar_claim)
 
@@ -120,5 +120,5 @@ CLAIM은 전부 단일 트랜잭션 내에서 처리되므로 데이터 유실�
 ## 8. 참고
 
 - [DB.md](DB.md)
-- [BazaarTest.md](BazaarTest.md) 
-- [procedure.sql](Resources/DB/procedure.sql)
+- [BazaarTest.md](../testing/BazaarTest.md) 
+- [procedure.sql](../../../Resources/DB/procedure.sql)

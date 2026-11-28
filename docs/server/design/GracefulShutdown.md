@@ -2,10 +2,10 @@
 
 ## 1. 개요
 
-graceful shutdown은 서버 종료 시 보존 대상으로 정한 작업을 유실 없이 마무리하고, 자원을 안전한 순서로 정리하는 것을 말한다.  
-이 문서는 종료 파이프라인, ASan 부하 테스트 중 검출·수정한 종료 버그, 그리고 그 과정에서 확립한 자원 정리 규칙을 정리한다.  
+**요약.** 서버 종료 시 입력 중단부터 DB 반영까지의 정리 순서와, ASan 부하 테스트에서 찾은 종료 버그와 자원 정리 규칙을 정리한다.  
+**현재 상태.** 입력 중단 → 수락된 입력 정리 → 캐릭터 저장 요청 → Cache·DB 큐 처리 → 자원 해제 순서로 종료한다. 저장 등록 거절과 DB 쓰기 실패는 자동 재시도하지 않는다.  
 
-> 메모리 안전성·누수 검증 수치는 [ASAN.md](ASAN.md)에 별도로 정리했다.
+> 메모리 안전성·누수 검증 수치는 [ASAN.md](../testing/ASAN.md)에 별도로 정리했다.
 
 ## 2. 배경
 
@@ -15,7 +15,7 @@ graceful shutdown은 서버 종료 시 보존 대상으로 정한 작업을 유�
 - DB 워커(`DBWorker`)를 나중에 추가
 
 하는 과정에서 종료 경로가 흐트러졌고, graceful shutdown이 잠시 방치된 상태가 되었다.
-이후 ASan([ASAN.md](ASAN.md))으로 더미 클라이언트 2000명 부하 테스트를 돌리면서 종료 시 발생하던 크래시/데이터 유실을 하나씩 잡아 자원 정리 순서를 다시 정립했다.
+이후 ASan([ASAN.md](../testing/ASAN.md))으로 더미 클라이언트 2000명 부하 테스트를 돌리면서 종료 시 발생하던 크래시/데이터 유실을 하나씩 잡아 자원 정리 순서를 다시 정립했다.
 
 ## 3. 종료 파이프라인 (`MainServer/main.cpp`)
 
@@ -79,12 +79,12 @@ spdlog::shutdown();
 필드의 Disconnect는 `SessionManager`가 소유 Zone의 이벤트 큐에 등록한다. Zone 워커는 세션과 `ownershipEpoch`를 확인하고 캐릭터를 이탈시킨 뒤 `CacheCommandSender`로 저장을 요청한다. 이동 중인 세션은 `ZoneTransfer`에 보관한 캐릭터 상태를 저장한다.
 
 로비 접속 종료와 서버 종료 시 남은 캐릭터도 `SessionManager → CacheCommandSender → Cache InMemoryQueue → Handler::CharacterStateUpdate → DBWorker` 경로로 저장을 요청한다.
-현재 [CharacterStateUpdate](CacheLib/Message/CharacterHandler.cpp)는 DB 작업 등록 결과를 처리하지 않고 실패 콜백도 지정하지 않는다. 등록 거절이나 DB 쓰기 실패 시 로그는 남지만 자동 재시도는 없다.  
+현재 [CharacterStateUpdate](../../../CacheLib/Message/CharacterHandler.cpp)는 DB 작업 등록 결과를 처리하지 않고 실패 콜백도 지정하지 않는다. 등록 거절이나 DB 쓰기 실패 시 로그는 남지만 자동 재시도는 없다.  
 인벤토리·골드 캐시의 dirty 복원과 flush 재시도는 별도 경로이므로 캐릭터 상태 저장에 적용되지 않는다.
 
-Cache InMemoryQueue의 중요 메시지는 기본 큐와 defer 큐가 모두 가득 차면 [DurableLogger](CoreLib/Cache/DurableLogger.cpp)에 기록한다.  
+Cache InMemoryQueue의 중요 메시지는 기본 큐와 defer 큐가 모두 가득 차면 [DurableLogger](../../../CoreLib/Cache/DurableLogger.cpp)에 기록한다.  
 이 로거는 append와 fsync를 수행하지만 초기화 시 전달하는 replay 콜백이 비어 있어, 재시작 후 저장 메시지를 자동으로 DB에 다시 적용하지 않는다.  
-따라서 정상 종료 순서, 실행 중 재시도, 재시작 복구는 구분해야 한다. 인벤토리의 재시작 복구는 별도의 [WALManager](CacheLib/Persistence/WALManager.h)가 담당한다.
+따라서 정상 종료 순서, 실행 중 재시도, 재시작 복구는 구분해야 한다. 인벤토리의 재시작 복구는 별도의 [WALManager](../../../CacheLib/Persistence/WALManager.h)가 담당한다.
 
 ### Queue 종료 정책
 
@@ -95,14 +95,14 @@ Cache InMemoryQueue의 중요 메시지는 기본 큐와 defer 큐가 모두 가
 
 ## 4. 종료 시 발견·수정한 문제들
 
-ASan 부하 테스트를 돌리며 발견한 종료 관련 문제들. 아래 사례의 `CleanUp1`·`CleanUp2`, `StateManager` 등은 당시 코드의 이름이다. 검출 수단은 ASan(메모리 오류)과 종료 로그 관찰이 섞여 있어 각 항목에 표시했다.
+ASan 부하 테스트를 돌리며 발견한 종료 관련 문제들. 아래 사례는 당시 코드에서 발생했으며, 이름은 현재 코드 기준으로 적었다(`CleanUp1`·`CleanUp2` → `StopProducers()`·`FinishShutdown()`, `ZoneThreadSet` → `ZoneEventRouter`, `StateManager` → `SessionManager`·`ZoneEventRouter`). 검출 수단은 ASan(메모리 오류)과 종료 로그 관찰이 섞여 있어 각 항목에 표시했다.
 
 ### 1. `Stop()` 이중 호출 + 로거 파괴 후 접근  — *ASan: access-violation*
 
-`~Initializer()`가 CleanUp1/CleanUp2를 호출하는데, main에서 이미 명시적으로 CleanUp을 부른 뒤라 **Stop이 두 번 실행**됐다. 
+`~Initializer()`가 `StopProducers()`/`FinishShutdown()`을 호출하는데, main에서 이미 명시적으로 CleanUp을 부른 뒤라 **Stop이 두 번 실행**됐다. 
 두 번째 호출은 `spdlog::shutdown()`·`sysLogger.reset()` 이후(스코프 종료 시 소멸자)라 이미 파괴된 전역 로거를 역참조 → access-violation.  
 
-- 증상: `ZoneThreadSet::Stop`/`CorePerfCollector::Stop`에서 `ILogger::LogInfo` 널 역참조  
+- 증상: `ZoneEventRouter::Stop`/`CorePerfCollector::Stop`에서 `ILogger::LogInfo` 널 역참조  
 - 조치: 각 Stop을 idempotent + 로거 null-safe로 변경  
 
 ```cpp

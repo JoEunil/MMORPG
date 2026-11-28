@@ -1,8 +1,8 @@
 ﻿# Cache Durability Test (WAL)
 
 ## 1. 개요
-본 문서는 [WAL](WAL.md) 도입 이후 캐시의 durability를 검증한 테스트를 기록한다.  
-검증 대상은 "테스트에서 파일에 남은 WAL 이미지가 DB flush 이전 크래시 후 복구되는가"와 "복구를 반복해도 안전한가(멱등성)" 두 가지다. 현재 기본 fflush/fsync 대기 값은 20ms이며 성공 응답 전 완료를 기다리지 않는다. 이 테스트에서 복구된 사실이 모든 크래시 타이밍의 무유실을 보장하지는 않는다.
+**요약.** DB flush 전에 서버를 강제 종료하고, 재기동 시 WAL로 인벤토리가 복구되는지와 복구를 반복해도 안전한지(멱등성)를 검증한 기록이다.  
+**현재 상태.** WAL은 매 기록마다 fflush하고 fsync는 20ms 주기로 비동기 수행하며, 성공 응답 전에 fsync를 기다리지 않는다. 이 테스트의 복구 성공이 모든 크래시 타이밍의 무유실을 보장하지는 않는다.  
 
 ## 2. 목적
 - flush(30초 주기) 이전 크래시 시, WAL Replay로 dirty 변경이 복구되는지 확인
@@ -35,11 +35,11 @@ set CRASH_VERIFY=1          후 재실행
 
 ## 5. 결과
 
-![이미지 로드 실패](images/CacheDurabilityTest1.png)
+![이미지 로드 실패](../../../images/CacheDurabilityTest1.png)
 > 1단계: 이전 실행 잔재(qty=5)를 정상 경로로 정리한 뒤 재차 ADD 반영 → `WAL_DIRTY` 크래시 포인트에서 abort.  
 > DB flush 전이므로 이 시점 DB에는 해당 변경이 없다.
 
-![이미지 로드 실패](images/CacheDurabilityTest2.png)
+![이미지 로드 실패](../../../images/CacheDurabilityTest2.png)
 > 2단계: 재기동 시 WAL Replay가 flush 전 변경(qty=5)을 캐시에 복원 — **유실 없음**.  
 > 이어서 재복구를 한 번 더 수행해도 수량이 그대로 유지됨 — **복구 멱등성 확인**.
 
@@ -63,7 +63,7 @@ WAL 자체의 견고성은 `UnitTests/BaseLib/WAL.cpp`에서 별도로 검증한
 | `TruncateBefore` | 경계(boundary) 이전 세그먼트만 삭제되는지, 활성 세그먼트는 경계와 무관하게 항상 보존되는지, truncate 후 이어쓰기, 재기동 replay가 정상 동작하는지 확인 |
 
 ## 7. 참고
-- [WAL](WAL.md) — 설계 근거, LSN·truncate·degraded mode 상세
-- [CacheLib ACID](CacheLib_ACID.md)
-- [CacheDurabilityTest.h](MainServer/CacheDurabilityTest.h)
-- [WAL.cpp (Google Test)](UnitTests/BaseLib/WAL.cpp)
+- [WAL](../design/WAL.md) — 설계 근거, LSN·truncate·degraded mode 상세
+- [CacheLib ACID](../design/CacheLib_ACID.md)
+- [CacheDurabilityTest.h](../../../MainServer/CacheDurabilityTest.h)
+- [WAL.cpp (Google Test)](../../../UnitTests/BaseLib/WAL.cpp)

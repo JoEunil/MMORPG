@@ -1,9 +1,8 @@
 ﻿# SPMC Triple Buffer
 
 ## 1. 개요
-이 문서는 Triple Buffer의 개념과 구현 과정을 기술한다.  
-초기에는 여러 Broadcast 워커가 같은 Zone의 전송 대상 목록을 읽도록 SPMC로 설계했다. 현재는 패킷 순서를 보장하기 위해 같은 Zone의 작업을 같은 Broadcast 워커 큐로 보낸다. 워커 수는 Zone 수와 독립적이며, 한 워커가 여러 Zone을 처리할 수 있다.  
-따라서 현재 서버 연결에서는 Zone별 단일 reader만 사용한다. 다중 reader를 위한 참조 카운트는 이 경로의 필수 조건이 아니지만, 기존 SPMC 구현은 아직 목록 스냅샷 교환에 사용한다. 아래 다중 reader 설명과 벤치마크는 자료구조 자체의 설계·검증 기록이다.  
+**요약.** Zone이 발행하는 Cell별 전송 대상 목록을 Broadcast 워커가 읽도록, 단일 Writer·다중 Reader로 최신 스냅샷을 공유하는 Triple Buffer(SPMC)의 설계와 구현 과정이다.  
+**현재 상태.** 자료구조는 다중 Reader를 지원한다. 서버에서는 송신 순서를 지키려고 같은 Zone의 작업을 같은 Broadcast 워커로 보내므로, 한 Zone의 버퍼를 동시에 읽는 Reader는 하나다. 워커 수는 Zone 수와 독립적이며 한 워커가 여러 Zone을 처리할 수 있다. 아래 다중 Reader 설명과 벤치마크는 자료구조 자체의 설계·검증 기록이다.  
 
 ### 현재 CoreLib 연결
 
@@ -38,7 +37,7 @@ Triple Buffer는 3개의 버퍼를 사용하여 다음을 보장한다:
 ### 송신 순서 처리 계획과 변경
 
 처음에는 여러 Zone의 전송 작업을 공유 워커 풀에서 처리하고, 같은 Zone의 전송 대상 목록도 여러 워커가 동시에 읽도록 설계했다. SPMC Triple Buffer는 이 읽기 구조를 지원하기 위해 구현했다.  
-송신 순서가 바뀔 수 있다는 점은 인지하고 있었고, [DummyTest2](DummyTest2.md)에도 클라이언트가 seq로 오래된 패킷을 버리도록 계획해 두었다. 이후 클라이언트 구현에서 이 처리와 순서 역전 검증을 놓쳤다.  
+송신 순서가 바뀔 수 있다는 점은 인지하고 있었고, [DummyTest2](../testing/DummyTest2.md)에도 클라이언트가 seq로 오래된 패킷을 버리도록 계획해 두었다. 이후 클라이언트 구현에서 이 처리와 순서 역전 검증을 놓쳤다.  
 다시 검토한 뒤 Delta의 변경 필드를 추가로 누락시키지 않도록 서버에서 송신 순서를 유지하기로 했다. 현재는 같은 Zone을 같은 워커 큐에서 처리하므로 Zone별 reader는 하나지만, 기존 SPMC 구현과 검증 기록은 유지했다. → [설계 결정](DesignDecisions.md#24-작업-큐와-triple-buffer)  
 
 ### 해결해야 할 Pain Point
@@ -97,7 +96,7 @@ SPMC 환경에서 다수의 Worker 스레드가 공유된 Reader 풀로 동작�
 
 ### 2차 개선 버전
 
-![이미지 로드 실패](images/TripleBuffer.png)
+![이미지 로드 실패](../../../images/TripleBuffer.png)
 
 Double Back-Buffer 구조와 Ref-Counting을 도입하여 RCU(Read-Copy-Update) 스타일로 개선했다.
 
@@ -106,7 +105,7 @@ Double Back-Buffer 구조와 Ref-Counting을 도입하여 RCU(Read-Copy-Update) 
 #### 진행 보장과 bounded spin
 
 현재 스왑 경로는 CAS로 `0x8000` 비트를 획득한 뒤 일반 포인터인 `back1`과 `back2`를 교환한다. 이 임계구역에서 권한을 가진 스레드가 선점되면 다른 진입은 flag가 해제될 때까지 재시도하므로, 엄밀한 lock-free 진행 보장은 없다.  
-Writer는 정상적인 짧은 경합에서는 CAS를 반복하되, 12회 연속 실패하면 `std::this_thread::yield()`로 다른 스레드에 실행 기회를 넘긴다. reader가 swap 권한을 가진 상태에서 선점됐을 때 writer가 CPU를 계속 소모하는 상황을 제한하기 위한 bounded spin이다. SPMC 벤치마크에서 측정한 contended spin p99의 최댓값 8에 50% 여유를 두어 12를 선택했다. 측정 조건과 throughput 영향은 [Triple Buffer 성능 벤치마크](Benchmark_TripleBuffer.md)에 정리했다.
+Writer는 정상적인 짧은 경합에서는 CAS를 반복하되, 12회 연속 실패하면 `std::this_thread::yield()`로 다른 스레드에 실행 기회를 넘긴다. reader가 swap 권한을 가진 상태에서 선점됐을 때 writer가 CPU를 계속 소모하는 상황을 제한하기 위한 bounded spin이다. SPMC 벤치마크에서 측정한 contended spin p99의 최댓값 8에 50% 여유를 두어 12를 선택했다. 측정 조건과 throughput 영향은 [Triple Buffer 성능 벤치마크](../testing/Benchmark_TripleBuffer.md)에 정리했다.
 
 #### 검토한 대안: 인덱스 패킹
 
@@ -172,14 +171,14 @@ Read:
     else       -> count++
 ```
 
-[TripleBuffer.h](BaseLib/TripleBuffer.h)
+[TripleBuffer.h](../../../BaseLib/TripleBuffer.h)
 
 ## 5. 적용 조건 및 참고
 이 자료구조는 actor 모델에서 actor 내부상태를 외부 reader에 동기화 할 때 유용하게 사용할 수 있다.   
 - 짧은 읽기 참조 (패킷 생성, 포인터 복사 수준)
 - 최신 스냅샷만 필요한 경우
 
-- [Triple Buffer 성능 벤치마크](Benchmark_TripleBuffer.md) — spin 분포, `maxSpin = 12` 선택 근거 및 throughput 비교
-- [TripleBuffer.h](BaseLib/TripleBuffer.h)
+- [Triple Buffer 성능 벤치마크](../testing/Benchmark_TripleBuffer.md) — spin 분포, `maxSpin = 12` 선택 근거 및 throughput 비교
+- [TripleBuffer.h](../../../BaseLib/TripleBuffer.h)
 
 

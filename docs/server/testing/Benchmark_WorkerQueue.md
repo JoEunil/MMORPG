@@ -6,7 +6,7 @@
 
 ## 2. 벤치마크 환경 및 조건
 
-[WorkerQueue.cpp](Benchmark/WorkerQueue.cpp)를 Google Benchmark로 측정했다. 스레드 affinity는 고정하지 않았으며, 결과 파일에는 CPU·OS 버전 등 상세 장비 정보가 기록되어 있지 않다.
+[WorkerQueue.cpp](../../../Benchmark/WorkerQueue.cpp)를 Google Benchmark로 측정했다. 스레드 affinity는 고정하지 않았으며, 결과 파일에는 CPU·OS 버전 등 상세 장비 정보가 기록되어 있지 않다.
 
 | 항목 | 조건 |
 | --- | --- |
@@ -29,7 +29,7 @@
 
 ## 3. 결과
 
-전체 측정 결과: [WorkQueue_Result.txt](Benchmark/WorkQueue_Result.txt)
+전체 측정 결과: [WorkQueue_Result.txt](../../../Benchmark/WorkQueue_Result.txt)
 
 아래 표의 단위는 **백만 작업/초(M/s)**다.
 

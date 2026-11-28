@@ -2,7 +2,8 @@
 
 ## 1. 개요
 
-이 문서는 Windows의 IOCP와 Linux의 epoll을 비교한다.  
+**요약.** readiness 기반 epoll과 completion 기반 IOCP의 차이를 비교한 개념 정리다.  
+**현재 상태.** 서버의 네트워크 계층은 Windows IOCP를 사용한다.  
 
 두 기술 모두 적은 수의 스레드로 많은 연결을 처리하기 위한 이벤트 기반 모델이지만, 이벤트가 의미하는 내용이 다르다.  
 

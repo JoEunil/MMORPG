@@ -1,6 +1,6 @@
 ﻿# 코드 구조 탐색기를 활용한 리팩터링
 
-[CodeExplorer](Resources/CodeExplorer/README.md)로 의존 관계를 살펴보고, 실제 코드에서 변경할 부분을 찾아 수정한 사례를 정리한다.
+[CodeExplorer](../../../Resources/CodeExplorer/README.md)로 의존 관계를 살펴보고, 실제 코드에서 변경할 부분을 찾아 수정한 사례를 정리한다.
 
 화면은 당시 버전의 캡처다. 현재의 연결 중심 배치는 캡처에서 관계 지도, 계층 배치는 카드 보기로 표시된다.
 
@@ -13,18 +13,18 @@
 - **Interface 숨기기**를 추가해 인터페이스를 제외한 구현 클래스 사이의 직접 의존성을 살펴봤다. 숨김 기준은 AST의 추상 클래스 판정이다.
 - Core–Cache는 구현 클래스들이 하나의 연결 영역으로 나타났다.
 
-![이미지 로드 실패](images/code-explorer-refactoring/core-cache-before.png)
+![이미지 로드 실패](../../../images/code-explorer-refactoring/core-cache-before.png)
 
 - 같은 조건에서 Core–Net은 구현 클래스들이 서로 분리된 영역으로 나타났다. 두 경계를 비교하며 Core–Cache의 직접 의존성을 추적했다.
 
-![이미지 로드 실패](images/code-explorer-refactoring/core-net-separated.png)
+![이미지 로드 실패](../../../images/code-explorer-refactoring/core-net-separated.png)
 
 #### 원인
 
 - 계층 배치와 코드 근거를 따라가니 Cache가 Core의 `Message`, `MessagePool`, `MessageWriter`, `DurableLogger`를 직접 사용하고 있었다.
 - 기존 `IMessageQueue`도 구체 타입인 `Message*`를 받았다. 메시지 처리뿐 아니라 버퍼·풀·응답 작성·내구성 기록 구현까지 연결되어 있었다.
 
-![이미지 로드 실패](images/code-explorer-refactoring/core-cache-direct-dependencies.png)
+![이미지 로드 실패](../../../images/code-explorer-refactoring/core-cache-direct-dependencies.png)
 
 #### 변경
 
@@ -42,7 +42,7 @@
 
 - 수정 후 다시 분석하고 **Interface 숨기기**를 적용하니 Core–Cache의 구현 클래스들이 분리된 영역으로 나타났다.
 
-![이미지 로드 실패](images/code-explorer-refactoring/core-cache-after.png)
+![이미지 로드 실패](../../../images/code-explorer-refactoring/core-cache-after.png)
 
 ## 2. 순환 의존 검사
 
@@ -53,7 +53,7 @@
 - 순환 의존 검사에서 `ClientContext → PacketView → ClientContext` 경로를 확인했다.
 - `ClientContext`는 패킷 뷰를 구성하고 반납받으며, `PacketView::Release()`는 `ClientContext::ReleaseBuffer()`를 직접 호출했다.
 
-![이미지 로드 실패](images/code-explorer-refactoring/client-context-packet-view-cycle.png)
+![이미지 로드 실패](../../../images/code-explorer-refactoring/client-context-packet-view-cycle.png)
 
 #### 변경
 
@@ -78,7 +78,7 @@
 - 책임 집중 후보에서 Cache의 `Handler`가 DB 워커, 저장소, 메시지 풀과 응답 작성까지 여러 의존성을 함께 가지고 있는 것을 확인했다.
 - 거래소·통화·인벤토리 처리를 소스 파일로 나눴지만, 같은 클래스 안에 있어 기능마다 필요한 의존성과 변경 책임은 분리되지 않았다.
 
-![책임 집중 후보에서 확인한 Cache Handler의 의존 관계](images/code-explorer-refactoring/handler-responsibility-candidates.png)
+![책임 집중 후보에서 확인한 Cache Handler의 의존 관계](../../../images/code-explorer-refactoring/handler-responsibility-candidates.png)
 
 #### 변경
 
@@ -114,7 +114,7 @@
 - `CacheCommandSender`의 잔액 조회·거래소 목록 요청에서 `sessionID`, `characterID`, `requestID`가 반복된다.
 - `CharacterRequestContext`로 세 값을 묶어 잔액 조회와 거래소 요청 메서드 9개에 적용했다. 구매·등록의 listing·가격·수량·슬롯은 개별 인자로 유지했다.
 
-![이미지 로드 실패](images/code-explorer-refactoring/cache-request-parameter-candidates.png)
+![이미지 로드 실패](../../../images/code-explorer-refactoring/cache-request-parameter-candidates.png)
 
 ## 5. 내부 기능 묶음 검토
 
@@ -125,4 +125,4 @@
 - 실행 순서는 쿨타임·이동 예산 갱신 → 이벤트 처리 → 스킬·몬스터 갱신 → Cheat 반영 → 스냅샷 발행이다.
 - ZoneThread가 Runner를 호출하고, Runner는 큐에서 이벤트를 꺼내 ZoneHandler의 `ProcessEvent`로 전달한다. 스레드·대기·종료 처리는 ZoneThread에 유지했다.
 
-![이미지 로드 실패](images/code-explorer-refactoring/zone-tick-responsibility-candidates.png)
+![이미지 로드 실패](../../../images/code-explorer-refactoring/zone-tick-responsibility-candidates.png)

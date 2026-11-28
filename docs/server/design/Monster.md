@@ -2,7 +2,8 @@
 
 ## 1. 개요
 
-이 문서는 게임 로직 중 Monster 구현에 대해 설명한다.
+**요약.** 몬스터의 피격, 이동, Aggro 추격과 공격, 리스폰 구현을 정리한다.  
+**현재 상태.** 이동은 스폰 주변 목표 지점으로 이동한 뒤 잠시 대기하는 방식이며, Cell 경계를 넘으면 소속 Cell을 옮긴다.
 
 ## 2. 구현 범위  
 
@@ -42,7 +43,7 @@ Phase마다 반복적으로 Hit 판정이 발생한다.
 `MonsterState::behavior`에 현재 행동을 저장하고, `ZoneState::UpdateMonster()`에서 전환 조건을 확인한 뒤 상태별 함수를 실행한다.  
 HP에 따른 전투 Phase와 행동 상태는 별개다. Phase는 사용할 스킬 순서와 간격을 정하고, 행동 상태는 이번 틱의 이동·시전·부활 대기를 정한다.
 
-![이미지 로드 실패](images/MonsterAI.png)
+![이미지 로드 실패](../../../images/MonsterAI.png)
 
 | 상태 | 동작 | 전환 조건 |
 | --- | --- | --- |
@@ -63,11 +64,11 @@ HP에 따른 전투 Phase와 행동 상태는 별개다. Phase는 사용할 스�
 - 이동은 같은 Zone 안에서 좌표 기반으로 처리한다. Unity에서 내보낸 맵의 통행 가능 여부는 확인하지만, 장애물을 우회하는 길찾기는 하지 않는다.
 
 ## 4. 시연
-![이미지 로드 실패](images/SkillAOI.gif)
-![이미지 로드 실패](images/BossMonster.gif)
+![이미지 로드 실패](../../../images/SkillAOI.gif)
+![이미지 로드 실패](../../../images/BossMonster.gif)
 
 ## 5. 참고 
 
-- [MonsterData.h](CoreLib/Data/MonsterData.h)  
-- [MonsterState.h](CoreLib/World/MonsterState.h)  
-- [ZoneState_Monsters.cpp](CoreLib/World/ZoneState_Monsters.cpp)  
+- [MonsterData.h](../../../CoreLib/Data/MonsterData.h)  
+- [MonsterState.h](../../../CoreLib/World/MonsterState.h)  
+- [ZoneState_Monsters.cpp](../../../CoreLib/World/ZoneState_Monsters.cpp)  

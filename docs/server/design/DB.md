@@ -1,7 +1,8 @@
 ﻿# DB
 
 ## 1. 개요
-본 문서는 이 프로젝트에서 사용된 DB 구성과 설계 결정에 대해 설명한다.
+**요약.** Login·Game·Bazaar DB의 구성과 테이블, 도메인별 분리와 cross-DB 정합성 설계를 정리한다.  
+**현재 상태.** 세 DB는 같은 MySQL 인스턴스의 별도 스키마다. 커넥션 풀을 DB별로 나눠 트랜잭션이 DB 경계를 넘지 않게 했다.
 
 ## 2. 구성
 | 데이터베이스 | 테이블 | 설명 |
@@ -112,7 +113,7 @@ Outbox가 남아 있는 한 배송은 계속 재시도되고, 이미 처리한 e
 ```
 로그인 서버 토큰 발급 → 게임 서버 진입 요청 → 토큰 검증(user_id 인가) → 캐릭터 선택 → 게임 진입
 ```
-![이미지 로드 실패](images/SessionManagerDeadLock1.png)  
+![이미지 로드 실패](../../../images/SessionManagerDeadLock1.png)  
 > 캐릭터 선택 화면
 
 캐릭터 선택 단계에서 `characters` 테이블을 `user_id`, `channel_id` 기준으로 필터링하여 캐릭터 목록을 조회해야 한다.   
@@ -165,5 +166,5 @@ View Table의 실질적인 이점은 다음과 같다.
 - 로그 DB - 로그인 기록 등 이력 관리용 별도 테이블 구성 
 
 ## 5. 참고
-- [DB 초기화 스크립트](Resources/DB/init.sql)
-- [DB 트랜잭션 정의 스크립트](Resources/DB/procedure.sql)
+- [DB 초기화 스크립트](../../../Resources/DB/init.sql)
+- [DB 트랜잭션 정의 스크립트](../../../Resources/DB/procedure.sql)

@@ -1,12 +1,8 @@
 ﻿# Ping Loop
 
 ## 1. 개요
-본 문서는 네트워크 계층에서 Ping/Pong을 이용한
-세션 생존 여부 판단과 강제 종료(Kill) 처리의 설계 의도를 설명한다.
-
-특히 IOCP 워커 스레드, NetHandler, ClientContext 간의
-호출 스택 관계로 인해 발생할 수 있는 구조적 위험과,
-이를 회피하기 위한 Ping loop 기반 세션 종료 전략을 다룬다.
+**요약.** 네트워크 계층에서 Ping/Pong으로 세션 생존을 판단하고, IOCP 워커·NetHandler·ClientContext의 호출 스택 위험을 피하려고 Ping loop에서 연결을 종료하는 설계를 정리한다.  
+**현재 상태.** `PingManager`가 미응답 횟수를 세고 `PING_COUNT_LIMIT`(5)에 도달하면 IOCP에 소켓 종료를 요청한다. Pong으로 잰 RTT는 다음 Ping에 담아 보낸다.
 
 ## 2. Ping / Pong 처리 개요
 
@@ -73,5 +69,5 @@ Ping loop는 IOCP 워커 스레드와 독립적으로 동작하며,
 - Ping loop는 이를 위한 전용 Killer 스레드 역할을 수행한다.
 
 ## 7. 참고
-- [PingManager.h](NetLibrary/PingManager.h)
-- [PingManager.cpp](NetLibrary/PingManager.cpp)
+- [PingManager.h](../../../NetLibrary/PingManager.h)
+- [PingManager.cpp](../../../NetLibrary/PingManager.cpp)

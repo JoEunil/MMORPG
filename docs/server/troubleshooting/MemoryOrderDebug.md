@@ -4,13 +4,13 @@
 [모니터링에서 발견한 버그 수정](https://github.com/JoEunil/MMORPG/commit/16247c033861497bd2840bb25f22b093a70e5370) 커밋에서 발견한 memory order 관련 문제를 해결하는 과정을 설명한다.
 
 ## 2. 문제 상황
-![이미지 로드 실패](images/flushQueue.png)
+![이미지 로드 실패](../../../images/flushQueue.png)
 > contextPool과 flushQueue
 
 dummy client로 테스트하던 중 클라이언트 종료 시 flushQueue가 비워지지 않는 것을 관측했다.
 flush 조건을 만족한 상태이고, 새로운 클라이언트를 접속시켜 flush가 실행되도록 하였음에도 flush가 수행되지 않았다.
 
-*[ClientContextPool](NetLibrary/ClientContextPool.h)은 클라이언트 별로 수신 버퍼를 관리하는 ClientContext의 객체 풀이다.  
+*[ClientContextPool](../../../NetLibrary/ClientContextPool.h)은 클라이언트 별로 수신 버퍼를 관리하는 ClientContext의 객체 풀이다.  
 *flushQueue는 ClientContext 객체 반납 과정에서 아직 작업이 남은 context를 임시 큐에 넣고 나중에 flush 되도록 만든 것이다.
 
 ## 3. 원인 분석
@@ -25,7 +25,7 @@ __ReleaseBuffer()__
 m_workingCnt.fetch_sub(1, relaxed);
 if (!m_connected.load(relaxed) && m_workingCnt.load(relaxed) == 0)
 ```
-[ClientContext](ClientContext.md)에서 연결 종료를 입력받는 Disconnect 메서드와   
+[ClientContext](../design/ClientContext.md)에서 연결 종료를 입력받는 Disconnect 메서드와   
 Core 로직에서 사용 완료한 버퍼를 반환하는 ReleaseBuffer메서드이다.  
 PacketView를 통해 수신 버퍼를 복사하지 않고 버퍼 그대로 참조하여 사용하도록 만들었기 때문에,   
 Disconnect시 바로 자원을 정리하는것이 위험하다고 생각해서, workingCnt를 두어 모든 작업이 끝난후 자원이 정리되도록 설계하였다.
@@ -89,6 +89,6 @@ ReleaseBuffer 쪽은 `lock xadd`가 풀 펜스 역할을 해 뒤따르는 load�
 - Windows(MSVC/x86-64) 빌드 기준, seq_cst 전환의 실제 비용 차이는 store 연산에서만 발생한다. 
 
 ## 7. 참고
-- [ClientContext 설명 문서](ClientContext.md)  
-- [ClientContext.h](NetLibrary/ClientContext.h)  
-- [ClientContextPool.h](NetLibrary/ClientContextPool.h)  
+- [ClientContext 설명 문서](../design/ClientContext.md)  
+- [ClientContext.h](../../../NetLibrary/ClientContext.h)  
+- [ClientContextPool.h](../../../NetLibrary/ClientContextPool.h)  

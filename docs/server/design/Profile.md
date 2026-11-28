@@ -1,7 +1,8 @@
 ﻿# 유저 이름 처리 (Profile 분리)
 
 ## 1. 개요
-이 문서는 캐릭터 이름을 Zone 상태에서 분리해 별도 Profile로 관리하도록 변경한 과정을 정리한 기술 문서이다.
+**요약.** 캐릭터 이름을 Zone 상태에서 분리해 버전이 붙은 Profile로 관리하도록 바꾼 작업 기록이다.  
+**현재 상태.** 이름은 별도 Profile 캐시에서 관리하고, 클라이언트는 Profile 버전으로 캐시한 이름이 낡았는지 판단한다.
 
 ## 2. 문제 상황
 - Full Snapshot이 캐릭터 이름을 매번 그대로 실어 보내고 있었다.
@@ -59,6 +60,6 @@ __Zone 갱신에 기존 락을 쓴 이유 (한계)__
 - 검증은 캐시 레이어를 통한 통합테스트로 수행한다. (Google Test를 사용하기 위해서 UnitTests 프로젝트에 생성) 새로운 연결이 생겼을 때 로컬 캐시가 어떻게 반응하는지를 기준으로 확인한다.
 
 ## 6. 참고
-- [ProfileCache](CacheLib/Storage/ProfileCache.h)
-- [ProfileCache 통합테스트](UnitTests/CacheLib/ProfileCacheTest.cpp)
+- [ProfileCache](../../../CacheLib/Storage/ProfileCache.h)
+- [ProfileCache 통합테스트](../../../UnitTests/CacheLib/ProfileCacheTest.cpp)
 - [Snapshot 설계 문서](Snapshot.md)

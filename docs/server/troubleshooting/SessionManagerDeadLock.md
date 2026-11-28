@@ -4,14 +4,14 @@
 [데드락 해결 및 SessionManager 수정#14](https://github.com/JoEunil/MMORPG/pull/14) 
 PR에서 해결한 문제에 대해 설명하는 문서이다.
 ## 2. 문제 상황
-![이미지 로드 실패](images/SessionManagerDeadLock1.png)
+![이미지 로드 실패](../../../images/SessionManagerDeadLock1.png)
 > 접속 중단 된 화면  
 
 첫번쨰 접속 유저는 로그인 이후 먹통이 되는 현상이 발생했다.
 두번째 유저 부터는 정상적으로 동작했다.
 
 ## 3. 원인 분석
-![이미지 로드 실패](images/SessionManagerDeadLock2.png)
+![이미지 로드 실패](../../../images/SessionManagerDeadLock2.png)
 > DeadLock이 발생한 스레드  
 
 - 디버그 모드에서 Ping 루프가 SpinLock을 획득하지 못하고 멈춤
@@ -31,10 +31,10 @@ void OnRecv(SOCKET sock, uint8_t* buf, uint16_t len) const {
 ```
 
 ## 5. Note
-- ClientContext의 설계의도를 간과하고 StateManager 내부에서 처리하도록 한 것이 문제
+- ClientContext의 설계의도를 간과하고 StateManager(현재 `SessionManager`) 내부에서 처리하도록 한 것이 문제
 
 ## 6. 참고
 - 해당 PR: [데드락 해결 및 SessionManager 수정#14](https://github.com/JoEunil/MMORPG/pull/14)   
-- ClientContext: [ClientContext 설명 문서](ClientContext.md)  
-- [SessionManager.h](NetLibrary/SessionManager.h)  
-- [ClientContext.h](NetLibrary/ClientContext.h)  
+- ClientContext: [ClientContext 설명 문서](../design/ClientContext.md)  
+- [SessionManager.h](../../../NetLibrary/SessionManager.h)  
+- [ClientContext.h](../../../NetLibrary/ClientContext.h)  

@@ -2,8 +2,8 @@
 
 ## 1. 개요
 
-이 문서는 서버 성능 검증을 위해 사용되는 __더미 클라이언트 테스트(Dummy Client Test)__ 의 구조와 동작 방식에 대해 설명한다.  
-더미 클라이언트는 실제 사용자 행동을 단순화하여 시뮬레이션함으로써, 서버가 특정 부하 조건에서 어떻게 동작하는지 측정하기 위한 도구이다.
+**요약.** 더미 클라이언트의 구조와 부하 패턴, 100명 부하 결과와 1,000명 접속 실패 분석을 정리한 기록이다.  
+**현재 상태.** 1,000명 실패 원인은 [DummyTest2](DummyTest2.md)에서 더미 클라이언트의 단일 스레드 I/O로 다시 판단했다. 최신 결과는 [DummyTest3](DummyTest3.md)에 있다.
 
 ## 2. 목적
 
@@ -41,7 +41,7 @@ __더미 클라이언트 동작__
 > 클라이언트 -> 서버 네트워크 부하는 매우 적음
 
 ## 4. 100명 테스트 결과 분석 
-![이미지 로드 실패](images/monitoring.png)
+![이미지 로드 실패](../../../images/monitoring.png)
 ### 4.1 자원 효율성 및 풀 상태
 
 - Memory Pool: overlapped pool, packet pool 모두 객체 자원 반납이 즉각적으로 이루어짐을 확인하였다.  
@@ -89,7 +89,7 @@ __더미 클라이언트 동작__
 
 
 ### 5.3  검증
-![이미지 로드 실패](images/zeroWindow.png)
+![이미지 로드 실패](../../../images/zeroWindow.png)
 > WireShark 캡처
 
 추측한 가설을 검증하기 위해 wireshark로 패킷을 캡쳐하여 종료 원인을 추적하였다.  
@@ -131,7 +131,7 @@ __결론__
 서버의 송신 적체(Window Full) → 서버의 자원 점유(Overlapped Pool 증가)`로 이어지는 연쇄적 병목 현상을 일으킨 것이다.
 
 ## 6.참고
-- [DummyClient](DummyClients/Program.cs)
-- [NetPerfCollector.h](NetLibrary/NetPerfCollector.h)
-- [CorePerfCollector.h](CoreLib/CorePerfCollector.h)
+- [DummyClient](../../../DummyClients/Program.cs)
+- [NetPerfCollector.h](../../../NetLibrary/NetPerfCollector.h)
+- [CorePerfCollector.h](../../../CoreLib/CorePerfCollector.h)
 - [DummyTest2.md](DummyTest2.md)

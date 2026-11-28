@@ -1,10 +1,11 @@
-﻿# Ping 루프 기반 세션 종료 리팩토링
+﻿# Ping 루프 기반 세션 종료 리팩터링
 
 ## 1. 개요
-이 문서는 Ping 루프 기반 세션 종료 로직을 CoreLib(StateManager)에서 NetLib으로 이관한 리팩토링을 정리한다.
+**요약.** Ping 루프 기반 세션 종료를 CoreLib(StateManager)에서 NetLib으로 옮긴 리팩터링 기록이다.  
+**현재 상태.** NetLib의 `PingManager`가 Ping/Pong과 종료 판단을 맡는다. 현재 동작은 [Ping 처리](../design/PingLoop.md)를 따른다.
 
 ## 2. 문제상황
-초기 설계에서는 Ping Loop를 통한 세션 종료 로직이 CoreLib의 StateManager에 위치해 있었다.
+초기 설계에서는 Ping Loop를 통한 세션 종료 로직이 CoreLib의 StateManager(현재 `SessionManager`와 `ZoneEventRouter`로 분리)에 위치해 있었다.
 이는 StateManager가 세션 매핑 정보를 통해 송신 대상을 결정할 수 있었기 때문이다.
 
 그러나 이 구조에는 다음과 같은 문제가 존재했다.
@@ -48,5 +49,5 @@ Ping 패킷 생성을 위한 전용 처리 경로가 필요해져 초기 복잡�
 	- [Ping 루프 네트워크 로직으로 이동 #1](https://github.com/JoEunil/MMORPG/pull/1)
 	- [timer를 통한 rtt 처리 최적화 및 Ping 전용 경로 생성 #9](https://github.com/JoEunil/MMORPG/pull/9)
 - 관련 문서: 
-	- [FloodDetect](FloodDetect.md) 
-	- [PingLoop](PingLoop.md) 
+	- [FloodDetect](../design/FloodDetect.md) 
+	- [PingLoop](../design/PingLoop.md) 

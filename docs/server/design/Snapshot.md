@@ -1,7 +1,8 @@
 ﻿# Snapshot 구현
 
 ## 1. 개요
-이 문서는 네트워크 대역폭을 줄이기 위한 snapshot 처리 전략에 대해 설명한다.  
+**요약.** Zone 상태를 Full·Delta Snapshot으로 나눠 전파 횟수와 대역폭을 줄이는 전략이다.  
+**현재 상태.** 평소에는 변경 필드만 Delta로 보내고, 1초 주기 Full Snapshot으로 새로 보이는 대상과 누락된 상태를 맞춘다.  
 Snapshot은 서버가 Zone 내 캐릭터, 몬스터, 액션 상태 등의 현재 상태를 정기적으로 클라이언트에 전송하기 위해 만든 __상태 패킷__ 을 의미한다.    
 Snapshot 단위로 클라이언트는 캐릭터 위치, 상태, 스킬 시전, Hit 정보 등을 수신하여 게임 화면을 동기화한다.
 
@@ -115,7 +116,7 @@ AOI는 게임 시야에 맞춰 주변 3×3 Cell로 설정했다. 작은 맵에�
 
 같은 총인원을 더 넓은 맵에 분산하고 시야는 유지하면, 유저당 관측 대상이 줄어 전송량도 낮아질 수 있다.  
 따라서 대역폭 수치를 낮추기 위해 시야를 축소하기보다, 실제 맵의 인구 밀도와 **시야 내 평균·최대 엔티티 수**, 상태 변경 빈도를 함께 제시해야 한다. 도시·보스전처럼 사람이 몰리는 구간은 별도 부하 조건으로 검증해야 한다.  
-AOI 적용 전후 절감률과 맵 크기의 관계는 [AOI.md](AOI.md)에 정리했다.  
+AOI 적용 전후 절감률과 맵 크기의 관계는 [AOI.md](../refactoring/AOI.md)에 정리했다.  
 
 __Zone 처리 관련 주의점__
 - Zone은 1개의 전용 코어를 필요로 한다.  
@@ -125,5 +126,5 @@ __Zone 처리 관련 주의점__
 
 
 ## 5. 참고 
-- [ZoneState_Snapshots.cpp](CoreLib/World/ZoneState_Snapshots.cpp)  
-- [PacketTypes.h](CoreLib/Packet/PacketTypes.h)
+- [ZoneState_Snapshots.cpp](../../../CoreLib/World/ZoneState_Snapshots.cpp)  
+- [PacketTypes.h](../../../CoreLib/Packet/PacketTypes.h)

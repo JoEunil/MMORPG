@@ -1,7 +1,8 @@
-﻿# ObjectPool 리팩토링
+﻿# ObjectPool 리팩터링
 
 ## 1. 개요
-이 문서는 동적 resize 구조의 `Base::ObjectPool`을 제거하고 `Base::FixedObjectPool`로 교체한 리팩토링을 정리한다.
+**요약.** 동적 resize 구조의 `Base::ObjectPool`을 고정 크기 `Base::FixedObjectPool`로 교체한 리팩터링 기록이다.  
+**현재 상태.** 패킷·Overlapped·Message 풀은 고정 크기이며, 예상 수요를 넘으면 할당이 실패해 작업별 drop·실패 정책을 따른다.
 
 ## 2. 문제상황
 ```cpp
@@ -68,7 +69,7 @@ jemalloc / tcmalloc:
 
 ## 5. 설계 결정 및 트레이드오프
 ### 5.1 객체풀 구조 변경
-![이미지 로드 실패](images/1500_failed.png)
+![이미지 로드 실패](../../../images/1500_failed.png)
 > 1500명 더미 테스트에 실패한 결과이다.  
 오른쪽 상단 지표에서 packetPool이 고갈되고 재할당 되는것을 확인할 수 있다.  
 
@@ -106,7 +107,7 @@ PacketPool, OverlappedExPool, MessagePool의 멤버로 FixedObjectPool을 사용
 
 ### 5.3 실패 처리
 
-아래 코드는 객체풀 리팩토링 당시의 제한 재시도 방식이다. 현재 종료 저장은 `ZoneHandler` 또는 `NonSimulationHandler`가 `CacheCommandSender::EnqueueCharacterStateUpdate()`에 요청한다. 이 메서드는 로컬 `Message`를 구성해 Cache 큐에 넘기므로 Core 메시지풀 확보를 재시도하지 않는다. 작업 큐 포화 정책은 [BackPressure.md](BackPressure.md)와 [WorkQueue.md](WorkQueue.md)에 별도로 정리했다. 현재 구현과 아래 과거 사례를 구분해야 한다.
+아래 코드는 객체풀 리팩터링 당시의 제한 재시도 방식이다. 현재 종료 저장은 필드 캐릭터는 `ZoneEventHandler`, 로비 캐릭터는 `SessionLifecycleHandler`가 `CacheCommandSender::EnqueueCharacterStateUpdate()`에 요청한다. 이 메서드는 로컬 `Message`를 구성해 Cache 큐에 넘기므로 Core 메시지풀 확보를 재시도하지 않는다. 작업 큐 포화 정책은 [BackPressure.md](../design/BackPressure.md)와 [WorkQueue.md](../design/WorkQueue.md)에 별도로 정리했다. 현재 구현과 아래 과거 사례를 구분해야 한다.
 
 객체풀을 동적으로 조정하지 않기 때문에, 메서드 호출 부분에서 실패 처리를 추가하였다. 
 
@@ -125,8 +126,8 @@ if (!msg) {
 }
 ```
 
-StateManager에서 클라이언트 Disconnect 처리에서 실패하는 경우 단순히 Drop으로 처리하면, 캐릭터의 상태 정보가 날아가기 때문에, 재시도 루프와 로그를 추가하였다.   
+당시 StateManager(현재 `SessionManager`와 `ZoneEventRouter`로 분리)의 클라이언트 Disconnect 처리에서 실패하는 경우 단순히 Drop으로 처리하면, 캐릭터의 상태 정보가 날아가기 때문에, 재시도 루프와 로그를 추가하였다.   
 busy spin 되지 않도록 yield 호출하였고, 재시도 횟수를 제한하였다.  
 
 ## 6. 참고
-[FixedObjectPool](BaseLib/FixedObjectPool.h)  
+[FixedObjectPool](../../../BaseLib/FixedObjectPool.h)  

@@ -2,7 +2,8 @@
 
 ## 1. 개요
 
-이 문서는 `TripleBuffer::Write()`의 busy-spin 제한값을 결정하고, `yield` 적용이 SPMC 처리량에 미치는 영향을 확인하기 위한 벤치마크를 정리한다.  
+**요약.** `TripleBuffer::Write()`의 busy-spin 제한값과 `yield` 적용이 처리량에 미치는 영향을 측정한 벤치마크다.  
+**현재 상태.** `Write()`는 CAS를 12회 실패하면 이후 시도마다 `yield`한다.  
 Triple Buffer의 reader는 최신 snapshot을 반영할 때 `0x8000` 비트를 획득한 뒤 `back1`과 `back2`를 교환한다. 이 짧은 구간에 reader가 선점되면 writer는 reader가 다시 실행될 때까지 CAS를 반복한다. 정상적인 짧은 경합은 spin으로 처리하되, 스케줄링 지연으로 길어진 경합에서는 CPU를 계속 소모하지 않도록 일정 횟수 이후 `std::this_thread::yield()`를 호출한다.
 
 ## 2. 벤치마크 시나리오
@@ -24,7 +25,7 @@ writer 처리량(`writes/s`)과 전체 reader 처리량(`reads/s`)을 함께 측
 
 ## 3. Spin 결과
 
-전체 측정 결과: [TripleBufferSpin.txt](Benchmark/TripleBufferSpin.txt)
+전체 측정 결과: [TripleBufferSpin.txt](../../../Benchmark/TripleBufferSpin.txt)
 
 | Reader 수 | 경합 발생 write | spin p95 | spin p99 | spin max |
 |---:|---:|---:|---:|---:|
@@ -51,7 +52,7 @@ writer 처리량(`writes/s`)과 전체 reader 처리량(`reads/s`)을 함께 측
 
 ## 5. Throughput 결과
 
-전체 측정 결과: [TripleBufferThroughput.txt](Benchmark/TripleBufferThroughput.txt)
+전체 측정 결과: [TripleBufferThroughput.txt](../../../Benchmark/TripleBufferThroughput.txt)
 
 | Reader 수 | Busy writes/s | Yield writes/s | Write 차이 | Busy reads/s | Yield reads/s | Read 차이 |
 |---:|---:|---:|---:|---:|---:|---:|

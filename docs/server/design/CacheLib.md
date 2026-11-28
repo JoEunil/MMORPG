@@ -1,8 +1,8 @@
 ﻿# CacheLib
 
 ## 1. 개요
-본 문서는 CacheLib의 구조와 Cache 시스템과 DB와의 동작을 설명한다.  
-캐시 동작 검증을 위해 Inventory 데이터를 기준으로 구체적인 캐시 동작을 설계하였다.
+**요약.** 인벤토리·골드를 메모리에서 변경하고 모아서 DB에 쓰는 In-Process Write-Back 캐시의 구조와 DB 연동 흐름이다.  
+**현재 상태.** 인벤토리와 골드에 적용했고, 인벤토리는 WAL로 DB 반영 전 장애에 대비한다. 세부 동작은 인벤토리를 기준으로 설명한다.
 
 
 ## 2. 캐시 배치 전략
@@ -61,14 +61,14 @@ Inventory 데이터를 기준으로 구체적인 캐시 동작을 설계하고 �
 
 __Write-Back__
 
-![이미지 로드 실패](images/Write-Back.png)
+![이미지 로드 실패](../../../images/Write-Back.png)
 
 
 update 요청이 CacheStorage에 반영된 후 일정 시간이 지나면 FlushDispatcher가 dirty 데이터를 감지하여 CacheFlush를 통해 DB에 write-back한다.
 
 __Read-Through__
 
-![이미지 로드 실패](images/Read-Through.png)
+![이미지 로드 실패](../../../images/Read-Through.png)
 
 
 캐시 미스 발생 시 비동기 DB 적재를 요청하고, 현재 조회에는 `DB_READING`을 반환한다. DB 적재 완료 후 재조회하면 데이터를 얻을 수 있다. 완료 콜백을 받는 경로는 아래 사용자 접근 패턴에서 구분한다.
@@ -86,7 +86,7 @@ CacheMQ는 수신 MQ, GameMQ는 캐시 서버 기준 응답 송신 MQ이다.
 | `ForEachDirty` | dirty 상태의 캐시 항목 순회 |
 | `TrySetReading` | DB 조회 중 상태 설정 (중복 조회 방지) |
 | `Insert` | 캐시에 데이터 삽입 |
-| `SetEmpty` | 캐시 항목을 빈 상태로 설정 |
+| `ApplyLoadResultLocked` | DB 조회 결과를 적재하고, 결과가 없으면 조회 중 예약을 해제 |
 
 > `dirty_list`는 snapshot 발행에 성공했을 때 제거한다. 같은 키의 flush는 하나만 in-flight로 허용하며, DB I/O 중 새 변경은 다시 dirty로 남긴다. snapshot의 generation을 완료·롤백 콜백과 비교해 과거 콜백이 새 작업을 지우지 못하게 한다. in-flight entry는 LRU에서도 즉시 제거하지 않는다. CLAIM 재시도가 필요하면 `WriteDone`이 dirty를 유지한다.
 
@@ -137,7 +137,7 @@ __종료 처리__
 
 ### CacheLib 아키텍처
 
-![이미지 로드 실패](images/CacheLibArchitecture.png)
+![이미지 로드 실패](../../../images/CacheLibArchitecture.png)
 >CacheLib 아키텍처
 
 ## 5. 특징
@@ -151,6 +151,6 @@ __종료 처리__
 
 ## 6. 참고
 - [CacheLib ACID 설계 문서](CacheLib_ACID.md)
-- [CacheLib 단위 테스트 문서](CacheLib_Test.md)
+- [CacheLib 단위 테스트 문서](../testing/CacheLib_Test.md)
 - [WAL 설계 문서](WAL.md)
-- [Cache Durability Test](CacheDurabilityTest.md)
+- [Cache Durability Test](../testing/CacheDurabilityTest.md)
