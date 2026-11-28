@@ -17,7 +17,7 @@ flush 조건을 만족한 상태이고, 새로운 클라이언트를 접속시�
 __Disconnect()__
 ```cpp
 m_connected.store(false, relaxed);
-if (!m_connected.load(relaxed) && m_workingCnt.load(relaxed))
+if (!m_connected.load(relaxed) && m_workingCnt.load(relaxed) == 0)
 ```
 
 __ReleaseBuffer()__
@@ -39,7 +39,7 @@ ReleaseBuffer()의 fetch_sub()보다 m_connected.load()가 먼저 실행될 수 
 __Disconnect()__
 ```cpp
 m_connected.store(false, release);
-if (!m_connected.load(acquire) && m_workingCnt.load(acquire))
+if (!m_connected.load(acquire) && m_workingCnt.load(acquire) == 0)
 ```
 
 __ReleaseBuffer()__
@@ -54,7 +54,7 @@ acquire/release 시멘틱을 적용한 결과 정상적으로 동작하였다.
 ```cpp
 Disconnect()
 m_connected.store(false, seq_cst);
-if (!m_connected.load(seq_cst) && m_workingCnt.load(seq_cst))
+if (!m_connected.load(seq_cst) && m_workingCnt.load(seq_cst) == 0)
 
 ReleaseBuffer()
 m_workingCnt.fetch_sub(1, seq_cst);
@@ -64,7 +64,9 @@ if (!m_connected.load(seq_cst) && m_workingCnt.load(seq_cst) == 0)
 하지만 acquire/release가 형성하는 happens-before는 "그 atomic이 보호하는 임계영역(주로 비원자적 데이터)"에 한정되며, m_connected와 m_workingCnt처럼 독립적으로 동작하는 두 atomic 사이에는 적용되지 않는다.  
 
 즉 이 구조는 서로 다른 두 atomic을 교차로 store-then-load 하는 고전적인 SB 리트머스 테스트 패턴이며, 이런 패턴에서 StoreLoad 재배치를 완전히 막으려면 acquire/release가 아니라 seq_cst가 필요하다.  
-1차 해결이 우연히 테스트를 통과한 건 fetch_sub이 RMW 연산이라 x86에서 LOCK 접두로 풀 펜스가 걸린 부수 효과였을 뿐, 표준이 보장하는 해결은 아니었다.    
+x86에서 relaxed와 acquire/release는 같은 명령으로 컴파일된다. store는 일반 `mov`, load도 일반 `mov`이고, `fetch_sub`은 memory order와 관계없이 `lock xadd`다.  
+ReleaseBuffer 쪽은 `lock xadd`가 풀 펜스 역할을 해 뒤따르는 load가 앞당겨지지 않지만, Disconnect 쪽 store는 store buffer에 머무는 동안 뒤의 load가 먼저 실행될 수 있다. 한쪽만 재배치되어도 두 스레드가 모두 상대의 변경을 놓치는 실행이 가능하다.  
+따라서 1차 해결이 테스트를 통과한 것은 명령 수준의 차이가 아니라 타이밍에 따른 우연이며, 원래 코드와 같은 결함이 남아 있었다.  
 
 ## 6. Note
 - relaxed는 atomic 변수의 원자성을 보장하지만, 스레드 간 순서는 보장하지 않는다.
@@ -81,8 +83,8 @@ if (!m_connected.load(seq_cst) && m_workingCnt.load(seq_cst) == 0)
   하나의 atomic이 다른 데이터를 보호하는 관계가 아니라 고전적인 SB 리트머스 테스트 패턴 그 자체다.
   - acquire/release는 서로 다른 두 변수에 걸친 StoreLoad 재배치까지는
     막아주지 않으며, 완전한 방지에는 seq_cst가 필요하다.
-  - 1차 해결(acquire-release)이 통과한 건 fetch_sub의 RMW 특성상 x86에서
-    LOCK 접두로 우연히 풀 펜스가 걸린 결과였다.
+  - x86에서 1차 해결(acquire-release)은 relaxed 버전과 같은 명령으로 컴파일된다.
+    테스트 통과는 타이밍에 따른 우연이며, seq_cst store가 `XCHG`로 바뀐 것이 실제 수정이다.
  
 - Windows(MSVC/x86-64) 빌드 기준, seq_cst 전환의 실제 비용 차이는 store 연산에서만 발생한다. 
 

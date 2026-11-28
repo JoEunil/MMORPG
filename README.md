@@ -109,7 +109,7 @@ WAL은 성공 응답 전에 fsync를 기다리지 않는다. 마지막으로 디
 
 | 검증 방식 | 확인한 내용과 기록 |
 |---|---|
-| 단위 테스트 (Google Test) | 큐·버퍼·객체풀의 경계 조건과 동시 접근, 큐 포화·종료 처리, WAL 손상 복구를 확인했다. [자료구조·캐시·WAL 단위 테스트 코드](UnitTests)와 [캐시 수량·flush 실패·재시도 회귀 테스트](CacheLib_Test.md#db-없이-실행하는-회귀-테스트) |
+| 단위 테스트 (Google Test) | 큐·버퍼·객체풀의 경계 조건과 동시 접근, 큐 포화·종료 처리, WAL 손상 복구를 확인했다. [자료구조·캐시·WAL 단위 테스트 코드](UnitTests) |
 | 마이크로 벤치마크 (Google Benchmark) | [작업 큐의 대기 방식·용량별 처리량 비교](Benchmark_WorkerQueue.md), [Triple Buffer의 spin 제한·yield 적용 비교](Benchmark_TripleBuffer.md), [WAL의 fsync 주기·writer 수별 처리량 비교](Benchmark_WAL.md)를 통해 정책을 검토했다 |
 | 크래시 주입 | [DB 저장 전 WAL 복구](CacheDurabilityTest.md), [아이템 배송 반영 후·DB 저장 후 복구](BazaarTest.md#42-crash-상황-테스트-test-6--exactly-once-배송-검증)를 확인했다. 지정한 지점에서 프로세스를 강제 종료하고, 재기동 후 아이템 수량과 중복 지급 여부를 검사했다 |
 | 통합 테스트 | 실제 DB를 연결해 [캐시 조회·변경·flush·LRU 퇴출](CacheLib_Test.md), [거래소 구매·배송·정산과 동시 구매 경합](BazaarTest.md)을 검증했다 |

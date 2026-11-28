@@ -68,22 +68,6 @@ IOCP와 NetHandler는 `IReceiveContext`로 수신 버퍼 확보·수신 처리·
 - 조회 결과는 샤드 잠금을 함께 보유해 큐 접근 중 접속 종료·Context 재사용을 막는다. 큐 접근이 끝나면 잠금을 해제한 뒤 실제 송신을 요청한다.
 - `SessionManager`와 `ClientContext`의 송신 enqueue·dequeue 전달 메서드는 제거했다.
 
-### 회귀 테스트의 검증 범위
-
-[NetworkRegression.cpp](UnitTests/NetLib/NetworkRegression.cpp)는 AI 보조로 작성한 회귀 테스트다. `NetworkRegressionTest` 12개와 `SessionStateRegressionTest` 3개로, 발견한 결함의 입력값과 지정한 실행 순서에서 기대 동작을 확인한다.
-
-| 범주 | 개수 | 확인하는 동작 |
-|---|---:|---|
-| 입력 검증·파싱·전달 | 5 | 길이 0·정수 축소로 인한 잘못된 길이 거부, 분할 버퍼 누적, 인벤토리 요청의 대체 Dispatcher 전달, 링 경계 파싱 |
-| Context 재사용·수명 조건 | 3 | 재사용 후 1개 링 이상의 반복 수신·반납, 종료 통지 중 재사용 불가·통지 1회, pending RECV 해제 전 재사용 불가 |
-| PONG 락 순서 | 1 | shard를 다른 스레드가 점유한 동안 PONG 수신 경로가 Context mutex를 해제하는지 확인 |
-| Ping 상태 | 4 | 미응답 누적·임계치·초기화, 마지막 허용 PONG 수용, 이전 세션 PONG 무시 |
-| 수신 크기 정책 | 2 | 새 세션에서 누적 창 초기화, 판정 실패 상태 유지 |
-
-실제 `ClientContext`, `RingBuffer`, `PacketView`, `NetPacketFilter`, `SessionManager`, `SessionState`를 사용한다. 소켓 값은 fixture의 조회 키이며, 버퍼를 `BeginRecvIO → memcpy → EnqueueRecvQ → CompleteRecvIO`로 직접 주입한다. Dispatcher는 대체 구현으로, 인증 상태를 정상으로 반환하고 RTT는 7로 고정한다.
-
-실제 IOCP·WSARecv/WSASend·취소 completion, 실소켓 연결·재접속, ContextPool의 Acquire/Return, 인증·게임 핸들러, RTT 실측·계산 정확성, 부하·처리량은 검증 범위에 포함하지 않는다. 인벤토리 테스트도 실제 NonZoneHandler와 캐시 조회를 실행하지 않는다. 락 검사는 특정 역순 획득 조건에서 Context mutex 해제를 확인하며, 실제 Disconnect를 동시에 실행하거나 서버 전체의 교착·경쟁 조건 부재를 입증하는 시험은 아니다.
-
 ## 6. 설계 결정 및 트레이드오프
 - 포인터로 외부에서 사용하도록 설계
   - ContextPool의 flush 정책이 PacketView 참조, pending RECV 참조, 종료 통지 상태를 모두 확인한 뒤 재사용

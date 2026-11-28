@@ -81,7 +81,7 @@ CacheMQ는 수신 MQ, GameMQ는 캐시 서버 기준 응답 송신 MQ이다.
 | 메서드 | 설명 |
 |---|---|
 | `TryGet` | 캐시에서 데이터 조회 시도 |
-| `Rollback` | DB 쓰기 실패 시 재시도(재flush) 처리. 처음 2회는 즉시 재시도, 3회째부터는 `dirty_list` 재등록으로 백오프하여 무한정 재시도(데이터는 버리지 않음) |
+| `Rollback` | DB 쓰기 실패 시 재시도(재flush) 처리. 처음 2회는 즉시 재시도, 3회째부터는 `dirty_list` 재등록으로 백오프하여 운영 중에는 계속 재시도(데이터는 버리지 않음) |
 | `WriteDone` | 발행 generation이 일치하는 완료만 적용하고 in-flight 해제. eviction 대상이면서 추가 dirty가 없는 항목만 제거한다 |
 | `ForEachDirty` | dirty 상태의 캐시 항목 순회 |
 | `TrySetReading` | DB 조회 중 상태 설정 (중복 조회 방지) |
@@ -133,7 +133,7 @@ __종료 처리__
 
 정상 종료 시 `CleanUp()`은 입력 큐를 중단·drain하고, DB 작업 워커의 처리 및 rollback을 마친 뒤 최종 dirty snapshot을 만든다. FlushDispatcher는 큐 용량을 넘는 dirty entry도 여러 batch로 발행하며, 배송 CLAIM 이후 변경된 Inbox head까지 추가 flush한다. 마지막으로 flush 워커를 종료하고 WAL을 fsync한다.
 
-이 순서는 **DB 저장 성공 시** 마지막 변경이 누락되지 않도록 하는 계약이다. DB 저장이 반복 실패하면 dirty를 버리지 않고 재시도 상한에서 종료하며, 인벤토리는 남은 WAL로 복구해야 한다. Gold는 WAL이 없어 이 상황의 복구를 보장하지 않는다. 비정상 종료에서는 20ms 비동기 fflush/fsync 정책상 아직 기록되지 않은 tail이 유실될 수 있다. 상세는 [WAL.md](WAL.md) 참고.
+이 순서는 **DB 저장 성공 시** 마지막 변경이 누락되지 않도록 하는 계약이다. 종료 시 DB 저장이 3회 이상 실패한 항목은 첫 batch 이후 다시 발행하지 않고, dirty를 버리지 않은 채 종료한다. 인벤토리는 남은 WAL로 복구해야 한다. Gold는 WAL이 없어 이 상황의 복구를 보장하지 않는다. WAL은 매 기록마다 fflush하고 fsync만 20ms 주기로 비동기 수행하므로, OS 크래시·정전 시 아직 fsync되지 않은 tail이 유실될 수 있다. 상세는 [WAL.md](WAL.md) 참고.
 
 ### CacheLib 아키텍처
 

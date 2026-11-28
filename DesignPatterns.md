@@ -99,6 +99,6 @@ void NonSimulationHandler::Process(NonSimulationEvent& event) {
 }
 ```
 
-[NonSimulationEvent.h](CoreLib/NonSimulation/NonSimulationEvent.h) · [NonSimulationHandler.cpp](CoreLib/NonSimulation/NonSimulationHandler.cpp)
+[NonSimulationEvent.h](CoreLib/NonSimulation/NonSimulationEvent.h) · [NonSimulationDispatcher.cpp](CoreLib/NonSimulation/NonSimulationDispatcher.cpp)
 
 </details>
