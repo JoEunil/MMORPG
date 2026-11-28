@@ -239,6 +239,9 @@
     <ClInclude Include="Interface\IPingPacketWriter.h">
       <Filter>Interface</Filter>
     </ClInclude>
+    <ClInclude Include="NonSimulation\ChatEventHandler.h">
+      <Filter>NonSimulation</Filter>
+    </ClInclude>
     <ClInclude Include="NonSimulation\ChatThreadPool.h">
       <Filter>NonSimulation</Filter>
     </ClInclude>
@@ -377,6 +380,9 @@
     </ClCompile>
     <ClCompile Include="World\BroadcastThreadPool.cpp">
       <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\ChatEventHandler.cpp">
+      <Filter>NonSimulation</Filter>
     </ClCompile>
     <ClCompile Include="NonSimulation\ChatThreadPool.cpp">
       <Filter>NonSimulation</Filter>

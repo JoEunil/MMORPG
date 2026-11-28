@@ -149,6 +149,7 @@
     <ClInclude Include="Response\ServerResponseWorker.h" />
     <ClInclude Include="Response\Interface\IServerResponseQueue.h" />
     <ClInclude Include="NonSimulation\ChatSessionManager.h" />
+    <ClInclude Include="NonSimulation\ChatEventHandler.h" />
     <ClInclude Include="NonSimulation\ChatThreadPool.h" />
     <ClInclude Include="CorePerfCollector.h" />
     <ClInclude Include="Data\ItemData.h" />
@@ -226,6 +227,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="NonSimulation\ChatSessionManager.cpp" />
+    <ClCompile Include="NonSimulation\ChatEventHandler.cpp" />
     <ClCompile Include="NonSimulation\ChatThreadPool.cpp" />
     <ClCompile Include="Cache\CacheCommandSender.cpp" />
     <ClCompile Include="Cache\DurableLogger.cpp" />
