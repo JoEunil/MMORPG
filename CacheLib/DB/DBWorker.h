@@ -10,6 +10,7 @@
 #include <vector>
 #include <cstddef>
 #include <exception>
+#include <utility>
 
 #include "DBConnectionPool.h"
 #include "DBConfig.h"
@@ -24,10 +25,17 @@ namespace Cache {
 
 	template<typename T>
     class DBWorker {
+    public:
+        enum class FailureReason : uint8_t {
+            NotStarted,
+            ExecutionUnknown,
+        };
+
+    private:
         using Work = std::function<void(T*)>;
         struct QueuedWork {
             Work work;
-            std::function<void()> onFailure;
+            std::function<void(FailureReason)> onFailure;
         };
         std::unique_ptr<Base::RingQueue<QueuedWork, DB_WORK_QUEUE_SIZE>> m_queue = std::make_unique<Base::RingQueue<QueuedWork, DB_WORK_QUEUE_SIZE>>();
         std::vector<std::thread> m_threads;
@@ -102,7 +110,7 @@ namespace Cache {
 
             if (!succeeded && work.onFailure) {
                 try {
-                    work.onFailure();
+                    work.onFailure(conn == nullptr ? FailureReason::NotStarted : FailureReason::ExecutionUnknown);
                 }
                 catch (...) {
                     Core::errorLogger->LogError("DB worker thread", "failure callback threw");
@@ -164,7 +172,14 @@ namespace Cache {
             Stop();
         }
 
-        DBEnqueueResult Enqueue(Work work, std::function<void()> onFailure = {}) {
+        DBEnqueueResult Enqueue(Work work, std::function<void()> onFailure) {
+            return Enqueue(std::move(work), [onFailure = std::move(onFailure)](FailureReason) {
+                if (onFailure)
+                    onFailure();
+            });
+        }
+
+        DBEnqueueResult Enqueue(Work work, std::function<void(FailureReason)> onFailure = {}) {
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
                 if (m_running.load(std::memory_order_relaxed) && m_queue->push(QueuedWork{ std::move(work), std::move(onFailure) })) {

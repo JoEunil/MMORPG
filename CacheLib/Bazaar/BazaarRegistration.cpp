@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "BazaarRegistration.h"
 
 #include <algorithm>
@@ -67,8 +67,11 @@ namespace Cache {
                 completed(*failure);
                 return;
             }
-            const auto failed = [completed, reportUnknown] {
-                // A worker failure does not establish whether SQL committed.
+            const auto failed = [completed, restore, reportUnknown](DBWorker<DBConnectionBazaar>::FailureReason reason) {
+                if (reason == DBWorker<DBConnectionBazaar>::FailureReason::NotStarted) {
+                    completed(static_cast<BazaarRegistrationStatus>(ResolveBazaarRegister([] { return 0; }, restore, reportUnknown)));
+                    return;
+                }
                 reportUnknown();
                 completed(BazaarRegistrationStatus::Unknown);
             };
