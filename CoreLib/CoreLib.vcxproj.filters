@@ -80,6 +80,9 @@
     <ClInclude Include="Initializer.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneSnapshotBuilder.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneState.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -401,6 +404,9 @@
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneState_Monsters.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneSnapshotBuilder.cpp">
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneState_Snapshots.cpp">

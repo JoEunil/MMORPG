@@ -1,5 +1,6 @@
 ﻿#include "pch.h"
 #include "ZoneState.h"
+#include "ZoneSnapshotBuilder.h"
 #include "BroadcastThreadPool.h"
 #include "SessionManager.h"
 #include "../Interface/IPacket.h"
@@ -76,24 +77,7 @@ namespace Core {
     void ZoneState::DeltaSnapshot() {
         UpdateSessionSnapshot();
         m_userCnt.store(m_chars.size(), std::memory_order_relaxed);
-        std::vector<std::shared_ptr<IPacket>> chunks;
-        std::vector<std::shared_ptr<IPacket>> headers;
-        chunks.resize(CELLS_X * CELLS_Y);
-        headers.resize(CELLS_X * CELLS_Y);
-
-        for (int i = 0; i < CELLS_Y; i++) {
-            for (int j = 0; j < CELLS_X; j++) {
-                int idx = i * CELLS_X + j;
-                auto chunk = writer->GetInitialChunk(true);
-                auto header = writer->GetDeltaHeader(m_zoneID, m_generation);
-                if (chunk == nullptr || header == nullptr) {
-                    sysLogger->LogError("zone state", "failed to acquire packet", {{"zoneID", m_zoneID}, {"cellX", j}, {"cellY", i}});
-                    continue;
-                }
-                chunks[idx] = chunk;
-                headers[idx] = header;
-            }
-        }
+        ZoneSnapshotBuilder snapshot(*writer, *broadcast, m_zoneID, m_generation, ZoneSnapshotBuilder::Kind::CharacterDelta);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
@@ -101,7 +85,7 @@ namespace Core {
                 int idx = i * CELLS_X + j;
                 int loop = DELTA_UPDATE_COUNT;
                 int iterCnt = 0;
-                if (chunks[idx] == nullptr || headers[idx] == nullptr)
+                if (!snapshot.HasCell(idx))
                     continue;
                 while (!cell.dirtyChar.empty() && loop--) {
                     auto& internalID = cell.dirtyChar.back();
@@ -112,19 +96,19 @@ namespace Core {
                             cell.dirtyChar.pop_back();
                             continue;
                         }
-                        iterCnt += writer->WriteCharacterDeltaFields(chunks[idx], character);
+                        iterCnt += snapshot.AppendCharacterDelta(idx, character);
                         character.dirtyBit = 0x00;
                     }
                     cell.dirtyChar.pop_back();
                 }
                 perfCollector->AddDeltaFieldCnt(m_zoneID, iterCnt);
                 if (iterCnt == 0) {
-                    chunks[idx].reset();
+                    snapshot.DiscardCell(idx);
                 }
             }
         }
 
-        broadcast->EnqueueWork(headers, chunks, m_zoneID);
+        snapshot.Publish();
     }
 
     void ZoneState::FullSnapshot() {
@@ -132,39 +116,22 @@ namespace Core {
         perfCollector->UpdateClientCnt(m_zoneID, m_chars.size());
         if (m_chars.empty())
             return;
-        std::vector<std::shared_ptr<IPacket>> chunks;
-        std::vector<std::shared_ptr<IPacket>> headers;
-        chunks.resize(CELLS_X * CELLS_Y);
-        headers.resize(CELLS_X * CELLS_Y);
-
-        for (int i = 0; i < CELLS_Y; i++) {
-            for (int j = 0; j < CELLS_X; j++) {
-                int idx = i * CELLS_X + j;
-                auto chunk = writer->GetInitialChunk(true);
-                auto header = writer->GetFullHeader(m_zoneID, m_generation);
-                if (chunk == nullptr || header == nullptr) {
-                    sysLogger->LogError("zone state", "failed to acquire packet", {{"zoneID", m_zoneID}, {"cellX", j}, {"cellY", i}});
-                    continue;
-                }
-                chunks[idx] = chunk;
-                headers[idx] = header;
-            }
-        }
+        ZoneSnapshotBuilder snapshot(*writer, *broadcast, m_zoneID, m_generation, ZoneSnapshotBuilder::Kind::CharacterFull);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
                 auto& cell = m_cells[i][j];
                 cell.dirtyChar.clear();
                 int idx = i * CELLS_X + j;
-                if (chunks[idx] == nullptr || headers[idx] == nullptr)
+                if (!snapshot.HasCell(idx))
                     continue;
                 for (auto& session : cell.charSessions) {
                     auto& character = m_chars[m_sessionToIndex.at(session)];
-                    writer->WriteFullField(chunks[idx], character);
+                    snapshot.AppendCharacterFull(idx, character);
                 }
             }
         }
-        broadcast->EnqueueWork(headers, chunks, m_zoneID);
+        snapshot.Publish();
     }
 
     void ZoneState::DeltaSnapshotMonster() {
@@ -177,24 +144,7 @@ namespace Core {
             // 2틱 당 한번만 처리
             return;
         }
-        std::vector<std::shared_ptr<IPacket>> chunks;
-        std::vector<std::shared_ptr<IPacket>> headers;
-        chunks.resize(CELLS_X * CELLS_Y);
-        headers.resize(CELLS_X * CELLS_Y);
-
-        for (int i = 0; i < CELLS_Y; i++) {
-            for (int j = 0; j < CELLS_X; j++) {
-                int idx = i * CELLS_X + j;
-                auto chunk = writer->GetInitialChunk();
-                auto header = writer->GetMonsterDeltaHeader(m_zoneID, m_generation);
-                if (chunk == nullptr || header == nullptr) {
-                    sysLogger->LogError("zone state", "failed to acquire packet", {{"zoneID", m_zoneID}, {"cellX", j}, {"cellY", i}});
-                    continue;
-                }
-                chunks[idx] = chunk;
-                headers[idx] = header;
-            }
-        }
+        ZoneSnapshotBuilder snapshot(*writer, *broadcast, m_zoneID, m_generation, ZoneSnapshotBuilder::Kind::MonsterDelta);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
@@ -202,57 +152,39 @@ namespace Core {
                 int idx = i * CELLS_X + j;
                 int loop = DELTA_UPDATE_COUNT * 2;
                 int iterCnt = 0;
-                if (chunks[idx] == nullptr || headers[idx] == nullptr)
+                if (!snapshot.HasCell(idx))
                     continue;
                 for (int k = 0; k < cell.monsterIndexes.size() && loop--; k++) {
                     auto& monster = m_monsters[cell.monsterIndexes[k]];
                     if (monster.dirtyBit == 0x00)
                         continue;
-                    iterCnt += writer->WriteMonsterDeltaFields(chunks[idx], monster);
+                    iterCnt += snapshot.AppendMonsterDelta(idx, monster);
                     monster.dirtyBit = 0x00;
                     monster.attacked = 0;
                 }
                 perfCollector->AddMonsterDeltaFieldCnt(m_zoneID, iterCnt);
             }
         }
-        broadcast->EnqueueWork(headers, chunks, m_zoneID);
+        snapshot.Publish();
     }
 
     void ZoneState::FullSnapshotMonster() {
-        bool complete = true;
-        std::vector<std::shared_ptr<IPacket>> chunks;
-        std::vector<std::shared_ptr<IPacket>> headers;
-        chunks.resize(CELLS_X * CELLS_Y);
-        headers.resize(CELLS_X * CELLS_Y);
         perfCollector->UpdateMonsterCnt(m_zoneID, m_monsters.size());
-
-        for (int i = 0; i < CELLS_Y; i++) {
-            for (int j = 0; j < CELLS_X; j++) {
-                int idx = i * CELLS_X + j;
-                auto chunk = writer->GetInitialChunk();
-                auto header = writer->GetMonsterFullHeader(m_zoneID, m_generation);
-                if (chunk == nullptr || header == nullptr) {
-                    complete = false;
-                    sysLogger->LogError("zone state", "failed to acquire packet", {{"zoneID", m_zoneID}, {"cellX", j}, {"cellY", i}});
-                    continue;
-                }
-                chunks[idx] = chunk;
-                headers[idx] = header;
-            }
-        }
+        ZoneSnapshotBuilder snapshot(*writer, *broadcast, m_zoneID, m_generation, ZoneSnapshotBuilder::Kind::MonsterFull);
+        bool complete = snapshot.AcquiredAllCells();
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
                 auto& cell = m_cells[i][j];
                 int idx = i * CELLS_X + j;
 
-                if (chunks[idx] == nullptr || headers[idx] == nullptr)
+                if (!snapshot.HasCell(idx))
                     continue;
                 for (auto& monsterIdx : cell.monsterIndexes) {
                     auto& monster = m_monsters[monsterIdx];
                     if (monster.hp == 0 && !(monster.dirtyBit & 0x01))
                         continue;
-                    if (!writer->WriteMonsterFullField(chunks[idx], monster, m_zoneID)) {
+                    if (!snapshot.AppendMonsterFull(idx, monster)) {
                         complete = false;
                         continue;
                     }
@@ -261,47 +193,30 @@ namespace Core {
                 }
             }
         }
-        broadcast->EnqueueWork(headers, chunks, m_zoneID);
+        snapshot.Publish();
         m_monsterCellsChanged = !complete;
     }
 
     void ZoneState::ActionSnapshot() {
-        std::vector<std::shared_ptr<IPacket>> chunks;
-        std::vector<std::shared_ptr<IPacket>> headers;
-        chunks.resize(CELLS_X * CELLS_Y);
-        headers.resize(CELLS_X * CELLS_Y);
-
-        for (int i = 0; i < CELLS_Y; i++) {
-            for (int j = 0; j < CELLS_X; j++) {
-                int idx = i * CELLS_X + j;
-                auto chunk = writer->GetInitialChunk();
-                auto header = writer->GetActionHeader(m_zoneID, m_generation);
-                if (chunk == nullptr || header == nullptr) {
-                    sysLogger->LogError("zone state", "failed to acquire packet", {{"zoneID", m_zoneID}, {"cellX", j}, {"cellY", i}});
-                    continue;
-                }
-                chunks[idx] = chunk;
-                headers[idx] = header;
-            }
-        }
+        ZoneSnapshotBuilder snapshot(*writer, *broadcast, m_zoneID, m_generation, ZoneSnapshotBuilder::Kind::Action);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
                 bool wroteField = false;
                 auto& cell = m_cells[i][j];
                 int idx = i * CELLS_X + j;
-                if (chunks[idx] == nullptr || headers[idx] == nullptr)
+                if (!snapshot.HasCell(idx))
                     continue;
                 perfCollector->AddActionFieldCnt(m_zoneID, cell.actionResults.size());
                 for (auto& actionRes : cell.actionResults) {
-                    writer->WriteActionField(chunks[idx], actionRes);
+                    snapshot.AppendAction(idx, actionRes);
                     wroteField = true;
                 }
                 cell.actionResults.clear();
                 if (!wroteField)
-                    chunks[idx].reset();
+                    snapshot.DiscardCell(idx);
             }
         }
-        broadcast->EnqueueWork(headers, chunks, m_zoneID);
+        snapshot.Publish();
     }
 }
