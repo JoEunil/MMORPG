@@ -74,9 +74,14 @@ namespace Net {
             pingManager.Initialize(static_cast<IAbortSocket*>(&iocp), &sessionManager,
                 static_cast<Core::INetworkSender*>(&iocp), clock, pingPacketWriter);
             NetPacketFilter::Initialize(packetDispatcher, &perfCollector, clock);
-            iocp.Start();
+        }
+
+        bool Start() {
+            if (!iocp.Start())
+                return false;
             pingManager.PingStart();
             perfCollector.Start();
+            return true;
         }
         
         Core::INetworkSender* GetNetworkSender() {
@@ -96,7 +101,8 @@ namespace Net {
                 or !netHandler.IsReady()
                 or !pingManager.IsReady() 
                 or !perfCollector.IsReady() 
-                or !ClientContext::IsReady()) {
+                or !ClientContext::IsReady()
+                or !NetPacketFilter::IsReady()) {
                 return false;
             }
             return true;

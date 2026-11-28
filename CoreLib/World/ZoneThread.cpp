@@ -41,10 +41,7 @@ namespace Core {
             sysLogger->LogError("zone thread", "perfCollector not initialized", {{"zoneID", zoneID}});
             return false;
         }
-        if (!running.load(std::memory_order_relaxed)) {
-            sysLogger->LogError("zone thread", "zone worker not running", {{"zoneID", zoneID}});
-            return false;
-        }
+
         return true;
     }
 

@@ -46,6 +46,7 @@ namespace Cache {
 		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
 		init.Initialize(&clock);
 		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 
 		// 캐시 채우기 + 이전 실행 잔재 정리 (정상 삭제 경로 — WAL에도 기록되어 안전)
@@ -118,6 +119,7 @@ namespace Cache {
 			Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
 			init.Initialize(&clock); // Restore: WAL last image의 lsn > DB lastLsn -> 캐시 재적용
 			init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
 
 			auto* res = PollInventoryUntilAvailable(recvMQ, mockMQ, DUR_CHAR_ID, 1);
@@ -151,6 +153,7 @@ namespace Cache {
 			Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
 			init.Initialize(&clock); // Restore 재실행 — lsn > dbLSN 불충족 -> 스킵
 			init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
 
 			auto* res = PollInventoryUntilAvailable(recvMQ, mockMQ, DUR_CHAR_ID, 2);

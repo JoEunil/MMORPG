@@ -50,24 +50,23 @@ namespace Cache {
             std::lock_guard<std::mutex> lock(m_mutex);
             connectionPool = c;
 			m_threadPoolSize = threadPoolSize;
-            m_threads.resize(threadPoolSize);
+        }
+
+        void Start() {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_threads.resize(m_threadPoolSize);
             m_running.store(true, std::memory_order_relaxed);
-            for (int i = 0; i < threadPoolSize; i++)
-            {
+            for (size_t i = 0; i < m_threadPoolSize; ++i) {
                 m_threads[i] = std::thread(&DBWorker::ThreadFunc, this);
             }
         }
 
         bool IsReady() {
-            if (!m_running.load(std::memory_order_relaxed)) {
-                Core::sysLogger->LogError("DB worker thread", "not running");
-                return false;
-            }
             if (connectionPool == nullptr) {
                 Core::sysLogger->LogError("DB worker thread", "connectionPool not initilaized");
                 return false;
             }
-            if (m_threads.size() != m_threadPoolSize) {
+            if (m_threadPoolSize == 0) {
                 Core::sysLogger->LogError("DB worker thread", "invalid thread size");
                 return false;
             }

@@ -40,14 +40,6 @@ namespace Core {
             writer = pw;
         }
         bool IsReady() const {
-            if (m_threads.size() != BROADCAST_THREADPOOL_SIZE) {
-                sysLogger->LogError("broadcast thread", "m_threads not initialized");
-                return false;
-            }
-            if (!m_running.load(std::memory_order_relaxed)) {
-                sysLogger->LogError("broadcast thread", "not running");
-                return false;
-            }
             if (networkSender == nullptr) {
                 sysLogger->LogError("broadcast thread", "iocp not initialized");
                 return false;

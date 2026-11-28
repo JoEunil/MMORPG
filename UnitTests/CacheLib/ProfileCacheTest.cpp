@@ -91,6 +91,7 @@ protected:
         }
         init.Initialize(&clock);
         init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+        init.Start();
         recvMQ = init.GetMessageQueue();
         cache = init.GetProfileCacheImpl();
     }

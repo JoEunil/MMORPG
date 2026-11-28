@@ -4,6 +4,7 @@
 #include <iostream>
 #include <format>
 #include <cstdlib>
+#include <stdexcept>
 
 #include <Netlibrary/Initializer.h>
 #include <CoreLib/Initializer.h>
@@ -135,10 +136,15 @@ int main(int argc, char* argv[]) {
         net.InjectDependencies(core.GetPacketDispatcher(), core.GetPingPacketWriter());
 
         if (net.CheckReady() && core.CheckReady() && cache.CheckReady()) {
+            cache.Start();
+            core.Start();
+            if (!net.Start())
+                throw std::runtime_error("Network startup failed");
             std::cout << "서버 준비 완료" << std::endl;
             net.WaitCloseSignal();
         }
         else {
+            result = EXIT_FAILURE;
             if (!net.CheckReady())
                 std::cout << "net 체크 실패" << std::endl;
             if (!core.CheckReady())

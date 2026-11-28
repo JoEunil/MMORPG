@@ -26,10 +26,6 @@ namespace Core {
         void Start();
         void Stop();
         bool IsReady() {
-            if (m_threads.size() != NON_SIMULATION_THREADPOOL_SIZE) {
-                sysLogger->LogError("non zone thread", "m_threads not initialized");
-                return false;
-            }
             if (dispatcher == nullptr) {
                 sysLogger->LogError("non zone thread", "dispatcher not initialized");
                 return false;

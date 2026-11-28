@@ -86,12 +86,14 @@ namespace Cache {
 				// header lsn으로 보정해야 flush 정산과 재부팅 비교가 여기서 수렴한다.
 				rec.data.lastLsn = lsn;
 				if (lsn > dbLSN) {
+                    // 복구 중 eviction의 flush 완료 통지보다 LSN 등록이 먼저 이뤄져야 한다.
+                    {
+                        std::lock_guard<std::mutex> lock(m_mutex);
+                        m_unflushedInventory[key] = lsn;
+                        m_segRefCnt[static_cast<uint32_t>(lsn >> 32)]++;
+                    }
 					if (!cache_inventory->RestoreEntry(key, rec.data))
                         throw std::runtime_error("Cannot restore inventory WAL image into cache.");
-
-					std::lock_guard<std::mutex> lock(m_mutex);
-					m_unflushedInventory[key] = lsn;
-					m_segRefCnt[static_cast<uint32_t>(lsn >> 32)]++;
 				}
 			}
 			m_lastImageInventory.clear();
@@ -148,12 +150,15 @@ namespace Cache {
 				Core::errorLogger->LogError("WAL manager",
 					"closed WAL segment corrupted on replay - quarantined, resuming on a fresh segment");
 			}
-			Restore();   // 수집된 last-image를 캐시에 적용
-			m_running.store(true, std::memory_order_relaxed);
-			m_fsyncThread = std::thread(&WALManager::ThreadFunc, this);
 			cache_inventory->SetWalFn([this](uint64_t id, const InventoryData& d) {
 				return this->WriteInventory(id, d);  
 				});
+		}
+
+		void Start() {
+			Restore(); // 복구 중 eviction은 먼저 시작한 flush 워커가 처리한다.
+			m_running.store(true, std::memory_order_relaxed);
+			m_fsyncThread = std::thread(&WALManager::ThreadFunc, this);
 		}
 
 		bool IsReady() {

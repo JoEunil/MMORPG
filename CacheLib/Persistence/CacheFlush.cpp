@@ -83,6 +83,9 @@ namespace Cache {
         connectionPoolBazaar = pb;
         cache_inventory = c5;
         cache_currency = c7;
+    }
+
+    void CacheFlush::Start() {
         std::lock_guard<std::mutex> lock(m_mutex);
         m_threads.resize(FLUSH_THREADPOOL_SIZE);
         m_running.store(true, std::memory_order_relaxed);

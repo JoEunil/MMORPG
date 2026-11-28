@@ -37,10 +37,7 @@ namespace Core {
             sysLogger->LogError("server response", "zone request queue not initialized");
             return false;
         }
-        if (!m_running.load() || !m_thread.joinable()) {
-            sysLogger->LogError("server response", "worker not running");
-            return false;
-        }
+
         return true;
     }
 

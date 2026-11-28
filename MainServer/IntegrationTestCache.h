@@ -133,6 +133,7 @@ namespace Cache {
 		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 		init.Initialize(&clock);
 		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 
 		auto* res = PollInventoryUntilAvailable(recvMQ, mockMQ, TEST_CHAR_ID, 1);
@@ -159,6 +160,7 @@ namespace Cache {
 		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 		init.Initialize(&clock);
 		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 		
 		Core::MsgInventoryReqBody body{};
@@ -192,6 +194,7 @@ namespace Cache {
 		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 		init.Initialize(&clock);
 		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 		// 캐시 채우기
 		PollInventoryUntilAvailable(recvMQ, mockMQ, TEST_CHAR_ID, 1);
@@ -274,6 +277,7 @@ namespace Cache {
 			Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 			init.Initialize(&clock);
 			init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
 
 			PollInventoryUntilAvailable(recvMQ, mockMQ, TEST_CHAR_ID, 1);
@@ -302,6 +306,7 @@ namespace Cache {
 			Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 			init.Initialize(&clock);
 			init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
 			{
 				auto* res = PollInventoryUntilAvailable(recvMQ, mockMQ, TEST_CHAR_ID, 2);
@@ -358,6 +363,7 @@ namespace Cache {
 		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 		init.Initialize(&clock);
 		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 
 		auto fetch = [&](uint64_t charID) {

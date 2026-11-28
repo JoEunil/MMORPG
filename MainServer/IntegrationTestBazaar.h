@@ -121,6 +121,7 @@ namespace Test {
             : cache(Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/bazaar-test/" + nodeName + "/redo") {
             cache.Initialize(&clock);
             cache.InjectDependencies(&mq, messagePool, responseWriter);
+            cache.Start();
         }
         ~CacheNode() {
         }

@@ -55,6 +55,7 @@ namespace Net {
         friend class Initializer;
     public:
         void Start() {
+            m_running.store(true, std::memory_order_relaxed);
             m_thread = std::thread(&NetPerfCollector::ThreadFunc, this);
         }
         void Stop() {
@@ -64,7 +65,6 @@ namespace Net {
             Core::sysLogger->LogInfo("net perf", "Net perf collector thread stopped");
         }
         void ThreadFunc() {
-            m_running.store(true, std::memory_order_relaxed);
             auto tid = std::this_thread::get_id();
             std::stringstream ss;
             ss << tid;
