@@ -103,6 +103,7 @@
 - **비시뮬레이션 요청 처리**: `NonSimulationHandler`를 `NonSimulationDispatcher`로 바꾸고, 월드 진입·거래소·Zone 요청·플레이어 데이터·채팅 처리를 기능별 Handler로 분리했다. Dispatcher는 이벤트와 패킷을 담당 Handler로 연결한다.
 - **Cache 응답 처리**: `MessageQueueHandler`를 `CacheResponseHandler`로 바꾸고, 응답 본문에서 `CharacterState`를 구성하는 로직을 함수로 추출했다.
 - **Zone 이벤트 처리**: 패킷 외 이벤트와 종료 시 캐릭터 저장을 `ZoneEventHandler`로 분리했다. 틱 실행 책임은 내부 기능 묶음으로 확인한 뒤 별도로 추출했다.
+- **ZoneState 스냅샷 생성**: Full·Delta·Monster·Action의 Cell별 패킷 확보·조립·발행을 `ZoneSnapshotBuilder`로 추출했다. 상태 순회와 dirty·피격 상태·Action 결과 소비는 ZoneState에 유지했다.
 
 ## 4. 반복 파라미터 묶음 검토
 

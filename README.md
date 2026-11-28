@@ -8,9 +8,17 @@ C++20과 Windows IOCP로 만든 개인 프로젝트다. 이동, 스킬, 몬스�
 
 [서버 설계 결정](DesignDecisions.md) · [서버 리팩터링](ServerRefactoring.md) · [디자인 패턴 적용 사례](DesignPatterns.md) · [CodeExplorer](https://joeunil.github.io/MMORPG/reports/server-project-map.html)
 
+## 핵심 설계 및 검증 결과
+
+- **부하 테스트**: 단일 PC Loopback 환경에서 5,000명 규모 부하 테스트 수행 및 동작 검증
+- **상태 전파**: Cell 기반 AOI, Full/Delta Snapshot 및 패킷 Chunk 공유
+- **동시성 제어**: Zone 상태의 단일 스레드 소유 및 작업 특성별 Queue 정책 적용
+- **장애 복구**: WAL 및 Outbox/Inbox 적용, 크래시 주입 테스트 수행
+- **성능 검증**: 작업 큐·Triple Buffer·WAL의 정책별 벤치마크 수행
+
 ## 구조
 
-![이미지 로드 실패](images/Architecture_Server.png)
+![라이브러리 책임 및 의존 관계](images/Architecture_Server.png)
 
 GameServer는 단일 프로세스로 실행한다. NetLibrary는 네트워크와 세션, CoreLib는 게임 로직, CacheLib는 캐시와 DB I/O를 담당한다. 공통 자료구조와 풀은 BaseLib, 로그와 세션 인증은 ExternalLib에 둔다. 로그인 서버는 Node.js, DB는 MySQL, 세션 저장소는 Redis를 사용한다.
 
@@ -38,7 +46,7 @@ IOCP가 받은 데이터를 세션별 `ClientContext`에서 누적하고, `NetPa
 
 AI Agent를 활용해 만든 Clang 기반 C++ 코드 탐색 도구다. 서버 구조를 파악하고 리팩터링할 부분을 찾기 위해, 관심 클래스·메서드만 골라 관계와 코드 위치를 확인하도록 만들었다.
 
-[CodeExplorer — 코드 구조 탐색기 열기](https://joeunil.github.io/MMORPG/reports/server-project-map.html) · [사용 안내](Resources/CodeExplorer/README.md)
+[CodeExplorer — 코드 구조 탐색기 열기](https://joeunil.github.io/MMORPG/reports/server-project-map.html) · [사용 안내](Resources/CodeExplorer/README.md) · [도구를 활용한 실제 리팩터링 사례](CodeExplorerRefactoring.md)
 
 <a href="https://joeunil.github.io/MMORPG/reports/server-project-map.html">
   <img src="Resources/CodeExplorer/Screenshots/selected-core-classes.png" alt="관심 클래스만 선택해 연결 관계를 확인한 CodeExplorer 예시 — 클릭하면 보고서로 이동" width="760">
@@ -47,9 +55,7 @@ AI Agent를 활용해 만든 Clang 기반 C++ 코드 탐색 도구다. 서버 �
 - **구조 탐색**: 클래스 지도·메서드 지도·클래스 내부 멤버 지도에서 필요한 관계를 좁혀 본다.
 - **변경 후보 검토**: 순환 의존과 리팩터링·성능 개선 후보에서 관련 코드와 연결 근거를 확인한다.
 
-아래는 이동과 아이템 관리를 한 클래스에 둔 **검증용 예제**다. 서로 다른 필드를 사용하는 메서드 묶음을 확인해 클래스 책임 분리를 검토한다.
-
-<img src="Resources/CodeExplorer/Screenshots/cohesion-example.png" alt="검증용 예제의 리팩터링 후보와 메서드·필드 연결 지도" width="960">
+활용 사례에는 도구 제작 → 후보 발견 → 개발자 판단 → 실제 구조 개선으로 이어진 과정을 정리했다.
 
 ## AI 활용과 클라이언트 개발
 
@@ -116,7 +122,7 @@ WAL은 성공 응답 전에 fsync를 기다리지 않는다. 마지막으로 디
 | [2,000명 밀집도·이동량별 Zone 틱 처리 시간 측정](Benchmark_ZoneTick.md) | 2,000명, 분산/밀집과 이동량을 바꾼 8조건에서 각각 1,200틱 측정. 50ms 초과는 없었다. 입력 대기·실제 네트워크 전송·여러 Zone 동시 실행은 제외했다 |
 | [ASan 부하·종료·단위 테스트의 메모리 오류 검사](ASAN.md) | 당시 2,000명 부하 시험과 단위 테스트에서 메모리 오류가 보고되지 않았다 |
 
-- **CPU 프로파일링**: 5,000명 더미테스트에서 CPU 병목은 관측되지 않았다. 성능 프로파일링 분석 결과 CPU 비용은 월드 스냅샷 전파의 `WSASend` 경로에 집중됐다. 
+- **CPU 프로파일링**: 5,000명 더미테스트 환경에서 CPU 사용 비용을 분석했으며, 월드 스냅샷 전파의 `WSASend` 경로에 비용이 집중됐다. [측정 결과와 호출 경로](DummyTest3.md#44-cpu-프로파일링)
 
 ## 트러블슈팅 기록
 
