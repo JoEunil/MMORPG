@@ -37,8 +37,8 @@ Triple Buffer는 3개의 버퍼를 사용하여 다음을 보장한다:
 ### 송신 순서 처리 계획과 변경
 
 처음에는 여러 Zone의 전송 작업을 공유 워커 풀에서 처리하고, 같은 Zone의 전송 대상 목록도 여러 워커가 동시에 읽도록 설계했다. SPMC Triple Buffer는 이 읽기 구조를 지원하기 위해 구현했다.  
-송신 순서가 바뀔 수 있다는 점은 인지하고 있었고, [DummyTest2](../testing/DummyTest2.md)에도 클라이언트가 seq로 오래된 패킷을 버리도록 계획해 두었다. 이후 클라이언트 구현에서 이 처리와 순서 역전 검증을 놓쳤다.  
-다시 검토한 뒤 Delta의 변경 필드를 추가로 누락시키지 않도록 서버에서 송신 순서를 유지하기로 했다. 현재는 같은 Zone을 같은 워커 큐에서 처리하므로 Zone별 reader는 하나지만, 기존 SPMC 구현과 검증 기록은 유지했다. → [설계 결정](DesignDecisions.md#24-작업-큐와-triple-buffer)  
+이 구조에서는 같은 Zone의 송신 순서가 바뀔 수 있어, [DummyTest2](../testing/DummyTest2.md)에서는 패킷에 seq를 붙여 클라이언트가 순서를 맞추도록 계획했다.  
+다시 검토해 보니 seq를 넣으면 자주 보내는 Delta 패킷이 커지고 클라이언트 처리도 늘었다. 같은 Zone의 작업을 같은 Broadcast 워커 큐로 보내면 서버에서 순서를 지킬 수 있어, 그쪽이 더 단순하다고 판단했다. 그 결과 Zone별 reader는 하나가 되었지만 Writer와 Reader는 여전히 다른 스레드라 Triple Buffer 구조는 유지했다. 기존 SPMC 구현과 검증 기록도 그대로 두었다. → [설계 결정](DesignDecisions.md#24-작업-큐와-triple-buffer)  
 
 ### 해결해야 할 Pain Point
 1. 동기화 방식: 고정된 버퍼를 재사용하면서 Zone의 쓰기와 브로드캐스트의 읽기를 분리하기 위해 Triple Buffer를 선택했다. Mutex 기반 방식과의 성능 우열은 이 경로에서 별도로 비교 측정하지 않았다.
