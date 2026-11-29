@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "ZoneState.h"
 #include "ZoneCharacterLifecycle.h"
+#include "ZoneMovementProcessor.h"
 #include "../Packet/PacketTypes.h"
 #include "WorldMap.h"
 #include "../LoggerGlobal.h"
@@ -33,20 +34,7 @@ namespace Core {
     }
 
     void ZoneState::RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit) {
-        auto* found = FindCharacter(sessionID);
-        if (!found)
-            return;
-        auto& character = *found;
-        if (character.x != x || character.y != y) {
-            m_characters.RemoveFromCell(character);
-            character.x = x;
-            character.y = y;
-            auto [cellX, cellY] = GetCell(x, y, m_area);
-            m_characters.AddToCell(character, static_cast<uint8_t>(cellX), static_cast<uint8_t>(cellY));
-        }
-        character.dir = dir;
-        character.moveBudget = moveBudget;
-        character.dirtyBit = dirtyBit;
+        ZoneMovementProcessor(*this).RestoreMovement(sessionID, x, y, dir, moveBudget, dirtyBit);
     }
 
     bool ZoneState::EmigrateChar(uint64_t sessionID, CharacterState& out) {

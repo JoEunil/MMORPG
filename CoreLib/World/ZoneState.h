@@ -70,6 +70,7 @@ namespace Core {
         class CharacterLifecycle;
         class ZoneSkillProcessor;
         class ZoneMonsterController;
+        class ZoneMovementProcessor;
         ZoneArea m_area;
         ZoneCells m_cells;
         ZoneCharacterStorage m_characters{m_cells, m_area};
