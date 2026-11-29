@@ -69,6 +69,7 @@ namespace Core {
     class ZoneState {
         class CharacterLifecycle;
         class ZoneSkillProcessor;
+        class ZoneMonsterController;
         ZoneArea m_area;
         ZoneCells m_cells;
         ZoneCharacterStorage m_characters{m_cells, m_area};
@@ -141,9 +142,6 @@ namespace Core {
         bool TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer);
         void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
         void UpdateSessionSnapshot();
-        void MoveMonsterHome(MonsterState& monster);
-        void UseMonsterSkill(MonsterState& monster);
-        void SetMonsterPosition(MonsterState& monster, float x, float y);
         bool MoveMonster(MonsterState& monster, float x, float y);
         friend class Initializer;
         friend class ZoneBenchmarkAccess;
