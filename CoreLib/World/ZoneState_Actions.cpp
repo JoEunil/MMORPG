@@ -142,39 +142,6 @@ namespace Core {
         }
     }
 
-    static const uint8_t NONE_SKILL = 255;
-    void ZoneState::Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
-        if (skillSlot == NONE_SKILL || !std::isfinite(aimAngle) || aimAngle < 0 || aimAngle >= 360) {
-            return;
-        }
-        auto* found = FindCharacter(sessionID);
-        if (!found) {
-            return;
-        }
-        auto& character = *found;
-        if (skillSlot >= character.skillSlotCnt || skillSlot >= character.skillSlot.size()) {
-            gameLogger->LogInfo("zone state", "invalid skill slot", {{"sessionID", sessionID}, {"skillSlot", skillSlot}});
-            m_cheatList.emplace_back(sessionID, 1);
-            return;
-        }
-        auto& skill = character.skillSlot[skillSlot];
-        if (skill.skillID >= Data::skillList.size()) {
-            m_cheatList.emplace_back(sessionID, 1);
-            return;
-        }
-        const Data::SkillData& skillInfo = Data::skillList[skill.skillID];
-
-        if (skill.skillCoolDownTick != 0 || character.mp < skillInfo.mana) // 스킬 시전 불가능한 상태
-            return;
-        character.mp -= skillInfo.mana;
-        if (skillInfo.mana != 0) {
-            character.dirtyBit |= 0x02;
-        }
-        skill.skillCoolDownTick = skillInfo.coolDown;
-        m_cells[character.cellY][character.cellX].activeSkills.emplace_back(0, sessionID, character.zoneInternalID, 0, skillSlot, character.dir, character.x,
-            character.y, skill.skillID, 0, 0, aimAngle);
-    }
-
     ParryResponseBody ZoneState::Parry(uint64_t sessionID, const ParryRequestBody& request) {
         ParryResponseBody result{request.requestID, request.ownershipEpoch, static_cast<uint8_t>(ParryStatus::Unavailable), 0, 0};
         auto* member = FindCharacter(sessionID);

@@ -68,6 +68,7 @@ namespace Core {
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
         class CharacterLifecycle;
+        class ZoneSkillProcessor;
         ZoneArea m_area;
         ZoneCells m_cells;
         ZoneCharacterStorage m_characters{m_cells, m_area};
@@ -141,10 +142,6 @@ namespace Core {
         void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
         void UpdateSessionSnapshot();
         void MoveMonsterHome(MonsterState& monster);
-        bool TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster);
-        void ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
-        void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
-        void GrantMonsterReward(const CharacterState& character, uint64_t gold);
         void UseMonsterSkill(MonsterState& monster);
         void SetMonsterPosition(MonsterState& monster, float x, float y);
         bool MoveMonster(MonsterState& monster, float x, float y);

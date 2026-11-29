@@ -4,9 +4,8 @@
 **현재 상태.** 지금 구조와 보장 범위는 [서버 설계 결정](../design/DesignDecisions.md)이 기준이다. 이 문서에는 변경 전후와 판단 근거만 남긴다. CodeExplorer로 의존 관계를 찾아 고친 사례는 [코드 구조 탐색기를 활용한 리팩터링](CodeExplorerRefactoring.md)에 따로 정리했다.
 
 - [1. 책을 읽기 전에 진행한 작업](#1-책을-읽기-전에-진행한-작업)
-- [2. CoreLib 책임과 실행 경계 정리](#2-corelib-책임과-실행-경계-정리)
-- [3. 디자인 패턴 적용 사례](#3-디자인-패턴-적용-사례)
-- [4. 리팩터링 기준](#4-리팩터링-기준)
+- [2. 디자인 패턴 적용 사례](#2-디자인-패턴-적용-사례)
+- [3. 리팩터링 기준](#3-리팩터링-기준)
 
 ## 1. 책을 읽기 전에 진행한 작업
 
@@ -55,25 +54,7 @@
 
 → [기존 Flood 탐지 조건의 결함](../design/FloodDetect.md#기존-설계의-결함)
 
-## 2. CoreLib 책임과 실행 경계 정리
-
-바뀐 지점만 전후로 적는다. 현재 동작은 [시뮬레이션과 스레드 경계](../design/DesignDecisions.md#2-시뮬레이션과-스레드-경계)를 따른다.
-
-| 영역 | 변경 전 | 변경 후 |
-|---|---|---|
-| 세션과 Zone 소유 | StateManager가 세션 관리와 Zone 작업을 함께 맡음 | `SessionManager`(인증·소속·이동 대기)와 `ZoneEventRouter`(Zone별 상태·워커 소유)로 분리 |
-| 요청 인터페이스 | 호출부가 구현 클래스를 직접 참조 | 패킷 전달·Zone 내부 요청·이동·세션 상태 조회·스냅샷 읽기 인터페이스로 나누고 `Initializer`에서 연결 |
-| Zone 상태 접근 | 아이템 사용·장비 처리·종료 저장이 워커 밖에서 `ZoneState`에 접근해 mutex 필요 | 모두 `ZoneEvent`로 담당 워커에 전달하고 `ZoneState`의 mutex 제거 |
-| 지연 큐 | ZoneThread가 별도 지연 목록을 관리 | 공통 `NonBlockingBackPressureQueue`의 지연 보관으로 통합 |
-| Zone 이동 | 출발·도착 Zone의 상태를 한 호출에서 함께 변경 | 이벤트 전달과 이동 대기 정보·epoch 확인으로 분리 |
-| 응답과 초기 전파 | — | `ServerResponseWorker`가 Zone 변경 ACK를 송신 요청한 뒤 bootstrap을 Zone에 요청 |
-| 진입과 직렬화 | 진입 처리와 Delta 필드 기록이 Zone 처리 안에 섞임 | 진입을 검증·준비·등록으로 나누고, Delta 필드 기록을 `PacketWriter`로 분리 |
-
-이후 CodeExplorer로 찾은 `ZoneEventHandler`·`ZoneTickRunner`·`ZoneSnapshotBuilder` 추출은 [책임 집중 후보 검토](CodeExplorerRefactoring.md#3-책임-집중-후보-검토)와 [내부 기능 묶음 검토](CodeExplorerRefactoring.md#5-내부-기능-묶음-검토)에 있다.
-
-→ [현재 CoreLib 구성](../design/DesignDecisions.md#26-컴포넌트-연결) · [틱 처리](../design/Tick.md) · [큐별 포화·종료 정책](../design/WorkQueue.md#8-worker별-적용)
-
-## 3. 디자인 패턴 적용 사례
+## 2. 디자인 패턴 적용 사례
 
 기존 서버에 적용한 디자인 패턴과, 『C++ 소프트웨어 디자인』을 읽은 뒤 리팩터링하며 적용한 사례다.
 
@@ -172,11 +153,11 @@ void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationLobbyReturnE
 
 </details>
 
-## 4. 리팩터링 기준
+## 3. 리팩터링 기준
 
 책임과 상태 소유권, 실행 흐름을 명확하게 하고 필요한 만큼만 추상화하는 것을 기준으로 삼았다. 기법을 적용할 수 있는지보다 변경 이유와 유지할 동작을 설명할 수 있는지 확인했다.
 
-### 4.1 기법 선택
+### 3.1 기법 선택
 
 #### 기법을 고르는 기준
 
@@ -197,7 +178,7 @@ void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationLobbyReturnE
 - 중첩된 문법을 줄이는 것과 상태 분기를 줄이는 것은 구분한다. 호출부와 지원 코드를 함께 보고 전체 복잡성이 줄었는지 판단한다.
 - 변경을 작게 나누고 대표 경로부터 검토한다. 가독성이나 수정 비용이 개선되지 않으면 적용한 기법을 유지하지 않는다.
 
-### 4.2 책임과 의존성
+### 3.2 책임과 의존성
 
 #### 중복 로직과 공통 흐름
 
@@ -228,7 +209,7 @@ void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationLobbyReturnE
 - 내부 상태에 직접 접근하던 일부 `friend` 관계를 제거하고, 필요한 동작과 인터페이스를 통해 요청하도록 정리했다. 운영 코드에는 `friend`를 사용하지 않는 기준을 세웠다.
 - `Initializer`는 생성·의존성 연결을 간결하게 모으기 위해 예외로 뒀다. 벤치마크는 측정에 필요한 내부 상태 구성과 메서드 접근을 위해 테스트 전용 접근 클래스를 허용했다.
 
-### 4.3 코드 수준
+### 3.3 코드 수준
 
 #### 메시지 본문과 공통 처리 분리
 

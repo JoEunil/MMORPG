@@ -86,6 +86,9 @@
     <ClInclude Include="World\ZoneCharacterLifecycle.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneSkillProcessor.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneCharacterStorage.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -346,6 +349,9 @@
       <Filter>Cache</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneCharacterLifecycle.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneSkillProcessor.cpp">
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneCharacterStorage.cpp">
