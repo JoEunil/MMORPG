@@ -3,7 +3,6 @@
 #include "ZoneCharacterLifecycle.h"
 #include "../Packet/PacketTypes.h"
 #include "WorldMap.h"
-#include "SessionManager.h"
 #include "../LoggerGlobal.h"
 #include <utility>
 #include <type_traits>
@@ -68,7 +67,7 @@ namespace Core {
     void ZoneState::FlushCheat() {
         const auto timePoint = std::chrono::steady_clock::now();
         for (auto [session, cheat] : m_cheatList)
-            sessionManager->Cheat(session, cheat, timePoint);
+            cheatReporter->Cheat(session, cheat, timePoint);
         m_cheatList.clear();
     }
 

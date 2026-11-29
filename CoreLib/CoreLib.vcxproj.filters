@@ -161,6 +161,9 @@
     <ClInclude Include="World\SessionManager.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneChangeResult.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\SessionZoneTransition.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -183,6 +186,12 @@
       <Filter>NonSimulation\Interface</Filter>
     </ClInclude>
     <ClInclude Include="World\Interface\ISessionStatusReader.h">
+      <Filter>World\Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="World\Interface\ISessionZoneTransfer.h">
+      <Filter>World\Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="World\Interface\ICheatReporter.h">
       <Filter>World\Interface</Filter>
     </ClInclude>
     <ClInclude Include="World\Interface\ISessionLifecycleListener.h">

@@ -3,7 +3,6 @@
 #include "ZoneState.h"
 #include "../Response/Interface/IServerResponseQueue.h"
 #include "../Packet/PacketWriter.h"
-#include "SessionManager.h"
 #include <optional>
 
 namespace Core {

@@ -4,7 +4,10 @@
 #include "../Interface/IPacket.h"
 #include "PacketConfig.h"
 #include "../LoggerGlobal.h"
-#include "../World/SessionManager.h"
+#include "../World/ZoneChangeResult.h"
+#include "../World/CharacterState.h"
+#include "../World/MonsterState.h"
+#include "../World/Cell.h"
 #include <cstddef>
 namespace Core {
     void PacketWriter::Initialize(IPacketPoolManager* poolManager) {

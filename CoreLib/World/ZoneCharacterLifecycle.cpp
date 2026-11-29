@@ -2,7 +2,7 @@
 #include "ZoneCharacterLifecycle.h"
 
 #include "Interface/IZoneTransfer.h"
-#include "SessionManager.h"
+#include "ZoneChangeResult.h"
 #include "WorldMap.h"
 #include <algorithm>
 #include <cmath>
@@ -168,14 +168,14 @@ namespace Core {
 
     bool ZoneState::CharacterLifecycle::TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer) {
         // Register the pending state before the destination worker can consume the event.
-        if (!zone.sessionManager->BeginZoneTransfer(transfer))
+        if (!zone.sessionTransfers->BeginZoneTransfer(transfer))
             return false;
         const auto sessionID = transfer->character.sessionID;
         if (zoneTransfer.TryEnqueueTransfer(destination, transfer)) {
             zone.m_characters.Remove(sessionID);
             return true;
         }
-        zone.sessionManager->CancelZoneTransfer(transfer);
+        zone.sessionTransfers->CancelZoneTransfer(transfer);
         // Preserve a rename that reached the pending record before enqueue failed.
         zone.UpdateProfileVersion(sessionID, transfer->character.profileId, transfer->character.profileVersion);
         return false;

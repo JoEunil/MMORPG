@@ -6,7 +6,6 @@
 #include "../Interface/ILogger.h"
 #include "../Packet/PacketTypes.h"
 #include "../Packet/PacketWriter.h"
-#include "SessionManager.h"
 #include "WorldMap.h"
 #include "ItemUseProcessor.h"
 #include "Interface/IZoneTransfer.h"

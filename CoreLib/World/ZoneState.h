@@ -22,13 +22,14 @@
 #include "../Data/SkillData.h"
 #include "../CorePerfCollector.h"
 #include "Interface/ISessionSnapshotReader.h"
+#include "Interface/ICheatReporter.h"
+#include "Interface/ISessionZoneTransfer.h"
 #include <CoreLib/LoggerGlobal.h>
 
 namespace Core {
     class IPacket;
     class BroadcastThreadPool;
     class PacketWriter;
-    class SessionManager;
     class IZoneTransfer;
     class CacheCommandSender;
     class IServerResponseQueue;
@@ -87,16 +88,18 @@ namespace Core {
 
         inline static BroadcastThreadPool* broadcast;
         inline static PacketWriter* writer;
-        inline static SessionManager* sessionManager;
+        inline static ICheatReporter* cheatReporter = nullptr;
+        inline static ISessionZoneTransfer* sessionTransfers = nullptr;
         inline static const CacheCommandSender* cacheCommands = nullptr;
         inline static IServerResponseQueue* responses = nullptr;
         inline static IInventoryOperations* inventory = nullptr;
         inline static CorePerfCollector* perfCollector;
-        static void Initialize(BroadcastThreadPool* b, PacketWriter* p, SessionManager* s, CorePerfCollector* pc, const CacheCommandSender& commands,
+        static void Initialize(BroadcastThreadPool* b, PacketWriter* p, ICheatReporter& cheats, ISessionZoneTransfer& transfers, CorePerfCollector* pc, const CacheCommandSender& commands,
             IServerResponseQueue& responseQueue, IInventoryOperations* items = nullptr) {
             broadcast = b;
             writer = p;
-            sessionManager = s;
+            cheatReporter = &cheats;
+            sessionTransfers = &transfers;
             cacheCommands = &commands;
             responses = &responseQueue;
             inventory = items;
@@ -109,6 +112,14 @@ namespace Core {
             }
             if (writer == nullptr) {
                 sysLogger->LogError("zone state", "writer not initialized");
+                return false;
+            }
+            if (cheatReporter == nullptr) {
+                sysLogger->LogError("zone state", "cheat reporter not initialized");
+                return false;
+            }
+            if (sessionTransfers == nullptr) {
+                sysLogger->LogError("zone state", "session zone transfer not initialized");
                 return false;
             }
             if (cacheCommands == nullptr) {

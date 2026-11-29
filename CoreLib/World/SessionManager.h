@@ -18,6 +18,9 @@
 #include "../Packet/PacketConfig.h"
 #include "../Interface/IPacket.h"
 #include "Interface/ISessionStatusReader.h"
+#include "Interface/ICheatReporter.h"
+#include "Interface/ISessionZoneTransfer.h"
+#include "ZoneChangeResult.h"
 #include "Interface/IZoneRequestQueue.h"
 #include "../Packet/PacketTypes.h"
 
@@ -74,7 +77,7 @@ namespace Core {
         uint64_t chatID = 0;
         uint64_t bootstrapID = 0;
     };
-    class SessionManager : public ISessionStatusReader {
+    class SessionManager : public ISessionStatusReader, public ICheatReporter, public ISessionZoneTransfer {
         std::array<SessionShard, SHARD_SIZE> m_shards; // mutex있어서 vector 사용 불가
         std::atomic<bool> m_running;
 
@@ -224,8 +227,8 @@ namespace Core {
         std::optional<ZoneRequestRoute> GetBootstrapRoute(uint64_t sessionID, uint64_t ownershipEpoch) const;
 
         bool CheckZoneAction(const ZoneSessionContext& context, std::optional<ZoneRequestRoute>& resync);
-        bool BeginZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer);
-        void CancelZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer);
+        bool BeginZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer) override;
+        void CancelZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer) override;
         RespawnRequest CheckRespawnRequest(const ZoneSessionContext& context) const;
         bool CompleteTownRespawn(uint64_t sessionID, uint64_t ownershipEpoch, ZoneChangeResult& result);
         std::optional<ZoneTransfer> ReadZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t zoneID, bool returning) const;
@@ -237,7 +240,7 @@ namespace Core {
         std::optional<ZoneBootstrapInfo> PrepareZoneBootstrap(const ZoneSessionContext& context, bool resendZoneChange);
         std::optional<ParryStatus> GetParryRejection(uint64_t sessionID, uint16_t zoneID, const ParryRequestBody& request) const;
 
-        void Cheat(uint64_t sessionID, uint16_t cheat, std::chrono::steady_clock::time_point time) {
+        void Cheat(uint64_t sessionID, uint16_t cheat, std::chrono::steady_clock::time_point time) override {
             auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
             std::unique_lock<std::shared_mutex> lock(shard.smutex);
             auto it = shard.sessionMap.find(sessionID);
@@ -250,15 +253,6 @@ namespace Core {
                 it->second.cheatCount += cheat;
             }
         }
-    };
-
-    struct ZoneChangeResult {
-        uint16_t zoneID = 0;
-        uint64_t chatID = 0;
-        uint32_t internalID = 0;
-        float x = 0, y = 0;
-        uint64_t generation = 0;
-        uint64_t ownershipEpoch = 0;
     };
 
 }

@@ -87,7 +87,7 @@ namespace Core {
             zoneEventRouter.Initialize(zoneHandler, perfCollector, nonSimulationThreadPool);
             sessionManager.Initialize(chat);
             packetDispatcher.Initialize(nonSimulationThreadPool, zoneEventRouter, sessionManager);
-            ZoneState::Initialize(&broadcastPool, &writer, &sessionManager, &perfCollector, cacheCommandSender, responses, inventory);
+            ZoneState::Initialize(&broadcastPool, &writer, sessionManager, sessionManager, &perfCollector, cacheCommandSender, responses, inventory);
             zoneEventHandler.Initialize(sessionManager, lobbyZone, zoneEventRouter, zoneEventRouter, cacheCommandSender, responses, writer);
             zoneHandler.Initialize(&sessionManager, responses, writer, zoneEventRouter, zoneEventRouter, zoneEventHandler);
             sessionLifecycleHandler.Initialize(sessionManager, lobbyZone, zoneEventRouter, cacheCommandSender, responses, writer);
