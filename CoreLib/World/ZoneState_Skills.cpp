@@ -8,7 +8,7 @@
 
 namespace Core {
 	void ZoneState::SkillCoolDown() {
-		for (auto& character : m_chars) 
+		for (auto& character : m_characters.All())
 		{
 			if (character.hp <= 0) character.parryWindowTicks = 0;
             else if (character.parryWindowTicks != 0) --character.parryWindowTicks;
@@ -59,7 +59,7 @@ namespace Core {
             skill.y = character->y;
         }
         else {
-            const auto& monster = m_monsters[skill.monsterId];
+            const auto& monster = m_monsters.At(skill.monsterId);
             if (monster.hp == 0)
                 return false;
             skill.x = monster.x;
@@ -126,26 +126,26 @@ namespace Core {
             auto& cell = m_cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
             for (uint16_t mon : cell.monsterIndexes)
             {
-                if (m_monsters[mon].hp == 0)
+                if (m_monsters.At(mon).hp == 0)
                     continue;
-                if (phase.range.InRangeAngle(skill.aimAngle, skill.x, skill.y, m_monsters[mon].x, m_monsters[mon].y))
+                if (phase.range.InRangeAngle(skill.aimAngle, skill.x, skill.y, m_monsters.At(mon).x, m_monsters.At(mon).y))
                 {
                     auto damage = caster.EffectiveAttack() * phase.attack;
                     if (skillData.flags & Data::SkillFlags::Critical) {
                         // critical 적용..
                         damage *= 2;
                     }
-                    m_monsters[mon].hp -= damage;
-                    if (m_monsters[mon].hp <= 0) {
-                        m_monsters[mon].hp = 0;
+                    m_monsters.At(mon).hp -= damage;
+                    if (m_monsters.At(mon).hp <= 0) {
+                        m_monsters.At(mon).hp = 0;
                         // 일단 막타 친 사람만 보상..
                         // 보스몬스터의 경우 hitter list로 보상 분배하도록 처리해야됨.
-                        caster.AddExperience(m_monsters[mon].data->reward.exp);
-                        if (m_monsters[mon].data->id <= 1) GrantMonsterReward(caster, m_monsters[mon].data->reward.gold);
+                        caster.AddExperience(m_monsters.At(mon).data->reward.exp);
+                        if (m_monsters.At(mon).data->id <= 1) GrantMonsterReward(caster, m_monsters.At(mon).data->reward.gold);
                         m_cells[caster.cellY][caster.cellX].dirtyChar.push_back(caster.zoneInternalID);
                     }
-                    m_monsters[mon].SetAggro(caster.zoneInternalID);
-                    m_monsters[mon].dirtyBit |= 0x01; // hp
+                    m_monsters.At(mon).SetAggro(caster.zoneInternalID);
+                    m_monsters.At(mon).dirtyBit |= 0x01; // hp
                     if (!AOE)
                         break;
                 }
@@ -156,14 +156,14 @@ namespace Core {
     void ZoneState::ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
         auto& phase = skillData.phases[skill.currentPhase];
         bool AOE = skillData.flags & Data::SkillFlags::AreaOfEffect;
-        auto& caster = m_monsters[skill.monsterId];
+        auto& caster = m_monsters.At(skill.monsterId);
         for (auto& cellIdx : AOI[idx]) {
             auto& cell = m_cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
             for (auto session : cell.charSessions) {
-                auto it = m_sessionToIndex.find(session);
-                if (it == m_sessionToIndex.end())
+                auto* target = m_characters.Find(session);
+                if (!target)
                     continue;
-                auto& character = m_chars[it->second];
+                auto& character = *target;
 
                 if (character.hp > 0 && phase.range.InRange(skill.dir, skill.x, skill.y, character.x, character.y))
                 {

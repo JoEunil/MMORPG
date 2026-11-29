@@ -141,10 +141,9 @@ namespace Core {
 
                     uint16_t monsterType = 0;
 
-                    m_monsters.emplace_back();
-                    m_monsters.back().Initialize(Data::GetHuntingMonsterData(m_zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
+                    m_monsters.Emplace().Initialize(Data::GetHuntingMonsterData(m_zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
 
-                    cell.monsterIndexes.push_back(uniqueId);
+                    m_monsters.LinkToCell(uniqueId);
                     uniqueId++;
                 }
 
@@ -156,10 +155,9 @@ namespace Core {
 
                     uint16_t monsterType = 1;
 
-                    m_monsters.emplace_back();
-                    m_monsters.back().Initialize(Data::GetHuntingMonsterData(m_zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
+                    m_monsters.Emplace().Initialize(Data::GetHuntingMonsterData(m_zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
 
-                    cell.monsterIndexes.push_back(uniqueId);
+                    m_monsters.LinkToCell(uniqueId);
                     uniqueId++;
                 }
             }
@@ -181,15 +179,14 @@ namespace Core {
 
             uint16_t monsterType = 2;
 
-            m_monsters.emplace_back();
-            m_monsters.back().Initialize(Data::GetHuntingMonsterData(m_zoneID, monsterType), uniqueId, spawnX, spawnY, 2, 2);
+            m_monsters.Emplace().Initialize(Data::GetHuntingMonsterData(m_zoneID, monsterType), uniqueId, spawnX, spawnY, 2, 2);
 
-            cell.monsterIndexes.push_back(uniqueId);
+            m_monsters.LinkToCell(uniqueId);
             uniqueId++;
         }
     }
     void ZoneState::UpdateMonster() {
-        for (auto& monster : m_monsters) {
+        for (auto& monster : m_monsters.All()) {
             monster.tick++;
             CharacterState* target = nullptr;
             if (monster.hp == 0) {
@@ -215,12 +212,11 @@ namespace Core {
                 }
 
                 if (monster.aggro != 0) {
-                    const auto it = m_InternalIDToIndex.find(monster.aggro);
-                    if (it == m_InternalIDToIndex.end() || m_chars[it->second].hp <= 0) {
+                    target = m_characters.FindByInternalID(monster.aggro);
+                    if (!target || target->hp <= 0) {
                         EndMonsterCombat(monster);
                         continue;
                     }
-                    target = &m_chars[it->second];
                 }
                 if (target)
                     monster.behavior = CombatBehavior(monster, *target);
@@ -266,24 +262,8 @@ namespace Core {
     }
 
     void ZoneState::SetMonsterPosition(MonsterState& monster, float x, float y) {
-        const auto [cellX, cellY] = GetCell(x, y, m_area);
-        if (cellX != monster.cellX || cellY != monster.cellY) {
-            auto& oldMembers = m_cells[monster.cellY][monster.cellX].monsterIndexes;
-            auto& newMembers = m_cells[cellY][cellX].monsterIndexes;
-            newMembers.push_back(monster.internalID);
-            const auto member = std::find(oldMembers.begin(), oldMembers.end(), monster.internalID);
-            if (member != oldMembers.end()) {
-                *member = oldMembers.back();
-                oldMembers.pop_back();
-            }
-            monster.cellX = static_cast<uint8_t>(cellX);
-            monster.cellY = static_cast<uint8_t>(cellY);
+        if (m_monsters.SetPosition(monster, x, y))
             m_monsterCellsChanged = true;
-        }
-        if (monster.x != x) monster.dirtyBit |= 0x02;
-        if (monster.y != y) monster.dirtyBit |= 0x04;
-        monster.x = x;
-        monster.y = y;
     }
 
     bool ZoneState::MoveMonster(MonsterState& monster, float x, float y) {

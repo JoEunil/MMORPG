@@ -21,7 +21,7 @@ namespace Core {
         if (!id)
             return INVALID_ZONE_INTERNAL_ID;
         try {
-            if (!zone.RegisterCharacter(PrepareCharacterForEntry(sessionID, *id, state)))
+            if (!zone.m_characters.Register(PrepareCharacterForEntry(sessionID, *id, state)))
                 return INVALID_ZONE_INTERNAL_ID;
         } catch (const std::bad_alloc&) {
             return INVALID_ZONE_INTERNAL_ID;
@@ -32,14 +32,14 @@ namespace Core {
     }
 
     std::optional<uint32_t> ZoneState::CharacterLifecycle::ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const {
-        if (zone.m_chars.size() >= MAX_ZONE_CAPACITY || zone.m_sessionToIndex.contains(sessionID) || zone.m_generation == (std::numeric_limits<uint64_t>::max)() ||
+        if (zone.m_characters.Size() >= MAX_ZONE_CAPACITY || zone.m_characters.ContainsSession(sessionID) || zone.m_generation == (std::numeric_limits<uint64_t>::max)() ||
             !std::isfinite(state.x) || !std::isfinite(state.y) || state.x < zone.m_area.x_min || state.x > zone.m_area.x_max || state.y < zone.m_area.y_min ||
             state.y > zone.m_area.y_max || !WorldMap::CanTraverse(state.x, state.y, state.x, state.y))
             return std::nullopt;
         if (!state.skillSlot.empty() && state.skillSlot.size() < 3)
             return std::nullopt;
         const uint32_t id = zone.m_internalIdGenerator.load(std::memory_order_relaxed);
-        if (id == INVALID_ZONE_INTERNAL_ID || id >= MAX_ZONE_INTERNAL_ID || zone.m_InternalIDToIndex.contains(id))
+        if (id == INVALID_ZONE_INTERNAL_ID || id >= MAX_ZONE_INTERNAL_ID || zone.m_characters.ContainsInternalID(id))
             return std::nullopt;
         return id;
     }
@@ -94,7 +94,7 @@ namespace Core {
         }
         if (ImmigrateChar(sessionID, incoming) == INVALID_ZONE_INTERNAL_ID)
             return false;
-        const auto& entered = zone.m_chars.back();
+        const auto& entered = zone.m_characters.Last();
         result = {zone.m_zoneID, 0, entered.zoneInternalID, entered.x, entered.y, zone.m_generation};
         return true;
     }
@@ -127,9 +127,9 @@ namespace Core {
             } catch (const std::bad_alloc&) {
                 return false;
             }
-            zone.ClearCharacterEffects(sessionID, character.zoneInternalID);
+            zone.m_characters.ClearEffects(sessionID, character.zoneInternalID);
             if (movedCell)
-                zone.RemoveFromCell(character);
+                zone.m_characters.RemoveFromCell(character);
             character.parryWindowTicks = 0;
             character.hp = character.maxHp;
             character.mp = character.maxMp;
@@ -139,7 +139,7 @@ namespace Core {
             character.moveBudget = 0.0f;
             character.dirtyBit |= RESPAWN_DIRTY_FIELDS;
             if (movedCell)
-                zone.AddToCell(character, x, y);
+                zone.m_characters.AddToCell(character, x, y);
             destination.dirtyChar.push_back(character.zoneInternalID);
         }
         result = {zone.m_zoneID, 0, character.zoneInternalID, character.x, character.y, zone.m_generation};
@@ -172,7 +172,7 @@ namespace Core {
             return false;
         const auto sessionID = transfer->character.sessionID;
         if (zoneTransfer.TryEnqueueTransfer(destination, transfer)) {
-            zone.RemoveCharacter(sessionID);
+            zone.m_characters.Remove(sessionID);
             return true;
         }
         zone.sessionManager->CancelZoneTransfer(transfer);
@@ -191,7 +191,7 @@ namespace Core {
             return false;
         }
 
-        const auto& entered = zone.m_chars.back();
+        const auto& entered = zone.m_characters.Last();
         result = {zone.m_zoneID, 0, entered.zoneInternalID, entered.x, entered.y, zone.m_generation};
         return true;
     }
@@ -212,7 +212,7 @@ namespace Core {
         dirty.reserve(dirty.size() + 1);
         if (ImmigrateChar(incoming.sessionID, incoming) == INVALID_ZONE_INTERNAL_ID)
             return false;
-        auto& entered = zone.m_chars.back();
+        auto& entered = zone.m_characters.Last();
         entered.dirtyBit = RESPAWN_DIRTY_FIELDS;
         dirty.push_back(entered.zoneInternalID);
         return true;
@@ -220,7 +220,7 @@ namespace Core {
 
     bool ZoneState::CharacterLifecycle::RestoreZoneTransfer(const CharacterState& original) {
         CharacterState incoming = original;
-        return zone.RegisterCharacter(std::move(incoming));
+        return zone.m_characters.Register(std::move(incoming));
     }
 
     bool ZoneState::CharacterLifecycle::EmigrateChar(uint64_t sessionID, CharacterState& out) {
@@ -228,15 +228,15 @@ namespace Core {
         if (!character)
             return false;
         out = *character;
-        zone.RemoveCharacter(sessionID);
+        zone.m_characters.Remove(sessionID);
         return true;
     }
 
     bool ZoneState::CharacterLifecycle::TakeCharacter(CharacterState& out) {
-        if (zone.m_chars.empty())
+        if (zone.m_characters.Empty())
             return false;
-        out = zone.m_chars.back();
-        zone.RemoveCharacter(out.sessionID);
+        out = zone.m_characters.Last();
+        zone.m_characters.Remove(out.sessionID);
         return true;
     }
 

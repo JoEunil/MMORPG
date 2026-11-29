@@ -14,6 +14,8 @@
 #include "CharacterState.h"
 #include "Cell.h"
 #include "MonsterState.h"
+#include "ZoneCharacterStorage.h"
+#include "ZoneMonsterStorage.h"
 #include "WorldConfig.h"
 #include "../Packet/PacketConfig.h"
 #include "../Packet/PacketTypes.h"
@@ -65,18 +67,16 @@ namespace Core {
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
         class CharacterLifecycle;
-        std::vector<CharacterState> m_chars;
-        std::unordered_map<uint64_t, uint16_t> m_sessionToIndex;    // 자신의 캐릭터를 컨트롤 할 때
-        std::unordered_map<uint32_t, uint16_t> m_InternalIDToIndex; // 다른 캐릭터와 상호작용할 때
-        std::vector<MonsterState> m_monsters;                       // id = index, 죽은 몬스터는 제거하지 않고 틱 단위로 처리.
+        ZoneArea m_area;
+        ZoneCells m_cells;
+        ZoneCharacterStorage m_characters{m_cells, m_area};
+        ZoneMonsterStorage m_monsters{m_cells, m_area};
         std::vector<std::pair<uint64_t, uint16_t>> m_cheatList;     // Cheat 탐지해서 배치처리하는 용도, stack
 
         uint64_t m_deltaTickCounter;
         bool m_monsterCellsChanged = false;
         uint16_t m_zoneID;
         uint64_t m_generation = 0; // Advanced by successful registrations on the Zone worker.
-        ZoneArea m_area;
-        std::array<std::array<Cell, CELLS_X>, CELLS_Y> m_cells;
 
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> m_internalIdGenerator = 1; // 각각 character에 ID 부여
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> m_userCnt;
@@ -123,16 +123,10 @@ namespace Core {
         }
 
         CharacterState* FindCharacter(uint64_t sessionID) {
-            const auto found = m_sessionToIndex.find(sessionID);
-            return found == m_sessionToIndex.end() ? nullptr : &m_chars[found->second];
+            return m_characters.Find(sessionID);
         }
-        void RemoveFromCell(CharacterState& character);
-        void AddToCell(CharacterState& character, uint8_t x, uint8_t y);
         uint32_t ImmigrateChar(uint64_t sessionID, const CharacterState& user);
-        bool RegisterCharacter(CharacterState&& incoming);
-        void ClearCharacterEffects(uint64_t sessionID, uint32_t internalID);
         bool TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer);
-        void RemoveCharacter(uint64_t sessionID);
         void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
         void UpdateSessionSnapshot();
         void MoveMonsterHome(MonsterState& monster);
@@ -150,15 +144,11 @@ namespace Core {
       public:
         explicit ZoneState(uint16_t zone) {
             m_zoneID = zone;
-            m_chars.reserve(MAX_ZONE_CAPACITY);
-            m_sessionToIndex.reserve(MAX_ZONE_CAPACITY);
-            m_InternalIDToIndex.reserve(MAX_ZONE_CAPACITY);
             m_cheatList.reserve(MAX_ZONE_CAPACITY);
             m_deltaTickCounter = 0;
 
             ZoneInit(m_area, m_zoneID);
             CellInit(m_cells, m_area);
-            m_monsters.reserve(MAX_MONSTER_COUNT);
             m_userCnt.store(0, std::memory_order_relaxed);
             InitAOI();
 

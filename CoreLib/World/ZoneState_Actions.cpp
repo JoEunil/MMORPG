@@ -55,7 +55,7 @@ namespace Core {
     // 한 틱에 입력이 몇 개 들어오든 총 이동량이 경과 시간을 넘지 못한다.
     // CAP으로 이월을 제한해 오래 정지했다가 한 번에 순간이동하는 것을 막는다.
     void ZoneState::ReplenishMoveBudget() {
-        for (auto& character : m_chars) {
+        for (auto& character : m_characters.All()) {
             character.moveBudget += MOVE_BUDGET_PER_TICK;
             if (character.moveBudget > MOVE_BUDGET_CAP)
                 character.moveBudget = MOVE_BUDGET_CAP;
@@ -138,8 +138,8 @@ namespace Core {
 
         // cell 변경 발생할 경우만
         if (newX != character.cellX || newY != character.cellY) {
-            RemoveFromCell(character);
-            AddToCell(character, newX, newY);
+            m_characters.RemoveFromCell(character);
+            m_characters.AddToCell(character, newX, newY);
         }
     }
 

@@ -41,7 +41,7 @@ namespace Core {
             const int cy = cellIndex / CELLS_X;
             const int cx = cellIndex % CELLS_X;
             for (uint16_t index : m_cells[cy][cx].monsterIndexes) {
-                if (index >= m_monsters.size() || !writer->WriteMonsterFullField(monsterChunk, m_monsters[index], m_zoneID))
+                if (index >= m_monsters.Size() || !writer->WriteMonsterFullField(monsterChunk, m_monsters.At(index), m_zoneID))
                     return false;
                 monsterBytes += sizeof(MonsterFullField);
                 ++monsterCount;
@@ -67,7 +67,7 @@ namespace Core {
 
     void ZoneState::DeltaSnapshot() {
         UpdateSessionSnapshot();
-        m_userCnt.store(m_chars.size(), std::memory_order_relaxed);
+        m_userCnt.store(m_characters.Size(), std::memory_order_relaxed);
         ZoneSnapshotBuilder snapshot(*writer, *broadcast, m_zoneID, m_generation, ZoneSnapshotBuilder::Kind::CharacterDelta);
 
         for (int i = 0; i < CELLS_Y; i++) {
@@ -80,9 +80,9 @@ namespace Core {
                     continue;
                 while (!cell.dirtyChar.empty() && loop--) {
                     auto& internalID = cell.dirtyChar.back();
-                    auto it = m_InternalIDToIndex.find(internalID);
-                    if (it != m_InternalIDToIndex.end()) {
-                        auto& character = m_chars[it->second];
+                    auto* found = m_characters.FindByInternalID(internalID);
+                    if (found) {
+                        auto& character = *found;
                         if (character.dirtyBit == 0x00) {
                             cell.dirtyChar.pop_back();
                             continue;
@@ -104,8 +104,8 @@ namespace Core {
 
     void ZoneState::FullSnapshot() {
         UpdateSessionSnapshot();
-        perfCollector->UpdateClientCnt(m_zoneID, m_chars.size());
-        if (m_chars.empty())
+        perfCollector->UpdateClientCnt(m_zoneID, m_characters.Size());
+        if (m_characters.Empty())
             return;
         ZoneSnapshotBuilder snapshot(*writer, *broadcast, m_zoneID, m_generation, ZoneSnapshotBuilder::Kind::CharacterFull);
 
@@ -117,7 +117,7 @@ namespace Core {
                 if (!snapshot.HasCell(idx))
                     continue;
                 for (auto& session : cell.charSessions) {
-                    auto& character = m_chars[m_sessionToIndex.at(session)];
+                    auto& character = m_characters.AtSession(session);
                     snapshot.AppendCharacterFull(idx, character);
                 }
             }
@@ -146,7 +146,7 @@ namespace Core {
                 if (!snapshot.HasCell(idx))
                     continue;
                 for (int k = 0; k < cell.monsterIndexes.size() && loop--; k++) {
-                    auto& monster = m_monsters[cell.monsterIndexes[k]];
+                    auto& monster = m_monsters.At(cell.monsterIndexes[k]);
                     if (monster.dirtyBit == 0x00)
                         continue;
                     iterCnt += snapshot.AppendMonsterDelta(idx, monster);
@@ -160,7 +160,7 @@ namespace Core {
     }
 
     void ZoneState::FullSnapshotMonster() {
-        perfCollector->UpdateMonsterCnt(m_zoneID, m_monsters.size());
+        perfCollector->UpdateMonsterCnt(m_zoneID, m_monsters.Size());
         ZoneSnapshotBuilder snapshot(*writer, *broadcast, m_zoneID, m_generation, ZoneSnapshotBuilder::Kind::MonsterFull);
         bool complete = snapshot.AcquiredAllCells();
 
@@ -172,7 +172,7 @@ namespace Core {
                 if (!snapshot.HasCell(idx))
                     continue;
                 for (auto& monsterIdx : cell.monsterIndexes) {
-                    auto& monster = m_monsters[monsterIdx];
+                    auto& monster = m_monsters.At(monsterIdx);
                     if (monster.hp == 0 && !(monster.dirtyBit & 0x01))
                         continue;
                     if (!snapshot.AppendMonsterFull(idx, monster)) {
