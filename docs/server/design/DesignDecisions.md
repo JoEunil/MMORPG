@@ -1,6 +1,6 @@
 ﻿# MMORPG 서버 설계 결정
 
-현재 서버 구조의 선택 근거와 보장 범위를 정리했다. 변경 사례는 [서버 리팩터링](../refactoring/ServerRefactoring.md)에 남겼다.
+현재 서버 구조의 선택 근거와 보장 범위를 정리했다. 변경 전후 사례는 서버 리팩터링 문서에 따로 남겼다. 세부 설계 문서는 [문서 목록](#설계-문서-목록)에 모았다.
 
 ## 0. 출발점
 
@@ -137,3 +137,15 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 저장 전에 죽으면 Outbox로 재배송하고, 저장 후 완료 처리 전에 죽으면 Inbox로 중복 지급을 막는다.  
 등록은 아이템 차감 후 매물을 만드는 Saga다. 차감이 WAL이나 DB에 남은 뒤 매물 생성 전에 죽으면 보상할 기록이 없어 유실될 수 있다.  
 → [캐시](CacheLib.md), [WAL](WAL.md), [거래소](Bazaar.md), [복구 테스트](../testing/CacheDurabilityTest.md), [거래소 테스트](../testing/BazaarTest.md)  
+
+## 설계 문서 목록
+
+현재 구조와 보장 범위를 설명한다. 각 문서 첫머리에 요약과 현재 상태를 적었다.
+
+- 상태 전파: [Snapshot](Snapshot.md) · [틱 처리](Tick.md) · [IOCP Send 파이프라인](IOCPSendPipeline.md) · [Profile 분리](Profile.md)
+- 스레드와 큐: [Work Queue Policy](WorkQueue.md) · [Back Pressure Queue](BackPressure.md) · [Vyukov Bounded MPMC Queue](LockFreeQueue.md) · [Triple Buffer](TripleBuffer.md)
+- 네트워크와 세션: [ClientContext](ClientContext.md) · [Ping 처리](PingLoop.md) · [네트워크 Flood 탐지](FloodDetect.md) · [Graceful Shutdown](GracefulShutdown.md)
+- 캐시와 DB: [캐시 설계](CacheLib.md) · [캐시 ACID 설계](CacheLib_ACID.md) · [WAL](WAL.md) · [DB 설계](DB.md) · [거래소 시스템](Bazaar.md)
+- 콘텐츠: [Skill](Skill.md) · [Monster](Monster.md)
+- 운영: [모니터링](Monitoring.md) · [로그 구조화](StructuredLogging.md)
+- 개념: [memory_order](../concepts/memory_order.md) · [IOCP와 epoll](../concepts/IOCP&epoll.md)

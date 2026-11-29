@@ -1,7 +1,7 @@
 ﻿# 서버 리팩터링
 
 **요약.** 서버에서 무엇을 무엇으로 바꿨는지와, 작업하며 정립한 판단 기준을 모았다. 『리팩터링 2판』·『C++ 소프트웨어 디자인』의 기법을 실제 코드에 적용하고 책임·실행 흐름·수정 비용이 어떻게 달라지는지 확인했다.  
-**현재 상태.** 지금 구조와 보장 범위는 [서버 설계 결정](../design/DesignDecisions.md)이 기준이다. 이 문서에는 변경 전후와 판단 근거만 남긴다. CodeExplorer로 의존 관계를 찾아 고친 사례는 [코드 구조 탐색기를 활용한 리팩터링](CodeExplorerRefactoring.md)에 따로 정리했다.
+**현재 상태.** 지금 구조와 보장 범위는 서버 설계 결정 문서가 기준이다. 이 문서에는 변경 전후와 판단 근거만 남긴다. CodeExplorer로 의존 관계를 찾아 고친 사례는 [코드 구조 탐색기를 활용한 리팩터링](CodeExplorerRefactoring.md)에 따로 정리했다.
 
 - [1. 책을 읽기 전에 진행한 작업](#1-책을-읽기-전에-진행한-작업)
 - [2. 디자인 패턴 적용 사례](#2-디자인-패턴-적용-사례)
@@ -240,8 +240,9 @@ void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationLobbyReturnE
 - `public` 전환, `protected` 전환 후 테스트에서 상속, 테스트용 매크로, `friend`를 비교했다. 필요한 내부 상태를 만들 때 접근 범위를 테스트에 한정할 수 있어 `friend`를 골랐다.
 - 책에서 제안한 별도 클래스 추출은 로직 자체에 독립된 책임이 있을 때 검토한다. 공개 동작으로 검증할 수 있는지 먼저 확인하고, `friend`가 필요하면 내부 구조 변경과 테스트가 함께 바뀔 수 있음을 고려한다.
 
-## 관련 문서
+## 리팩터링 기록 목록
 
-- [서버 설계 결정](../design/DesignDecisions.md)
-- [코드 구조 탐색기를 활용한 리팩터링](CodeExplorerRefactoring.md)
-- [AI 활용](../../ai/AI-REFLECTION.md)
+당시 구현을 기준으로 무엇을 왜 바꿨는지 남긴다. 현재 동작은 각 문서 첫머리의 현재 상태에서 연결한 설계 문서를 따른다.
+
+- [코드 구조 탐색기를 활용한 리팩터링](CodeExplorerRefactoring.md) · [CodeExplorer 사용 안내](../../../Resources/CodeExplorer/README.md)
+- [AOI 적용](AOI.md) · [Zone 스레드에서 채팅 분리](ChatRefactor.md) · [ClientContext와 세션 관리 분리](ClientContextRefactor.md) · [Ping 기반 연결 종료를 네트워크 계층으로 이관](PingRefactor.md) · [DB 작업 전용 워커 분리](DBWorkerRefactor.md) · [ObjectPool 리팩터링](ObjectPool.md)
