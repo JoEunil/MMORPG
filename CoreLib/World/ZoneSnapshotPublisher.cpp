@@ -7,6 +7,18 @@
 #include "../Packet/PacketWriter.h"
 
 namespace Core {
+    namespace {
+        template<typename Tracker>
+        size_t CountDeltaFields(const Tracker& tracker) {
+            size_t count = 0;
+            for (size_t cell = 0; cell < tracker.CellChunks().size(); ++cell) {
+                if (const auto& chunk = tracker.CellChunks()[cell]) count += chunk->GetCount();
+                if (const auto& chunk = tracker.EntryChunks()[cell]) count += chunk->GetCount();
+                if (const auto& chunk = tracker.ExitChunks()[cell]) count += chunk->GetCount();
+            }
+            return count;
+        }
+    }
 
     bool ZoneState::ZoneSnapshotPublisher::EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID) {
         if (zone.broadcast == nullptr || zone.writer == nullptr)
@@ -69,6 +81,8 @@ namespace Core {
         UpdateSessionSnapshot();
         zone.m_userCnt.store(zone.m_characters.Size(), std::memory_order_relaxed);
         zone.m_characterDeltas.Build(*zone.writer, zone.m_zoneID, zone.m_generation);
+        // Count each built shared Chunk once, independently of recipients and enqueue success.
+        zone.perfCollector->AddDeltaFieldCnt(zone.m_zoneID, CountDeltaFields(zone.m_characterDeltas));
         zone.broadcast->EnqueueCellWork(zone.m_characterDeltas.Headers(), zone.m_characterDeltas.CellChunks(),
             zone.m_characterDeltas.EntryChunks(), zone.m_characterDeltas.ExitChunks(),
             zone.m_characterDeltas.RecipientCells(), zone.m_characterDeltas.PreviousCells(),
@@ -106,6 +120,7 @@ namespace Core {
         ++zone.m_deltaTickCounter;
         if (zone.m_deltaTickCounter & 1) return;
         zone.m_monsterDeltas.Build(*zone.writer, zone.m_zoneID, zone.m_generation);
+        zone.perfCollector->AddMonsterDeltaFieldCnt(zone.m_zoneID, CountDeltaFields(zone.m_monsterDeltas));
         zone.broadcast->EnqueueCellWork(zone.m_monsterDeltas.Headers(), zone.m_monsterDeltas.CellChunks(),
             zone.m_monsterDeltas.EntryChunks(), zone.m_monsterDeltas.ExitChunks(),
             zone.m_monsterDeltas.RecipientCells(), zone.m_monsterDeltas.PreviousCells(),
