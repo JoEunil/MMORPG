@@ -12,12 +12,6 @@ namespace Core {
         uint32_t skillCoolDownTick;
     };
 
-    struct ParryRequestHistory {
-        uint64_t requestID = 0;
-        uint64_t ownershipEpoch = 0;
-        uint8_t status = 0;
-    };
-
     struct CharacterState {
         uint32_t zoneInternalID; // zone 내부에서 사용하는 id
         uint32_t profileId;      // 공개 프로필 키. 이름은 여기 담지 않는다.
@@ -47,7 +41,6 @@ namespace Core {
         ItemUseState itemUse;
         uint32_t parryWindowTicks = 0;
         uint32_t parryCooldownTicks = 0;
-        ParryRequestHistory lastParry;
         uint16_t lastZone;
         uint32_t dirtyBit = 0x00; // 변경된 필드 표시
 

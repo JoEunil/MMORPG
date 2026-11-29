@@ -702,6 +702,33 @@ namespace Core {
         EXPECT_FLOAT_EQ(actions[0].aimAngle, 0);
     }
 
+    TEST(ParryCombat, RequestsUseCurrentCooldownInsteadOfRequestHistory) {
+        MonsterBehaviorFixture fixture;
+        CharacterState player{};
+        player.sessionID = 91;
+        player.zoneInternalID = 701;
+        player.hp = player.maxHp = 100;
+        player.cellX = player.cellY = 2;
+        player.x = fixture.HomeX(); player.y = fixture.HomeY();
+        fixture.AddCaster(player);
+        const ParryRequestBody request{10, 1};
+        const auto accepted = fixture.zone.Parry(player.sessionID, request);
+        ASSERT_EQ(accepted.status, static_cast<uint8_t>(ParryStatus::Accepted));
+        const auto repeated = fixture.zone.Parry(player.sessionID, request);
+        EXPECT_EQ(repeated.status, static_cast<uint8_t>(ParryStatus::Cooldown));
+        EXPECT_EQ(repeated.requestID, request.requestID);
+        EXPECT_EQ(repeated.ownershipEpoch, request.ownershipEpoch);
+        EXPECT_EQ(repeated.cooldownRemainingTicks, Data::parryCooldownTicks);
+        EXPECT_EQ(fixture.CellAt(2, 2).actionResults.size(), 1u);
+        for (uint32_t tick = 0; tick < Data::parryCooldownTicks; ++tick) fixture.zone.SkillCoolDown();
+        EXPECT_EQ(fixture.zone.Parry(player.sessionID, request).status, static_cast<uint8_t>(ParryStatus::Accepted));
+        for (uint32_t tick = 0; tick < Data::parryCooldownTicks; ++tick) fixture.zone.SkillCoolDown();
+        EXPECT_EQ(fixture.zone.Parry(player.sessionID, {1, 1}).status, static_cast<uint8_t>(ParryStatus::Accepted));
+        fixture.CharacterAt(0).hp = 0;
+        EXPECT_EQ(fixture.zone.Parry(player.sessionID, request).status, static_cast<uint8_t>(ParryStatus::Dead));
+        EXPECT_EQ(fixture.CellAt(2, 2).actionResults.size(), 3u);
+    }
+
     TEST(ParryCombat, OneChargeBlocksOnePositiveHitAndExpiresAtFiveTicks) {
         MonsterBehaviorFixture fixture;
         CharacterState player{};
