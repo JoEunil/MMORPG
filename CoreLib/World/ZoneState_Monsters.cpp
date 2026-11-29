@@ -1,14 +1,14 @@
 ﻿#include "pch.h"
-#include "ZoneMonsterController.h"
+#include "ZoneState.h"
 
 namespace Core {
-    void ZoneState::InitializeMonster() { ZoneMonsterController(*this).InitializeMonster(); }
-    void ZoneState::UpdateMonster() { ZoneMonsterController(*this).UpdateMonster(); }
+    void ZoneState::InitializeMonster() { m_monsterController.InitializeMonster(); }
+    void ZoneState::UpdateMonster() { m_monsterController.UpdateMonster(); }
     bool ZoneState::MoveMonster(MonsterState& monster, float x, float y) {
-        return ZoneMonsterController(*this).MoveMonster(monster, x, y);
+        return m_monsterController.MoveMonster(monster, x, y);
     }
     void ZoneState::MoveToward(MonsterState& monster, CharacterState& character) {
-        ZoneMonsterController(*this).MoveToward(monster, character);
+        m_monsterController.MoveToward(monster, character);
     }
-    void ZoneState::MoveAround(MonsterState& monster) { ZoneMonsterController(*this).MoveAround(monster); }
+    void ZoneState::MoveAround(MonsterState& monster) { m_monsterController.MoveAround(monster); }
 }

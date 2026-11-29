@@ -67,11 +67,87 @@ namespace Core {
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
-        class CharacterLifecycle;
-        class ZoneSkillProcessor;
-        class ZoneMonsterController;
-        class ZoneMovementProcessor;
-        class ZoneSnapshotPublisher;
+        class CharacterLifecycle {
+            ZoneState& zone;
+
+            std::optional<uint32_t> ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const;
+            CharacterState PrepareCharacterForEntry(uint64_t sessionID, uint32_t internalID, const CharacterState& state) const;
+            bool AdmitZoneTransfer(const ZoneTransfer& transfer);
+            bool RestoreZoneTransfer(const CharacterState& original);
+
+        public:
+            explicit CharacterLifecycle(ZoneState& state) : zone(state) {}
+
+            uint32_t ImmigrateChar(uint64_t sessionID, const CharacterState& state);
+            bool AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result);
+            bool DescribeOrRespawnInTown(uint64_t sessionID, uint64_t characterID, bool replay, ZoneChangeResult& result);
+            bool StartRespawnTransfer(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& transfer);
+            bool TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& requests);
+            bool TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result);
+            bool DescribeZoneChange(uint64_t sessionID, uint64_t chatID, uint64_t ownershipEpoch, ZoneChangeResult& result);
+            bool EmigrateChar(uint64_t sessionID, CharacterState& out);
+            bool TakeCharacter(CharacterState& out);
+        };
+        class ZoneSkillProcessor {
+            ZoneState& zone;
+
+            bool TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster);
+            void ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+            void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+            void GrantMonsterReward(const CharacterState& character, uint64_t gold);
+
+        public:
+            explicit ZoneSkillProcessor(ZoneState& state) : zone(state) {}
+
+            void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
+            void SkillCoolDown();
+            void ApplySkill();
+            void PopSkill(int idx, std::vector<ActiveSkill>& list);
+            void ProcessCellActiveSkills(Cell& cell);
+            void ApplyHit(std::optional<std::reference_wrapper<CharacterState>> caster, ActiveSkill& skill, int idx);
+            void RegisterMonsterSkill(MonsterState& monster, uint16_t skillID);
+        };
+        class ZoneMonsterController {
+            ZoneState& zone;
+
+            void MoveMonsterHome(MonsterState& monster);
+            void UseMonsterSkill(MonsterState& monster);
+            void SetMonsterPosition(MonsterState& monster, float x, float y);
+
+        public:
+            explicit ZoneMonsterController(ZoneState& state) : zone(state) {}
+
+            void InitializeMonster();
+            void UpdateMonster();
+            bool MoveMonster(MonsterState& monster, float x, float y);
+            void MoveToward(MonsterState& monster, CharacterState& character);
+            void MoveAround(MonsterState& monster);
+        };
+        class ZoneMovementProcessor {
+            ZoneState& zone;
+
+        public:
+            explicit ZoneMovementProcessor(ZoneState& state) : zone(state) {}
+
+            void ReplenishMoveBudget();
+            void Move(uint64_t sessionID, uint8_t dir, float x, float y);
+            void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
+        };
+        class ZoneSnapshotPublisher {
+            ZoneState& zone;
+
+            void UpdateSessionSnapshot();
+
+        public:
+            explicit ZoneSnapshotPublisher(ZoneState& state) : zone(state) {}
+
+            bool EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID);
+            void DeltaSnapshot();
+            void FullSnapshot();
+            void DeltaSnapshotMonster();
+            void FullSnapshotMonster();
+            void ActionSnapshot();
+        };
         ZoneArea m_area;
         ZoneCells m_cells;
         ZoneCharacterStorage m_characters{m_cells, m_area};
@@ -89,6 +165,12 @@ namespace Core {
 
         Base::TripleBuffer<SessionSnapshot> tripleBuffer;
         SessionSnapshot* sessionSnapshotWriter;
+
+        CharacterLifecycle m_lifecycle{*this};
+        ZoneSkillProcessor m_skills{*this};
+        ZoneMonsterController m_monsterController{*this};
+        ZoneMovementProcessor m_movement{*this};
+        ZoneSnapshotPublisher m_snapshots{*this};
 
         inline static BroadcastThreadPool* broadcast;
         inline static PacketWriter* writer;

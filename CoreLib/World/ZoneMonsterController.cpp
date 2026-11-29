@@ -1,6 +1,5 @@
 #include "pch.h"
-#include "ZoneMonsterController.h"
-#include "ZoneSkillProcessor.h"
+#include "ZoneState.h"
 #include "WorldMap.h"
 #include "../HuntingZoneData.h"
 #include "../../UnityClient/Exports/ServerData/MonsterSpawns.inc"
@@ -256,7 +255,7 @@ namespace Core {
     void ZoneState::ZoneMonsterController::UseMonsterSkill(MonsterState& monster) {
         const auto& phase = monster.data->phases[monster.phase];
         const auto& step = phase.steps[monster.skillStep & (phase.stepCnt - 1)];
-        ZoneSkillProcessor(zone).RegisterMonsterSkill(monster, step.skillID);
+        zone.m_skills.RegisterMonsterSkill(monster, step.skillID);
         monster.skillStep++;
         monster.tick = 0;
     }

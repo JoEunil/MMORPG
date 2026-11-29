@@ -1,7 +1,5 @@
 #include "pch.h"
 #include "ZoneState.h"
-#include "ZoneCharacterLifecycle.h"
-#include "ZoneMovementProcessor.h"
 #include "../Packet/PacketTypes.h"
 #include "WorldMap.h"
 #include "../LoggerGlobal.h"
@@ -10,35 +8,35 @@
 
 namespace Core {
     uint32_t ZoneState::ImmigrateChar(uint64_t sessionID, const CharacterState& state) {
-        return CharacterLifecycle(*this).ImmigrateChar(sessionID, state);
+        return m_lifecycle.ImmigrateChar(sessionID, state);
     }
 
     bool ZoneState::AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result) {
-        return CharacterLifecycle(*this).AdmitLobbyCharacter(sessionID, std::move(incoming), result);
+        return m_lifecycle.AdmitLobbyCharacter(sessionID, std::move(incoming), result);
     }
 
     bool ZoneState::DescribeOrRespawnInTown(uint64_t sessionID, uint64_t characterID, bool replay, ZoneChangeResult& result) {
-        return CharacterLifecycle(*this).DescribeOrRespawnInTown(sessionID, characterID, replay, result);
+        return m_lifecycle.DescribeOrRespawnInTown(sessionID, characterID, replay, result);
     }
 
     bool ZoneState::StartRespawnTransfer(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& zoneTransfer) {
-        return CharacterLifecycle(*this).StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer);
+        return m_lifecycle.StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer);
     }
 
     bool ZoneState::TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer) {
-        return CharacterLifecycle(*this).TryStartZoneTransfer(destination, transfer, zoneTransfer);
+        return m_lifecycle.TryStartZoneTransfer(destination, transfer, zoneTransfer);
     }
 
     bool ZoneState::TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result) {
-        return CharacterLifecycle(*this).TryResolveZoneTransfer(transfer, returning, result);
+        return m_lifecycle.TryResolveZoneTransfer(transfer, returning, result);
     }
 
     void ZoneState::RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit) {
-        ZoneMovementProcessor(*this).RestoreMovement(sessionID, x, y, dir, moveBudget, dirtyBit);
+        m_movement.RestoreMovement(sessionID, x, y, dir, moveBudget, dirtyBit);
     }
 
     bool ZoneState::EmigrateChar(uint64_t sessionID, CharacterState& out) {
-        return CharacterLifecycle(*this).EmigrateChar(sessionID, out);
+        return m_lifecycle.EmigrateChar(sessionID, out);
     }
 
     void ZoneState::UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version) {
@@ -60,10 +58,10 @@ namespace Core {
     }
 
     bool ZoneState::DescribeZoneChange(uint64_t sessionID, uint64_t chatID, uint64_t ownershipEpoch, ZoneChangeResult& result) {
-        return CharacterLifecycle(*this).DescribeZoneChange(sessionID, chatID, ownershipEpoch, result);
+        return m_lifecycle.DescribeZoneChange(sessionID, chatID, ownershipEpoch, result);
     }
 
     bool ZoneState::TakeCharacter(CharacterState& out) {
-        return CharacterLifecycle(*this).TakeCharacter(out);
+        return m_lifecycle.TakeCharacter(out);
     }
 }

@@ -83,21 +83,6 @@
     <ClInclude Include="World\ZoneSnapshotBuilder.h">
       <Filter>World</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneCharacterLifecycle.h">
-      <Filter>World</Filter>
-    </ClInclude>
-    <ClInclude Include="World\ZoneSkillProcessor.h">
-      <Filter>World</Filter>
-    </ClInclude>
-    <ClInclude Include="World\ZoneMonsterController.h">
-      <Filter>World</Filter>
-    </ClInclude>
-    <ClInclude Include="World\ZoneMovementProcessor.h">
-      <Filter>World</Filter>
-    </ClInclude>
-    <ClInclude Include="World\ZoneSnapshotPublisher.h">
-      <Filter>World</Filter>
-    </ClInclude>
     <ClInclude Include="World\ZoneCharacterStorage.h">
       <Filter>World</Filter>
     </ClInclude>

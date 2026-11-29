@@ -2,7 +2,6 @@
 #include <cmath>
 #include <limits>
 #include "ZoneState.h"
-#include "ZoneMovementProcessor.h"
 #include "../Interface/IPacket.h"
 #include "../Interface/ILogger.h"
 #include "../Packet/PacketTypes.h"
@@ -51,9 +50,9 @@ namespace Core {
         DirtyCheck(sessionID);
     }
 
-    void ZoneState::ReplenishMoveBudget() { ZoneMovementProcessor(*this).ReplenishMoveBudget(); }
+    void ZoneState::ReplenishMoveBudget() { m_movement.ReplenishMoveBudget(); }
     void ZoneState::Move(uint64_t sessionID, uint8_t dir, float x, float y) {
-        ZoneMovementProcessor(*this).Move(sessionID, dir, x, y);
+        m_movement.Move(sessionID, dir, x, y);
     }
 
     ParryResponseBody ZoneState::Parry(uint64_t sessionID, const ParryRequestBody& request) {

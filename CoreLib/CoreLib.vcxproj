@@ -226,11 +226,6 @@
     <ClInclude Include="World\ZoneTickRunner.h" />
     <ClInclude Include="World\ZoneEventHandler.h" />
     <ClInclude Include="World\ZoneSnapshotBuilder.h" />
-    <ClInclude Include="World\ZoneCharacterLifecycle.h" />
-    <ClInclude Include="World\ZoneSkillProcessor.h" />
-    <ClInclude Include="World\ZoneMonsterController.h" />
-    <ClInclude Include="World\ZoneMovementProcessor.h" />
-    <ClInclude Include="World\ZoneSnapshotPublisher.h" />
     <ClInclude Include="World\ZoneCharacterStorage.h" />
     <ClInclude Include="World\ZoneMonsterStorage.h" />
     <ClInclude Include="World\ZoneState.h" />

@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "ZoneSnapshotPublisher.h"
+#include "ZoneState.h"
 #include "ZoneSnapshotBuilder.h"
 #include "BroadcastThreadPool.h"
 #include "../Interface/IPacket.h"

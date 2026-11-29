@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "ZoneCharacterLifecycle.h"
+#include "ZoneState.h"
 
 #include "Interface/IZoneTransfer.h"
 #include "ZoneChangeResult.h"

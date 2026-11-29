@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "ZoneSkillProcessor.h"
+#include "ZoneState.h"
 #include "../Cache/CacheCommandSender.h"
 #include "../Response/Interface/IServerResponseQueue.h"
 #include "../Packet/PacketWriter.h"
