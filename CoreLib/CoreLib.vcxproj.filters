@@ -95,6 +95,9 @@
     <ClInclude Include="World\MonsterDeltaTracker.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneTransfer.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneState.h">
       <Filter>World</Filter>
     </ClInclude>

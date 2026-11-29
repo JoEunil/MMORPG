@@ -2,7 +2,7 @@
 
 #include <memory>
 #include <CoreLib/World/ZoneThread.h>
-#include <CoreLib/World/ZoneState.h>
+#include <CoreLib/World/ZoneTransfer.h>
 
 TEST(ZoneEventQueueTest, FullQueueRejectsTransferButDefersProfileAndDisconnect) {
     auto queue = std::make_unique<Core::ZoneEventQueue>();

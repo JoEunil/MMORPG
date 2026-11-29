@@ -12,7 +12,8 @@
 #include <new>
 #include <optional>
 
-#include "ZoneState.h"
+#include "ZoneTransfer.h"
+#include "../LoggerGlobal.h"
 #include "WorldConfig.h"
 #include "SessionZoneTransition.h"
 #include "../Packet/PacketConfig.h"

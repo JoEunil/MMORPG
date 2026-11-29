@@ -9,6 +9,7 @@
 #include "../Packet/PacketTypes.h"
 
 namespace Core {
+    class ZoneState;
     class IServerResponseQueue;
     class PacketWriter;
     class ZoneEventHandler;

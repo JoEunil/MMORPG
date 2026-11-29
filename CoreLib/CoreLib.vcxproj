@@ -232,6 +232,7 @@
     <ClInclude Include="World\ZoneMonsterStorage.h" />
     <ClInclude Include="World\CharacterDeltaTracker.h" />
     <ClInclude Include="World\MonsterDeltaTracker.h" />
+    <ClInclude Include="World\ZoneTransfer.h" />
     <ClInclude Include="World\ZoneState.h" />
     <ClInclude Include="World\ZoneThread.h" />
   </ItemGroup>

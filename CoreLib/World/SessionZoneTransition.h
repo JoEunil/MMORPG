@@ -3,9 +3,9 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include "ZoneTransfer.h"
 
 namespace Core {
-    struct ZoneTransfer;
     struct LobbyEntryRequest {
         uint64_t characterID = 0;
         uint64_t ownershipEpoch = 0;

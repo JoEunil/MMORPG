@@ -12,6 +12,7 @@
 #include <new>
 
 #include "CharacterState.h"
+#include "ZoneTransfer.h"
 #include "Cell.h"
 #include "MonsterState.h"
 #include "ZoneCharacterStorage.h"
@@ -48,22 +49,6 @@ namespace Core {
         uint64_t sessionID;
         uint8_t skillSlot;
         const Data::SkillData& skillInfo;
-    };
-
-    struct ZoneTransfer {
-        enum class Kind {
-            Movement,
-            Respawn
-        };
-
-        CharacterState character{};
-        uint64_t ownershipEpoch = 0;
-        uint16_t sourceZoneID = 0;
-        uint8_t dir = 0;
-        uint8_t skillSlot = 0;
-        float x = 0, y = 0, moveBudget = 0, aimAngle = 0;
-        Kind kind = Kind::Movement;
-        bool IsRespawn() const { return kind == Kind::Respawn; }
     };
 
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
@@ -150,6 +135,7 @@ namespace Core {
             void FullSnapshotMonster();
             void ActionSnapshot();
         };
+        const uint16_t m_zoneID;
         ZoneArea m_area;
         ZoneCells m_cells;
         ZoneCharacterStorage m_characters{m_cells, m_area};
@@ -158,8 +144,7 @@ namespace Core {
         MonsterDeltaTracker m_monsterDeltas{m_cells, m_monsters};
         std::vector<std::pair<uint64_t, uint16_t>> m_cheatList;     // Cheat 탐지해서 배치처리하는 용도, stack
 
-        uint64_t m_deltaTickCounter;
-        uint16_t m_zoneID;
+        uint64_t m_deltaTickCounter = 0;
         uint64_t m_generation = 0; // Advanced by successful registrations on the Zone worker.
 
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> m_internalIdGenerator = 1; // 각각 character에 ID 부여
@@ -234,10 +219,8 @@ namespace Core {
         friend class MonsterBehaviorFixture;
 
       public:
-        explicit ZoneState(uint16_t zone) {
-            m_zoneID = zone;
+        explicit ZoneState(uint16_t zone) : m_zoneID(zone) {
             m_cheatList.reserve(MAX_ZONE_CAPACITY);
-            m_deltaTickCounter = 0;
 
             ZoneInit(m_area, m_zoneID);
             CellInit(m_cells, m_area);
@@ -255,6 +238,10 @@ namespace Core {
             sessionSnapshotWriter = allocateSnapshot().release();
             tripleBuffer.Init(back1.release(), back2.release());
         }
+        ZoneState(const ZoneState&) = delete;
+        ZoneState& operator=(const ZoneState&) = delete;
+        ZoneState(ZoneState&&) = delete;
+        ZoneState& operator=(ZoneState&&) = delete;
         ~ZoneState() { delete sessionSnapshotWriter; }
         uint16_t GetZoneID() const { return m_zoneID; }
 

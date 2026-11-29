@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SessionZoneTransition.h"
-#include "ZoneState.h"
+#include "ZoneTransfer.h"
+#include "WorldConfig.h"
 #include <limits>
 #include <utility>
 
