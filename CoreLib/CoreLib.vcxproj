@@ -223,6 +223,7 @@
     <ClInclude Include="World\ZoneTickRunner.h" />
     <ClInclude Include="World\ZoneEventHandler.h" />
     <ClInclude Include="World\ZoneSnapshotBuilder.h" />
+    <ClInclude Include="World\ZoneCharacterLifecycle.h" />
     <ClInclude Include="World\ZoneState.h" />
     <ClInclude Include="World\ZoneThread.h" />
   </ItemGroup>
@@ -284,6 +285,7 @@
     </ClCompile>
     <ClCompile Include="World\SessionManager.cpp" />
     <ClCompile Include="World\SessionZoneTransition.cpp" />
+    <ClCompile Include="World\ZoneCharacterLifecycle.cpp" />
     <ClCompile Include="World\ZoneState.cpp" />
   </ItemGroup>
   <ItemGroup>

@@ -83,6 +83,9 @@
     <ClInclude Include="World\ZoneSnapshotBuilder.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneCharacterLifecycle.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneState.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -326,6 +329,9 @@
     </ClCompile>
     <ClCompile Include="Cache\CacheCommandSender.cpp">
       <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneCharacterLifecycle.cpp">
+      <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneState.cpp">
       <Filter>World</Filter>

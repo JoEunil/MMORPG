@@ -64,6 +64,7 @@ namespace Core {
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
+        class CharacterLifecycle;
         std::vector<CharacterState> m_chars;
         std::unordered_map<uint64_t, uint16_t> m_sessionToIndex;    // 자신의 캐릭터를 컨트롤 할 때
         std::unordered_map<uint32_t, uint16_t> m_InternalIDToIndex; // 다른 캐릭터와 상호작용할 때
@@ -128,12 +129,8 @@ namespace Core {
         void RemoveFromCell(CharacterState& character);
         void AddToCell(CharacterState& character, uint8_t x, uint8_t y);
         uint32_t ImmigrateChar(uint64_t sessionID, const CharacterState& user);
-        std::optional<uint32_t> ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const;
-        CharacterState PrepareCharacterForEntry(uint64_t sessionID, uint32_t internalID, const CharacterState& state) const;
         bool RegisterCharacter(CharacterState&& incoming);
         void ClearCharacterEffects(uint64_t sessionID, uint32_t internalID);
-        bool AdmitZoneTransfer(const ZoneTransfer& transfer);
-        bool RestoreZoneTransfer(const CharacterState& original);
         bool TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer);
         void RemoveCharacter(uint64_t sessionID);
         void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);

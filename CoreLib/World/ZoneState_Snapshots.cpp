@@ -2,20 +2,11 @@
 #include "ZoneState.h"
 #include "ZoneSnapshotBuilder.h"
 #include "BroadcastThreadPool.h"
-#include "SessionManager.h"
 #include "../Interface/IPacket.h"
 #include "../Interface/ILogger.h"
 #include "../Packet/PacketWriter.h"
 
 namespace Core {
-    bool ZoneState::DescribeZoneChange(uint64_t sessionID, uint64_t chatID, uint64_t ownershipEpoch, ZoneChangeResult& result) {
-        auto* member = FindCharacter(sessionID);
-        if (!member)
-            return false;
-        const auto& character = *member;
-        result = {m_zoneID, chatID, character.zoneInternalID, character.x, character.y, m_generation, ownershipEpoch};
-        return true;
-    }
 
     bool ZoneState::EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID) {
         if (broadcast == nullptr || writer == nullptr)
