@@ -54,6 +54,7 @@ namespace Core {
         
         std::shared_ptr<IPacket> GetDeltaHeader(uint16_t zoneID, uint64_t generation);
         int WriteCharacterDeltaFields(const std::shared_ptr<IPacket>& packet, const CharacterState& state);
+        bool WriteCharacterAdd(const std::shared_ptr<IPacket>& packet, const CharacterState& state);
         template<typename T>
         bool WriteDeltaField(std::shared_ptr<IPacket> packetPtr, uint32_t zoneInternalID,uint16_t fieldID, T val) {
             static_assert(sizeof(T) <= sizeof(uint32_t), "Delta field too large"); // 컴파일 타임
@@ -74,6 +75,7 @@ namespace Core {
         bool WriteFullField(std::shared_ptr<IPacket> packetPtr, const CharacterState& state);
         std::shared_ptr<IPacket> GetMonsterDeltaHeader(uint16_t zoneID, uint64_t generation);
         int WriteMonsterDeltaFields(const std::shared_ptr<IPacket>& packet, const MonsterState& state);
+        bool WriteMonsterAdd(const std::shared_ptr<IPacket>& packet, const MonsterState& state, uint16_t zoneID);
         template<typename T>
         bool WriteMonsterDeltaField(std::shared_ptr<IPacket> packetPtr, uint16_t internalID, uint16_t fieldID, T val) {
             static_assert(sizeof(T) <= sizeof(uint32_t), "Delta field too large"); // 컴파일 타임

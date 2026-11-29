@@ -89,6 +89,12 @@
     <ClInclude Include="World\ZoneMonsterStorage.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\CharacterDeltaTracker.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\MonsterDeltaTracker.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneState.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -361,6 +367,12 @@
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneMonsterStorage.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\CharacterDeltaTracker.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\MonsterDeltaTracker.cpp">
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneState.cpp">

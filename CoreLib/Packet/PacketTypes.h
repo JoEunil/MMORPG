@@ -397,6 +397,12 @@ namespace Core {
         ActionResultField actions[ACTION_RESULT_COUNT];
     };
 
+    // 패킷 끝에서 수명 변경을 확정한다. 같은 ID의 Add+Remove는 객체를 유지하고 필드만 갱신한다.
+    enum class DeltaControlField : uint16_t {
+        Add = 0xFF00,          // 기본값에서 시작해 같은 패킷의 생성 필드를 수집한다.
+        Remove = 0xFF01,       // 관찰 대상에서 제외. 사망은 HP=0으로 전파한다.
+    };
+
     struct DeltaUpdateField {
         uint32_t zoneInternalID;   
         uint16_t fieldID;
