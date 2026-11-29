@@ -42,6 +42,4 @@
 ## 관련 자료
 
 - 실제 플레이 화면과 기능별 캡처: [AI-AGENT Unity 클라이언트 구현 작업](https://joeunil.github.io/MMORPG/)
-- 구현한 기능과 진행 과정: [결과 정리](../unity-client/SHOWCASE.md)
-- 역할별 실행 횟수와 확인 가능한 사용량: [에이전트 활용 기록](../unity-client/AGENT_USAGE.md)
-- 작업하며 배운 점: [AI 활용](AI-REFLECTION.md)
+- 에이전트 워크플로우와 역할별 활용 기록: [Agent 작업 방식](https://joeunil.github.io/MMORPG/process/)

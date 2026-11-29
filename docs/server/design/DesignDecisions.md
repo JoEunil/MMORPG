@@ -142,7 +142,7 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 
 현재 구조와 보장 범위를 설명한다. 각 문서 첫머리에 요약과 현재 상태를 적었다.
 
-- 상태 전파: [Snapshot](Snapshot.md) · [틱 처리](Tick.md) · [IOCP Send 파이프라인](IOCPSendPipeline.md) · [Profile 분리](Profile.md)
+- 상태 전파: [Snapshot](Snapshot.md) · [틱 처리](Tick.md) · [IOCP Send 파이프라인](IOCPSendPipeline.md)
 - 스레드와 큐: [Work Queue Policy](WorkQueue.md) · [Back Pressure Queue](BackPressure.md) · [Vyukov Bounded MPMC Queue](LockFreeQueue.md) · [Triple Buffer](TripleBuffer.md)
 - 네트워크와 세션: [ClientContext](ClientContext.md) · [Ping 처리](PingLoop.md) · [네트워크 Flood 탐지](FloodDetect.md) · [Graceful Shutdown](GracefulShutdown.md)
 - 캐시와 DB: [캐시 설계](CacheLib.md) · [캐시 ACID 설계](CacheLib_ACID.md) · [WAL](WAL.md) · [DB 설계](DB.md) · [거래소 시스템](Bazaar.md)

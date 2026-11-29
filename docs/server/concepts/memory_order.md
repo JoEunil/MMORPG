@@ -1,7 +1,7 @@
 ﻿# memory_order
 ## 1. 개요 
 **요약.** atomic 변수의 메모리 재배치와 가시성, 이를 제어하는 memory_order별 의미를 정리한 개념 문서다.  
-**현재 상태.** 서버 코드에 적용하며 겪은 사례는 [memory order 디버그](../troubleshooting/MemoryOrderDebug.md)에 정리했다.
+**현재 상태.** 서버 코드에 적용하며 겪은 사례는 트러블슈팅 기록의 memory order 디버그에 정리했다.
 
 ## 2. 메모리 재배치
 

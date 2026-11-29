@@ -161,7 +161,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Refactor", "Refactor", "{FB
 		docs\server\refactoring\DBWorkerRefactor.md = docs\server\refactoring\DBWorkerRefactor.md
 		docs\server\refactoring\ObjectPool.md = docs\server\refactoring\ObjectPool.md
 		docs\server\refactoring\PingRefactor.md = docs\server\refactoring\PingRefactor.md
-		docs\server\design\Profile.md = docs\server\design\Profile.md
+		docs\server\refactoring\Profile.md = docs\server\refactoring\Profile.md
 		docs\server\refactoring\ServerRefactoring.md = docs\server\refactoring\ServerRefactoring.md
 	EndProjectSection
 EndProject

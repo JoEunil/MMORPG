@@ -3,7 +3,7 @@
 ## 1. 개요
 
 **요약.** 코드에서 `MPMCQueue`로 쓰는 Vyukov bounded MPMC queue의 구조와 구현 과정이다. mutex 대신 atomic position과 slot별 sequence를 사용하며, 프로젝트에서는 실용적인 의미로 lock-free queue라고 부른다.  
-**현재 상태.** producer가 대기하지 않아야 하는 Core 쪽 작업 큐의 기반으로 사용한다. 큐별 적용은 [Work Queue Policy](WorkQueue.md)를 따른다.
+**현재 상태.** producer가 대기하지 않아야 하는 Core 쪽 작업 큐의 기반으로 사용한다. 큐별 적용은 Work Queue Policy를 따른다.
 
 Worker queue에 적용한 목적은 producer의 enqueue 경로에서 mutex 대기를 제거하는 것이다. Producer는 consumer나 다른 producer가 보유한 mutex의 해제를 기다리지 않고 atomic 연산으로 slot을 예약하며, queue가 full이면 즉시 `false`를 반환한다.   
 

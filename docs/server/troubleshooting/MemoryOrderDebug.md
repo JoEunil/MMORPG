@@ -1,6 +1,9 @@
 ﻿# Memory order Debug
 
 ## 1. 개요
+**요약.** 두 atomic을 교차 확인하는 Context 재사용 조건에서 acquire/release로는 순서가 보장되지 않아 seq_cst로 수정한 과정과, 잘못 판단한 1차 해결을 함께 정리한 기록이다.  
+**현재 상태.** 2026년 2월 당시 코드 기준의 기록이다. 현재 Context 재사용 조건은 ClientContext 설계 문서를 따른다.  
+
 [모니터링에서 발견한 버그 수정](https://github.com/JoEunil/MMORPG/commit/16247c033861497bd2840bb25f22b093a70e5370) 커밋에서 발견한 memory order 관련 문제를 해결하는 과정을 설명한다.
 
 ## 2. 문제 상황
@@ -25,7 +28,7 @@ __ReleaseBuffer()__
 m_workingCnt.fetch_sub(1, relaxed);
 if (!m_connected.load(relaxed) && m_workingCnt.load(relaxed) == 0)
 ```
-[ClientContext](../design/ClientContext.md)에서 연결 종료를 입력받는 Disconnect 메서드와   
+ClientContext에서 연결 종료를 입력받는 Disconnect 메서드와   
 Core 로직에서 사용 완료한 버퍼를 반환하는 ReleaseBuffer메서드이다.  
 PacketView를 통해 수신 버퍼를 복사하지 않고 버퍼 그대로 참조하여 사용하도록 만들었기 때문에,   
 Disconnect시 바로 자원을 정리하는것이 위험하다고 생각해서, workingCnt를 두어 모든 작업이 끝난후 자원이 정리되도록 설계하였다.
@@ -89,6 +92,5 @@ ReleaseBuffer 쪽은 `lock xadd`가 풀 펜스 역할을 해 뒤따르는 load�
 - Windows(MSVC/x86-64) 빌드 기준, seq_cst 전환의 실제 비용 차이는 store 연산에서만 발생한다. 
 
 ## 7. 참고
-- [ClientContext 설명 문서](../design/ClientContext.md)  
 - [ClientContext.h](../../../NetLibrary/ClientContext.h)  
 - [ClientContextPool.h](../../../NetLibrary/ClientContextPool.h)  

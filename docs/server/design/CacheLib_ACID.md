@@ -127,6 +127,5 @@ __Durability (지속성)__
 - WAL 기록(`fwrite`) 자체가 실패하면 즉시 서비스를 막지 않고 WAL 보호만 일시적으로 내려놓는다(degraded mode). 이 구간의 변경은 기존 30초 write-back 창으로만 보호되며, 일정 시간 후 자동으로 WAL 기록을 재개한다. 재개 후 첫 기록이 그 시점의 전체 상태를 다시 실어 보내므로 별도 보정 없이 자동으로 수렴한다. 상세는 [WAL.md](WAL.md) 참고.
 
 ## 5. 참고
-- [CacheLib](CacheLib.md)
 - [WAL 설계 문서](WAL.md)
 - [Cache Durability Test](../testing/CacheDurabilityTest.md)

@@ -1,6 +1,9 @@
 ﻿# WAL Benchmark
 
 ## 1. 개요
+**요약.** WAL 기록 방식(Write·fflush·fsync)과 fsync 주기·writer 수에 따른 처리량을 비교해 기록 정책을 정한 벤치마크다.  
+**현재 상태.** 이 결과로 매 기록마다 fflush하고 fsync는 20ms 주기로 비동기 수행하는 방식을 선택했으며, 현재 기본값도 20ms다.  
+
 WAL의 기록 방식을 선택하기 위해 Write만 수행하는 경우, 매 Write에 fflush를 수행하는 경우, 매 Write에 fsync까지 수행하는 경우의 처리량을 먼저 비교했다. 이후 선택한 방식에서 fsync 주기와 writer 수에 따른 처리량을 측정했다.
 
 ## 2. Write 방식별 처리량 비교

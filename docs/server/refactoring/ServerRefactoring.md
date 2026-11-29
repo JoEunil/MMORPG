@@ -245,4 +245,4 @@ void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationLobbyReturnE
 당시 구현을 기준으로 무엇을 왜 바꿨는지 남긴다. 현재 동작은 각 문서 첫머리의 현재 상태에서 연결한 설계 문서를 따른다.
 
 - [코드 구조 탐색기를 활용한 리팩터링](CodeExplorerRefactoring.md) · [CodeExplorer 사용 안내](../../../Resources/CodeExplorer/README.md)
-- [AOI 적용](AOI.md) · [Zone 스레드에서 채팅 분리](ChatRefactor.md) · [ClientContext와 세션 관리 분리](ClientContextRefactor.md) · [Ping 기반 연결 종료를 네트워크 계층으로 이관](PingRefactor.md) · [DB 작업 전용 워커 분리](DBWorkerRefactor.md) · [ObjectPool 리팩터링](ObjectPool.md)
+- [AOI 적용](AOI.md) · [Zone 스레드에서 채팅 분리](ChatRefactor.md) · [ClientContext와 세션 관리 분리](ClientContextRefactor.md) · [Ping 기반 연결 종료를 네트워크 계층으로 이관](PingRefactor.md) · [DB 작업 전용 워커 분리](DBWorkerRefactor.md) · [ObjectPool 리팩터링](ObjectPool.md) · [유저 이름 처리(Profile 분리)](Profile.md)

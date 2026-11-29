@@ -63,7 +63,5 @@ WAL 자체의 견고성은 `UnitTests/BaseLib/WAL.cpp`에서 별도로 검증한
 | `TruncateBefore` | 경계(boundary) 이전 세그먼트만 삭제되는지, 활성 세그먼트는 경계와 무관하게 항상 보존되는지, truncate 후 이어쓰기, 재기동 replay가 정상 동작하는지 확인 |
 
 ## 7. 참고
-- [WAL](../design/WAL.md) — 설계 근거, LSN·truncate·degraded mode 상세
-- [CacheLib ACID](../design/CacheLib_ACID.md)
 - [CacheDurabilityTest.h](../../../MainServer/CacheDurabilityTest.h)
 - [WAL.cpp (Google Test)](../../../UnitTests/BaseLib/WAL.cpp)

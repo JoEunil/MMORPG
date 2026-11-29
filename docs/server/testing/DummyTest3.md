@@ -127,7 +127,4 @@ CPU·BIOS·스레드 설정·더미 구현이 함께 바뀌었고 목표 액션 
 
 ## 7. 참고
 
-* [DummyTest.md](DummyTest.md)
-* [DummyTest2.md](DummyTest2.md)
-* [Monitoring.md](../design/Monitoring.md)
 * [DummyClient](../../../DummyClients/Program.cs)

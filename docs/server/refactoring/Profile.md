@@ -2,7 +2,7 @@
 
 ## 1. 개요
 **요약.** 캐릭터 이름을 Zone 상태에서 분리해 버전이 붙은 Profile로 관리하도록 바꾼 작업 기록이다.  
-**현재 상태.** 이름은 별도 Profile 캐시에서 관리하고, 클라이언트는 Profile 버전으로 캐시한 이름이 낡았는지 판단한다.
+**현재 상태.** 이름은 별도 Profile 캐시에서 관리하고, 클라이언트는 Profile 버전으로 캐시한 이름이 낡았는지 판단한다. 현재 Snapshot 구성은 [Snapshot](../design/Snapshot.md)을 따른다.
 
 ## 2. 문제 상황
 - Full Snapshot이 캐릭터 이름을 매번 그대로 실어 보내고 있었다.
@@ -62,4 +62,3 @@ __Zone 갱신에 기존 락을 쓴 이유 (한계)__
 ## 6. 참고
 - [ProfileCache](../../../CacheLib/Storage/ProfileCache.h)
 - [ProfileCache 통합테스트](../../../UnitTests/CacheLib/ProfileCacheTest.cpp)
-- [Snapshot 설계 문서](Snapshot.md)

@@ -3,7 +3,7 @@
 ## 1. 개요
 
 **요약.** 작업을 `Droppable`과 `Important`로 나눠, 큐 포화 시 버릴 작업과 보존할 작업을 큐 내부 정책으로 처리하는 공통 큐다.  
-**현재 상태.** `BlockingBackPressureQueue`와 `NonBlockingBackPressureQueue`로 구현해 Zone·Chat·NonSimulation·Cache InMemory 큐에서 사용한다. Worker별 선택 기준은 [Work Queue Policy](WorkQueue.md)를 따른다.
+**현재 상태.** `BlockingBackPressureQueue`와 `NonBlockingBackPressureQueue`로 구현해 Zone·Chat·NonSimulation·Cache InMemory 큐에서 사용한다. Worker별 선택 기준은 Work Queue Policy를 따른다.
 
 서버는 병목이 발생하면 일부 작업을 버려서 핵심 처리를 유지한다. 다만 세션 종료나 메모리 상태 저장처럼 유실할 수 없는 작업까지 같은 방식으로 처리할 수는 없다.
 처음에는 일반 작업을 drop하고 중요한 작업만 호출부에서 재시도하였다. 이후 작업을 `Droppable`과 `Important`로 나누고, 중요한 작업의 처리 경로를 queue 내부 정책으로 옮겼다.
@@ -72,7 +72,7 @@ Cache InMemory와 NonSimulation은 Blocking 방식을 사용한다.
 - NonSimulation은 Disconnect와 LobbyReturn을 Important로 분류하고, defer까지 가득 차면 호출 스레드에서 해당 핸들러를 실행한다.
 - 필드 캐릭터의 접속 종료는 Zone 이벤트로 전달한다. 담당 Zone 워커의 `ZoneEventHandler`가 상태를 꺼내 `CacheCommandSender → IMessageQueue → Cache InMemory`로 저장을 요청한다. 로비 캐릭터는 `SessionLifecycleHandler`에서 같은 저장 요청 경로를 사용한다.
 
-DBWorker와 CacheFlush는 BackPressure queue를 사용하지 않는다. Bounded `RingQueue`가 가득 차면 오류를 기록하고 호출부 상태를 복구한다. 자세한 worker 구성은 [Work Queue Policy](WorkQueue.md)에 정리한다.
+DBWorker와 CacheFlush는 BackPressure queue를 사용하지 않는다. Bounded `RingQueue`가 가득 차면 오류를 기록하고 호출부 상태를 복구한다. 자세한 worker 구성은 Work Queue Policy에 정리한다.
 
 ## 7. 검증
 

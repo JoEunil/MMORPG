@@ -1,6 +1,8 @@
 ﻿# Work Queue Policy
 
 ## 1. 개요
+**요약.** 스레드풀 작업 큐를 동기화·consumer 대기·포화·종료 정책의 조합으로 고르는 기준과 현재 워커별 적용 내용이다.  
+**현재 상태.** Core 쪽 hot path는 `MPMCQueue` 기반 lock-free 큐를, DBWorker·CacheFlush는 Mutex/CV와 bounded `RingQueue`를 사용한다. 포화 시 버릴 작업과 보존할 작업은 BackPressure 큐에서 나눈다.  
 
 스레드풀의 작업 Queue는 P-C(Producer-Consumer) 구조로 동작한다. Queue 선택 시 다음 항목을 각각 결정한다.  
 

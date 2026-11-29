@@ -71,7 +71,7 @@ broadcast 스레드 수를 늘리고, 스레드 우선순위 설정을 완전히
 broadcast 스레드가 여러 개이기 때문에 같은 zone에 대한 패킷이 순서 보장 없이 처리될 수 있다.  
 따라서 클라이언트에서는 seq를 기반으로 zone 내부 로직을 순차적으로 처리해야 하며, 순서가 어긋난 패킷은 재시도 없이 버리는 방식으로 처리해야 한다.  
 
-> 이후 이 계획은 적용하지 않았다. seq를 넣으면 Delta 패킷이 커지고 클라이언트 처리도 늘어, 같은 Zone의 작업을 같은 Broadcast 워커 큐로 보내 서버에서 송신 순서를 유지하는 더 단순한 방식으로 바꿨다. → [현재 설계 결정](../design/DesignDecisions.md#24-작업-큐와-triple-buffer)
+> 이후 이 계획은 적용하지 않았다. seq를 넣으면 Delta 패킷이 커지고 클라이언트 처리도 늘어, 같은 Zone의 작업을 같은 Broadcast 워커 큐로 보내 서버에서 송신 순서를 유지하는 더 단순한 방식으로 바꿨다. 현재 기준은 서버 설계 결정 문서의 "작업 큐와 Triple Buffer"에 있다.
 
 Lock-free 작업 큐의 push 실패 여부를 별도로 추적할 필요성을 인지하고, 이후 push 실패 시 count를 로그로 남기는 지표를 추가하였다.
 
@@ -150,8 +150,6 @@ CPU 이용률은 이전의 테스트 결과와 달리 80~90% 수준으로 더 �
 실제 운영 환경에서는 서버, DB, 모니터링, 더미 클라이언트를 각각 분리된 머신에서 구동해야 정확한 서버 성능을 측정할 수 있다.  
 
 ## 6. 참고
-- [DummyTest.md](DummyTest.md)
-- [Monitoring.md](../design/Monitoring.md)
 - [DummyClient](../../../DummyClients/Program.cs)
 - [NetPerfCollector.h](../../../NetLibrary/NetPerfCollector.h)
 - [CorePerfCollector.h](../../../CoreLib/CorePerfCollector.h)

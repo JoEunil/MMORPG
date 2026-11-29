@@ -1,6 +1,9 @@
 ﻿# SessionManager DeadLock Debug
 
 ## 1. 개요
+**요약.** SpinLock을 잡은 상태에서 같은 락을 다시 잡아 접속이 멈춘 데드락을 찾고, 내부 작업을 NetHandler로 옮겨 해결한 기록이다.  
+**현재 상태.** 2026년 1월 당시 코드 기준의 기록이다. 당시 StateManager는 현재 `SessionManager`와 `ZoneEventRouter`로 나뉘었다.  
+
 [데드락 해결 및 SessionManager 수정#14](https://github.com/JoEunil/MMORPG/pull/14) 
 PR에서 해결한 문제에 대해 설명하는 문서이다.
 ## 2. 문제 상황
@@ -35,6 +38,5 @@ void OnRecv(SOCKET sock, uint8_t* buf, uint16_t len) const {
 
 ## 6. 참고
 - 해당 PR: [데드락 해결 및 SessionManager 수정#14](https://github.com/JoEunil/MMORPG/pull/14)   
-- ClientContext: [ClientContext 설명 문서](../design/ClientContext.md)  
 - [SessionManager.h](../../../NetLibrary/SessionManager.h)  
 - [ClientContext.h](../../../NetLibrary/ClientContext.h)  

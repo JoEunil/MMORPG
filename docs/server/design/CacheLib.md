@@ -133,7 +133,7 @@ __종료 처리__
 
 정상 종료 시 `CleanUp()`은 입력 큐를 중단·drain하고, DB 작업 워커의 처리 및 rollback을 마친 뒤 최종 dirty snapshot을 만든다. FlushDispatcher는 큐 용량을 넘는 dirty entry도 여러 batch로 발행하며, 배송 CLAIM 이후 변경된 Inbox head까지 추가 flush한다. 마지막으로 flush 워커를 종료하고 WAL을 fsync한다.
 
-이 순서는 **DB 저장 성공 시** 마지막 변경이 누락되지 않도록 하는 계약이다. 종료 시 DB 저장이 3회 이상 실패한 항목은 첫 batch 이후 다시 발행하지 않고, dirty를 버리지 않은 채 종료한다. 인벤토리는 남은 WAL로 복구해야 한다. Gold는 WAL이 없어 이 상황의 복구를 보장하지 않는다. WAL은 매 기록마다 fflush하고 fsync만 20ms 주기로 비동기 수행하므로, OS 크래시·정전 시 아직 fsync되지 않은 tail이 유실될 수 있다. 상세는 [WAL.md](WAL.md) 참고.
+이 순서는 **DB 저장 성공 시** 마지막 변경이 누락되지 않도록 하는 계약이다. 종료 시 DB 저장이 3회 이상 실패한 항목은 첫 batch 이후 다시 발행하지 않고, dirty를 버리지 않은 채 종료한다. 인벤토리는 남은 WAL로 복구해야 한다. Gold는 WAL이 없어 이 상황의 복구를 보장하지 않는다. WAL은 매 기록마다 fflush하고 fsync만 20ms 주기로 비동기 수행하므로, OS 크래시·정전 시 아직 fsync되지 않은 tail이 유실될 수 있다. 상세는 WAL 설계 문서 참고.
 
 ### CacheLib 아키텍처
 
@@ -147,10 +147,8 @@ __종료 처리__
 - __TOCTOU 처리__ — 캐시 조회 후 lock 획득 시 상태를 다시 확인하는 구조로 Time-of-check to time-of-use 경쟁 상황을 방지하였다
 - __LRU eviction__ — eviction 발생 시 데이터를 즉시 제거하지 않고 LRU 리스트에서만 제거 후 DB write-back 완료 후 최종 제거. 
 - __ACID를 고려한 설계__ — 캐시 동작 전반에 걸쳐 ACID를 따르도록 설계. 자세한 내용은 [ACID 설계 문서](CacheLib_ACID.md) 참고  
-- __WAL 기반 장애 복구__ — 인벤토리 변경과 WAL append를 하나의 shard 임계구역에서 처리하며, 장애 후 파일에 남은 유효 레코드로 Dirty 데이터를 복원한다. 비동기 fsync 이전 tail과 Gold는 보장 범위에서 구분한다. 상세 설계는 [WAL 설계 문서](WAL.md) 참고
+- __WAL 기반 장애 복구__ — 인벤토리 변경과 WAL append를 하나의 shard 임계구역에서 처리하며, 장애 후 파일에 남은 유효 레코드로 Dirty 데이터를 복원한다. 비동기 fsync 이전 tail과 Gold는 보장 범위에서 구분한다. 상세 설계는 WAL 설계 문서 참고
 
 ## 6. 참고
 - [CacheLib ACID 설계 문서](CacheLib_ACID.md)
 - [CacheLib 단위 테스트 문서](../testing/CacheLib_Test.md)
-- [WAL 설계 문서](WAL.md)
-- [Cache Durability Test](../testing/CacheDurabilityTest.md)

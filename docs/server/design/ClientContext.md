@@ -1,6 +1,9 @@
 ﻿# ClientContext
 
 ## 1. 개요
+**요약.** TCP 스트림으로 받은 데이터를 누적해 패킷 단위로 나누고, 처리가 끝난 버퍼 조각을 반환하는 수신 Context의 구조다.  
+**현재 상태.** `ClientContext`는 RingBuffer로 수신 데이터를 누적하고 공통 헤더 검증과 스트림 분리만 맡는다. 세션 상태는 `SessionManager`가 관리하며, 사용 중인 작업·pending RECV가 모두 끝나고 종료 통지가 완료돼야 `ClientContextPool`에서 재사용한다.  
+
 TCP 수신 처리 시 누적버퍼 처리를 위해 사용되는 ClientContext를 설명하는 문서이다.
 
 ##  2. TCP vs UDP 메시지 처리

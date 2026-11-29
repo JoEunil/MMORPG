@@ -1,6 +1,9 @@
 ﻿# ASAN 테스트 분석
 
 ## 1. 개요
+**요약.** 2,000명 부하·종료·단위 테스트를 ASan 빌드로 실행해 메모리 오류를 검사하고, 종료 통계를 읽는 법과 시나리오별 결과를 정리한 기록이다.  
+**현재 상태.** 2026년 7월 당시 코드 기준이다. 당시 실행에서는 메모리 오류가 보고되지 않았지만, 누수 부재나 장시간 안정성을 검증한 결과는 아니다. 현재 종료 순서는 Graceful Shutdown 설계 문서를 따른다.  
+
 AddressSanitizer (ASan)는 네이티브 코드의 메모리 버그 감지를 위한 컴파일러 기반 도구이다.  
 
 ASan은 다음을 감지한다.
@@ -24,7 +27,7 @@ $env:ASAN_OPTIONS = "atexit=1"
 ```
 powershell에서 위 명령을 통해 asan 결과를 수집한다.  
 
-> ASan 테스트 중 발견한 종료 관련 버그는 [GracefulShutdown.md](../design/GracefulShutdown.md)에 정리해놓았다. (일부는 ASan이, 일부는 종료 로그가 잡았다.)  
+> ASan 테스트 중 발견한 종료 관련 버그는 Graceful Shutdown 설계 문서에 정리해놓았다. (일부는 ASan이, 일부는 종료 로그가 잡았다.)  
 
 ## 2. ASAN exit stats 읽는 법
 

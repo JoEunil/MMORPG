@@ -2,12 +2,12 @@
 
 ## 1. 개요
 **요약.** ClientContext에 몰린 세션 상태를 SessionManager로 옮기고, ClientContext는 수신 버퍼 관리만 맡도록 나눈 리팩터링 기록이다.  
-**현재 상태.** 세션 상태와 Context는 SessionManager의 샤드에서 관리한다. 현재 구조는 [ClientContext](../design/ClientContext.md)와 [설계 결정](../design/DesignDecisions.md#33-소켓과-세션-수신-버퍼)을 따른다.
+**현재 상태.** 세션 상태와 Context는 SessionManager의 샤드에서 관리한다. 현재 구조는 [ClientContext](../design/ClientContext.md)와 서버 설계 결정 문서를 따른다.
 
 ## 2. 문제상황
 [ClientContext 설명 문서](../design/ClientContext.md)  
 
-이전에 [Ping 루프 기반 세션 종료 리팩터링](PingRefactor.md)에서 ClientContext의 복잡성을 인지하였고  
+이전에 Ping 루프 기반 세션 종료 리팩터링에서 ClientContext의 복잡성을 인지하였고  
 다음과 같이 이슈를 정리했었다. [Refactor God Object: ClientContext](https://github.com/JoEunil/MMORPG/issues/5)  
 
 - 기존 구조에서 ClientContext가 세션 상태까지 관리하며 책임이 과도하게 집중됨

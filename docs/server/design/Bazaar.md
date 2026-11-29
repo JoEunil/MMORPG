@@ -18,7 +18,7 @@
 - **예약과 보상**으로 트랜잭션 경계를 다시 설계할 수도 있다. 이 경우 중간 상태와 복구 정책이 필요하다.
 
 ### 한계점
-- 등록 수수료 gold는 best-effort 보상으로 처리한다 (수수료 특성상 유실 허용 — [DB.md](DB.md) 차등 durability 참조).
+- 등록 수수료 gold는 best-effort 보상으로 처리한다 (수수료 특성상 유실 허용 — DB 설계 문서의 차등 durability 참조).
 - 배송(Outbox → 인벤토리)은 exactly-once로 수렴하지만, 크래시 시점에 따라 수령이 지연될 수 있다 (재접속 시 수렴).
 - 등록 중 서버가 죽으면 아이템이 유실될 수 있다. 차감은 WAL이나 DB에 남았는데 매물이 아직 생성되지 않은 경우다. 재기동 후 이 차감을 찾아 보상하는 처리는 아직 없다.
 - BUY의 Outbox/Inbox처럼 인벤토리 blob에 pending listing 마커를 심어, 재기동 시 Bazaar DB와 대조 후 보상하는 구조가 필요하다.   
@@ -57,7 +57,7 @@
 - **Inbox (인벤토리 blob 내 dedup ring)**: 배송 시 event_id를 아이템과 같은 blob에 기록해 원자적으로 영속. 재배송이 와도 dedup으로 스킵 → **중복 없음**  
 - Outbox의 `CLAIMED` 전환은 인벤토리 blob이 DB에 durable해진 이후에만 수행한다.  
 
-상세 계약(복구 테이블, 배송 불변식)은 [DB.md](DB.md)에 정리했다.  
+상세 계약(복구 테이블, 배송 불변식)은 DB 설계 문서에 정리했다.  
 
 ## 3. 거래 흐름
 ![이미지 로드 실패](../../../images/Bazaar.png)
@@ -119,6 +119,5 @@ CLAIM은 전부 단일 트랜잭션 내에서 처리되므로 데이터 유실�
 
 ## 8. 참고
 
-- [DB.md](DB.md)
 - [BazaarTest.md](../testing/BazaarTest.md) 
 - [procedure.sql](../../../Resources/DB/procedure.sql)

@@ -15,14 +15,14 @@
 
 ### 거래소 정합성과의 경계
 
-거래 유실 방지는 WAL의 몫이 아니다. 캐시와 DB를 오가는 배송의 exactly-once는 [Bazaar.md](Bazaar.md)의 Outbox/Inbox가 맡는다.  
+거래 유실 방지는 WAL의 몫이 아니다. 캐시와 DB를 오가는 배송의 exactly-once는 거래소 설계의 Outbox/Inbox가 맡는다.  
 WAL이 담당하는 것은 캐시가 flush 전에 죽었을 때의 유실이다. 드랍·사용·장착처럼 거래 밖에서 일어나는 인벤토리 변경은 Outbox/Inbox가 다루지 않으므로 이쪽 보호가 따로 필요하다.  
 
 ### 적용 범위 — 인벤토리
 
 `WalType`은 `INVENTORY` 하나다. 골드(`CacheStorageCurrency`)는 일부 유실을 허용하고 DB Write-Back에 의존하는 정책으로, WAL을 적용하지 않는다. 장애 시 DB에 반영되지 않은 골드 변경은 유실될 수 있다.
 
-데이터별 저장 전략은 갱신 빈도와 손실 허용 수준에 따라 구분한다. [데이터 특성 기반 저장 전략](Bazaar.md#21-데이터-특성-기반-저장-전략-분리)을 따른다.
+데이터별 저장 전략은 갱신 빈도와 손실 허용 수준에 따라 구분한다. 거래소 문서의 "데이터 특성 기반 저장 전략 분리"를 따른다.
 
 WAL을 적용한 인벤토리도 마지막 변경 후 30초를 기준으로 DB에 write-back한다.
 WAL은 DB 저장 전 장애의 유실 범위를 줄이고, write-back은 변경을 모아 DB 부하를 줄인다.
@@ -175,8 +175,6 @@ WAL 기록에 실패하거나 일시 차단된 동안에도 인벤토리 작업�
 주기적 fsync는 별도 스레드로 분리했고, dirty 상태를 확인·조정하는 구간만 append mutex를 사용한다. `FlushFileBuffers()`는 그 mutex를 풀어놓은 뒤 실행하고 sync mutex로 rotation·종료 시 handle 수명을 보호한다. 주기적 fsync의 `fflush()`와 writer 사이의 경합은 제거됐지만 writer 간 경합과 저장장치 I/O 영향은 남는다. 주기별 처리량은 [WAL 성능 벤치마크](../testing/Benchmark_WAL.md)에서 비교한다.
 
 ## 12. 참고
-- [CacheLib](CacheLib.md) — Write-Back/Read-Through 구조, WAL이 얹히는 지점
-- [CacheLib ACID](CacheLib_ACID.md) — 캐시 상태값과 ACID 관점의 WAL 위치
 - [Cache Durability Test](../testing/CacheDurabilityTest.md) — Crash 복구 검증
 - [WAL 성능 벤치마크](../testing/Benchmark_WAL.md) — fsync 주기 및 writer 경합에 따른 처리량 측정, 20ms 선택 근거
 - [WAL.h](../../../BaseLib/WAL.h) 

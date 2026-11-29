@@ -49,7 +49,7 @@ ClientContext
 ## 5. Ping Loop 기반 세션 종료 전략
 
 위와 같은 문제를 회피하기 위해,
-`GetSessionSnapshot()`에서는 shard lock 아래에서 세션 상태를 복사하고 Ping 미응답 카운트를 증가시킨다.
+`SessionManager::PreparePing()`에서는 shard lock 아래에서 세션 상태를 복사하고, 살아 있는 세션의 Ping 미응답 카운트를 증가시킨다.
 
 실제 AbortSocket / Disconnect 처리는
 NetHandler 및 IO 스택과 완전히 분리된
