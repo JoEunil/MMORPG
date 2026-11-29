@@ -10,6 +10,7 @@
 #include <BaseLib/BlockingQueue.h>
 #include "../LoggerGlobal.h"
 #include "WorldConfig.h"
+#include "Cell.h"
 
 namespace Core {
     class INetworkSender;
@@ -21,6 +22,15 @@ namespace Core {
         struct BroadcastWork {
             std::vector<std::shared_ptr<IPacket>> headers;
             std::vector<std::shared_ptr<IPacket>> chunks;
+            // Cell lifecycle records stay with their source Cell; the client reconciles Add/Remove per packet.
+            bool directCells = false;
+            std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y * (CELLS_X * CELLS_Y + 1)> cellHeaders;
+            std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y> cellChunks;
+            std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y> entryChunks, exitChunks;
+            std::array<uint16_t, CELLS_X * CELLS_Y * (CELLS_X * CELLS_Y + 1)> recipientCells{}, previousCells{};
+            std::array<uint64_t, MAX_ZONE_CAPACITY> recipientSessions;
+            std::array<uint16_t, CELLS_X * CELLS_Y * (CELLS_X * CELLS_Y + 1) + 1> recipientOffsets{};
+            uint16_t cellBatchCount = 0;
             uint16_t zoneID = 0;
             uint64_t targetSessionID = 0;
         };
@@ -62,6 +72,7 @@ namespace Core {
         void ThreadFunc(size_t workerIndex);
         void SendBootstrap(const BroadcastWork& work) const;
         bool PrepareCellPacket(const BroadcastWork& work, int cellIndex, std::vector<std::shared_ptr<IPacket>>& chunks) const;
+        void BroadcastCellSnapshot(const BroadcastWork& work, std::vector<std::vector<std::shared_ptr<IPacket>>>& cellChunks) const;
         void BroadcastSnapshot(const BroadcastWork& work, std::vector<std::vector<std::shared_ptr<IPacket>>>& cellChunks) const;
         bool Enqueue(BroadcastWorkPtr work);
         void Start();
@@ -79,6 +90,12 @@ namespace Core {
         }
 
         void EnqueueWork(std::vector<std::shared_ptr<IPacket>> headers, std::vector<std::shared_ptr<IPacket>> chunks, uint16_t zoneID);
+        bool EnqueueCellWork(const std::vector<std::shared_ptr<IPacket>>& headers,
+            const std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y>& cellChunks,
+            const std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y>& entryChunks,
+            const std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y>& exitChunks,
+            const std::vector<uint16_t>& recipientCells, const std::vector<uint16_t>& previousCells,
+            const std::vector<uint64_t>& recipientSessions, const std::vector<uint16_t>& recipientOffsets, uint16_t zoneID);
         bool EnqueueBootstrap(uint64_t sessionID, uint16_t zoneID,
             std::shared_ptr<IPacket> playerHeader, std::shared_ptr<IPacket> playerChunk,
             std::shared_ptr<IPacket> monsterHeader, std::shared_ptr<IPacket> monsterChunk);

@@ -58,7 +58,6 @@ namespace Core {
         std::span<const MonsterState> Monsters() const { return zone.m_monsters.All(); }
         const Cell& CellAt(int x, int y) const { return zone.m_cells[y][x]; }
         bool MoveTo(size_t index, float x, float y) { return zone.MoveMonster(zone.m_monsters.At(index), x, y); }
-        bool NeedsFullSnapshot() const { return zone.m_monsterCellsChanged; }
         float HomeX() const { const auto& area = CellAt(2, 2).area; return (area.x_min + area.x_max) * 0.5f; }
         float HomeY() const { const auto& area = CellAt(2, 2).area; return (area.y_min + area.y_max) * 0.5f; }
 
@@ -138,7 +137,7 @@ namespace Core {
         EXPECT_EQ(moved.cellX, 3);
         EXPECT_TRUE(fixture.CellAt(2, 2).monsterIndexes.empty());
         EXPECT_EQ(fixture.CellAt(3, 2).monsterIndexes, std::vector<uint16_t>{0});
-        EXPECT_TRUE(fixture.NeedsFullSnapshot());
+        EXPECT_NE(moved.dirtyBit & 0x06, 0);
         ASSERT_GE(moved.wanderPauseTicks, 10);
         const float stoppedX = moved.x;
         for (int tick = 0; tick < 5; ++tick) fixture.Update();
@@ -197,7 +196,7 @@ namespace Core {
         EXPECT_EQ(fixture.MonsterAt(0).cellX, 2);
         EXPECT_TRUE(fixture.CellAt(3, 2).monsterIndexes.empty());
         EXPECT_EQ(fixture.CellAt(2, 2).monsterIndexes, std::vector<uint16_t>{0});
-        EXPECT_TRUE(fixture.NeedsFullSnapshot());
+        EXPECT_EQ(fixture.MonsterAt(0).dirtyBit, 0x0F);
     }
 
     TEST(MonsterBehaviorTest, SwitchesBetweenChasingAndAttackingWithoutChangingSkillCadence) {

@@ -245,7 +245,7 @@ namespace Core {
                 if (--monster.respawnTick == 0) {
                     SetMonsterPosition(monster, monster.spawnX, monster.spawnY);
                     monster.Respawn();
-                    zone.m_monsterCellsChanged = true;
+                    zone.m_monsterDeltas.MarkRespawn(monster.internalID);
                 }
                 break;
             }
@@ -261,8 +261,7 @@ namespace Core {
     }
 
     void ZoneState::ZoneMonsterController::SetMonsterPosition(MonsterState& monster, float x, float y) {
-        if (zone.m_monsters.SetPosition(monster, x, y))
-            zone.m_monsterCellsChanged = true;
+        zone.m_monsters.SetPosition(monster, x, y);
     }
 
     bool ZoneState::ZoneMonsterController::MoveMonster(MonsterState& monster, float x, float y) {

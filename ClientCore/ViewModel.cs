@@ -20,6 +20,7 @@ namespace ClientCore
         private readonly IViewDataModel _viewData;
         private readonly ILogger _logger;
         private readonly IMainThreadDispatcher _threadDispatcher;
+        private readonly CharacterDeltaAssembler _characterDeltas = new CharacterDeltaAssembler();
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly object _sessionGate = new object();
         private bool _enterPending;
@@ -1148,6 +1149,7 @@ namespace ClientCore
             _bootstrapPlayers = null;
             _bootstrapMonsters = null;
             _entityProfiles.Clear();
+            _characterDeltas.Clear();
             _viewData.CancelAction();
             _viewData.SetOwnershipEpoch(ownershipEpoch);
             CancelBazaar();
@@ -1174,12 +1176,14 @@ namespace ClientCore
             _threadDispatcher.Post(() =>
             {
                 if (!AcceptSimulation(zoneID, generation) || !_worldReady) return;
-                for (int i = 0; i < count; i++)
+                if (!_characterDeltas.Apply(count, updates, out var frame)) return;
+                foreach (var id in frame.RemovedIds) _entityProfiles.Remove(id);
+                foreach (var entity in frame.States)
                 {
-                    if (updates[i].zoneInternalID == _zoneInternalID && updates[i].fieldID == 0)
-                        _selfHP = unchecked((int)updates[i].fieldVal);
-                    if (updates[i].fieldID == 9 && _entityProfiles.TryGetValue(updates[i].zoneInternalID, out var id))
-                        ObserveProfile(id, updates[i].fieldVal);
+                    var state = entity.State;
+                    if (state.zoneInternalID == _zoneInternalID) _selfHP = state.hp;
+                    _entityProfiles[state.zoneInternalID] = state.profileId;
+                    ObserveProfile(state.profileId, state.profileVersion);
                 }
                 RequestProfiles();
                 DeliverSnapshot(receivedAt, subscribers, count, updates);
@@ -1200,6 +1204,7 @@ namespace ClientCore
                 if (!AcceptSimulation(zoneID, generation) || !_worldReady) return;
                 for (int i = 0; i < count; i++)
                 {
+                    _characterDeltas.ObserveFull(states[i]);
                     if (states[i].zoneInternalID == _zoneInternalID)
                         _selfHP = states[i].hp;
                     _entityProfiles[states[i].zoneInternalID] = states[i].profileId;
@@ -1282,8 +1287,10 @@ namespace ClientCore
                 _zoneInternalID = _pendingZoneInternalID;
                 _viewData.SetPosition(_pendingStartX, _pendingStartY);
                 _entityProfiles.Clear();
+                _characterDeltas.Clear();
                 foreach (var state in _bootstrapPlayers)
                 {
+                    _characterDeltas.ObserveFull(state);
                     _entityProfiles[state.zoneInternalID] = state.profileId;
                     ObserveProfile(state.profileId, state.profileVersion);
                     if (state.zoneInternalID == _pendingZoneInternalID)
@@ -1350,6 +1357,7 @@ namespace ClientCore
                 _profiles.Clear();
                 _profileVersions.Clear();
                 _entityProfiles.Clear();
+                _characterDeltas.Clear();
                 _profilesPending.Clear();
                 _profilesMissing.Clear();
                 if (!_lifetime.IsCancellationRequested) OnConnectionFailed?.Invoke(msg);

@@ -2,7 +2,7 @@
 
 ## 1. 개요
 **요약.** Zone 상태를 Full·Delta Snapshot으로 나눠 전파 횟수와 대역폭을 줄이는 전략이다.  
-**현재 상태.** 평소에는 변경 필드만 Delta로 보내고, 1초 주기 Full Snapshot으로 새로 보이는 대상과 누락된 상태를 맞춘다.  
+**현재 상태.** 평소에는 캐릭터·몬스터의 Add·Update·Remove를 Delta로 전파하고, 5초 주기 Full Snapshot으로 누락된 상태를 보정한다.
 Snapshot은 서버가 Zone 내 캐릭터, 몬스터, 액션 상태 등의 현재 상태를 정기적으로 클라이언트에 전송하기 위해 만든 __상태 패킷__ 을 의미한다.    
 Snapshot 단위로 클라이언트는 캐릭터 위치, 상태, 스킬 시전, Hit 정보 등을 수신하여 게임 화면을 동기화한다.
 
@@ -24,8 +24,8 @@ Zone 상태를 Full Snapshot / Delta Snapshot으로 분리하여,
 
 Snapshot 주기
 - Delta Snapshot: 20 FPS
-- Full Snapshot: 1 FPS
-> 대역폭 절감을 위해 Full Snapshot 주기를 더 늘릴 필요가 있음
+- Full Snapshot: 5초에 한 번
+- 몬스터 Delta는 기존처럼 Delta 선택 두 번 중 한 번 구성한다.
 
 Character Snapshot 크기
 - Full Snapshot Field: 43바이트
@@ -46,15 +46,19 @@ Delta Snapshot은 캐릭터 구분 ID + 필드 ID + 필드 값으로 구성되�
 	- Delta Field 1개: 8바이트
 	- Full Field 1개: 41바이트
 - Delta Snapshot이 Full Snapshot 보다 효율성이 높음
-- 하지만 zone 이동이나 Cell 전환 시 새로운 몬스터/캐릭터 로드가 Full Snapshot을 받은 시점에 적용되기 때문에 적절한 주기 설정이 필요함.
+- AOI 진입·이탈과 리스폰은 Delta Add·Remove로 처리한다. Add는 기본값에서 생성 필드를 모아 패킷 전체를 수신한 뒤 적용하며, 기존 값이 0으로 바뀌는 Update는 생략하지 않는다.
+- 대상의 Cell 이동은 이전 Cell의 Remove와 새 Cell의 Add로 기록하고, 기존처럼 송신 Cell별 Chunk를 AOI로 묶는다. 서버는 관찰자별 AOI 개체 목록을 비교하지 않는다.
+- 클라이언트는 Add·Remove를 패킷 처리 동안 보류한다. 같은 InternalID에 둘 다 있으면 객체는 유지하고 Add의 생성 필드와 일반 Delta를 반영한다. 순서는 결과에 영향을 주지 않으며, 단독 Add·Remove만 생성·제거한다.
+- 관찰자 자신의 Cell 이동 시에는 새로 보이는 Cell의 초기 Add와 벗어난 Cell의 Remove도 Cell별 Chunk로 공유한다.
+- 일부 증분이 누락되면 다음 Full 또는 관찰 만료(15초)로 보정한다. 별도 ACK·재전송·유실 감지 경로는 두지 않는다.
 
-__대역폭 계산 예시__
+__대역폭 계산 예시 — 이전 Full 1초 조건__
 - 계산 조건
 
   - Zone당 1,000명, 5x5 Cell에 균등 분포 → Cell당 40명
   - 모든 유저가 Delta마다 2개 필드를 변경 → 유저당 20바이트
   - Full Field는 유저당 43바이트
-  - 현재 설정: Delta 50ms, Full 1초 (`CoreLib/Config.h`)
+  - 비교용 계산 조건: Delta 50ms, Full 1초. 현재 설정은 Full 5초이며 Add·Remove와 AOI 기준 전송의 비용은 아래 계산에 포함하지 않았다.
   - 패킷 헤더, Monster/ActionResult, TCP/IP 오버헤드를 제외한 Character payload만 계산
 
 Zone 전체 전송량은 **각 수신 Cell에서 보는 송신 Cell의 payload × 그 수신 Cell의 유저 수**를 모든 Cell에 대해 합산해야 한다.
@@ -75,7 +79,7 @@ Zone 전체 전송량은 **각 수신 Cell에서 보는 송신 Cell의 payload �
 × 20회/초 × 8 = 865,280,000 bit/sec → 약 865.28 Mbps / zone
 ```
 
-- Full (경계를 반영한 균등 분포 모델, 현재 1초 주기)
+- Full (경계를 반영한 균등 분포 모델, 비교용 1초 주기)
 
 ```
 43B × 40명 × 40명 × 169
@@ -91,8 +95,8 @@ __예상 bps(bit per second)__
 | 현재 5x5 Grid의 경계 반영 (AOI 합 169) | 865.28 Mbps | 93.02 Mbps | 958.30 Mbps |
 
 단순 합은 Full 전송 시에도 Delta를 생략하지 않는다고 가정한 payload 예산이다.   
-현재 `ZoneThread::WorkerFunc`가 Full·Delta 주기를 선택하고 `ZoneHandler::RunTick`이 스냅샷을 생성한다. Full을 선택한 틱에는 Delta를 생략한다.
-따라서 지연 없이 1초에 Full 1회와 Delta 19회를 수행하는 명목 스케줄에서는 다음과 같다.  
+현재 `ZoneThread::WorkerFunc`가 Full·Delta 주기를 선택하고 `ZoneTickRunner`가 스냅샷 생성을 호출한다. Full을 선택한 틱에는 Delta를 생략한다.
+아래는 이전 Full 1초 조건에서 지연 없이 Full 1회와 Delta 19회를 수행한다고 가정한 계산이다.
 
 ```
 (5,408,000B × 19 + 11,627,200B × 1) × 8

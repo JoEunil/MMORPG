@@ -167,19 +167,29 @@ namespace ClientCore.Network
             ushort count = BitConverter.ToUInt16(buffer, packetHeaderSize);
             ushort zoneID = BitConverter.ToUInt16(buffer, packetHeaderSize + 2);
             ulong generation = BitConverter.ToUInt64(buffer, packetHeaderSize + 4);
-            if (count > DELTA_UPDATE_COUNT || zoneID < 1 || zoneID > 6 || generation == 0 ||
+            if (zoneID < 1 || zoneID > 6 || generation == 0 ||
                 (long)packetHeaderSize + snapshotPrefixSize + (long)count * fieldSize != buffer.Length) return;
             uint ownID = session.OwnZoneInternalID;
             float? ownX = null, ownY = null;
+            bool added = false, removed = false;
             int offset = packetHeaderSize + snapshotPrefixSize;
             for (int i = 0; i < count; i++, offset += fieldSize)
             {
-                if (BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(offset, sizeof(uint))) != ownID)
-                    continue;
+                if (BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(offset, sizeof(uint))) != ownID) continue;
+                ushort field = BinaryPrimitives.ReadUInt16LittleEndian(buffer.AsSpan(offset + sizeof(uint), sizeof(ushort)));
+                added |= field == DeltaControlFields.Add;
+                removed |= field == DeltaControlFields.Remove;
+            }
+            if (added) { ownX = 0; ownY = 0; }
+            offset = packetHeaderSize + snapshotPrefixSize;
+            for (int i = 0; i < count; i++, offset += fieldSize)
+            {
+                if (BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(offset, sizeof(uint))) != ownID) continue;
                 var field = Packet.ReadStruct<DeltaUpdateField>(buffer, offset);
                 if (field.fieldID == 7) ownX = BitConverter.Int32BitsToSingle(unchecked((int)field.fieldVal));
                 else if (field.fieldID == 8) ownY = BitConverter.Int32BitsToSingle(unchecked((int)field.fieldVal));
             }
+            if (removed && !added) { ownX = null; ownY = null; }
             session.ObserveDelta(zoneID, generation, ownID, ownX, ownY);
         }
         public void HandlePing(int index, ClientSession session, STPacket<Ping> packet, long receivedTimestamp)

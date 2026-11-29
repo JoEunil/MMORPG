@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "ZoneState.h"
 #include "ZoneSnapshotBuilder.h"
 #include "BroadcastThreadPool.h"
@@ -68,38 +68,15 @@ namespace Core {
     void ZoneState::ZoneSnapshotPublisher::DeltaSnapshot() {
         UpdateSessionSnapshot();
         zone.m_userCnt.store(zone.m_characters.Size(), std::memory_order_relaxed);
-        ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_generation, ZoneSnapshotBuilder::Kind::CharacterDelta);
-
-        for (int i = 0; i < CELLS_Y; i++) {
-            for (int j = 0; j < CELLS_X; j++) {
-                auto& cell = zone.m_cells[i][j];
-                int idx = i * CELLS_X + j;
-                int loop = DELTA_UPDATE_COUNT;
-                int iterCnt = 0;
-                if (!snapshot.HasCell(idx))
-                    continue;
-                while (!cell.dirtyChar.empty() && loop--) {
-                    auto& internalID = cell.dirtyChar.back();
-                    auto* found = zone.m_characters.FindByInternalID(internalID);
-                    if (found) {
-                        auto& character = *found;
-                        if (character.dirtyBit == 0x00) {
-                            cell.dirtyChar.pop_back();
-                            continue;
-                        }
-                        iterCnt += snapshot.AppendCharacterDelta(idx, character);
-                        character.dirtyBit = 0x00;
-                    }
-                    cell.dirtyChar.pop_back();
-                }
-                zone.perfCollector->AddDeltaFieldCnt(zone.m_zoneID, iterCnt);
-                if (iterCnt == 0) {
-                    snapshot.DiscardCell(idx);
-                }
-            }
-        }
-
-        snapshot.Publish();
+        zone.m_characterDeltas.Build(*zone.writer, zone.m_zoneID, zone.m_generation);
+        zone.broadcast->EnqueueCellWork(zone.m_characterDeltas.Headers(), zone.m_characterDeltas.CellChunks(),
+            zone.m_characterDeltas.EntryChunks(), zone.m_characterDeltas.ExitChunks(),
+            zone.m_characterDeltas.RecipientCells(), zone.m_characterDeltas.PreviousCells(),
+            zone.m_characterDeltas.RecipientSessions(), zone.m_characterDeltas.RecipientOffsets(), zone.m_zoneID);
+        zone.m_characterDeltas.ReleasePackets();
+        for (auto& character : zone.m_characters.All()) character.dirtyBit = 0;
+        for (auto& row : zone.m_cells)
+            for (auto& cell : row) cell.dirtyChar.clear();
     }
 
     void ZoneState::ZoneSnapshotPublisher::FullSnapshot() {
@@ -126,43 +103,23 @@ namespace Core {
     }
 
     void ZoneState::ZoneSnapshotPublisher::DeltaSnapshotMonster() {
-        if (zone.m_monsterCellsChanged) {
-            FullSnapshotMonster();
-            return;
+        ++zone.m_deltaTickCounter;
+        if (zone.m_deltaTickCounter & 1) return;
+        zone.m_monsterDeltas.Build(*zone.writer, zone.m_zoneID, zone.m_generation);
+        zone.broadcast->EnqueueCellWork(zone.m_monsterDeltas.Headers(), zone.m_monsterDeltas.CellChunks(),
+            zone.m_monsterDeltas.EntryChunks(), zone.m_monsterDeltas.ExitChunks(),
+            zone.m_monsterDeltas.RecipientCells(), zone.m_monsterDeltas.PreviousCells(),
+            zone.m_monsterDeltas.RecipientSessions(), zone.m_monsterDeltas.RecipientOffsets(), zone.m_zoneID);
+        zone.m_monsterDeltas.ReleasePackets();
+        for (auto& monster : zone.m_monsters.All()) {
+            monster.dirtyBit = 0;
+            monster.attacked = 0;
         }
-        zone.m_deltaTickCounter++;
-        if (zone.m_deltaTickCounter & 1) {
-            // 2틱 당 한번만 처리
-            return;
-        }
-        ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_generation, ZoneSnapshotBuilder::Kind::MonsterDelta);
-
-        for (int i = 0; i < CELLS_Y; i++) {
-            for (int j = 0; j < CELLS_X; j++) {
-                auto& cell = zone.m_cells[i][j];
-                int idx = i * CELLS_X + j;
-                int loop = DELTA_UPDATE_COUNT * 2;
-                int iterCnt = 0;
-                if (!snapshot.HasCell(idx))
-                    continue;
-                for (int k = 0; k < cell.monsterIndexes.size() && loop--; k++) {
-                    auto& monster = zone.m_monsters.At(cell.monsterIndexes[k]);
-                    if (monster.dirtyBit == 0x00)
-                        continue;
-                    iterCnt += snapshot.AppendMonsterDelta(idx, monster);
-                    monster.dirtyBit = 0x00;
-                    monster.attacked = 0;
-                }
-                zone.perfCollector->AddMonsterDeltaFieldCnt(zone.m_zoneID, iterCnt);
-            }
-        }
-        snapshot.Publish();
     }
 
     void ZoneState::ZoneSnapshotPublisher::FullSnapshotMonster() {
         zone.perfCollector->UpdateMonsterCnt(zone.m_zoneID, zone.m_monsters.Size());
         ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_generation, ZoneSnapshotBuilder::Kind::MonsterFull);
-        bool complete = snapshot.AcquiredAllCells();
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
@@ -176,7 +133,6 @@ namespace Core {
                     if (monster.hp == 0 && !(monster.dirtyBit & 0x01))
                         continue;
                     if (!snapshot.AppendMonsterFull(idx, monster)) {
-                        complete = false;
                         continue;
                     }
                     monster.attacked = 0;
@@ -185,7 +141,6 @@ namespace Core {
             }
         }
         snapshot.Publish();
-        zone.m_monsterCellsChanged = !complete;
     }
 
     void ZoneState::ZoneSnapshotPublisher::ActionSnapshot() {
