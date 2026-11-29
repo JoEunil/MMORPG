@@ -95,6 +95,9 @@
     <ClInclude Include="World\ZoneMovementProcessor.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneSnapshotPublisher.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneCharacterStorage.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -364,6 +367,9 @@
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneMovementProcessor.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneSnapshotPublisher.cpp">
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneCharacterStorage.cpp">

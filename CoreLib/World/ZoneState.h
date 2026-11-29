@@ -71,6 +71,7 @@ namespace Core {
         class ZoneSkillProcessor;
         class ZoneMonsterController;
         class ZoneMovementProcessor;
+        class ZoneSnapshotPublisher;
         ZoneArea m_area;
         ZoneCells m_cells;
         ZoneCharacterStorage m_characters{m_cells, m_area};
@@ -142,7 +143,6 @@ namespace Core {
         uint32_t ImmigrateChar(uint64_t sessionID, const CharacterState& user);
         bool TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer);
         void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
-        void UpdateSessionSnapshot();
         bool MoveMonster(MonsterState& monster, float x, float y);
         friend class Initializer;
         friend class ZoneBenchmarkAccess;
