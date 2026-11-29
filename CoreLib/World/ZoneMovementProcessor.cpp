@@ -1,5 +1,8 @@
 #include "pch.h"
-#include "ZoneState.h"
+#include "ZoneMovementProcessor.h"
+#include "ZoneCharacterStorage.h"
+#include "WorldConfig.h"
+#include "../LoggerGlobal.h"
 #include "WorldMap.h"
 #include <cmath>
 
@@ -7,16 +10,16 @@ namespace Core {
     // 틱마다 이동 예산을 보충한다. Move()가 이 예산에서 이동 거리를 차감하므로,
     // 한 틱에 입력이 몇 개 들어오든 총 이동량이 경과 시간을 넘지 못한다.
     // CAP으로 이월을 제한해 오래 정지했다가 한 번에 순간이동하는 것을 막는다.
-    void ZoneState::ZoneMovementProcessor::ReplenishMoveBudget() {
-        for (auto& character : zone.m_characters.All()) {
+    void ZoneMovementProcessor::ReplenishMoveBudget() {
+        for (auto& character : characters.All()) {
             character.moveBudget += MOVE_BUDGET_PER_TICK;
             if (character.moveBudget > MOVE_BUDGET_CAP)
                 character.moveBudget = MOVE_BUDGET_CAP;
         }
     }
 
-    void ZoneState::ZoneMovementProcessor::Move(uint64_t sessionID, uint8_t dir, float x, float y) {
-        auto* found = zone.FindCharacter(sessionID);
+    void ZoneMovementProcessor::Move(uint64_t sessionID, uint8_t dir, float x, float y) {
+        auto* found = characters.Find(sessionID);
         if (!found) {
             return;
         }
@@ -24,7 +27,7 @@ namespace Core {
 
         //clamp
         if (dir > 3 || !std::isfinite(x) || !std::isfinite(y)) {
-            zone.m_cheatList.emplace_back(sessionID, 1);
+            cheatList.emplace_back(sessionID, 1);
             return;
         }
 
@@ -36,14 +39,14 @@ namespace Core {
 
         // zone 경계로 클램프. 경계를 넘는 입력은 치트가 아니라 정상 흐름에서도 발생하므로 거부하지 않고 잘라낸다.
         // 클램프는 거리를 줄이기만 하므로 아래 예산 검사를 우회할 수 없다.
-        if (x < zone.m_area.x_min)
-            x = zone.m_area.x_min;
-        else if (x > zone.m_area.x_max)
-            x = zone.m_area.x_max;
-        if (y < zone.m_area.y_min)
-            y = zone.m_area.y_min;
-        else if (y > zone.m_area.y_max)
-            y = zone.m_area.y_max;
+        if (x < area.x_min)
+            x = area.x_min;
+        else if (x > area.x_max)
+            x = area.x_max;
+        if (y < area.y_min)
+            y = area.y_min;
+        else if (y > area.y_max)
+            y = area.y_max;
 
         const float dx = x - character.x;
         const float dy = y - character.y;
@@ -65,7 +68,7 @@ namespace Core {
             // 틱 지연으로 생기는 일시적 초과는 여기 걸리지 않는다.
             if (distSq > MOVE_BUDGET_CAP * MOVE_BUDGET_CAP) {
                 gameLogger->LogInfo("zone state", "move exceeds budget", {{"sessionID", sessionID}, {"dist", std::sqrt(distSq)}, {"budget", character.moveBudget}});
-                zone.m_cheatList.emplace_back(sessionID, 1);
+                cheatList.emplace_back(sessionID, 1);
             }
         }
 
@@ -87,26 +90,26 @@ namespace Core {
         if (movedY)
             character.dirtyBit |= 0x100; // y
 
-        auto [newX, newY] = GetCell(character.x, character.y, zone.m_area);
+        auto [newX, newY] = GetCell(character.x, character.y, area);
 
         // cell 변경 발생할 경우만
         if (newX != character.cellX || newY != character.cellY) {
-            zone.m_characters.RemoveFromCell(character);
-            zone.m_characters.AddToCell(character, newX, newY);
+            characters.RemoveFromCell(character);
+            characters.AddToCell(character, newX, newY);
         }
     }
 
-    void ZoneState::ZoneMovementProcessor::RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit) {
-        auto* found = zone.FindCharacter(sessionID);
+    void ZoneMovementProcessor::RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit) {
+        auto* found = characters.Find(sessionID);
         if (!found)
             return;
         auto& character = *found;
         if (character.x != x || character.y != y) {
-            zone.m_characters.RemoveFromCell(character);
+            characters.RemoveFromCell(character);
             character.x = x;
             character.y = y;
-            auto [cellX, cellY] = GetCell(x, y, zone.m_area);
-            zone.m_characters.AddToCell(character, static_cast<uint8_t>(cellX), static_cast<uint8_t>(cellY));
+            auto [cellX, cellY] = GetCell(x, y, area);
+            characters.AddToCell(character, static_cast<uint8_t>(cellX), static_cast<uint8_t>(cellY));
         }
         character.dir = dir;
         character.moveBudget = moveBudget;

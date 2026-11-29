@@ -17,6 +17,7 @@
 #include "MonsterState.h"
 #include "ZoneCharacterStorage.h"
 #include "ZoneMonsterStorage.h"
+#include "ZoneMovementProcessor.h"
 #include "CharacterDeltaTracker.h"
 #include "MonsterDeltaTracker.h"
 #include "WorldConfig.h"
@@ -110,16 +111,6 @@ namespace Core {
             void MoveToward(MonsterState& monster, CharacterState& character);
             void MoveAround(MonsterState& monster);
         };
-        class ZoneMovementProcessor {
-            ZoneState& zone;
-
-        public:
-            explicit ZoneMovementProcessor(ZoneState& state) : zone(state) {}
-
-            void ReplenishMoveBudget();
-            void Move(uint64_t sessionID, uint8_t dir, float x, float y);
-            void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
-        };
         class ZoneSnapshotPublisher {
             ZoneState& zone;
 
@@ -157,7 +148,7 @@ namespace Core {
         CharacterLifecycle m_lifecycle{*this};
         ZoneSkillProcessor m_skills{*this};
         ZoneMonsterController m_monsterController{*this};
-        ZoneMovementProcessor m_movement{*this};
+        ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
         ZoneSnapshotPublisher m_snapshots{*this};
 
         inline static BroadcastThreadPool* broadcast;
