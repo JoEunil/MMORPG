@@ -40,18 +40,11 @@ namespace Cache {
         CacheStorageInventory* cache_inventory = nullptr;
         CacheStorageCurrency* cache_currency = nullptr;
         void Initialize(DBConnectionPool<DBConnectionGame>* pg, DBConnectionPool<DBConnectionBazaar>* pb, CacheStorageInventory* c5, CacheStorageCurrency* c7);
+        void Start();
         void SetInvFlushedFn(std::function<void(uint64_t, uint64_t)> f) {
             m_invFlushedFn = std::move(f);
         }
         bool IsReady() {
-            if (!m_running.load(std::memory_order_relaxed)) {
-                Core::sysLogger->LogError("cache flush", "not running");
-                return false;
-            }
-            if (m_threads.size() != FLUSH_THREADPOOL_SIZE) {
-                Core::sysLogger->LogError("cache flush", "invalid thread size");
-                return false;
-            }
             if (connectionPoolGame == nullptr) {
                 Core::sysLogger->LogError("cache flush", "connectionPoolGame not initialized");
                 return false;

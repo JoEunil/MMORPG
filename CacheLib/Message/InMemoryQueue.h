@@ -36,14 +36,6 @@ namespace Cache {
         }
         
         bool IsReady() {
-            if (!m_running.load(std::memory_order_relaxed)) {
-                Core::sysLogger->LogError("cache mq", "not running");
-                return false;
-            } 
-            if (m_threads.size() != MQ_THREADPOOL_SIZE) {
-                Core::sysLogger->LogError("cache mq", "invalid thread size");
-                return false;
-            }
             if (messageDispatcher == nullptr) {
                 Core::sysLogger->LogError("cache mq", "message dispatcher not initialized");
                 return false;
@@ -65,6 +57,6 @@ namespace Cache {
         ~InMemoryQueue() {
             Stop();
         }
-        bool EnqueueMessage(const Core::IMessage* msg) override;
+        Base::EnqueueResult EnqueueMessage(const Core::IMessage* msg) override;
     };
 }

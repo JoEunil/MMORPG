@@ -270,11 +270,41 @@ static class Program
         Require(currentSession.OwnZoneInternalID == 90 && capturedOldSession.OwnZoneInternalID == 78,
             "response captured by a replaced session cannot mutate the current slot");
 
+        static byte[] DeltaPacket(ushort count, uint ownId) {
+            var bytes = new byte[20 + count * 10];
+            BitConverter.TryWriteBytes(bytes.AsSpan(0), Config.MAGIC);
+            BitConverter.TryWriteBytes(bytes.AsSpan(2), (uint)bytes.Length);
+            bytes[6] = (byte)OP_CODE.ZONE_DELTA_UPDATE_BROADCAST; bytes[7] = Config.FLAG_SIMULATION;
+            BitConverter.TryWriteBytes(bytes.AsSpan(8), count);
+            BitConverter.TryWriteBytes(bytes.AsSpan(10), (ushort)2);
+            BitConverter.TryWriteBytes(bytes.AsSpan(12), 13ul);
+            for (int i = 0; i < count; ++i) {
+                int offset = 20 + i * 10;
+                BitConverter.TryWriteBytes(bytes.AsSpan(offset), i < 3 ? ownId : 9999u);
+                ushort field = i == 0 ? DeltaControlFields.Add : i == 1 ? (ushort)2 : i == 2 ? (ushort)0 : (ushort)9;
+                BitConverter.TryWriteBytes(bytes.AsSpan(offset + 4), field);
+                BitConverter.TryWriteBytes(bytes.AsSpan(offset + 6), i == 1 || i == 2 ? 100u : 0u);
+            }
+            return bytes;
+        }
+        var deltaHandler = new Handler();
+        deltaHandler.HandleResponse(0, session, DeltaPacket(5004, 78));
+        moved = session.BuildMovePacket(3, MOVE_STEP)!;
+        Require(Math.Abs(BitConverter.ToSingle(moved, 9) - MOVE_STEP) < .001f && BitConverter.ToSingle(moved, 13) == 0,
+            "large lifecycle delta accepts default-zero Add coordinates");
+        session.ObserveDelta(2, 13, 78, 10, 20);
+        var incompleteDelta = DeltaPacket(3, 78);
+        BitConverter.TryWriteBytes(incompleteDelta.AsSpan(8), (ushort)4);
+        deltaHandler.HandleResponse(0, session, incompleteDelta);
+        moved = session.BuildMovePacket(3, MOVE_STEP)!;
+        Require(Math.Abs(BitConverter.ToSingle(moved, 9) - (10 + MOVE_STEP)) < .001f && BitConverter.ToSingle(moved, 13) == 20,
+            "incomplete delta packet does not change authoritative coordinates");
+
         bool rejectedShortAck = false;
         try { Packet.DeserializeZoneChange(ackHeader, ack[..^1]); }
         catch (ArgumentException) { rejectedShortAck = true; }
         Require(rejectedShortAck, "invalid acknowledgement length is rejected");
-        Console.WriteLine("protocol self-test: PASS (action frames, bootstrap pair/epoch, authoritative movement, replaced-session isolation, invalid length)");
+        Console.WriteLine("protocol self-test: PASS (action frames, bootstrap pair/epoch, authoritative movement, replaced-session isolation, lifecycle deltas, invalid length)");
     }
     static async Task<int> Main(string[] args)
     {

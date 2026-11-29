@@ -236,6 +236,11 @@ namespace Mmorpg.Client
         private Action<ushort, MonsterFullField[]> monsterFull;
         private Action<ushort, MonsterDeltaField[]> monsterDelta;
         private Action<ushort, ActionResultField[]> actionResults;
+        private readonly CharacterDeltaAssembler characterDeltas = new CharacterDeltaAssembler();
+        private readonly MonsterDeltaAssembler monsterDeltas = new MonsterDeltaAssembler();
+        private readonly List<uint> expiredPlayers = new List<uint>();
+        private readonly List<ushort> expiredMonsters = new List<ushort>();
+
 
         private void OnEnable()
         {
@@ -418,82 +423,94 @@ namespace Mmorpg.Client
         private void ApplyPlayerFull(ushort count, FullStateField[] states, double now)
         {
             if (states == null || count > states.Length) return;
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count; ++i)
             {
-                var state = states[i];
-                if (state.zoneInternalID == ownId || state.zoneInternalID == 0 || !ValidPlayer(state)) continue;
-                if (!players.TryGetValue(state.zoneInternalID, out var entry))
-                {
-                    entry = new PlayerObservation { Visual = Instantiate(playerPrefab, displayRoot) };
-                    entry.Visual.name = "ObservedPlayer " + state.zoneInternalID;
-                    entry.Vitals = CreateVitals(entry.Visual);
-                    entry.ActorMotion = CreateActorMotion(entry.Visual);
-                    InitializeVisual(entry.Visual, entry.Motion, now, state.x, state.y, state.dir);
-                    players.Add(state.zoneInternalID, entry);
-                }
-                else
-                {
-                    entry.Motion.Add(now, state.x, state.y);
-                    if (state.hp < entry.State.hp)
-                    {
-                        entry.Vitals.PulseDamage();
-                        if (state.hp > 0) entry.ActorMotion.PlayHit();
-                    }
-                }
-                entry.State = state;
-                entry.LastFullSeen = now;
-                entry.Vitals.SetHealth(state.hp, state.maxHp);
-                entry.ActorMotion.SetDowned(state.hp == 0);
-                if (state.hp == 0) entry.RangePreview?.Clear();
+                characterDeltas.ObserveFull(states[i]);
+                ApplyPlayerState(states[i], now, true);
             }
+        }
+
+        private void ApplyPlayerState(FullStateField state, double now, bool refreshFull)
+        {
+            if (state.zoneInternalID == ownId || state.zoneInternalID == 0 || !ValidPlayer(state)) return;
+            bool created = !players.TryGetValue(state.zoneInternalID, out var entry);
+            if (created)
+            {
+                entry = new PlayerObservation { Visual = Instantiate(playerPrefab, displayRoot) };
+                entry.Visual.name = "ObservedPlayer " + state.zoneInternalID;
+                entry.Vitals = CreateVitals(entry.Visual);
+                entry.ActorMotion = CreateActorMotion(entry.Visual);
+                InitializeVisual(entry.Visual, entry.Motion, now, state.x, state.y, state.dir);
+                players.Add(state.zoneInternalID, entry);
+            }
+            else
+            {
+                entry.Motion.Add(now, state.x, state.y);
+                if (state.hp < entry.State.hp)
+                {
+                    entry.Vitals.PulseDamage();
+                    if (state.hp > 0) entry.ActorMotion.PlayHit();
+                }
+            }
+            entry.State = state;
+            if (refreshFull || created) entry.LastFullSeen = now;
+            entry.Vitals.SetHealth(state.hp, state.maxHp);
+            entry.ActorMotion.SetDowned(state.hp == 0);
+            if (state.hp == 0) entry.RangePreview?.Clear();
         }
 
         private void ApplyMonsterFull(ushort count, MonsterFullField[] states, double now)
         {
             if (states == null || count > states.Length) return;
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count; ++i)
             {
-                var state = states[i];
-                if (!ValidMonster(state)) continue;
-                if (state.hp == 0) { RemoveMonster(state.internalId, true); continue; }
-                ClearDefeatedVisual(state.internalId);
-                if (monsters.TryGetValue(state.internalId, out var entry) && entry.State.monsterId != state.monsterId)
-                { RemoveMonster(state.internalId); entry = null; }
-                if (entry == null)
-                {
-                    int visualType = MonsterVisualType(state.monsterId);
-                    entry = new MonsterObservation { Visual = Instantiate(monsterPrefabs[visualType], displayRoot) };
-                    entry.Visual.name = "ObservedMonster " + state.internalId + " type " + state.monsterId;
-                    entry.ModelParts = entry.Visual.GetComponentsInChildren<MeshRenderer>();
-                    if (visualType == 1)
-                    {
-                        var scale = entry.Visual.transform.localScale;
-                        // Distinguish regional elites using the existing rig and materials.
-                        if (observedZone == 4) scale = Vector3.Scale(scale, new Vector3(1.08f, 1.14f, 1.08f));
-                        if (observedZone == 5) scale = Vector3.Scale(scale, new Vector3(1.22f, 1.04f, 1.22f));
-                        if (observedZone == 6) scale *= 1.18f;
-                        entry.Visual.transform.localScale = scale;
-                    }
-                    if (visualType < 2 && observedZone >= 2 && observedZone <= 6) ApplyRegionalEquipment(entry.ModelParts, observedZone);
-                    entry.ActorMotion = CreateActorMotion(entry.Visual);
-                    entry.Vitals = CreateVitals(entry.Visual);
-                    InitializeVisual(entry.Visual, entry.Motion, now, state.x, state.y, state.dir);
-                    monsters.Add(state.internalId, entry);
-                }
-                else
-                {
-                    entry.Motion.Add(now, state.x, state.y);
-                    if (state.hp < entry.State.hp)
-                    {
-                        entry.Vitals.PulseDamage();
-                        entry.ActorMotion.PlayHit();
-                    }
-                }
-                entry.State = state;
-                entry.LastFullSeen = now;
-                entry.Vitals.SetHealth(state.hp, state.maxHp);
-                if (entry == inspectedMonster) inspectionPanel.SetHealth(state.hp, state.maxHp);
+                monsterDeltas.ObserveFull(states[i]);
+                ApplyMonsterState(states[i], now, true);
             }
+        }
+
+        private void ApplyMonsterState(MonsterFullField state, double now, bool refreshFull)
+        {
+            if (!ValidMonster(state)) return;
+            if (state.hp == 0) { RemoveMonster(state.internalId, true); return; }
+            ClearDefeatedVisual(state.internalId);
+            if (monsters.TryGetValue(state.internalId, out var entry) && entry.State.monsterId != state.monsterId)
+            { RemoveMonster(state.internalId); entry = null; }
+            bool created = entry == null;
+            if (created)
+            {
+                int visualType = MonsterVisualType(state.monsterId);
+                entry = new MonsterObservation { Visual = Instantiate(monsterPrefabs[visualType], displayRoot) };
+                entry.Visual.name = "ObservedMonster " + state.internalId + " type " + state.monsterId;
+                entry.ModelParts = entry.Visual.GetComponentsInChildren<MeshRenderer>();
+                if (visualType == 1)
+                {
+                    var scale = entry.Visual.transform.localScale;
+                    // Distinguish regional elites using the existing rig and materials.
+                    if (observedZone == 4) scale = Vector3.Scale(scale, new Vector3(1.08f, 1.14f, 1.08f));
+                    if (observedZone == 5) scale = Vector3.Scale(scale, new Vector3(1.22f, 1.04f, 1.22f));
+                    if (observedZone == 6) scale *= 1.18f;
+                    entry.Visual.transform.localScale = scale;
+                }
+                if (visualType < 2 && observedZone >= 2 && observedZone <= 6) ApplyRegionalEquipment(entry.ModelParts, observedZone);
+                entry.ActorMotion = CreateActorMotion(entry.Visual);
+                entry.Vitals = CreateVitals(entry.Visual);
+                InitializeVisual(entry.Visual, entry.Motion, now, state.x, state.y, state.dir);
+                monsters.Add(state.internalId, entry);
+            }
+            else
+            {
+                entry.Motion.Add(now, state.x, state.y);
+                if (state.hp < entry.State.hp)
+                {
+                    entry.Vitals.PulseDamage();
+                    entry.ActorMotion.PlayHit();
+                }
+            }
+            entry.State = state;
+            if (refreshFull || created) entry.LastFullSeen = now;
+            entry.Vitals.SetHealth(state.hp, state.maxHp);
+            if (entry == inspectedMonster) inspectionPanel.SetHealth(state.hp, state.maxHp);
         }
 
         private static double SampleTime(IViewModelUI source) =>
@@ -501,88 +518,20 @@ namespace Mmorpg.Client
 
         private void ApplyPlayerDelta(ushort count, DeltaUpdateField[] updates, double now)
         {
-            if (updates == null || count > updates.Length) return;
-            var candidates = new Dictionary<uint, (FullStateField state, bool invalid)>();
-            for (int i = 0; i < count; i++)
-            {
-                var update = updates[i];
-                if (!players.TryGetValue(update.zoneInternalID, out var entry)) continue;
-                if (!candidates.TryGetValue(update.zoneInternalID, out var candidate)) candidate = (entry.State, false);
-                switch (update.fieldID)
-                {
-                    case 0: candidate.state.hp = unchecked((int)update.fieldVal); break;
-                    case 2: candidate.state.maxHp = unchecked((int)update.fieldVal); break;
-                    case 6:
-                        if (update.fieldVal > 3) candidate.invalid = true;
-                        else candidate.state.dir = (byte)update.fieldVal;
-                        break;
-                    case 7: candidate.state.x = FloatBits(update.fieldVal); break;
-                    case 8: candidate.state.y = FloatBits(update.fieldVal); break;
-                    default: continue;
-                }
-                candidates[update.zoneInternalID] = candidate;
-            }
-            foreach (var pair in candidates)
-            {
-                if (pair.Value.invalid || !ValidPlayer(pair.Value.state)) continue;
-                var entry = players[pair.Key];
-                entry.ActorMotion.SetDowned(pair.Value.state.hp == 0);
-                if (pair.Value.state.hp == 0) entry.RangePreview?.Clear();
-                if (pair.Value.state.hp < entry.State.hp)
-                {
-                    entry.Vitals.PulseDamage();
-                    if (pair.Value.state.hp > 0) entry.ActorMotion.PlayHit();
-                }
-                entry.Motion.Add(now, pair.Value.state.x, pair.Value.state.y);
-                entry.State = pair.Value.state;
-                entry.Vitals.SetHealth(entry.State.hp, entry.State.maxHp);
-            }
+            if (!characterDeltas.Apply(count, updates, out var frame)) return;
+            foreach (var id in frame.RemovedIds) RemovePlayer(id);
+            foreach (var entity in frame.States)
+                if (entity.IsAddition || players.ContainsKey(entity.State.zoneInternalID))
+                    ApplyPlayerState(entity.State, now, entity.IsAddition);
         }
 
         private void ApplyMonsterDelta(ushort count, MonsterDeltaField[] updates, double now)
         {
-            if (updates == null || count > updates.Length) return;
-            var candidates = new Dictionary<ushort, (MonsterFullField state, bool invalid, bool deathSeen)>();
-            for (int i = 0; i < count; i++)
-            {
-                var update = updates[i];
-                if (!monsters.TryGetValue(update.internalId, out var entry)) continue;
-                if (!candidates.TryGetValue(update.internalId, out var candidate)) candidate = (entry.State, false, false);
-                switch (update.fieldId)
-                {
-                    case 0:
-                        candidate.state.hp = unchecked((int)update.fieldVal);
-                        candidate.invalid |= candidate.state.hp < 0;
-                        candidate.deathSeen |= candidate.state.hp == 0;
-                        break;
-                    case 1:
-                        candidate.state.x = FloatBits(update.fieldVal);
-                        candidate.invalid |= float.IsNaN(candidate.state.x) || float.IsInfinity(candidate.state.x);
-                        break;
-                    case 2:
-                        candidate.state.y = FloatBits(update.fieldVal);
-                        candidate.invalid |= float.IsNaN(candidate.state.y) || float.IsInfinity(candidate.state.y);
-                        break;
-                    case 3:
-                        if (update.fieldVal > 3) candidate.invalid = true;
-                        else candidate.state.dir = (byte)update.fieldVal;
-                        break;
-                    default: continue;
-                }
-                candidates[update.internalId] = candidate;
-            }
-            foreach (var pair in candidates)
-            {
-                if (pair.Value.invalid || !ValidMonster(pair.Value.state)) continue;
-                if (pair.Value.deathSeen) { RemoveMonster(pair.Key, true); continue; }
-                var entry = monsters[pair.Key];
-                bool damaged = pair.Value.state.hp < entry.State.hp;
-                entry.Motion.Add(now, pair.Value.state.x, pair.Value.state.y);
-                entry.State = pair.Value.state;
-                entry.Vitals.SetHealth(entry.State.hp, entry.State.maxHp);
-                if (entry == inspectedMonster) inspectionPanel.SetHealth(entry.State.hp, entry.State.maxHp);
-                if (damaged) { entry.Vitals.PulseDamage(); entry.ActorMotion.PlayHit(); }
-            }
+            if (!monsterDeltas.Apply(count, updates, out var frame)) return;
+            foreach (var id in frame.RemovedIds) RemoveMonster(id);
+            foreach (var entity in frame.States)
+                if (entity.IsAddition || monsters.ContainsKey(entity.State.internalId))
+                    ApplyMonsterState(entity.State, now, entity.IsAddition);
         }
 
         private void PresentActionMotion(ActionResultField result)
@@ -868,15 +817,17 @@ namespace Mmorpg.Client
 
         private void Expire(double now)
         {
-            // This is a local observation lifetime, not a server despawn decision. Deltas never extend it.
-            var stalePlayers = new List<uint>();
+            // Full or committed Add refreshes observation lifetime; ordinary updates do not.
+            expiredPlayers.Clear();
+            var stalePlayers = expiredPlayers;
             foreach (var pair in players)
-                if (now - pair.Value.LastFullSeen >= 3) stalePlayers.Add(pair.Key);
-            foreach (uint id in stalePlayers) RemovePlayer(id);
-            var staleMonsters = new List<ushort>();
+                if (now - pair.Value.LastFullSeen >= 15) stalePlayers.Add(pair.Key);
+            foreach (uint id in stalePlayers) { characterDeltas.Forget(id); RemovePlayer(id); }
+            expiredMonsters.Clear();
+            var staleMonsters = expiredMonsters;
             foreach (var pair in monsters)
-                if (now - pair.Value.LastFullSeen >= 3) staleMonsters.Add(pair.Key);
-            foreach (ushort id in staleMonsters) RemoveMonster(id);
+                if (now - pair.Value.LastFullSeen >= 15) staleMonsters.Add(pair.Key);
+            foreach (ushort id in staleMonsters) { monsterDeltas.Forget(id); RemoveMonster(id); }
         }
 
         private EntityVitals CreateVitals(GameObject visual)
@@ -1045,6 +996,8 @@ namespace Mmorpg.Client
             }
             players.Clear();
             monsters.Clear();
+            characterDeltas.Clear();
+            monsterDeltas.Clear();
             foreach (var defeated in defeatedVisuals)
                 DestroyVisual(defeated.Visual);
             defeatedVisuals.Clear();

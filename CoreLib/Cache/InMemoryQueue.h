@@ -40,15 +40,6 @@ namespace Core {
                 sysLogger->LogError("core mq", "messagePool not initialized");
                 return false;
             }
-            if (!m_running.load(std::memory_order_relaxed)) {
-                sysLogger->LogError("core mq", "not running");
-                return false;
-            }
-            if (m_threads.size() != MQ_THREADPOOL_SIZE) {
-                sysLogger->LogError("core mq", "invalid worker count",
-                    {{"expected", MQ_THREADPOOL_SIZE}, {"actual", m_threads.size()}});
-                return false;
-            }
             return true;
         }
 
@@ -61,6 +52,6 @@ namespace Core {
 		~InMemoryQueue() {
 			Stop();
 		}
-		bool EnqueueMessage(const IMessage* msg) override;
+		Base::EnqueueResult EnqueueMessage(const IMessage* msg) override;
 	};
 }

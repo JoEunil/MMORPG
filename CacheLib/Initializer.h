@@ -81,7 +81,7 @@ namespace Cache {
                 walManager.OnInventoryFlushed(characterID, flushedLsn);
                 });
             dispatcher.Initialize(&flush, &cache_inventory, &cache_currency, clock);
-            walManager.Initialize(&cache_inventory, &connectionPoolGame);//  flush, disptcher 보다 뒤에
+            walManager.Initialize(&cache_inventory, &connectionPoolGame);
 
         }
         
@@ -96,9 +96,17 @@ namespace Cache {
             characterHandler.Initialize(&responses, &dbWorkerGame, &cache_inventory, &cache_profile);
             messageDispatcher.Initialize(&bazaarHandler, &currencyHandler, &diamondHandler, &inventoryHandler, &characterHandler);
             recvMQ.Initialize(&messageDispatcher, &messagePool, durableLogger);
-            recvMQ.Start();
         }
         
+        void Start() {
+            dbWorkerGame.Start();
+            dbWorkerBazaar.Start();
+            flush.Start();
+            walManager.Start();
+            dispatcher.Start();
+            recvMQ.Start();
+        }
+
         bool CheckReady() {
             if (!dispatcher.IsReady()
                 or !flush.IsReady() 

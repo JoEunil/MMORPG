@@ -8,17 +8,20 @@
 #include <charconv>
 
 namespace Net {
-    void IOCP::Start()
+    bool IOCP::Start()
     {
-        if (!CreateListenSocket()) {
-            return;
-        }
+        if (!CreateListenSocket())
+            return false;
         m_hIOCP = CreateIoCompletionPort(INVALID_HANDLE_VALUE, nullptr, 0, 0);
+        if (m_hIOCP == nullptr) {
+            Core::errorLogger->LogError("iocp", "Failed to create IOCP");
+            return false;
+        }
         // IOCP 핸들 생성
 
         if (CreateIoCompletionPort((HANDLE)m_listenSock, m_hIOCP, (ULONG_PTR)m_listenSock, 0) == NULL) {
             Core::errorLogger->LogError("iocp", "Failed to associate listen socket with IOCP");
-            return;
+            return false;
         }
         // 서버 소켓을 IOCP 큐에 등록 (AcceptEx)
 
@@ -39,12 +42,12 @@ namespace Net {
         // AcceptEx 함수 포인터를 가져오기
         if (result == SOCKET_ERROR) {
             Core::errorLogger->LogError("iocp", "AcceptEx ioctl failed");
-            return;
+            return false;
         }
 
         if (!CreateWorkerThread()) {
             Core::errorLogger->LogError("iocp", "Worker thread creation failed.");
-            return;
+            return false;
         }
 
         for (int i = 0; i < PREPOSTED_ACCEPTS; i++)
@@ -52,6 +55,7 @@ namespace Net {
             PostAccept();
         }
         m_receiving.store(true, std::memory_order_relaxed);
+        return true;
     }
 
     bool IOCP::CreateListenSocket()
@@ -122,17 +126,19 @@ namespace Net {
 
     void IOCP::CleanUp()
     {
-        if (!m_isRunning.exchange(false, std::memory_order_relaxed))
+        const bool wasRunning = m_isRunning.exchange(false, std::memory_order_relaxed);
+        if (!wasRunning && m_listenSock == INVALID_SOCKET && m_hIOCP == nullptr)
             return;
         Core::sysLogger->LogInfo("iocp", "IOCP CleanUp");
 
         // 소켓 리소스 해제
         if (m_listenSock != INVALID_SOCKET) {
             closesocket(m_listenSock);
+            m_listenSock = INVALID_SOCKET;
         }
 
         // 워커 스레드 수 만큼 더미 작업을 보냄
-        for (int i = 0; i < IOCP_THREADPOOL_SIZE; i++) {
+        for (int i = 0; wasRunning && i < IOCP_THREADPOOL_SIZE; i++) {
             if (!PostQueuedCompletionStatus(m_hIOCP, 0, 0, nullptr)) {
                 Core::errorLogger->LogError("iocp", "Failed to post dummy completion status.", {{"thread index", i}});
             }
@@ -146,8 +152,9 @@ namespace Net {
             Core::sysLogger->LogInfo("iocp", "iocp worker threads stopped");
         }
         // IOCP 객체 닫기
-        if (m_hIOCP != NULL) {
+        if (m_hIOCP != nullptr) {
             CloseHandle(m_hIOCP);
+            m_hIOCP = nullptr;
         }
     }
 

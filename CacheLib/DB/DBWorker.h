@@ -10,6 +10,7 @@
 #include <vector>
 #include <cstddef>
 #include <exception>
+#include <utility>
 
 #include "DBConnectionPool.h"
 #include "DBConfig.h"
@@ -24,10 +25,17 @@ namespace Cache {
 
 	template<typename T>
     class DBWorker {
+    public:
+        enum class FailureReason : uint8_t {
+            NotStarted,
+            ExecutionUnknown,
+        };
+
+    private:
         using Work = std::function<void(T*)>;
         struct QueuedWork {
             Work work;
-            std::function<void()> onFailure;
+            std::function<void(FailureReason)> onFailure;
         };
         std::unique_ptr<Base::RingQueue<QueuedWork, DB_WORK_QUEUE_SIZE>> m_queue = std::make_unique<Base::RingQueue<QueuedWork, DB_WORK_QUEUE_SIZE>>();
         std::vector<std::thread> m_threads;
@@ -42,24 +50,23 @@ namespace Cache {
             std::lock_guard<std::mutex> lock(m_mutex);
             connectionPool = c;
 			m_threadPoolSize = threadPoolSize;
-            m_threads.resize(threadPoolSize);
+        }
+
+        void Start() {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_threads.resize(m_threadPoolSize);
             m_running.store(true, std::memory_order_relaxed);
-            for (int i = 0; i < threadPoolSize; i++)
-            {
+            for (size_t i = 0; i < m_threadPoolSize; ++i) {
                 m_threads[i] = std::thread(&DBWorker::ThreadFunc, this);
             }
         }
 
         bool IsReady() {
-            if (!m_running.load(std::memory_order_relaxed)) {
-                Core::sysLogger->LogError("DB worker thread", "not running");
-                return false;
-            }
             if (connectionPool == nullptr) {
                 Core::sysLogger->LogError("DB worker thread", "connectionPool not initilaized");
                 return false;
             }
-            if (m_threads.size() != m_threadPoolSize) {
+            if (m_threadPoolSize == 0) {
                 Core::sysLogger->LogError("DB worker thread", "invalid thread size");
                 return false;
             }
@@ -102,7 +109,7 @@ namespace Cache {
 
             if (!succeeded && work.onFailure) {
                 try {
-                    work.onFailure();
+                    work.onFailure(conn == nullptr ? FailureReason::NotStarted : FailureReason::ExecutionUnknown);
                 }
                 catch (...) {
                     Core::errorLogger->LogError("DB worker thread", "failure callback threw");
@@ -164,7 +171,14 @@ namespace Cache {
             Stop();
         }
 
-        DBEnqueueResult Enqueue(Work work, std::function<void()> onFailure = {}) {
+        DBEnqueueResult Enqueue(Work work, std::function<void()> onFailure) {
+            return Enqueue(std::move(work), [onFailure = std::move(onFailure)](FailureReason) {
+                if (onFailure)
+                    onFailure();
+            });
+        }
+
+        DBEnqueueResult Enqueue(Work work, std::function<void(FailureReason)> onFailure = {}) {
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
                 if (m_running.load(std::memory_order_relaxed) && m_queue->push(QueuedWork{ std::move(work), std::move(onFailure) })) {

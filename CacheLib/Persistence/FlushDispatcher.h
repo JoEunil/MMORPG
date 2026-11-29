@@ -77,16 +77,16 @@ namespace Cache {
                     return flush->EnqueueFlushQ(std::move(CacheStorageCurrency::GetFlushCommand(key, res)));
                 }
             );
+        }
+
+        void Start() {
             m_running.store(true, std::memory_order_relaxed);
             m_thread = std::thread(&FlushDispatcher::ThreadFunc, this);
         }
+
         bool IsReady() {
             if (clock == nullptr) {
                 Core::sysLogger->LogError("cache flush dispatcher", "clock not initialized");
-                return false;
-            }
-            if (!m_running.load(std::memory_order_relaxed)) {
-                Core::sysLogger->LogError("cache flush dispatcher", "not running");
                 return false;
             }
             if (flush == nullptr) {

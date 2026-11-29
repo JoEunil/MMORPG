@@ -5,16 +5,14 @@
 #include <atomic>
 #include <new>
 #include <unordered_map>
-#include <memory>
 #include <vector>
 
 #include "ChatEvent.h"
 #include "../LoggerGlobal.h"
-#include "ChatSessionManager.h"
+#include "ChatEventHandler.h"
 #include "../Config.h"
 #include "NonSimulationConfig.h"
 #include "../World/Interface/ISessionLifecycleListener.h"
-#include <CoreLib/Interface/IPacket.h>
 #include <BaseLib/NonBlockingBackPressureQueue.h>
 
 namespace Core {
@@ -24,7 +22,7 @@ namespace Core {
     class PacketWriter;
     class CorePerfCollector;
     class ChatThreadPool : public ISessionLifecycleListener {
-        ChatSessionManager m_sessions;
+        ChatEventHandler m_handler;
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_chatIdGenerater;
         char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
 
@@ -41,45 +39,14 @@ namespace Core {
         // 스레드 늘린다면 Group 단위로 샤딩. ChatDestKey 활용.
         // zone 단위로만 샤딩한다면, guild, party 채팅을 위해서 전체 zone에 동일 채팅을 처리해야됨.
 
-        struct ChatDestKeyHash {
-            // custom sturct라서 keyHash는 필요
-            std::size_t operator()(const ChatDestKey& key) const noexcept {
-                std::size_t h1 = std::hash<int>()(static_cast<int>(key.scope));
-                std::size_t h2 = std::hash<uint64_t>()(key.id);
-                return (h1 << 56) ^ h2;
-                // scope가 값이 너무 작은 범위라서 해시 충돌 피하기 위해 최상위 8비트로 shift 후 xor
-            }
-        };
-
-        struct EventVisitor {
-            ChatThreadPool& pool;
-            std::unordered_map<ChatDestKey, std::shared_ptr<IPacket>, ChatDestKeyHash>& tempPackets;
-
-            void operator()(const ChatSessionAddEvent& event) const;
-            void operator()(const ChatZoneJoinEvent& event) const;
-            void operator()(const ChatZoneLeaveEvent& event) const;
-            void operator()(const ChatMessageEvent& event) const;
-            void operator()(const ChatSessionDeleteEvent& event) const;
-        };
-
         void Initialize(INetworkSender* sender, PacketWriter* w, CorePerfCollector* p) {
-            networkSender = sender;
-            writer = w;
-            perfCollector = p;
+            m_handler.Initialize(sender, w, p);
             m_currentZoneSequence.reserve(MAX_USER_CAPACITY);
             m_chatIdGenerater.store(1, std::memory_order_relaxed);
         }
 
         bool IsReady() const {
-            if (networkSender == nullptr) {
-                sysLogger->LogError("chat thread", "iocp not initialized");
-                return false;
-            }
-            if (writer == nullptr) {
-                sysLogger->LogError("chat thread", "writer not initialized");
-                return false;
-            }
-            return true;
+            return m_handler.IsReady();
         }
         void Start() {
             m_running.store(true, std::memory_order_relaxed);
@@ -98,22 +65,10 @@ namespace Core {
         }
 
         void ThreadFunc();
-        bool ProcessQueuedEvent(std::unordered_map<ChatDestKey, std::shared_ptr<IPacket>, ChatDestKeyHash>& tempPackets);
-        void FlushChatBatches(std::unordered_map<ChatDestKey, std::shared_ptr<IPacket>, ChatDestKeyHash>& tempPackets);
-        void SendWhisper(const ChatMessageEvent& event, uint64_t chatID, uint32_t profileId);
-        void SendPacketGroup(ChatDestKey key, std::shared_ptr<IPacket> packet);
-        void ProcesChat(const ChatMessageEvent& curr, uint64_t chatID, uint32_t profileId,
-            std::unordered_map<ChatDestKey, std::shared_ptr<IPacket>, ChatDestKeyHash>& tempPackets);
-        void AppendToChatBatch(const ChatMessageEvent& curr, uint64_t chatID, uint32_t profileId,
-            std::unordered_map<ChatDestKey, std::shared_ptr<IPacket>, ChatDestKeyHash>& tempPackets);
+        bool ProcessQueuedEvent();
         template<typename ZoneEvent>
         void ProcessZoneTransition(const ZoneEvent& event);
-        void ApplyZoneTransition(const ChatZoneJoinEvent& event);
-        void ApplyZoneTransition(const ChatZoneLeaveEvent& event);
 
-        PacketWriter* writer = nullptr;
-        INetworkSender* networkSender = nullptr;
-        CorePerfCollector* perfCollector = nullptr;
         friend class Initializer;
 
       public:
@@ -145,7 +100,7 @@ namespace Core {
             if (!m_running.load(std::memory_order_relaxed))
                 return false;
 
-            return m_chatQueue.Enqueue(event, priority);
+            return m_chatQueue.Enqueue(event, priority) != Base::EnqueueResult::Rejected;
         }
 
       private:

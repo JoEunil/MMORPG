@@ -80,6 +80,21 @@
     <ClInclude Include="Initializer.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneSnapshotBuilder.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\ZoneCharacterStorage.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\ZoneMonsterStorage.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\CharacterDeltaTracker.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\MonsterDeltaTracker.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneState.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -149,6 +164,9 @@
     <ClInclude Include="World\SessionManager.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneChangeResult.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\SessionZoneTransition.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -171,6 +189,12 @@
       <Filter>NonSimulation\Interface</Filter>
     </ClInclude>
     <ClInclude Include="World\Interface\ISessionStatusReader.h">
+      <Filter>World\Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="World\Interface\ISessionZoneTransfer.h">
+      <Filter>World\Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="World\Interface\ICheatReporter.h">
       <Filter>World\Interface</Filter>
     </ClInclude>
     <ClInclude Include="World\Interface\ISessionLifecycleListener.h">
@@ -230,9 +254,6 @@
     <ClInclude Include="World\ZoneEvent.h">
       <Filter>World</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneSessionContext.h">
-      <Filter>World</Filter>
-    </ClInclude>
     <ClInclude Include="NonSimulation\NonSimulationThreadPool.h">
       <Filter>NonSimulation</Filter>
     </ClInclude>
@@ -241,6 +262,9 @@
     </ClInclude>
     <ClInclude Include="Interface\IPingPacketWriter.h">
       <Filter>Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="NonSimulation\ChatEventHandler.h">
+      <Filter>NonSimulation</Filter>
     </ClInclude>
     <ClInclude Include="NonSimulation\ChatThreadPool.h">
       <Filter>NonSimulation</Filter>
@@ -324,6 +348,33 @@
     <ClCompile Include="Cache\CacheCommandSender.cpp">
       <Filter>Cache</Filter>
     </ClCompile>
+    <ClCompile Include="World\ZoneCharacterLifecycle.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneSkillProcessor.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneMonsterController.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneMovementProcessor.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneSnapshotPublisher.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneCharacterStorage.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneMonsterStorage.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\CharacterDeltaTracker.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\MonsterDeltaTracker.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
     <ClCompile Include="World\ZoneState.cpp">
       <Filter>World</Filter>
     </ClCompile>
@@ -381,6 +432,9 @@
     <ClCompile Include="World\BroadcastThreadPool.cpp">
       <Filter>World</Filter>
     </ClCompile>
+    <ClCompile Include="NonSimulation\ChatEventHandler.cpp">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
     <ClCompile Include="NonSimulation\ChatThreadPool.cpp">
       <Filter>NonSimulation</Filter>
     </ClCompile>
@@ -398,6 +452,9 @@
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneState_Monsters.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneSnapshotBuilder.cpp">
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneState_Snapshots.cpp">

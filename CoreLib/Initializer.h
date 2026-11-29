@@ -77,10 +77,8 @@ namespace Core {
             nonSimulationThreadPool.Initialize(&nonSimulationDispatcher);
             writer.Initialize(packetPoolManager);
             responses.Initialize(*networkSender, zoneEventRouter);
-            responses.Start();
             cacheResponseHandler.Initialize(responses, writer, &lobbyZone, &sessionManager, zoneEventRouter);
             recvMQ.Initialize(&cacheResponseHandler, &msgPool);
-            recvMQ.Start();
             chat.Initialize(networkSender, &writer, &perfCollector);
         }
         
@@ -89,9 +87,7 @@ namespace Core {
             zoneEventRouter.Initialize(zoneHandler, perfCollector, nonSimulationThreadPool);
             sessionManager.Initialize(chat);
             packetDispatcher.Initialize(nonSimulationThreadPool, zoneEventRouter, sessionManager);
-            nonSimulationThreadPool.Start();
-            broadcastPool.Start();
-            ZoneState::Initialize(&broadcastPool, &writer, &sessionManager, &perfCollector, cacheCommandSender, responses, inventory);
+            ZoneState::Initialize(&broadcastPool, &writer, sessionManager, sessionManager, &perfCollector, cacheCommandSender, responses, inventory);
             zoneEventHandler.Initialize(sessionManager, lobbyZone, zoneEventRouter, zoneEventRouter, cacheCommandSender, responses, writer);
             zoneHandler.Initialize(&sessionManager, responses, writer, zoneEventRouter, zoneEventRouter, zoneEventHandler);
             sessionLifecycleHandler.Initialize(sessionManager, lobbyZone, zoneEventRouter, cacheCommandSender, responses, writer);
@@ -101,11 +97,18 @@ namespace Core {
             playerDataHandler.Initialize(&responses, &writer, &cacheCommandSender, &sessionManager, profileCache);
             chatRequestsHandler.Initialize(&sessionManager, &chat);
             nonSimulationDispatcher.Initialize(worldEntryHandler, bazaarHandler, zoneRequestHandler, playerDataHandler, chatRequestsHandler, sessionLifecycleHandler);
-            zoneEventRouter.Start();
+        }
+
+        void Start() {
+            responses.Start();
+            recvMQ.Start();
+            nonSimulationThreadPool.Start();
+            broadcastPool.Start();
             chat.Start();
             perfCollector.Start();
+            zoneEventRouter.Start();
         }
-        
+
         bool CheckReady() {
             if (!writer.IsReady()
                 or !msgPool.IsReady()
@@ -121,6 +124,7 @@ namespace Core {
                 or !playerDataHandler.IsReady()
                 or !chatRequestsHandler.IsReady()
                 or !nonSimulationDispatcher.IsReady()
+                or !nonSimulationThreadPool.IsReady()
                 or !ZoneState::IsReady()
                 or !broadcastPool.IsReady()
                 or !zoneEventRouter.IsReady()

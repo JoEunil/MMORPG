@@ -14,19 +14,24 @@
 #include "CharacterState.h"
 #include "Cell.h"
 #include "MonsterState.h"
+#include "ZoneCharacterStorage.h"
+#include "ZoneMonsterStorage.h"
+#include "CharacterDeltaTracker.h"
+#include "MonsterDeltaTracker.h"
 #include "WorldConfig.h"
 #include "../Packet/PacketConfig.h"
 #include "../Packet/PacketTypes.h"
 #include "../Data/SkillData.h"
 #include "../CorePerfCollector.h"
 #include "Interface/ISessionSnapshotReader.h"
+#include "Interface/ICheatReporter.h"
+#include "Interface/ISessionZoneTransfer.h"
 #include <CoreLib/LoggerGlobal.h>
 
 namespace Core {
     class IPacket;
     class BroadcastThreadPool;
     class PacketWriter;
-    class SessionManager;
     class IZoneTransfer;
     class CacheCommandSender;
     class IServerResponseQueue;
@@ -64,18 +69,98 @@ namespace Core {
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
-        std::vector<CharacterState> m_chars;
-        std::unordered_map<uint64_t, uint16_t> m_sessionToIndex;    // 자신의 캐릭터를 컨트롤 할 때
-        std::unordered_map<uint32_t, uint16_t> m_InternalIDToIndex; // 다른 캐릭터와 상호작용할 때
-        std::vector<MonsterState> m_monsters;                       // id = index, 죽은 몬스터는 제거하지 않고 틱 단위로 처리.
+        class CharacterLifecycle {
+            ZoneState& zone;
+
+            std::optional<uint32_t> ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const;
+            CharacterState PrepareCharacterForEntry(uint64_t sessionID, uint32_t internalID, const CharacterState& state) const;
+            bool AdmitZoneTransfer(const ZoneTransfer& transfer);
+            bool RestoreZoneTransfer(const CharacterState& original);
+
+        public:
+            explicit CharacterLifecycle(ZoneState& state) : zone(state) {}
+
+            uint32_t ImmigrateChar(uint64_t sessionID, const CharacterState& state);
+            bool AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result);
+            bool DescribeOrRespawnInTown(uint64_t sessionID, uint64_t characterID, bool replay, ZoneChangeResult& result);
+            bool StartRespawnTransfer(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& transfer);
+            bool TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& requests);
+            bool TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result);
+            bool DescribeZoneChange(uint64_t sessionID, uint64_t chatID, uint64_t ownershipEpoch, ZoneChangeResult& result);
+            bool EmigrateChar(uint64_t sessionID, CharacterState& out);
+            bool TakeCharacter(CharacterState& out);
+        };
+        class ZoneSkillProcessor {
+            ZoneState& zone;
+
+            bool TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster);
+            void ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+            void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+            void GrantMonsterReward(const CharacterState& character, uint64_t gold);
+
+        public:
+            explicit ZoneSkillProcessor(ZoneState& state) : zone(state) {}
+
+            void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
+            void SkillCoolDown();
+            void ApplySkill();
+            void PopSkill(int idx, std::vector<ActiveSkill>& list);
+            void ProcessCellActiveSkills(Cell& cell);
+            void ApplyHit(std::optional<std::reference_wrapper<CharacterState>> caster, ActiveSkill& skill, int idx);
+            void RegisterMonsterSkill(MonsterState& monster, uint16_t skillID);
+        };
+        class ZoneMonsterController {
+            ZoneState& zone;
+
+            void MoveMonsterHome(MonsterState& monster);
+            void UseMonsterSkill(MonsterState& monster);
+            void SetMonsterPosition(MonsterState& monster, float x, float y);
+
+        public:
+            explicit ZoneMonsterController(ZoneState& state) : zone(state) {}
+
+            void InitializeMonster();
+            void UpdateMonster();
+            bool MoveMonster(MonsterState& monster, float x, float y);
+            void MoveToward(MonsterState& monster, CharacterState& character);
+            void MoveAround(MonsterState& monster);
+        };
+        class ZoneMovementProcessor {
+            ZoneState& zone;
+
+        public:
+            explicit ZoneMovementProcessor(ZoneState& state) : zone(state) {}
+
+            void ReplenishMoveBudget();
+            void Move(uint64_t sessionID, uint8_t dir, float x, float y);
+            void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
+        };
+        class ZoneSnapshotPublisher {
+            ZoneState& zone;
+
+            void UpdateSessionSnapshot();
+
+        public:
+            explicit ZoneSnapshotPublisher(ZoneState& state) : zone(state) {}
+
+            bool EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID);
+            void DeltaSnapshot();
+            void FullSnapshot();
+            void DeltaSnapshotMonster();
+            void FullSnapshotMonster();
+            void ActionSnapshot();
+        };
+        ZoneArea m_area;
+        ZoneCells m_cells;
+        ZoneCharacterStorage m_characters{m_cells, m_area};
+        ZoneMonsterStorage m_monsters{m_cells, m_area};
+        CharacterDeltaTracker m_characterDeltas{m_cells, m_characters};
+        MonsterDeltaTracker m_monsterDeltas{m_cells, m_monsters};
         std::vector<std::pair<uint64_t, uint16_t>> m_cheatList;     // Cheat 탐지해서 배치처리하는 용도, stack
 
         uint64_t m_deltaTickCounter;
-        bool m_monsterCellsChanged = false;
         uint16_t m_zoneID;
         uint64_t m_generation = 0; // Advanced by successful registrations on the Zone worker.
-        ZoneArea m_area;
-        std::array<std::array<Cell, CELLS_X>, CELLS_Y> m_cells;
 
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> m_internalIdGenerator = 1; // 각각 character에 ID 부여
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> m_userCnt;
@@ -84,18 +169,26 @@ namespace Core {
         Base::TripleBuffer<SessionSnapshot> tripleBuffer;
         SessionSnapshot* sessionSnapshotWriter;
 
+        CharacterLifecycle m_lifecycle{*this};
+        ZoneSkillProcessor m_skills{*this};
+        ZoneMonsterController m_monsterController{*this};
+        ZoneMovementProcessor m_movement{*this};
+        ZoneSnapshotPublisher m_snapshots{*this};
+
         inline static BroadcastThreadPool* broadcast;
         inline static PacketWriter* writer;
-        inline static SessionManager* sessionManager;
+        inline static ICheatReporter* cheatReporter = nullptr;
+        inline static ISessionZoneTransfer* sessionTransfers = nullptr;
         inline static const CacheCommandSender* cacheCommands = nullptr;
         inline static IServerResponseQueue* responses = nullptr;
         inline static IInventoryOperations* inventory = nullptr;
         inline static CorePerfCollector* perfCollector;
-        static void Initialize(BroadcastThreadPool* b, PacketWriter* p, SessionManager* s, CorePerfCollector* pc, const CacheCommandSender& commands,
+        static void Initialize(BroadcastThreadPool* b, PacketWriter* p, ICheatReporter& cheats, ISessionZoneTransfer& transfers, CorePerfCollector* pc, const CacheCommandSender& commands,
             IServerResponseQueue& responseQueue, IInventoryOperations* items = nullptr) {
             broadcast = b;
             writer = p;
-            sessionManager = s;
+            cheatReporter = &cheats;
+            sessionTransfers = &transfers;
             cacheCommands = &commands;
             responses = &responseQueue;
             inventory = items;
@@ -110,6 +203,14 @@ namespace Core {
                 sysLogger->LogError("zone state", "writer not initialized");
                 return false;
             }
+            if (cheatReporter == nullptr) {
+                sysLogger->LogError("zone state", "cheat reporter not initialized");
+                return false;
+            }
+            if (sessionTransfers == nullptr) {
+                sysLogger->LogError("zone state", "session zone transfer not initialized");
+                return false;
+            }
             if (cacheCommands == nullptr) {
                 sysLogger->LogError("zone state", "cache command sender not initialized");
                 return false;
@@ -122,29 +223,11 @@ namespace Core {
         }
 
         CharacterState* FindCharacter(uint64_t sessionID) {
-            const auto found = m_sessionToIndex.find(sessionID);
-            return found == m_sessionToIndex.end() ? nullptr : &m_chars[found->second];
+            return m_characters.Find(sessionID);
         }
-        void RemoveFromCell(CharacterState& character);
-        void AddToCell(CharacterState& character, uint8_t x, uint8_t y);
         uint32_t ImmigrateChar(uint64_t sessionID, const CharacterState& user);
-        std::optional<uint32_t> ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const;
-        CharacterState PrepareCharacterForEntry(uint64_t sessionID, uint32_t internalID, const CharacterState& state) const;
-        bool RegisterCharacter(CharacterState&& incoming);
-        void ClearCharacterEffects(uint64_t sessionID, uint32_t internalID);
-        bool AdmitZoneTransfer(const ZoneTransfer& transfer);
-        bool RestoreZoneTransfer(const CharacterState& original);
         bool TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer);
-        void RemoveCharacter(uint64_t sessionID);
         void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
-        void UpdateSessionSnapshot();
-        void MoveMonsterHome(MonsterState& monster);
-        bool TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster);
-        void ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
-        void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
-        void GrantMonsterReward(const CharacterState& character, uint64_t gold);
-        void UseMonsterSkill(MonsterState& monster);
-        void SetMonsterPosition(MonsterState& monster, float x, float y);
         bool MoveMonster(MonsterState& monster, float x, float y);
         friend class Initializer;
         friend class ZoneBenchmarkAccess;
@@ -153,15 +236,11 @@ namespace Core {
       public:
         explicit ZoneState(uint16_t zone) {
             m_zoneID = zone;
-            m_chars.reserve(MAX_ZONE_CAPACITY);
-            m_sessionToIndex.reserve(MAX_ZONE_CAPACITY);
-            m_InternalIDToIndex.reserve(MAX_ZONE_CAPACITY);
             m_cheatList.reserve(MAX_ZONE_CAPACITY);
             m_deltaTickCounter = 0;
 
             ZoneInit(m_area, m_zoneID);
             CellInit(m_cells, m_area);
-            m_monsters.reserve(MAX_MONSTER_COUNT);
             m_userCnt.store(0, std::memory_order_relaxed);
             InitAOI();
 

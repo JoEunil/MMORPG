@@ -10,6 +10,16 @@ using static ClientCore.PacketHelper.Packet;
 
 namespace ClientCore.PacketHelper
 {
+    public static class DeltaControlFields
+    {
+        public const ushort Add = 0xFF00;
+        public const ushort Remove = 0xFF01;
+        public const ushort CharacterProfileId = 10;
+        public const ushort MonsterMaxHp = 4;
+        public const ushort MonsterAttacked = 5;
+        public const ushort MonsterType = 6;
+    }
+
     internal enum OP_CODE
     {
         AUTH = 1,

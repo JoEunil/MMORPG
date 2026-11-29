@@ -16,21 +16,21 @@ namespace Core {
         ZoneState zone;
 
         void AddMonster(const MonsterState& monster) {
-            const auto index = static_cast<uint16_t>(zone.m_monsters.size());
-            zone.m_monsters.push_back(monster);
-            zone.m_monsters.back().internalID = index;
-            zone.m_cells[monster.cellY][monster.cellX].monsterIndexes.push_back(index);
+            const auto index = static_cast<uint16_t>(zone.m_monsters.Size());
+            zone.m_monsters.Emplace() = monster;
+            zone.m_monsters.At(index).internalID = index;
+            zone.m_monsters.LinkToCell(index);
         }
 
         void AddCharacter(const CharacterState& character) {
-            const auto index = static_cast<uint16_t>(zone.m_chars.size());
-            zone.m_InternalIDToIndex.emplace(character.zoneInternalID, index);
-            zone.m_chars.push_back(character);
+            const auto index = static_cast<uint16_t>(zone.m_characters.m_chars.size());
+            zone.m_characters.m_InternalIDToIndex.emplace(character.zoneInternalID, index);
+            zone.m_characters.m_chars.push_back(character);
         }
 
         void AddCaster(const CharacterState& character) {
             AddCharacter(character);
-            zone.m_sessionToIndex.emplace(character.sessionID, static_cast<uint16_t>(zone.m_chars.size() - 1));
+            zone.m_characters.m_sessionToIndex.emplace(character.sessionID, static_cast<uint16_t>(zone.m_characters.m_chars.size() - 1));
             zone.m_cells[character.cellY][character.cellX].charSessions.push_back(character.sessionID);
         }
         void AdvancePhaseAt(int x, int y) {
@@ -47,18 +47,17 @@ namespace Core {
             zone.ProcessCellActiveSkills(cell);
         }
         void QueueMonsterHit(uint16_t index, uint16_t skillID = 0) {
-            const auto& monster = zone.m_monsters[index];
+            const auto& monster = zone.m_monsters.At(index);
             zone.m_cells[2][2].activeSkills.push_back({1, 0, 0, index, 0, 0, monster.x, monster.y, skillID, 1, Data::monsterSkillList[skillID].phases[1].tick, 0});
         }
-        MonsterState& MonsterAt(size_t index) { return zone.m_monsters[index]; }
-        CharacterState& CharacterAt(size_t index) { return zone.m_chars[index]; }
+        MonsterState& MonsterAt(size_t index) { return zone.m_monsters.At(index); }
+        CharacterState& CharacterAt(size_t index) { return zone.m_characters.All()[index]; }
         size_t ActiveSkillCount() const { return zone.m_cells[2][2].activeSkills.size(); }
         void Update() { zone.UpdateMonster(); }
         void InitializeSpawns() { zone.InitializeMonster(); }
-        const std::vector<MonsterState>& Monsters() const { return zone.m_monsters; }
+        std::span<const MonsterState> Monsters() const { return zone.m_monsters.All(); }
         const Cell& CellAt(int x, int y) const { return zone.m_cells[y][x]; }
-        bool MoveTo(size_t index, float x, float y) { return zone.MoveMonster(zone.m_monsters[index], x, y); }
-        bool NeedsFullSnapshot() const { return zone.m_monsterCellsChanged; }
+        bool MoveTo(size_t index, float x, float y) { return zone.MoveMonster(zone.m_monsters.At(index), x, y); }
         float HomeX() const { const auto& area = CellAt(2, 2).area; return (area.x_min + area.x_max) * 0.5f; }
         float HomeY() const { const auto& area = CellAt(2, 2).area; return (area.y_min + area.y_max) * 0.5f; }
 
@@ -138,7 +137,7 @@ namespace Core {
         EXPECT_EQ(moved.cellX, 3);
         EXPECT_TRUE(fixture.CellAt(2, 2).monsterIndexes.empty());
         EXPECT_EQ(fixture.CellAt(3, 2).monsterIndexes, std::vector<uint16_t>{0});
-        EXPECT_TRUE(fixture.NeedsFullSnapshot());
+        EXPECT_NE(moved.dirtyBit & 0x06, 0);
         ASSERT_GE(moved.wanderPauseTicks, 10);
         const float stoppedX = moved.x;
         for (int tick = 0; tick < 5; ++tick) fixture.Update();
@@ -197,7 +196,7 @@ namespace Core {
         EXPECT_EQ(fixture.MonsterAt(0).cellX, 2);
         EXPECT_TRUE(fixture.CellAt(3, 2).monsterIndexes.empty());
         EXPECT_EQ(fixture.CellAt(2, 2).monsterIndexes, std::vector<uint16_t>{0});
-        EXPECT_TRUE(fixture.NeedsFullSnapshot());
+        EXPECT_EQ(fixture.MonsterAt(0).dirtyBit, 0x0F);
     }
 
     TEST(MonsterBehaviorTest, SwitchesBetweenChasingAndAttackingWithoutChangingSkillCadence) {

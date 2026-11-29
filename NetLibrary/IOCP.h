@@ -28,9 +28,9 @@ namespace Net {
     class SessionManager;
     class NetPerfCollector;
     class IOCP : public Core::INetworkSender, public IAbortSocket {
-        HANDLE m_hIOCP;
+        HANDLE m_hIOCP = nullptr;
         std::vector<std::thread> m_threads;
-        SOCKET m_listenSock;
+        SOCKET m_listenSock = INVALID_SOCKET;
         LPFN_ACCEPTEX m_lpfnAcceptEx = nullptr; // AcceptEx 함수를 담을 함수 포인터
 
         std::atomic<bool> m_isRunning = false;
@@ -52,14 +52,6 @@ namespace Net {
             perfCollector = p;
         }
         bool IsReady() const {
-            if (!m_isRunning.load(std::memory_order_relaxed)) {
-                Core::sysLogger->LogError("iocp", "not running");
-                return false;
-            }
-            if (!m_receiving.load(std::memory_order_relaxed)) {
-                Core::sysLogger->LogError("iocp", "not receiving");
-                return false;
-            }
             if (overlappedExPool == nullptr) {
                 Core::sysLogger->LogError("iocp", "overlappedExPool not initialized");
                 return false;
@@ -92,7 +84,7 @@ namespace Net {
         void CleanUpSocket(SOCKET clientSocket);
         void CleanUpSocket(SOCKET clientSocket, uint64_t expectedSessionID);
         
-        void Start();
+        bool Start();
         void StopReceive() {
             m_receiving.store(false);
         }

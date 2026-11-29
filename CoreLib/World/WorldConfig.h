@@ -25,7 +25,7 @@ namespace Core {
     // 초당 1000회 발급해도 약 50일치라 정상 운영 중 고갈되지 않지만,
     // wrap-around로 ID가 중복되면 조용히 오동작하므로 상한에서 발급을 중단한다.
     inline constexpr uint32_t MAX_ZONE_INTERNAL_ID = UINT32_MAX;
-    inline constexpr auto FULL_SNAPSHOT_TICK = std::chrono::milliseconds(1000);
+    inline constexpr auto FULL_SNAPSHOT_TICK = std::chrono::milliseconds(5000);
     inline constexpr auto DELTA_SNAPSHOT_TICK = std::chrono::milliseconds(50);
     inline constexpr auto GAME_TICK = std::chrono::milliseconds(50);
     inline constexpr float WORLD_MOVEMENT_SCALE = 0.2f;

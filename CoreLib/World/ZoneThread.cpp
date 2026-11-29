@@ -41,10 +41,7 @@ namespace Core {
             sysLogger->LogError("zone thread", "perfCollector not initialized", {{"zoneID", zoneID}});
             return false;
         }
-        if (!running.load(std::memory_order_relaxed)) {
-            sysLogger->LogError("zone thread", "zone worker not running", {{"zoneID", zoneID}});
-            return false;
-        }
+
         return true;
     }
 
@@ -128,7 +125,7 @@ namespace Core {
     bool ZoneThread::Enqueue(ZoneEvent& event) {
         if (!CanEnqueue(event))
             return false;
-        const bool accepted = workQueue.Enqueue(event);
+        const bool accepted = workQueue.Enqueue(event) != Base::EnqueueResult::Rejected;
         if (!accepted)
             perfCollector->AddZoneDropCnt(zoneID);
         return accepted;
@@ -137,7 +134,7 @@ namespace Core {
     bool ZoneThread::EnqueueDeferred(ZoneEvent& event) {
         if (!CanEnqueue(event))
             return false;
-        const bool accepted = workQueue.EnqueueDeferred(event);
+        const bool accepted = workQueue.EnqueueDeferred(event) != Base::EnqueueResult::Rejected;
         if (!accepted)
             perfCollector->AddZoneDropCnt(zoneID);
         return accepted;
