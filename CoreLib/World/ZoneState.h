@@ -18,6 +18,7 @@
 #include "ZoneCharacterStorage.h"
 #include "ZoneMonsterStorage.h"
 #include "ZoneMovementProcessor.h"
+#include "CharacterEquipmentProcessor.h"
 #include "CharacterDeltaTracker.h"
 #include "MonsterDeltaTracker.h"
 #include "WorldConfig.h"
@@ -150,6 +151,7 @@ namespace Core {
         ZoneMonsterController m_monsterController{*this};
         ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
         ZoneSnapshotPublisher m_snapshots{*this};
+        CharacterEquipmentProcessor m_equipment{m_characters};
 
         inline static BroadcastThreadPool* broadcast;
         inline static PacketWriter* writer;
@@ -168,6 +170,7 @@ namespace Core {
             cacheCommands = &commands;
             responses = &responseQueue;
             inventory = items;
+            CharacterEquipmentProcessor::Initialize(items);
             perfCollector = pc;
         }
         static bool IsReady() {

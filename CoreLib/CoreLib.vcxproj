@@ -229,6 +229,7 @@
     <ClInclude Include="World\ZoneEventHandler.h" />
     <ClInclude Include="World\ZoneSnapshotBuilder.h" />
     <ClInclude Include="World\ZoneCharacterStorage.h" />
+    <ClInclude Include="World\CharacterEquipmentProcessor.h" />
     <ClInclude Include="World\ZoneMovementProcessor.h" />
     <ClInclude Include="World\ZoneMonsterStorage.h" />
     <ClInclude Include="World\CharacterDeltaTracker.h" />
@@ -298,6 +299,7 @@
     <ClCompile Include="World\ZoneCharacterLifecycle.cpp" />
     <ClCompile Include="World\ZoneSkillProcessor.cpp" />
     <ClCompile Include="World\ZoneMonsterController.cpp" />
+    <ClCompile Include="World\CharacterEquipmentProcessor.cpp" />
     <ClCompile Include="World\ZoneMovementProcessor.cpp" />
     <ClCompile Include="World\ZoneSnapshotPublisher.cpp" />
     <ClCompile Include="World\ZoneCharacterStorage.cpp" />
