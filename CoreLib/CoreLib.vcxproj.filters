@@ -92,6 +92,12 @@
     <ClInclude Include="World\CharacterEquipmentProcessor.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\ZoneSnapshotPublisher.h">
+      <Filter>World</Filter>
+    </ClInclude>
+    <ClInclude Include="World\ZoneMonsterController.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneSkillProcessor.h">
       <Filter>World</Filter>
     </ClInclude>

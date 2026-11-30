@@ -20,6 +20,8 @@
 #include "ZoneMonsterStorage.h"
 #include "ZoneMovementProcessor.h"
 #include "ZoneSkillProcessor.h"
+#include "ZoneMonsterController.h"
+#include "ZoneSnapshotPublisher.h"
 #include "CharacterEquipmentProcessor.h"
 #include "CharacterDeltaTracker.h"
 #include "MonsterDeltaTracker.h"
@@ -58,37 +60,6 @@ namespace Core {
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
-        class ZoneMonsterController {
-            ZoneState& zone;
-
-            void MoveMonsterHome(MonsterState& monster);
-            void UseMonsterSkill(MonsterState& monster);
-            void SetMonsterPosition(MonsterState& monster, float x, float y);
-
-        public:
-            explicit ZoneMonsterController(ZoneState& state) : zone(state) {}
-
-            void InitializeMonster();
-            void UpdateMonster();
-            bool MoveMonster(MonsterState& monster, float x, float y);
-            void MoveToward(MonsterState& monster, CharacterState& character);
-            void MoveAround(MonsterState& monster);
-        };
-        class ZoneSnapshotPublisher {
-            ZoneState& zone;
-
-            void UpdateSessionSnapshot();
-
-        public:
-            explicit ZoneSnapshotPublisher(ZoneState& state) : zone(state) {}
-
-            bool EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID);
-            void DeltaSnapshot();
-            void FullSnapshot();
-            void DeltaSnapshotMonster();
-            void FullSnapshotMonster();
-            void ActionSnapshot();
-        };
         const uint16_t m_zoneID;
         ZoneArea m_area;
         ZoneCells m_cells;
@@ -98,46 +69,28 @@ namespace Core {
         MonsterDeltaTracker m_monsterDeltas{m_cells, m_monsters};
         std::vector<std::pair<uint64_t, uint16_t>> m_cheatList;     // Cheat 탐지해서 배치처리하는 용도, stack
 
-        uint64_t m_deltaTickCounter = 0;
-
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> m_userCnt;
-        char padding[std::hardware_destructive_interference_size - sizeof(uint32_t)];
-
-        Base::TripleBuffer<SessionSnapshot> tripleBuffer;
-        SessionSnapshot* sessionSnapshotWriter;
-
         CharacterLifecycle m_lifecycle{m_area, m_cells, m_characters, m_zoneID};
         ZoneSkillProcessor m_skills{m_area, m_cells, m_characters, m_monsters, m_cheatList, m_zoneID};
-        ZoneMonsterController m_monsterController{*this};
+        ZoneMonsterController m_monsterController{m_area, m_cells, m_characters, m_monsters, m_skills, m_monsterDeltas, m_zoneID};
         ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
-        ZoneSnapshotPublisher m_snapshots{*this};
+        ZoneSnapshotPublisher m_snapshots{m_cells, m_characters, m_monsters, m_characterDeltas, m_monsterDeltas,
+            m_lifecycle.GetGeneration(), m_zoneID};
         CharacterEquipmentProcessor m_equipment{m_characters};
 
-        inline static BroadcastThreadPool* broadcast;
-        inline static PacketWriter* writer;
         inline static ICheatReporter* cheatReporter = nullptr;
         inline static IInventoryOperations* inventory = nullptr;
-        inline static CorePerfCollector* perfCollector;
         static void Initialize(BroadcastThreadPool* b, PacketWriter* p, ICheatReporter& cheats, ISessionZoneTransfer& transfers, CorePerfCollector* pc, const CacheCommandSender& commands,
             IServerResponseQueue& responseQueue, IInventoryOperations* items = nullptr) {
-            broadcast = b;
-            writer = p;
+            ZoneSnapshotPublisher::Initialize(b, p, pc);
             cheatReporter = &cheats;
             CharacterLifecycle::Initialize(transfers);
             ZoneSkillProcessor::Initialize(commands, responseQueue, p, pc);
             inventory = items;
             CharacterEquipmentProcessor::Initialize(items);
-            perfCollector = pc;
         }
         static bool IsReady() {
-            if (broadcast == nullptr) {
-                sysLogger->LogError("zone state", "broadcast not initialized");
+            if (!ZoneSnapshotPublisher::IsReady())
                 return false;
-            }
-            if (writer == nullptr) {
-                sysLogger->LogError("zone state", "writer not initialized");
-                return false;
-            }
             if (cheatReporter == nullptr) {
                 sysLogger->LogError("zone state", "cheat reporter not initialized");
                 return false;
@@ -168,25 +121,14 @@ namespace Core {
 
             ZoneInit(m_area, m_zoneID);
             CellInit(m_cells, m_area);
-            m_userCnt.store(0, std::memory_order_relaxed);
             InitAOI();
 
-            const auto allocateSnapshot = [] {
-                auto snapshot = std::make_unique<SessionSnapshot>(CELLS_X * CELLS_Y);
-                for (auto& cell : *snapshot)
-                    cell.reserve(CELL_CAPACITY);
-                return snapshot;
-            };
-            auto back1 = allocateSnapshot();
-            auto back2 = allocateSnapshot();
-            sessionSnapshotWriter = allocateSnapshot().release();
-            tripleBuffer.Init(back1.release(), back2.release());
         }
         ZoneState(const ZoneState&) = delete;
         ZoneState& operator=(const ZoneState&) = delete;
         ZoneState(ZoneState&&) = delete;
         ZoneState& operator=(ZoneState&&) = delete;
-        ~ZoneState() { delete sessionSnapshotWriter; }
+        ~ZoneState() = default;
         uint16_t GetZoneID() const { return m_zoneID; }
 
         void ApplyAction(uint64_t sessionID, const ActionRequestBody& action, IZoneTransfer& zoneTransfer);
@@ -205,7 +147,7 @@ namespace Core {
         bool TakeCharacter(CharacterState& out);
         void InitializeMonster();
         bool EmigrateChar(uint64_t sessionID, CharacterState& o);
-        SessionSnapshotView ReadSessionSnapshot() { return tripleBuffer.Read(); }
+        SessionSnapshotView ReadSessionSnapshot() { return m_snapshots.ReadSessionSnapshot(); }
         void DeltaSnapshot();
         void DeltaSnapshotMonster();
         void FullSnapshot();
@@ -224,6 +166,6 @@ namespace Core {
         void ApplyHit(std::optional<std::reference_wrapper<CharacterState>> caster, ActiveSkill& skill, int idx);
         void MoveToward(MonsterState& monster, CharacterState& character);
         void MoveAround(MonsterState& monster);
-        uint32_t GetUserCnt() const { return m_userCnt.load(std::memory_order_relaxed); }
+        uint32_t GetUserCnt() const { return m_snapshots.GetUserCnt(); }
     };
 }

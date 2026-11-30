@@ -1,5 +1,9 @@
 #include "pch.h"
-#include "ZoneState.h"
+#include "ZoneMonsterController.h"
+#include "ZoneMonsterStorage.h"
+#include "ZoneSkillProcessor.h"
+#include "MonsterDeltaTracker.h"
+#include "WorldConfig.h"
 #include "WorldMap.h"
 #include "../HuntingZoneData.h"
 #include "../../UnityClient/Exports/ServerData/MonsterSpawns.inc"
@@ -95,7 +99,7 @@ namespace Core {
         }
     }
 
-    void ZoneState::ZoneMonsterController::InitializeMonster() {
+    void ZoneMonsterController::InitializeMonster() {
         static_assert(CELLS_X == 5 && CELLS_Y == 5, "Revalidate authored monster spawn cell counts.");
         static_assert(ZONE_COUNT == 6, "Revalidate authored Zone density count.");
         static_assert([] {
@@ -114,11 +118,11 @@ namespace Core {
             }
             return true;
         }(), "Authored Zone spawn counts exceed capacity or occupy protected cells.");
-        if (zone.m_zoneID < 1 || zone.m_zoneID > ZONE_COUNT)
+        if (zoneID < 1 || zoneID > ZONE_COUNT)
             throw std::runtime_error("Monster spawning requires a valid field Zone.");
         static_assert(Data::MONSTER_TOWN_ZONE_ID == TOWN_ZONE_ID, "Town spawn authoring must match server ownership.");
-        if (zone.m_zoneID == TOWN_ZONE_ID) return;
-        const int zoneIndex = zone.m_zoneID - 1;
+        if (zoneID == TOWN_ZONE_ID) return;
+        const int zoneIndex = zoneID - 1;
         int uniqueId = 0;
 
         // Consume the Unity-authored per-Zone counts without changing monster behavior.
@@ -126,7 +130,7 @@ namespace Core {
         {
             for (int j = 0; j < CELLS_X; j++)
             {
-                auto& cell = zone.m_cells[i][j];
+                auto& cell = cells[i][j];
                 auto& area = cell.area;
                 const int cellIndex = i * CELLS_X + j;
 
@@ -141,9 +145,9 @@ namespace Core {
 
                     uint16_t monsterType = 0;
 
-                    zone.m_monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zone.m_zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
+                    monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
 
-                    zone.m_monsters.LinkToCell(uniqueId);
+                    monsters.LinkToCell(uniqueId);
                     uniqueId++;
                 }
 
@@ -155,9 +159,9 @@ namespace Core {
 
                     uint16_t monsterType = 1;
 
-                    zone.m_monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zone.m_zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
+                    monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
 
-                    zone.m_monsters.LinkToCell(uniqueId);
+                    monsters.LinkToCell(uniqueId);
                     uniqueId++;
                 }
             }
@@ -168,7 +172,7 @@ namespace Core {
         {
             int i = 2;
             int j = 2;
-            auto& cell = zone.m_cells[i][j];
+            auto& cell = cells[i][j];
             auto& area = cell.area;
 
             int spawnX = (area.x_min + area.x_max) / 2;
@@ -179,14 +183,14 @@ namespace Core {
 
             uint16_t monsterType = 2;
 
-            zone.m_monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zone.m_zoneID, monsterType), uniqueId, spawnX, spawnY, 2, 2);
+            monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, 2, 2);
 
-            zone.m_monsters.LinkToCell(uniqueId);
+            monsters.LinkToCell(uniqueId);
             uniqueId++;
         }
     }
-    void ZoneState::ZoneMonsterController::UpdateMonster() {
-        for (auto& monster : zone.m_monsters.All()) {
+    void ZoneMonsterController::UpdateMonster() {
+        for (auto& monster : monsters.All()) {
             monster.tick++;
             CharacterState* target = nullptr;
             if (monster.hp == 0) {
@@ -212,7 +216,7 @@ namespace Core {
                 }
 
                 if (monster.aggro != 0) {
-                    target = zone.m_characters.FindByInternalID(monster.aggro);
+                    target = characters.FindByInternalID(monster.aggro);
                     if (!target || target->hp <= 0) {
                         EndMonsterCombat(monster);
                         continue;
@@ -245,27 +249,27 @@ namespace Core {
                 if (--monster.respawnTick == 0) {
                     SetMonsterPosition(monster, monster.spawnX, monster.spawnY);
                     monster.Respawn();
-                    zone.m_monsterDeltas.MarkRespawn(monster.internalID);
+                    monsterDeltas.MarkRespawn(monster.internalID);
                 }
                 break;
             }
         }
     }
 
-    void ZoneState::ZoneMonsterController::UseMonsterSkill(MonsterState& monster) {
+    void ZoneMonsterController::UseMonsterSkill(MonsterState& monster) {
         const auto& phase = monster.data->phases[monster.phase];
         const auto& step = phase.steps[monster.skillStep & (phase.stepCnt - 1)];
-        zone.m_skills.RegisterMonsterSkill(monster, step.skillID);
+        skills.RegisterMonsterSkill(monster, step.skillID);
         monster.skillStep++;
         monster.tick = 0;
     }
 
-    void ZoneState::ZoneMonsterController::SetMonsterPosition(MonsterState& monster, float x, float y) {
-        zone.m_monsters.SetPosition(monster, x, y);
+    void ZoneMonsterController::SetMonsterPosition(MonsterState& monster, float x, float y) {
+        monsters.SetPosition(monster, x, y);
     }
 
-    bool ZoneState::ZoneMonsterController::MoveMonster(MonsterState& monster, float x, float y) {
-        if (x < zone.m_area.x_min || x > zone.m_area.x_max || y < zone.m_area.y_min || y > zone.m_area.y_max ||
+    bool ZoneMonsterController::MoveMonster(MonsterState& monster, float x, float y) {
+        if (x < area.x_min || x > area.x_max || y < area.y_min || y > area.y_max ||
             !WorldMap::CanTraverse(monster.x, monster.y, x, y))
             return false;
         const float dx = x - monster.x;
@@ -276,7 +280,7 @@ namespace Core {
         return true;
     }
 
-    void ZoneState::ZoneMonsterController::MoveToward(MonsterState& monster, CharacterState& character) {
+    void ZoneMonsterController::MoveToward(MonsterState& monster, CharacterState& character) {
         const float dx = character.x - monster.x;
         const float dy = character.y - monster.y;
         const float rangeSquared = MonsterApproachRangeSquared(monster, NextMonsterSkill(monster));
@@ -296,14 +300,14 @@ namespace Core {
         const float aggroDx = x - monster.aggroX;
         const float aggroDy = y - monster.aggroY;
         if (aggroDx * aggroDx + aggroDy * aggroDy > monster.data->chaseDistance * monster.data->chaseDistance ||
-            x < zone.m_area.x_min || x > zone.m_area.x_max || y < zone.m_area.y_min || y > zone.m_area.y_max) {
+            x < area.x_min || x > area.x_max || y < area.y_min || y > area.y_max) {
             EndMonsterCombat(monster);
             return;
         }
         MoveMonster(monster, x, y);
     }
 
-    void ZoneState::ZoneMonsterController::MoveMonsterHome(MonsterState& monster) {
+    void ZoneMonsterController::MoveMonsterHome(MonsterState& monster) {
         const float dx = monster.spawnX - monster.x;
         const float dy = monster.spawnY - monster.y;
         const bool moveX = std::abs(dx) >= std::abs(dy);
@@ -323,7 +327,7 @@ namespace Core {
             PauseWandering(monster);
     }
 
-    void ZoneState::ZoneMonsterController::MoveAround(MonsterState& monster) {
+    void ZoneMonsterController::MoveAround(MonsterState& monster) {
         if (monster.wanderPauseTicks != 0) {
             --monster.wanderPauseTicks;
             return;
@@ -337,7 +341,7 @@ namespace Core {
                 const float offsetY = (static_cast<float>(NextWanderValue(monster) % 2001u) / 1000.0f - 1.0f) * MONSTER_WANDER_RADIUS;
                 const float x = monster.spawnX + offsetX, y = monster.spawnY + offsetY;
                 if (offsetX * offsetX + offsetY * offsetY > MONSTER_WANDER_RADIUS * MONSTER_WANDER_RADIUS ||
-                    x < zone.m_area.x_min || x > zone.m_area.x_max || y < zone.m_area.y_min || y > zone.m_area.y_max ||
+                    x < area.x_min || x > area.x_max || y < area.y_min || y > area.y_max ||
                     !WorldMap::CanTraverse(monster.x, monster.y, x, y))
                     continue;
                 dx = x - monster.x;
