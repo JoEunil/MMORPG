@@ -1,4 +1,6 @@
 ﻿#pragma once
+
+#include <optional>
 #include "../Packet/PacketTypes.h"
 
 namespace Data {
@@ -8,6 +10,7 @@ namespace Data {
 namespace Core {
     struct CharacterState;
     class IInventoryOperations;
+    class ZoneCharacterStorage;
 
     struct ItemUseOutcome {
         ItemUseResponseBody response;
@@ -15,11 +18,17 @@ namespace Core {
     };
 
     class ItemUseProcessor {
-        static ItemUseOutcome ApplyHPPotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, IInventoryOperations* inventory);
-        static ItemUseOutcome ApplyMPPotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, IInventoryOperations* inventory);
-        static ItemUseOutcome ConsumePotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, IInventoryOperations* inventory, bool resourceFull);
+        ZoneCharacterStorage& characters;
+        inline static IInventoryOperations* inventory = nullptr;
+
+        static ItemUseOutcome Apply(CharacterState& character, const ItemUseRequestBody& request);
+        static ItemUseOutcome ApplyHPPotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion);
+        static ItemUseOutcome ApplyMPPotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion);
+        static ItemUseOutcome ConsumePotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, bool resourceFull);
 
     public:
-        static ItemUseOutcome Apply(CharacterState& character, const ItemUseRequestBody& request, IInventoryOperations* inventory);
+        explicit ItemUseProcessor(ZoneCharacterStorage& storage) : characters(storage) {}
+        static void Initialize(IInventoryOperations* items) { inventory = items; }
+        std::optional<ItemUseResponseBody> Process(uint64_t sessionID, const ItemUseRequestBody& request);
     };
 }

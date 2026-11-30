@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "ZoneState.h"
-#include "ItemUseProcessor.h"
 #include "../Packet/PacketTypes.h"
 #include "Interface/ICheatReporter.h"
 #include "Interface/IZoneTransfer.h"
@@ -43,16 +42,6 @@ namespace Core {
         }
 
         ApplySkillAndMarkDirty(sessionID, action.skillSlot, action.aimAngle);
-    }
-
-    std::optional<ItemUseResponseBody> ZoneState::UseItem(uint64_t sessionID, const ItemUseRequestBody& request) {
-        auto* character = FindCharacter(sessionID);
-        if (!character)
-            return std::nullopt;
-        const auto outcome = ItemUseProcessor::Apply(*character, request, inventory);
-        if (outcome.changed)
-            m_characters.MarkDirty(*character);
-        return outcome.response;
     }
 
     void ZoneState::CommitZoneArrival(uint64_t sessionID, uint32_t profileID, uint32_t profileVersion,

@@ -1,12 +1,22 @@
 ﻿#include "pch.h"
 #include "ItemUseProcessor.h"
-#include "CharacterState.h"
+#include "ZoneCharacterStorage.h"
 #include "../Interface/IInventoryOperations.h"
 #include "../Data/ItemData.h"
 #include <algorithm>
 
 namespace Core {
-    ItemUseOutcome ItemUseProcessor::Apply(CharacterState& character, const ItemUseRequestBody& request, IInventoryOperations* inventory) {
+    std::optional<ItemUseResponseBody> ItemUseProcessor::Process(uint64_t sessionID, const ItemUseRequestBody& request) {
+        auto* character = characters.Find(sessionID);
+        if (!character)
+            return std::nullopt;
+        const auto outcome = Apply(*character, request);
+        if (outcome.changed)
+            characters.MarkDirty(*character);
+        return outcome.response;
+    }
+
+    ItemUseOutcome ItemUseProcessor::Apply(CharacterState& character, const ItemUseRequestBody& request) {
         ItemUseResponseBody result{request.requestID, request.itemID, 0, 0, 0};
         if (request.requestID == 0 || request.itemID == 0)
             return {result};
@@ -28,10 +38,10 @@ namespace Core {
         if (potion != nullptr) {
             switch (potion->type) {
             case Data::PotionType::HP:
-                outcome = ApplyHPPotion(character, request, *potion, inventory);
+                outcome = ApplyHPPotion(character, request, *potion);
                 break;
             case Data::PotionType::MP:
-                outcome = ApplyMPPotion(character, request, *potion, inventory);
+                outcome = ApplyMPPotion(character, request, *potion);
                 break;
             default:
                 break;
@@ -42,23 +52,23 @@ namespace Core {
     }
 
     ItemUseOutcome ItemUseProcessor::ApplyHPPotion(CharacterState& character,
-        const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, IInventoryOperations* inventory) {
-        const auto outcome = ConsumePotion(character, request, potion, inventory, character.hp >= character.maxHp);
+        const ItemUseRequestBody& request, const Data::ItemDataPotion& potion) {
+        const auto outcome = ConsumePotion(character, request, potion, character.hp >= character.maxHp);
         if (outcome.changed)
             character.hp = static_cast<int>((std::min)(static_cast<int64_t>(character.maxHp), static_cast<int64_t>(character.hp) + potion.recovery));
         return outcome;
     }
 
     ItemUseOutcome ItemUseProcessor::ApplyMPPotion(CharacterState& character,
-        const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, IInventoryOperations* inventory) {
-        const auto outcome = ConsumePotion(character, request, potion, inventory, character.mp >= character.maxMp);
+        const ItemUseRequestBody& request, const Data::ItemDataPotion& potion) {
+        const auto outcome = ConsumePotion(character, request, potion, character.mp >= character.maxMp);
         if (outcome.changed)
             character.mp = static_cast<int>((std::min)(static_cast<int64_t>(character.maxMp), static_cast<int64_t>(character.mp) + potion.recovery));
         return outcome;
     }
 
     ItemUseOutcome ItemUseProcessor::ConsumePotion(CharacterState& character,
-        const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, IInventoryOperations* inventory, bool resourceFull) {
+        const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, bool resourceFull) {
         ItemUseResponseBody result{request.requestID, request.itemID, 0, 0, 0};
         bool changed = false;
         auto& cooldown = character.itemUse.cooldownTicks[static_cast<std::size_t>(potion.type)];

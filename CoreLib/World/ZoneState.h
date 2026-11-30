@@ -16,6 +16,7 @@
 #include "ZoneMonsterController.h"
 #include "ZoneSnapshotPublisher.h"
 #include "CharacterEquipmentProcessor.h"
+#include "ItemUseProcessor.h"
 #include "CharacterParryProcessor.h"
 #include "CharacterDeltaTracker.h"
 #include "MonsterDeltaTracker.h"
@@ -62,17 +63,17 @@ namespace Core {
         ZoneSnapshotPublisher m_snapshots{m_cells, m_characters, m_monsters, m_characterDeltas, m_monsterDeltas,
             m_lifecycle.GetGeneration(), m_zoneID};
         CharacterEquipmentProcessor m_equipment{m_characters};
+        ItemUseProcessor m_itemUse{m_characters};
         CharacterParryProcessor m_parry{m_characters, m_cells};
 
         inline static ICheatReporter* cheatReporter = nullptr;
-        inline static IInventoryOperations* inventory = nullptr;
         static void Initialize(BroadcastThreadPool* b, PacketWriter* p, ICheatReporter& cheats, ISessionZoneTransfer& transfers, CorePerfCollector* pc, const CacheCommandSender& commands,
             IServerResponseQueue& responseQueue, IInventoryOperations* items = nullptr) {
             ZoneSnapshotPublisher::Initialize(b, p, pc);
             cheatReporter = &cheats;
             CharacterLifecycle::Initialize(transfers);
             ZoneSkillProcessor::Initialize(commands, responseQueue, p, pc);
-            inventory = items;
+            ItemUseProcessor::Initialize(items);
             CharacterEquipmentProcessor::Initialize(items);
         }
         static bool IsReady() {
@@ -140,7 +141,7 @@ namespace Core {
             return m_snapshots.EnqueueBootstrap(sessionID, ownershipEpoch, bootstrapID);
         }
 
-        std::optional<ItemUseResponseBody> UseItem(uint64_t sessionID, const ItemUseRequestBody& request);
+        std::optional<ItemUseResponseBody> UseItem(uint64_t sessionID, const ItemUseRequestBody& request) { return m_itemUse.Process(sessionID, request); }
         std::optional<EquipmentResponseBody> Equipment(uint64_t sessionID, uint64_t requestID, uint64_t ownershipEpoch,
             bool write, uint8_t slot, uint32_t itemID) {
             return m_equipment.Process(sessionID, requestID, ownershipEpoch, write, slot, itemID);
