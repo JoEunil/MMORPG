@@ -127,6 +127,7 @@ namespace Core {
         bool TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result) {
             return m_lifecycle.TryResolveZoneTransfer(transfer, returning, result);
         }
+        void CommitZoneArrival(uint64_t sessionID, uint32_t profileID, uint32_t profileVersion, bool replayAction, uint8_t skillSlot, float aimAngle);
         void UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version) {
             m_lifecycle.UpdateProfileVersion(sessionID, profileID, version);
         }
@@ -152,7 +153,6 @@ namespace Core {
         void FullSnapshotMonster() { m_snapshots.FullSnapshotMonster(); }
         void ActionSnapshot() { m_snapshots.ActionSnapshot(); }
         void ReplenishMoveBudget() { m_movement.ReplenishMoveBudget(); }
-        void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle) { ApplySkillAndMarkDirty(sessionID, skillSlot, aimAngle); }
         void FlushCheat();
         void UpdateMonster() { m_monsterController.UpdateMonster(); }
         void SkillCoolDown() { m_skills.SkillCoolDown(); }

@@ -85,6 +85,13 @@ namespace Core {
         return outcome.response;
     }
 
+    void ZoneState::CommitZoneArrival(uint64_t sessionID, uint32_t profileID, uint32_t profileVersion,
+        bool replayAction, uint8_t skillSlot, float aimAngle) {
+        UpdateProfileVersion(sessionID, profileID, profileVersion);
+        if (replayAction)
+            ApplySkillAndMarkDirty(sessionID, skillSlot, aimAngle);
+    }
+
     void ZoneState::ApplySkillAndMarkDirty(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
         m_skills.Skill(sessionID, skillSlot, aimAngle);
         auto* found = FindCharacter(sessionID);

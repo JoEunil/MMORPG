@@ -67,7 +67,7 @@ namespace Core {
                 errorLogger->LogError("zone handler", "could not roll back transfer admission", {{"sessionID", sessionID}});
             return;
         }
-        zone.UpdateProfileVersion(sessionID, committed->profileID, committed->profileVersion);
+        zone.CommitZoneArrival(sessionID, committed->profileID, committed->profileVersion, !returning && !snapshot->IsRespawn(), snapshot->skillSlot, snapshot->aimAngle);
         if (returning) {
             if (snapshot->IsRespawn())
                 SendZoneChangeFailed(sessionID);
@@ -75,9 +75,6 @@ namespace Core {
         }
         result.chatID = committed->chatID;
         result.ownershipEpoch = committed->ownershipEpoch;
-        if (!snapshot->IsRespawn()) {
-            zone.Skill(sessionID, snapshot->skillSlot, snapshot->aimAngle);
-        }
         SendZoneChange(sessionID, result);
     }
 
