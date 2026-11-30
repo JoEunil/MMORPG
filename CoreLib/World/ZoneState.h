@@ -12,6 +12,7 @@
 #include <new>
 
 #include "CharacterState.h"
+#include "CharacterLifecycle.h"
 #include "ZoneTransfer.h"
 #include "Cell.h"
 #include "MonsterState.h"
@@ -56,27 +57,6 @@ namespace Core {
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
-        class CharacterLifecycle {
-            ZoneState& zone;
-
-            std::optional<uint32_t> ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const;
-            CharacterState PrepareCharacterForEntry(uint64_t sessionID, uint32_t internalID, const CharacterState& state) const;
-            bool AdmitZoneTransfer(const ZoneTransfer& transfer);
-            bool RestoreZoneTransfer(const CharacterState& original);
-
-        public:
-            explicit CharacterLifecycle(ZoneState& state) : zone(state) {}
-
-            uint32_t ImmigrateChar(uint64_t sessionID, const CharacterState& state);
-            bool AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result);
-            bool DescribeOrRespawnInTown(uint64_t sessionID, uint64_t characterID, bool replay, ZoneChangeResult& result);
-            bool StartRespawnTransfer(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& transfer);
-            bool TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& requests);
-            bool TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result);
-            bool DescribeZoneChange(uint64_t sessionID, uint64_t chatID, uint64_t ownershipEpoch, ZoneChangeResult& result);
-            bool EmigrateChar(uint64_t sessionID, CharacterState& out);
-            bool TakeCharacter(CharacterState& out);
-        };
         class ZoneSkillProcessor {
             ZoneState& zone;
 
@@ -137,16 +117,14 @@ namespace Core {
         std::vector<std::pair<uint64_t, uint16_t>> m_cheatList;     // Cheat 탐지해서 배치처리하는 용도, stack
 
         uint64_t m_deltaTickCounter = 0;
-        uint64_t m_generation = 0; // Advanced by successful registrations on the Zone worker.
 
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> m_internalIdGenerator = 1; // 각각 character에 ID 부여
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> m_userCnt;
         char padding[std::hardware_destructive_interference_size - sizeof(uint32_t)];
 
         Base::TripleBuffer<SessionSnapshot> tripleBuffer;
         SessionSnapshot* sessionSnapshotWriter;
 
-        CharacterLifecycle m_lifecycle{*this};
+        CharacterLifecycle m_lifecycle{m_area, m_cells, m_characters, m_zoneID};
         ZoneSkillProcessor m_skills{*this};
         ZoneMonsterController m_monsterController{*this};
         ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
@@ -156,7 +134,6 @@ namespace Core {
         inline static BroadcastThreadPool* broadcast;
         inline static PacketWriter* writer;
         inline static ICheatReporter* cheatReporter = nullptr;
-        inline static ISessionZoneTransfer* sessionTransfers = nullptr;
         inline static const CacheCommandSender* cacheCommands = nullptr;
         inline static IServerResponseQueue* responses = nullptr;
         inline static IInventoryOperations* inventory = nullptr;
@@ -166,7 +143,7 @@ namespace Core {
             broadcast = b;
             writer = p;
             cheatReporter = &cheats;
-            sessionTransfers = &transfers;
+            CharacterLifecycle::Initialize(transfers);
             cacheCommands = &commands;
             responses = &responseQueue;
             inventory = items;
@@ -186,7 +163,7 @@ namespace Core {
                 sysLogger->LogError("zone state", "cheat reporter not initialized");
                 return false;
             }
-            if (sessionTransfers == nullptr) {
+            if (!CharacterLifecycle::IsReady()) {
                 sysLogger->LogError("zone state", "session zone transfer not initialized");
                 return false;
             }

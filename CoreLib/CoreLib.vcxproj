@@ -229,6 +229,7 @@
     <ClInclude Include="World\ZoneEventHandler.h" />
     <ClInclude Include="World\ZoneSnapshotBuilder.h" />
     <ClInclude Include="World\ZoneCharacterStorage.h" />
+    <ClInclude Include="World\CharacterLifecycle.h" />
     <ClInclude Include="World\CharacterEquipmentProcessor.h" />
     <ClInclude Include="World\ZoneMovementProcessor.h" />
     <ClInclude Include="World\ZoneMonsterStorage.h" />
@@ -296,7 +297,7 @@
     </ClCompile>
     <ClCompile Include="World\SessionManager.cpp" />
     <ClCompile Include="World\SessionZoneTransition.cpp" />
-    <ClCompile Include="World\ZoneCharacterLifecycle.cpp" />
+    <ClCompile Include="World\CharacterLifecycle.cpp" />
     <ClCompile Include="World\ZoneSkillProcessor.cpp" />
     <ClCompile Include="World\ZoneMonsterController.cpp" />
     <ClCompile Include="World\CharacterEquipmentProcessor.cpp" />

@@ -40,14 +40,7 @@ namespace Core {
     }
 
     void ZoneState::UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version) {
-        auto* found = FindCharacter(sessionID);
-        if (!found)
-            return;
-        auto& character = *found;
-        if (!character.UpdateProfileVersion(profileID, version))
-            return;
-        character.dirtyBit |= 0x200;
-        m_cells[character.cellY][character.cellX].dirtyChar.push_back(character.zoneInternalID);
+        m_lifecycle.UpdateProfileVersion(sessionID, profileID, version);
     }
 
     void ZoneState::FlushCheat() {

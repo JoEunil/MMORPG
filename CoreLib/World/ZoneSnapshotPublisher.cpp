@@ -28,9 +28,9 @@ namespace Core {
             return false;
         const auto& character = *own;
         const int ownCell = character.cellY * CELLS_X + character.cellX;
-        auto players = zone.writer->GetBootstrapFullHeader(false, zone.m_zoneID, zone.m_generation, ownershipEpoch, bootstrapID);
+        auto players = zone.writer->GetBootstrapFullHeader(false, zone.m_zoneID, zone.m_lifecycle.GetGeneration(), ownershipEpoch, bootstrapID);
         auto playerChunk = zone.writer->GetInitialChunk(true);
-        auto monsters = zone.writer->GetBootstrapFullHeader(true, zone.m_zoneID, zone.m_generation, ownershipEpoch, bootstrapID);
+        auto monsters = zone.writer->GetBootstrapFullHeader(true, zone.m_zoneID, zone.m_lifecycle.GetGeneration(), ownershipEpoch, bootstrapID);
         auto monsterChunk = zone.writer->GetInitialChunk(true);
         if (!players || !playerChunk || !monsters || !monsterChunk)
             return false;
@@ -80,7 +80,7 @@ namespace Core {
     void ZoneState::ZoneSnapshotPublisher::DeltaSnapshot() {
         UpdateSessionSnapshot();
         zone.m_userCnt.store(zone.m_characters.Size(), std::memory_order_relaxed);
-        zone.m_characterDeltas.Build(*zone.writer, zone.m_zoneID, zone.m_generation);
+        zone.m_characterDeltas.Build(*zone.writer, zone.m_zoneID, zone.m_lifecycle.GetGeneration());
         // Count each built shared Chunk once, independently of recipients and enqueue success.
         zone.perfCollector->AddDeltaFieldCnt(zone.m_zoneID, CountDeltaFields(zone.m_characterDeltas));
         zone.broadcast->EnqueueCellWork(zone.m_characterDeltas.Headers(), zone.m_characterDeltas.CellChunks(),
@@ -98,7 +98,7 @@ namespace Core {
         zone.perfCollector->UpdateClientCnt(zone.m_zoneID, zone.m_characters.Size());
         if (zone.m_characters.Empty())
             return;
-        ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_generation, ZoneSnapshotBuilder::Kind::CharacterFull);
+        ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::CharacterFull);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
@@ -119,7 +119,7 @@ namespace Core {
     void ZoneState::ZoneSnapshotPublisher::DeltaSnapshotMonster() {
         ++zone.m_deltaTickCounter;
         if (zone.m_deltaTickCounter & 1) return;
-        zone.m_monsterDeltas.Build(*zone.writer, zone.m_zoneID, zone.m_generation);
+        zone.m_monsterDeltas.Build(*zone.writer, zone.m_zoneID, zone.m_lifecycle.GetGeneration());
         zone.perfCollector->AddMonsterDeltaFieldCnt(zone.m_zoneID, CountDeltaFields(zone.m_monsterDeltas));
         zone.broadcast->EnqueueCellWork(zone.m_monsterDeltas.Headers(), zone.m_monsterDeltas.CellChunks(),
             zone.m_monsterDeltas.EntryChunks(), zone.m_monsterDeltas.ExitChunks(),
@@ -134,7 +134,7 @@ namespace Core {
 
     void ZoneState::ZoneSnapshotPublisher::FullSnapshotMonster() {
         zone.perfCollector->UpdateMonsterCnt(zone.m_zoneID, zone.m_monsters.Size());
-        ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_generation, ZoneSnapshotBuilder::Kind::MonsterFull);
+        ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::MonsterFull);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
@@ -159,7 +159,7 @@ namespace Core {
     }
 
     void ZoneState::ZoneSnapshotPublisher::ActionSnapshot() {
-        ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_generation, ZoneSnapshotBuilder::Kind::Action);
+        ZoneSnapshotBuilder snapshot(*zone.writer, *zone.broadcast, zone.m_zoneID, zone.m_lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::Action);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
