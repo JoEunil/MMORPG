@@ -6,7 +6,7 @@
 
 ### 현재 CoreLib 연결
 
-- **발행:** `ZoneState`가 Cell별 session ID 목록과 쓰기 슬롯을 소유하고, 담당 Zone 워커에서 목록을 발행한다.
+- **발행:** ZoneState가 소유한 `ZoneSnapshotPublisher`가 Cell별 session ID 목록·Triple Buffer·쓰기 슬롯을 관리하고, 담당 Zone 워커에서 목록을 발행한다.
 - **조회:** `BroadcastThreadPool`은 `ISessionSnapshotReader`로 읽기 뷰를 받는다. 인터페이스는 `ZoneEventRouter`가 구현하므로 Broadcast가 `SessionManager`나 가변 `ZoneState`를 직접 참조하지 않는다.
 - **수명:** 읽기 뷰는 전송 작업 범위에서 유지한다. 종료 시 Zone 워커와 Broadcast 워커를 모두 멈춘 뒤 Router 소유의 상태와 버퍼를 파괴한다.
 

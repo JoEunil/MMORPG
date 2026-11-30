@@ -103,7 +103,7 @@
 - **비시뮬레이션 요청 처리**: `NonSimulationHandler`를 `NonSimulationDispatcher`로 바꾸고, 월드 진입·거래소·Zone 요청·플레이어 데이터·채팅 처리를 기능별 Handler로 분리했다. Dispatcher는 이벤트와 패킷을 담당 Handler로 연결한다.
 - **Cache 응답 처리**: `MessageQueueHandler`를 `CacheResponseHandler`로 바꾸고, 응답 본문에서 `CharacterState`를 구성하는 로직을 함수로 추출했다.
 - **Zone 이벤트 처리**: 패킷 외 이벤트와 종료 시 캐릭터 저장을 `ZoneEventHandler`로 분리했다. 틱 실행 책임은 내부 기능 묶음으로 확인한 뒤 별도로 추출했다.
-- **ZoneState 책임 분리**: 스냅샷 조립·발행은 `ZoneSnapshotBuilder`, 입장·퇴장·전환·리스폰은 내부 `CharacterLifecycle`, 캐릭터·몬스터 저장과 인덱스·Cell 소속 관리는 `ZoneCharacterStorage`·`ZoneMonsterStorage`로 분리했다. SessionManager의 Cheat 보고와 전환 시작·취소는 역할별 인터페이스로 연결했다. ZoneState는 기존 공개 API를 유지하며 상태 갱신을 조정한다.
+- **ZoneState 책임 분리**: 입퇴장·전환, 이동·전투·아이템, 스냅샷 발행과 저장소를 독립 객체로 나눴다. ZoneState가 이들을 소유하는 Facade로 요청·틱 절차를 조율하도록 정리했다. [Facade 적용 사례](ServerRefactoring.md#facade-패턴--zone-상태-처리)에 변경 과정과 구조를 정리했다.
 
 ## 4. 반복 파라미터 묶음 검토
 
@@ -121,7 +121,7 @@
 ### ZoneHandler 틱 실행 책임
 
 - ZoneHandler의 코드 규모를 고려해 패킷 외 이벤트는 ZoneEventHandler 하나로 분리했다. 이후 탐색기의 내부 기능 묶음에서 틱 실행과 요청 처리가 서로 다른 책임임을 확인했다.
-- `RunTick`과 스냅샷 실행을 `ZoneTickRunner`로 추출했다. Zone마다 해당 ZoneState를 참조하는 Runner를 만들고 ZoneThread에 주입했다.
+- `RunTick`을 `ZoneTickRunner`로 추출했다. Zone마다 해당 ZoneState를 참조하는 Runner를 만들고 ZoneThread에 주입했다. 이후 세부 갱신·발행 순서는 ZoneState의 `BeginTick`·`EndTick`·`Publish`로 묶고, Runner에는 이벤트 루프와 집계를 남겼다.
 - 실행 순서는 쿨타임·이동 예산 갱신 → 이벤트 처리 → 스킬·몬스터 갱신 → Cheat 반영 → 스냅샷 발행이다.
 - ZoneThread가 Runner를 호출하고, Runner는 큐에서 이벤트를 꺼내 ZoneHandler의 `ProcessEvent`로 전달한다. 스레드·대기·종료 처리는 ZoneThread에 유지했다.
 

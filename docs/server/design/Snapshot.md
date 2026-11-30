@@ -6,6 +6,12 @@
 Snapshot은 서버가 Zone 내 캐릭터, 몬스터, 액션 상태 등의 현재 상태를 정기적으로 클라이언트에 전송하기 위해 만든 __상태 패킷__ 을 의미한다.    
 Snapshot 단위로 클라이언트는 캐릭터 위치, 상태, 스킬 시전, Hit 정보 등을 수신하여 게임 화면을 동기화한다.
 
+### 현재 처리 책임
+
+- `ZoneState::Publish`가 Full·Delta·None을 받아 발행 순서를 조율한다.
+- `ZoneSnapshotPublisher`가 스냅샷·전송 대상 목록을 발행하고, `ZoneSnapshotBuilder`와 두 DeltaTracker가 패킷을 조립한다.
+- `BroadcastThreadPool`이 공유 Cell Chunk를 수신자별로 묶어 송신한다. 캐릭터·몬스터 저장소와 Tracker는 ZoneState가, Triple Buffer와 쓰기 슬롯은 Publisher가 소유한다.
+
 ## 2. 목적
 Zone 상태를 Full Snapshot / Delta Snapshot으로 분리하여,
 전체 상태 전파 횟수를 줄이고 네트워크 대역폭 소모를 최소화하는 것을 목표로 한다.
@@ -130,5 +136,8 @@ __Zone 처리 관련 주의점__
 
 
 ## 5. 참고 
-- [ZoneState_Snapshots.cpp](../../../CoreLib/World/ZoneState_Snapshots.cpp)  
+- [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp)
+- [ZoneSnapshotPublisher.cpp](../../../CoreLib/World/Snapshot/ZoneSnapshotPublisher.cpp)
+- [CharacterDeltaTracker.cpp](../../../CoreLib/World/Snapshot/CharacterDeltaTracker.cpp) · [MonsterDeltaTracker.cpp](../../../CoreLib/World/Snapshot/MonsterDeltaTracker.cpp)
+- [BroadcastThreadPool.cpp](../../../CoreLib/World/Snapshot/BroadcastThreadPool.cpp)
 - [PacketTypes.h](../../../CoreLib/Packet/PacketTypes.h)
