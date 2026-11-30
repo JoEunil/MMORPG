@@ -32,7 +32,7 @@ namespace Core {
             : area(zoneArea), cells(zoneCells), characters(storage), zoneID(id) {}
         static void Initialize(ISessionZoneTransfer& transfers) { sessionTransfers = &transfers; }
         static bool IsReady() { return sessionTransfers != nullptr; }
-        const uint64_t& GetGeneration() const { return generation; }
+        uint64_t GetGeneration() const { return generation; }
         void UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version);
 
         uint32_t ImmigrateChar(uint64_t sessionID, const CharacterState& state);

@@ -61,7 +61,7 @@ namespace Core {
         ZoneMonsterController m_monsterController{m_area, m_cells, m_characters, m_monsters, m_skills, m_monsterDeltas, m_zoneID};
         ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
         ZoneSnapshotPublisher m_snapshots{m_cells, m_characters, m_monsters, m_characterDeltas, m_monsterDeltas,
-            m_lifecycle.GetGeneration(), m_zoneID};
+            m_lifecycle, m_zoneID};
         CharacterEquipmentProcessor m_equipment{m_characters};
         ItemUseProcessor m_itemUse{m_characters};
         CharacterParryProcessor m_parry{m_characters, m_cells};

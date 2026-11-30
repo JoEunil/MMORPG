@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <memory>
 #include <new>
 #include "ZoneCharacterStorage.h"
 #include "Interface/ISessionSnapshotReader.h"
@@ -9,6 +10,7 @@
 
 namespace Core {
     class ZoneMonsterStorage;
+    class CharacterLifecycle;
     class CharacterDeltaTracker;
     class MonsterDeltaTracker;
     class BroadcastThreadPool;
@@ -21,7 +23,7 @@ namespace Core {
         ZoneMonsterStorage& monsterStorage;
         CharacterDeltaTracker& characterDeltas;
         MonsterDeltaTracker& monsterDeltas;
-        const uint64_t& generation;
+        const CharacterLifecycle& lifecycle;
         const uint16_t zoneID;
         uint64_t deltaTickCounter = 0;
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> userCnt{0};
@@ -36,7 +38,20 @@ namespace Core {
 
     public:
         ZoneSnapshotPublisher(ZoneCells& zoneCells, ZoneCharacterStorage& characterStorage, ZoneMonsterStorage& monsters,
-            CharacterDeltaTracker& characterTracker, MonsterDeltaTracker& monsterTracker, const uint64_t& currentGeneration, uint16_t id);
+            CharacterDeltaTracker& characterTracker, MonsterDeltaTracker& monsterTracker, const CharacterLifecycle& characterLifecycle, uint16_t id)
+            : cells(zoneCells), characters(characterStorage), monsterStorage(monsters), characterDeltas(characterTracker), monsterDeltas(monsterTracker),
+              lifecycle(characterLifecycle), zoneID(id) {
+            const auto allocateSnapshot = [] {
+                auto snapshot = std::make_unique<SessionSnapshot>(CELLS_X * CELLS_Y);
+                for (auto& cell : *snapshot)
+                    cell.reserve(CELL_CAPACITY);
+                return snapshot;
+            };
+            auto back1 = allocateSnapshot();
+            auto back2 = allocateSnapshot();
+            sessionSnapshotWriter = allocateSnapshot().release();
+            tripleBuffer.Init(back1.release(), back2.release());
+        }
         ZoneSnapshotPublisher(const ZoneSnapshotPublisher&) = delete;
         ZoneSnapshotPublisher& operator=(const ZoneSnapshotPublisher&) = delete;
         ZoneSnapshotPublisher(ZoneSnapshotPublisher&&) = delete;
