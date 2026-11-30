@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Core {
@@ -7,7 +8,7 @@ namespace Core {
     public:
         virtual ~IPacketView() = default;
         virtual uint64_t GetSessionID() const = 0;
-        virtual uint8_t* GetPtr() const = 0;
+        virtual std::byte* GetPtr() const = 0;
         virtual uint16_t GetLength() const = 0;
         virtual uint8_t GetOpcode() const = 0;
         virtual void Release() = 0;

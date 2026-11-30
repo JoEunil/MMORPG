@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <span>
 #include <type_traits>
 #include "IMessage.h"
@@ -16,10 +17,10 @@ namespace Core {
             static_assert(std::is_trivially_copyable_v<MsgStruct<Body>>);
             // Preserve the complete existing message layout, including body alignment.
             const MsgStruct<Body> encoded{ header, body };
-            return WriteEncoded(message, { reinterpret_cast<const uint8_t*>(&encoded), sizeof(encoded) });
+            return WriteEncoded(message, { reinterpret_cast<const std::byte*>(&encoded), sizeof(encoded) });
         }
 
     private:
-        virtual bool WriteEncoded(IMessage& message, std::span<const uint8_t> bytes) const = 0;
+        virtual bool WriteEncoded(IMessage& message, std::span<const std::byte> bytes) const = 0;
     };
 }

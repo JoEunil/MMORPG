@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <mutex>
 #include <cstdint>
 #include <new>
@@ -64,7 +65,7 @@ namespace Net {
 
         void BuildPacketViewLocked(PacketView* packet, uint32_t packetLen, uint8_t opcode);
         bool DequeueRecvQLocked(std::optional<uint64_t>& pongRTT);
-        bool IsValidEnqueueLocked(uint64_t expectedSessionID, uint8_t* ptr, size_t len);
+        bool IsValidEnqueueLocked(uint64_t expectedSessionID, std::byte* ptr, size_t len);
         void EnqueueReleaseQ(PacketBufferInfo info);
         void TryNotifyDisconnectLocked();
         uint16_t AdvancePosition(uint16_t origin, uint16_t change) const;
@@ -92,7 +93,7 @@ namespace Net {
         }
   
 
-        uint16_t BeginRecvIO(uint64_t expectedSessionID, uint8_t*& buffer) override;
+        uint16_t BeginRecvIO(uint64_t expectedSessionID, std::byte*& buffer) override;
         void CompleteRecvIO(uint64_t expectedSessionID) override;
         uint16_t GetWorkingCnt() const { return m_workingCnt.load(std::memory_order_relaxed); }
         uint16_t GetPendingIOCnt() const { return m_pendingIOCnt.load(std::memory_order_relaxed); }
@@ -141,7 +142,7 @@ namespace Net {
         }
         
         void ReleaseBuffer(PacketView* pv) override;
-        bool EnqueueRecvQ(uint64_t expectedSessionID, uint8_t* ptr, size_t len) override;
+        bool EnqueueRecvQ(uint64_t expectedSessionID, std::byte* ptr, size_t len) override;
 
         SendQueue& GetSendQueue() { return m_sendQueue; }
     };

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <cstddef>
 #include "CacheFlush.h"
 #include "../Storage/InventoryCodec.h"
 
@@ -6,7 +7,7 @@ namespace Cache {
     void CacheFlush::FlushInventory(FlushCommand* command) {
         const InventoryKey key{ std::any_cast<uint64_t>(command->params[1]) };
         const auto shardIndex = static_cast<uint16_t>(key.characterID & SHARD_SIZE_MASK);
-        auto& blob = std::any_cast<std::vector<uint8_t>&>(command->params[0]);
+        auto& blob = std::any_cast<std::vector<std::byte>&>(command->params[0]);
         const auto inventory = DecodeInventory(blob.data(), blob.size());
         if (!TryWriteStorage(*command, *cache_inventory, key, shardIndex, blob))
             return;

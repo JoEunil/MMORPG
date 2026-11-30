@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <cstddef>
 #include "AccumulatedBuffer.h"
 
 namespace Net {
@@ -28,7 +29,7 @@ namespace Net {
         return rear;
     }
 
-    bool AccumulatedBuffer::IsNextPos(uint8_t* pos) const {
+    bool AccumulatedBuffer::IsNextPos(std::byte* pos) const {
         uint16_t front = pos - m_startPtr;
         if (front != AdvancePosition(m_rear, 1))
             return false;

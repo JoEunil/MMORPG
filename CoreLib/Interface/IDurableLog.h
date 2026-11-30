@@ -12,6 +12,6 @@ namespace Core {
     public:
         virtual ~IDurableLog() = default;
         // Success includes the durable flush, not just appending to a buffer.
-        virtual bool Write(DurableLogType type, const void* payload, size_t length) noexcept = 0;
+        virtual bool Write(DurableLogType type, const std::byte* payload, size_t length) noexcept = 0;
     };
 }

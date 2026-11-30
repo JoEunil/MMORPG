@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 #include "Config.h"
@@ -14,7 +15,7 @@ namespace Net {
         bool m_last_op = RELEASE; // head == tail 일 때 버퍼 상태 구분 (false 읽기, true 쓰기)
 
         // 수신 버퍼 재사용, 메모리 복사 없이 패킷 사용하기 위함 (Wrap-around 구간제외 하면 연속적인 메모리 공간, 별도 처리 필요)
-        std::vector<uint8_t> m_buffer;
+        std::vector<std::byte> m_buffer;
         const uint32_t m_capacity;
         const uint32_t m_mask;
         uint16_t HasSpace() const;
@@ -27,7 +28,7 @@ namespace Net {
         uint16_t TryAcquireBuffer(BufferFragment& res, uint16_t fragmentSize);
         bool Release(uint16_t front, uint16_t rear);
         void ReleaseLeftOver(uint16_t p, bool hasData);
-        uint8_t* GetStartPtr();
+        std::byte* GetStartPtr();
         uint16_t GetCapacity() const { return m_capacity; }
         void Clear() {
             m_head = 0;
@@ -41,6 +42,6 @@ namespace Net {
         uint16_t front;
         uint16_t rear;
         uint16_t length;
-        uint8_t* startPtr;
+        std::byte* startPtr;
     };
 }

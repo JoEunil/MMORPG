@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <cstddef>
 #include "DurableLogger.h"
 
 #include <BaseLib/WAL.h>
@@ -11,7 +12,7 @@ namespace Core {
 
     bool DurableLogger::Initialize(const std::string& fileName) noexcept {
         try {
-            m_wal = std::make_unique<Base::WAL>(fileName, SEGMENT_SIZE, [](const Base::WALHeader&, const uint8_t*) {});
+            m_wal = std::make_unique<Base::WAL>(fileName, SEGMENT_SIZE, [](const Base::WALHeader&, const std::byte*) {});
             if (m_wal->ReplayDegraded()) {
                 errorLogger->LogError("durable logger", "closed durable log segment corrupted - quarantined, resuming on a fresh segment");
             }
@@ -26,7 +27,7 @@ namespace Core {
         return false;
     }
 
-    bool DurableLogger::Write(DurableLogType type, const void* payload, size_t length) noexcept {
+    bool DurableLogger::Write(DurableLogType type, const std::byte* payload, size_t length) noexcept {
         if (!m_wal) {
             errorLogger->LogError("durable logger", "write requested before initialization", {{"type", static_cast<uint16_t>(type)}});
             return false;
@@ -37,7 +38,7 @@ namespace Core {
         }
 
         try {
-            const auto lsn = m_wal->Write(static_cast<const uint8_t*>(payload), length, static_cast<uint16_t>(type));
+            const auto lsn = m_wal->Write(payload, length, static_cast<uint16_t>(type));
             if (lsn == 0) {
                 errorLogger->LogError("durable logger", "WAL append failed", {{"type", static_cast<uint16_t>(type)}, {"length", length}});
                 return false;

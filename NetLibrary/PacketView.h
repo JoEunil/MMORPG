@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <vector>
 #include <cstdint>
 #include <CoreLib/Interface/IPacketView.h>
@@ -19,13 +20,13 @@ namespace Net {
 		uint8_t m_opcode = 0;
 
 		PacketBufferInfo m_bufferInfo{};
-		uint8_t* m_startPtr = nullptr;      // 실제 데이터 포인터 (RingBuffer 내부 OR copiedBuffer)
+		std::byte* m_startPtr = nullptr;      // 실제 데이터 포인터 (RingBuffer 내부 OR copiedBuffer)
 		uint16_t m_bufLen = 0;
 
 		bool m_isCopied = false;           // true이면 wrap-around 때문에 memcpy로 생성된 버퍼
-		std::vector<uint8_t> m_copiedBuffer;
+		std::vector<std::byte> m_copiedBuffer;
 
-		void JoinBuffer(uint8_t* ptr1, uint16_t length1, uint8_t* ptr2, uint16_t length2) {
+		void JoinBuffer(std::byte* ptr1, uint16_t length1, std::byte* ptr2, uint16_t length2) {
 			m_copiedBuffer.clear();
 			m_copiedBuffer.reserve(length1 + length2);
 
@@ -46,7 +47,7 @@ namespace Net {
 		PacketView& operator=(PacketView&&) = delete;      // 이동 대입 금지
 
 		void Release() override;
-		void SetBufferInfo(const PacketBufferInfo& info, uint8_t* startPtr) {
+		void SetBufferInfo(const PacketBufferInfo& info, std::byte* startPtr) {
 			m_bufferInfo = info;
 			if (info.rear < info.front) {
 				JoinBuffer(startPtr + info.front, RING_BUFFER_SIZE - info.front, startPtr, info.rear + 1);
@@ -62,7 +63,7 @@ namespace Net {
 
 		PacketBufferInfo GetBufferInfo() const { return m_bufferInfo; }
 		uint64_t GetSessionID() const override { return m_sessionId; }
-		uint8_t* GetPtr() const override { 
+		std::byte* GetPtr() const override {
 			if (m_isCopied)
 				return m_startPtr;
 			return m_startPtr + m_bufferInfo.front; 

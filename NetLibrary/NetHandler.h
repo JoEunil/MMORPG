@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <winsock2.h>
 
 #include "SessionManager.h"
@@ -32,7 +33,7 @@ namespace Net {
         bool OnAccept(SOCKET sock) const {
             return sessionManager->AddSession(sock);
         }
-        void OnRecv(IReceiveContext* ctx, uint64_t sessionID, SOCKET sock, uint8_t* buf, uint16_t len) const {
+        void OnRecv(IReceiveContext* ctx, uint64_t sessionID, SOCKET sock, std::byte* buf, uint16_t len) const {
             if (ctx == nullptr || !ctx->IsSessionAlive(sessionID))
                 return;
             const bool validNetwork = sessionManager->UpdateFlood(sock, sessionID, len);

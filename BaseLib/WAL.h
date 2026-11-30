@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <cstddef>
 #include <limits>
 #include <filesystem>
 #include <functional> 
@@ -50,7 +51,7 @@ namespace Base {
 		std::mutex m_mutex;
 		uint64_t m_segment = 1;
 		uint32_t m_offset = 0; // 현재 byte offset
-		std::vector<uint8_t> m_writeBuf;
+		std::vector<std::byte> m_writeBuf;
 
 		std::atomic<bool> dirty = false;  // fsync
 		bool m_tailRepairPending = false;
@@ -74,11 +75,11 @@ namespace Base {
 
 		// CRC32 계산 함수
 		uint32_t calculate_crc32(const void* data, size_t len) const {
-			const uint8_t* p = static_cast<const uint8_t*>(data);
+			const std::byte* p = static_cast<const std::byte*>(data);
 			uint32_t crc = 0xFFFFFFFF;
 
 			for (size_t i = 0; i < len; i++) {
-				crc = (crc >> 8) ^ CRC_TABLE[(crc ^ p[i]) & 0xFF];
+				crc = (crc >> 8) ^ CRC_TABLE[(crc ^ std::to_integer<uint8_t>(p[i])) & 0xFF];
 			}
 
 			return ~crc;
@@ -123,7 +124,7 @@ namespace Base {
 		}
 
 		// 이어쓸 segment, 그 segment의 offset, 닫힌 세그먼트 손상 여부
-		std::tuple<uint32_t, uint32_t, bool> Replay(const std::function<void(const WALHeader&, const uint8_t* payload)>& apply) {
+		std::tuple<uint32_t, uint32_t, bool> Replay(const std::function<void(const WALHeader&, const std::byte* payload)>& apply) {
 			auto segs = FindSegments();
 			if (segs.empty())
 				return { 1, 0, false };
@@ -144,8 +145,11 @@ namespace Base {
 					continue;
 				}
 
-				std::vector<uint8_t> buf((std::istreambuf_iterator<char>(in)),
-					std::istreambuf_iterator<char>());
+                std::vector<std::byte> buf;
+                std::transform(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>(),
+                    std::back_inserter(buf), [](char value) {
+                        return static_cast<std::byte>(static_cast<unsigned char>(value));
+                    });
 				size_t pos = 0;
 				while (pos + sizeof(WALHeader) <= buf.size()) {
 					WALHeader h;
@@ -249,7 +253,7 @@ namespace Base {
 
 	public:
 		WAL() = delete;
-		WAL(std::string f, uint32_t limit, const std::function<void (const WALHeader&, const uint8_t* payload)>& a) : m_fileName(f), LIMIT(limit)
+		WAL(std::string f, uint32_t limit, const std::function<void (const WALHeader&, const std::byte* payload)>& a) : m_fileName(f), LIMIT(limit)
 		{
 			auto parent = std::filesystem::path(m_fileName).parent_path();
 			if (!parent.empty())
@@ -314,7 +318,7 @@ namespace Base {
 
 		// 성공한 Write는 CRT 버퍼를 OS로 전달한다. 디스크 영속성은 Fsync가 별도로 확인한다.
 		// payload는 ( key + result ) 형태로 만들어서 넘기기
-		uint64_t Write(const uint8_t* payload, size_t len, uint16_t type, uint64_t minimumLsn = 0) {
+		uint64_t Write(const std::byte* payload, size_t len, uint16_t type, uint64_t minimumLsn = 0) {
 			if (len > (std::numeric_limits<uint16_t>::max)() - sizeof(WALHeader))
 				return 0;
 			std::lock_guard<std::mutex> lock(m_mutex);

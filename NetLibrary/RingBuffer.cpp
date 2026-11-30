@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <cstddef>
 #include "RingBuffer.h"
 
 #include <algorithm>
@@ -59,7 +60,7 @@ namespace Net {
 			m_last_op = hasData ? ACQUIRE : RELEASE;
 	}
 
-	uint8_t* RingBuffer::GetStartPtr(){
+	std::byte* RingBuffer::GetStartPtr(){
 		return  m_buffer.data();
 	}
 }

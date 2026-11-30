@@ -90,8 +90,8 @@ TEST(MessageContractsTest, ResponseWriterPreservesLayoutAndRejectsInsufficientCa
 
     constexpr auto shortCapacity = sizeof(Response) - 1;
     Core::Message tooSmall(shortCapacity);
-    std::array<uint8_t, shortCapacity> original;
-    original.fill(0xa5);
+    std::array<std::byte, shortCapacity> original;
+    original.fill(std::byte{0xa5});
     std::memcpy(tooSmall.GetBuffer(), original.data(), original.size());
     tooSmall.SetLength(3);
     EXPECT_FALSE(writer.WriteResponse(tooSmall, header, body));

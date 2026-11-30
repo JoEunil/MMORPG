@@ -1,7 +1,8 @@
-﻿#include <gtest/gtest.h>
+﻿#include <cstddef>
+#include <gtest/gtest.h>
 #include <NetLibrary/AccumulatedBuffer.h>
 
-std::vector<uint8_t> testPtr(100000);
+std::vector<std::byte> testPtr(100000);
 
 TEST(AccumulatedBufferTest, Clear) {
     Net::AccumulatedBuffer buf(&testPtr[0]);

@@ -1,4 +1,5 @@
-﻿#include <gtest/gtest.h>
+﻿#include <cstddef>
+#include <gtest/gtest.h>
 
 #include <cstdint>
 
@@ -58,7 +59,7 @@ TEST_F(PacketViewTest, InitStatus) {
 TEST_F(PacketViewTest, SetterGetter) {
 	Net::PacketView* pv = Getter();
 	Net::PacketBufferInfo info{ 3, 11, 15};
-	std::vector<uint8_t> buffer(30);
+	std::vector<std::byte> buffer(30);
 	pv->SetBufferInfo(info, &buffer[0]);
 	Net::PacketBufferInfo retrievedInfo = pv->GetBufferInfo();
 	EXPECT_EQ(retrievedInfo.seq, 3);
@@ -72,18 +73,18 @@ TEST_F(PacketViewTest, SetterGetter) {
 }
 
 TEST_F(PacketViewTest, JoinBuffer) {
-	std::vector<uint8_t> data(Net::RING_BUFFER_SIZE, '0');
+	std::vector<std::byte> data(Net::RING_BUFFER_SIZE, std::byte{'0'});
 	uint16_t front = Net::RING_BUFFER_SIZE - 3;
 	uint16_t rear = 1;
-	data[front] = '1';
-	data[front+1] = '2';
-	data[front + 2] = '3';
-	data[0] = '4';
-	data[1] = '5';
+	data[front] = std::byte{'1'};
+	data[front+1] = std::byte{'2'};
+	data[front + 2] = std::byte{'3'};
+	data[0] = std::byte{'4'};
+	data[1] = std::byte{'5'};
 	Net::PacketView* pv = Getter();
 	Net::PacketBufferInfo info{ 3, front, rear };
-	pv->SetBufferInfo(info, reinterpret_cast<uint8_t*>(& data[0]));
-	uint8_t* ptr = pv->GetPtr();
+	pv->SetBufferInfo(info, reinterpret_cast<std::byte*>(& data[0]));
+	std::byte* ptr = pv->GetPtr();
 	uint16_t len = pv->GetLength();
 
 	ASSERT_EQ(len, 5);

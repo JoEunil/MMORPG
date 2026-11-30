@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <cstddef>
 #include <tuple>
 #include <memory>
 #include <functional>
@@ -99,9 +100,9 @@ namespace Cache {
         std::string ResultToString(const InventoryKey& key, const InventoryCacheItem& result) override {
             std::ostringstream oss;
             oss << "char_id: " << key.characterID << ", inventory_hex: ";
-            const uint8_t* raw = reinterpret_cast<const uint8_t*>(&result.data);
+            const std::byte* raw = reinterpret_cast<const std::byte*>(&result.data);
             for (size_t i = 0; i < sizeof(InventoryData); i++)
-                oss << std::hex << std::setw(2) << std::setfill('0') << (int)raw[i];
+                oss << std::hex << std::setw(2) << std::setfill('0') << std::to_integer<int>(raw[i]);
             return oss.str();
         }
     };

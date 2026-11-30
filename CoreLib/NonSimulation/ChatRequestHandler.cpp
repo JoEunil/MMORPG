@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <cstddef>
 #include "ChatRequestHandler.h"
 #include "../Packet/PacketTypes.h"
 #include "../World/Session/SessionManager.h"
@@ -9,7 +10,7 @@
 namespace Core {
     bool ChatRequestHandler::Chat(IPacketView* p) {
         auto body = parseBody<ChatRequestBody>(p->GetPtr());
-        uint8_t* startPtr = p->GetPtr() + sizeof(PacketStruct<ChatRequestBody>);
+        std::byte* startPtr = p->GetPtr() + sizeof(PacketStruct<ChatRequestBody>);
         auto session = p->GetSessionID();
         auto zoneID = sessionManager->GetZoneID(session);
         ChatMessageEvent event{};

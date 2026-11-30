@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstring>
 #include "../Interface/ICacheResponseWriter.h"
 
@@ -12,7 +13,7 @@ namespace Core {
         }
 
     private:
-        bool WriteEncoded(IMessage& message, std::span<const uint8_t> bytes) const override {
+        bool WriteEncoded(IMessage& message, std::span<const std::byte> bytes) const override {
             if (message.GetCapacity() < bytes.size())
                 return false;
             std::memcpy(message.GetBuffer(), bytes.data(), bytes.size());

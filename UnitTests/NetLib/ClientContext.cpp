@@ -1,4 +1,5 @@
-﻿#include <gtest/gtest.h>
+﻿#include <cstddef>
+#include <gtest/gtest.h>
 
 #include <NetLibrary/ClientContext.h>
 #include <CoreLib/Packet/PacketTypes.h>
@@ -18,7 +19,7 @@ public:
 	ClientContextTest() {
 		context.InitSession(12345);
 	}
-	uint16_t GetRecvBuffer(uint8_t*& buf) {
+	uint16_t GetRecvBuffer(std::byte*& buf) {
 		return context.BeginRecvIO(12345, buf);
 	}
 	void Disconnect() {
@@ -28,7 +29,7 @@ public:
 
 TEST_F(ClientContextTest, recvFragment) {
 	auto p = GetTestPacket(); 
-	uint8_t* buf;
+	std::byte* buf;
 	GetRecvBuffer(buf);
 	std::memcpy(buf, &p, sizeof(p)-3);
 	EXPECT_TRUE(context.EnqueueRecvQ(12345, buf, sizeof(p) - 3));
@@ -38,7 +39,7 @@ TEST_F(ClientContextTest, recvFragment) {
 
 TEST_F(ClientContextTest, protectInvalidEnqueue) {
 	auto p = GetTestPacket();
-	uint8_t* buf;
+	std::byte* buf;
 	GetRecvBuffer(buf);
 	std::memcpy(buf, &p, sizeof(p) - 3);
 	EXPECT_FALSE(context.EnqueueRecvQ(1, buf, sizeof(p) - 3)); // invalid session
@@ -52,7 +53,7 @@ TEST_F(ClientContextTest, protectInvalidEnqueue) {
 
 TEST_F(ClientContextTest, Disconnect) {
 	auto p = GetTestPacket();
-	uint8_t* buf;
+	std::byte* buf;
 	GetRecvBuffer(buf);
 	std::memcpy(buf, &p, sizeof(p));
 	EXPECT_TRUE(context.EnqueueRecvQ(12345, buf, sizeof(p) - 1));

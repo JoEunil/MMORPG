@@ -24,6 +24,6 @@ namespace Core {
         DurableLogger& operator=(const DurableLogger&) = delete;
 
         bool Initialize(const std::string& fileName = "backpressure") noexcept;
-        bool Write(DurableLogType type, const void* payload, size_t length) noexcept override;
+        bool Write(DurableLogType type, const std::byte* payload, size_t length) noexcept override;
     };
 }

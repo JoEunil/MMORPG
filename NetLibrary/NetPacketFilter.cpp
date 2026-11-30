@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <cstddef>
 #include "NetPacketFilter.h"
 #include "AccumulatedBuffer.h"
 
@@ -12,7 +13,7 @@ namespace Net {
         const size_t firstPart = (std::min)(sizeof(header), static_cast<size_t>(RING_BUFFER_SIZE - accBuf.GetFront()));
         std::memcpy(&header, accBuf.GetFrontPtr(), firstPart);
         if (firstPart < sizeof(header))
-            std::memcpy(reinterpret_cast<uint8_t*>(&header) + firstPart, accBuf.GetStartPtr(), sizeof(header) - firstPart);
+            std::memcpy(reinterpret_cast<std::byte*>(&header) + firstPart, accBuf.GetStartPtr(), sizeof(header) - firstPart);
         return header; // wire의 uint32_t length를 검증 전에 축소하지 않는다.
     }
 

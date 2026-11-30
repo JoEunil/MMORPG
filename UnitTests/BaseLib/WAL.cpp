@@ -1,4 +1,5 @@
-﻿#include <gtest/gtest.h>
+﻿#include <cstddef>
+#include <gtest/gtest.h>
 
 #include <BaseLib/WAL.h>
 
@@ -23,11 +24,11 @@ struct WalRecordTestB {
 uint8_t typeA = 1;
 uint8_t typeB = 2;
 
-void ApplyEmpty(const Base::WALHeader& h, const uint8_t* p) {
+void ApplyEmpty(const Base::WALHeader& h, const std::byte* p) {
 }
 
 int replayCnt = 1;
-void ApplyRecordCompare(const Base::WALHeader& h, const uint8_t* p) {
+void ApplyRecordCompare(const Base::WALHeader& h, const std::byte* p) {
     ASSERT_EQ(h.type, typeA);
     EXPECT_EQ(h.magic, 0xA2DFFD2A);
     const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
@@ -45,7 +46,7 @@ TEST(WALTest, Init) {
     {
         Base::WAL wal(filename, 100, ApplyEmpty);
         WalRecordTestA record = { 1, 2, 3, 4 };
-        wal.Write(reinterpret_cast<uint8_t*>(&record), sizeof(WalRecordTestA), typeA);
+        wal.Write(reinterpret_cast<std::byte*>(&record), sizeof(WalRecordTestA), typeA);
     }
 
     {
@@ -86,7 +87,7 @@ TEST(WALTest, Replay) {
         for (unsigned long long i = 1; i <= 100; i++) {
             // record 1개 15byte + header 20byte = 35byte
             WalRecordTestA record1 = { i, i, i, i };
-            wal.Write(reinterpret_cast<uint8_t*>(&record1), sizeof(WalRecordTestA), typeA);
+            wal.Write(reinterpret_cast<std::byte*>(&record1), sizeof(WalRecordTestA), typeA);
         }
     }
     replayCnt = 1;
@@ -135,7 +136,7 @@ TEST(WALTest, Segment)
         for (uint64_t i = 1; i <= 15; ++i)
         {
             WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
-            wal.Write(reinterpret_cast<uint8_t*>(&rec),
+            wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
         }
@@ -147,7 +148,7 @@ TEST(WALTest, Segment)
         for (uint64_t i = 16; i <= 29; ++i)
         {
             WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
-            wal.Write(reinterpret_cast<uint8_t*>(&rec),
+            wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
         }
@@ -209,7 +210,7 @@ TEST(WALTest, CorruptedCrcRecovery)
         for (uint64_t i = 1; i <= 5; ++i)
         {
             WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
-            wal.Write(reinterpret_cast<uint8_t*>(&rec),
+            wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
         }
@@ -253,7 +254,7 @@ TEST(WALTest, TruncateAndAppend)
         for (uint64_t i = 1; i <= 5; ++i)
         {
             WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
-            wal.Write(reinterpret_cast<uint8_t*>(&rec),
+            wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
         }
@@ -279,7 +280,7 @@ TEST(WALTest, TruncateAndAppend)
 
         // 절단된 자리에 정확히 이어쓰기
         WalRecordTestA rec = { 6, 6, 6, 6 };
-        wal.Write(reinterpret_cast<uint8_t*>(&rec),
+        wal.Write(reinterpret_cast<std::byte*>(&rec),
             sizeof(rec),
             typeA);
     }
@@ -299,7 +300,7 @@ TEST(WALTest, TruncateAndAppend)
 }
 int replayCntA = 1;
 int replayCntB = 1;
-void ApplyMixedCompare(const Base::WALHeader& h, const uint8_t* p) {
+void ApplyMixedCompare(const Base::WALHeader& h, const std::byte* p) {
     if (h.type == typeA) {
         ASSERT_EQ(h.length, sizeof(WalRecordTestA));
         const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
@@ -335,12 +336,12 @@ TEST(WALTest, MultiTypeDispatch)
         for (uint64_t i = 1; i <= 10; ++i)
         {
             WalRecordTestA recA = { i,i,(uint16_t)i,(uint8_t)i };
-            wal.Write(reinterpret_cast<uint8_t*>(&recA),
+            wal.Write(reinterpret_cast<std::byte*>(&recA),
                 sizeof(recA),
                 typeA);
 
             WalRecordTestB recB = { i,(uint32_t)i,(uint16_t)i };
-            wal.Write(reinterpret_cast<uint8_t*>(&recB),
+            wal.Write(reinterpret_cast<std::byte*>(&recB),
                 sizeof(recB),
                 typeB);
         }
@@ -375,7 +376,7 @@ TEST(WALTest, TruncateBefore)
         for (uint64_t i = 1; i <= 25; ++i)
         {
             WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
-            wal.Write(reinterpret_cast<uint8_t*>(&rec),
+            wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
         }
@@ -393,7 +394,7 @@ TEST(WALTest, TruncateBefore)
 
         // truncate 후에도 활성 세그먼트에 이어쓰기 정상
         WalRecordTestA rec = { 26, 26, 26, 26 };
-        wal.Write(reinterpret_cast<uint8_t*>(&rec),
+        wal.Write(reinterpret_cast<std::byte*>(&rec),
             sizeof(rec),
             typeA);
     }
@@ -410,7 +411,7 @@ TEST(WALTest, TruncateBefore)
 }
 
 std::vector<uint64_t> g_replayed;
-void ApplyCollect(const Base::WALHeader& h, const uint8_t* p) {
+void ApplyCollect(const Base::WALHeader& h, const std::byte* p) {
     const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
     g_replayed.push_back(rec->a);
 }
@@ -439,7 +440,7 @@ TEST(WALTest, QuarantineCorruptedClosedSegment)
         Base::WAL wal(filename, 350, ApplyEmpty); // 35 * 10 = 350 → 세그먼트당 10개
         for (uint64_t i = 1; i <= 25; ++i) {
             WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
-            wal.Write(reinterpret_cast<uint8_t*>(&rec), sizeof(rec), typeA);
+            wal.Write(reinterpret_cast<std::byte*>(&rec), sizeof(rec), typeA);
         }
     }
     ASSERT_TRUE(std::filesystem::exists(filename + ".1"));
@@ -462,7 +463,7 @@ TEST(WALTest, QuarantineCorruptedClosedSegment)
         EXPECT_TRUE(wal.ReplayDegraded());
 
         WalRecordTestA rec = { 26, 26, 26, 26 };
-        newLsn = wal.Write(reinterpret_cast<uint8_t*>(&rec), sizeof(rec), typeA);
+        newLsn = wal.Write(reinterpret_cast<std::byte*>(&rec), sizeof(rec), typeA);
     }
 
     // seg1 전체(1~10) + seg2 유효 prefix(11~14) + seg3 전체(21~25)

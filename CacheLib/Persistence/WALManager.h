@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <thread>
 #include <atomic>
 #include <chrono>
@@ -49,12 +50,12 @@ namespace Cache {
 		CacheStorageInventory* cache_inventory = nullptr;
 		DBConnectionPool<DBConnectionGame>* connectionPoolGame = nullptr;
 
-        void CollectInventory(const Base::WALHeader& header, const uint8_t* payload) {
+        void CollectInventory(const Base::WALHeader& header, const std::byte* payload) {
             WalInventoryRecord rec{};
             rec.data = DecodeInventoryWal(header.type, payload, header.length, rec.characterID);
             m_lastImageInventory[rec.characterID] = {header.lsn, rec};
         }
-        void Collect(const Base::WALHeader& header, const uint8_t* payload) {
+        void Collect(const Base::WALHeader& header, const std::byte* payload) {
             switch (header.type) {
             case WalType::INVENTORY_LEGACY:
             case WalType::INVENTORY_WEAPON:
@@ -143,7 +144,7 @@ namespace Cache {
 		void Initialize(CacheStorageInventory* ci, DBConnectionPool<DBConnectionGame>* p) {
 			cache_inventory = ci;
 			connectionPoolGame = p;
-			m_wal.emplace(m_prefix, 1000000, [this](const Base::WALHeader& h, const uint8_t* p) { Collect(h, p); });
+			m_wal.emplace(m_prefix, 1000000, [this](const Base::WALHeader& h, const std::byte* p) { Collect(h, p); });
 			if (m_wal->ReplayDegraded()) {
 				// 손상 파일은 새 세그먼트에서 재개한다.
 				// 유실 범위는 "flush 안 된 변경분"으로 한정되고 DB 반영분은 무사하므로 로그를 남기고 서비스는 진행한다.  
@@ -168,7 +169,7 @@ namespace Cache {
 			}
 			return true;
 		}
-		uint64_t Write(const uint8_t* payload, size_t len, uint16_t type, uint64_t minimumLsn) {
+		uint64_t Write(const std::byte* payload, size_t len, uint16_t type, uint64_t minimumLsn) {
 			if (m_blocked.load(std::memory_order_relaxed))
 				return 0;
 			uint64_t lsn = m_wal->Write(payload, len, type, minimumLsn);

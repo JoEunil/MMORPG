@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <cstddef>
 #include "IOCP.h"
 #include <CoreLib/LoggerGlobal.h>
 #include "OverlappedExPool.h"
@@ -19,7 +20,7 @@ namespace Net {
         if (work->receiveContext != nullptr && work->receiveContext->IsSessionAlive(work->sessionID)) {
             perfCollector->AddRecvCnt(index);
             netHandler->OnRecv(work->receiveContext, work->sessionID, clientSocket,
-                reinterpret_cast<uint8_t*>(work->wsaBuf[0].buf), bytesTransferred);
+                reinterpret_cast<std::byte*>(work->wsaBuf[0].buf), bytesTransferred);
 
             if (work->receiveContext->IsSessionAlive(work->sessionID) && !PostRecv(clientSocket, work->sessionID)) {
                 Core::errorLogger->LogWarn("iocp", "Post Receive Failed(recv)", {{"socket", clientSocket}});
@@ -39,7 +40,7 @@ namespace Net {
         pOverlappedEx->op = IOOperation::RECV;
         pOverlappedEx->clientSocket = clientSocket;
         pOverlappedEx->wsaBuf.resize(1);
-        uint8_t* buf = nullptr;
+        std::byte* buf = nullptr;
         IReceiveContext* receiveContext = sessionManager->GetContext(clientSocket);
         if (!receiveContext) {
             Core::errorLogger->LogWarn("iocp", "PostRecv failed: receiveContext is null", {{"socket", clientSocket}});

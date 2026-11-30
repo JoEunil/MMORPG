@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <iostream>
@@ -66,7 +67,7 @@ namespace Cache {
         void BindOne(sql::PreparedStatement& stmt, int idx, uint64_t value) { stmt.setUInt64(idx, value); }
         void BindOne(sql::PreparedStatement& stmt, int idx, float value) { stmt.setDouble(idx, value); }
         void BindOne(sql::PreparedStatement& stmt, int idx, const std::string& value) { stmt.setString(idx, value); }
-        void BindOne(sql::PreparedStatement& stmt, int idx, std::vector<uint8_t>& value) {
+        void BindOne(sql::PreparedStatement& stmt, int idx, std::vector<std::byte>& value) {
             std::string blobData(reinterpret_cast<const char*>(value.data()), value.size());
             m_blobStream = std::make_unique<std::istringstream>(blobData);
             m_blobStream->seekg(0);

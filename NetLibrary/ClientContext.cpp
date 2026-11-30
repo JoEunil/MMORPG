@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <cstddef>
 #include "ClientContext.h"
 
 #include "Config.h"
@@ -45,7 +46,7 @@ namespace Net {
         }
         return true;
     }
-    uint16_t ClientContext::BeginRecvIO(uint64_t expectedSessionID, uint8_t*& buffer) {
+    uint16_t ClientContext::BeginRecvIO(uint64_t expectedSessionID, std::byte*& buffer) {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
         if (!m_connected.load(std::memory_order_seq_cst) || m_sessionID != expectedSessionID) {
             buffer = nullptr;
@@ -78,7 +79,7 @@ namespace Net {
         }
     }
 
-    bool ClientContext::IsValidEnqueueLocked(uint64_t expectedSessionID, uint8_t* ptr, size_t len) {
+    bool ClientContext::IsValidEnqueueLocked(uint64_t expectedSessionID, std::byte* ptr, size_t len) {
         if (!m_connected.load(std::memory_order_seq_cst) or m_sessionID != expectedSessionID)
             return false;
         if (!m_gameSession.load(std::memory_order_acquire) or len == 0 or len > RECV_BUFFER_SIZE)
@@ -88,7 +89,7 @@ namespace Net {
         return true;
     }
 
-    bool ClientContext::EnqueueRecvQ(uint64_t expectedSessionID, uint8_t* ptr, size_t len) {
+    bool ClientContext::EnqueueRecvQ(uint64_t expectedSessionID, std::byte* ptr, size_t len) {
         std::unique_lock<std::recursive_mutex> lock(m_mutex);
         if (!IsValidEnqueueLocked(expectedSessionID, ptr, len))
             return false;

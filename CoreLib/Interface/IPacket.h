@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Core {
@@ -8,7 +9,7 @@ namespace Core {
         size_t m_count = 0;
     public:
         virtual ~IPacket() = default;
-        virtual uint8_t* GetBuffer() = 0;
+        virtual std::byte* GetBuffer() = 0;
         virtual uint32_t GetLength() const = 0;
         virtual uint32_t GetCapacity() const = 0;
         virtual void SetLength(uint32_t len) = 0;

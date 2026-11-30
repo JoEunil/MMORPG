@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <string_view>
 #include "PacketConfig.h"
@@ -554,12 +555,12 @@ namespace Core {
     static_assert(OP::ITEM_USE == 45, "Review MAX_REQ_PACKET_LEN when changing request opcodes.");
     static_assert(sizeof(PacketStruct<ItemUseRequestBody>) <= MAX_REQ_PACKET_LEN);
     
-    inline PacketHeader* parseHeader(uint8_t* data) {
+    inline PacketHeader* parseHeader(std::byte* data) {
         return reinterpret_cast<PacketHeader*>(data);
     }
 
     template<typename T>
-    inline T* parseBody(uint8_t* data) {
+    inline T* parseBody(std::byte* data) {
         return reinterpret_cast<T*>(data + sizeof(PacketHeader));
     }
 }

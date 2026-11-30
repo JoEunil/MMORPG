@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <cstddef>
 #include <cstdint>
 
 #include "CacheConfig.h"
@@ -354,21 +355,21 @@ namespace Core {
     static_assert(sizeof(MsgStruct<MsgBazaarMyListResBody>) <= MESSAGE_LEN);
     static_assert(sizeof(MsgStruct<MsgBazaarOutboxListResBody>) <= MESSAGE_LEN);
 
-	inline MsgHeader* parseMsgHeader(uint8_t* data) {
+	inline MsgHeader* parseMsgHeader(std::byte* data) {
 		return reinterpret_cast<MsgHeader*>(data);
 	}
 
-    inline const MsgHeader* parseMsgHeader(const uint8_t* data) {
+    inline const MsgHeader* parseMsgHeader(const std::byte* data) {
         return reinterpret_cast<const MsgHeader*>(data);
     }
 
 	template<typename T>
-	inline T* parseMsgBody(uint8_t* data) {
+	inline T* parseMsgBody(std::byte* data) {
 		return reinterpret_cast<T*>(data + sizeof(MsgHeader));
 	}
 
     template<typename T>
-    inline const T* parseMsgBody(const uint8_t* data) {
+    inline const T* parseMsgBody(const std::byte* data) {
         return reinterpret_cast<const T*>(data + sizeof(MsgHeader));
     }
 }   
