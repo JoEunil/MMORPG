@@ -9,7 +9,7 @@
 
 namespace Core {
     void ZoneState::BeginTick() {
-        m_skills.SkillCoolDown();
+        m_skills.AdvanceTimers();
         m_movement.ReplenishMoveBudget();
     }
 

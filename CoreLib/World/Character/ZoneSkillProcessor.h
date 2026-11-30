@@ -31,6 +31,14 @@ namespace Core {
         inline static CorePerfCollector* perfCollector = nullptr;
         friend class MonsterBehaviorFixture;
 
+        enum class CharacterHitResult { Damaged, Parried };
+
+        void AdvanceCharacterTimers();
+        void AdvanceActiveSkillTimers();
+        static void RecordSkillAction(const ActiveSkill& skill, Cell& cell);
+        static bool AdvanceToNextPhase(ActiveSkill& skill, const Data::SkillData& skillData);
+        void ApplyHitToMonster(CharacterState& caster, MonsterState& target, const ActiveSkill& skill, const Data::SkillData& skillData);
+        CharacterHitResult ApplyHitToCharacter(MonsterState& caster, CharacterState& character, const ActiveSkill& skill, const Data::SkillData& skillData);
         bool TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster);
         void ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
         void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
@@ -69,7 +77,7 @@ namespace Core {
         }
 
         void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
-        void SkillCoolDown();
+        void AdvanceTimers();
         void ApplySkill();
         void RegisterMonsterSkill(MonsterState& monster, uint16_t skillID);
     };

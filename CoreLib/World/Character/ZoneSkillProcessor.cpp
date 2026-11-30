@@ -46,7 +46,12 @@ namespace Core {
     }
 
 
-    void ZoneSkillProcessor::SkillCoolDown() {
+    void ZoneSkillProcessor::AdvanceTimers() {
+        AdvanceCharacterTimers();
+        AdvanceActiveSkillTimers();
+    }
+
+    void ZoneSkillProcessor::AdvanceCharacterTimers() {
         for (auto& character : characters.All())
         {
             if (character.hp <= 0) character.parryWindowTicks = 0;
@@ -58,6 +63,9 @@ namespace Core {
                     character.skillSlot[i].skillCoolDownTick--;
             }
         }
+    }
+
+    void ZoneSkillProcessor::AdvanceActiveSkillTimers() {
         for (int i = 0; i < CELLS_Y; i++)
         {
             for (int j = 0; j < CELLS_X; j++)
@@ -127,7 +135,17 @@ namespace Core {
             auto actionID = skillData.phases[skill.currentPhase].actionID;
             if (actionID == Data::SkillActionType::Hit)
                 ApplyHit(caster, skill, effectCellIndex);
-            cells[cellY][cellX].actionResults.emplace_back(
+            RecordSkillAction(skill, cells[cellY][cellX]);
+            if (!AdvanceToNextPhase(skill, skillData)) {
+                PopSkill(k, cell.activeSkills);
+                k--;
+                continue;
+            }
+        }
+    }
+
+    void ZoneSkillProcessor::RecordSkillAction(const ActiveSkill& skill, Cell& cell) {
+        cell.actionResults.emplace_back(
             skill.casterType,
             skill.zoneInternalId,
             skill.monsterId,
@@ -138,15 +156,14 @@ namespace Core {
             skill.skillId,
             skill.currentPhase,
             skill.casterType == 0 ? skill.aimAngle : (skill.dir == 0 ? 0.0f : skill.dir == 1 ? 180.0f : skill.dir == 2 ? 270.0f : 90.0f)
-                );
-            if (++skill.currentPhase >= skillData.phases.size()) {
-                PopSkill(k, cell.activeSkills);
-                k--;
-                continue;
+        );
+    }
 
-            }
-            skill.currentTick = 0;
-        }
+    bool ZoneSkillProcessor::AdvanceToNextPhase(ActiveSkill& skill, const Data::SkillData& skillData) {
+        if (++skill.currentPhase >= skillData.phases.size())
+            return false;
+        skill.currentTick = 0;
+        return true;
     }
 
     void ZoneSkillProcessor::ApplyHit(std::optional<std::reference_wrapper<CharacterState>> c, ActiveSkill& skill, int idx) {
@@ -169,27 +186,33 @@ namespace Core {
                     continue;
                 if (phase.range.InRangeAngle(skill.aimAngle, skill.x, skill.y, monsters.At(mon).x, monsters.At(mon).y))
                 {
-                    auto damage = caster.EffectiveAttack() * phase.attack;
-                    if (skillData.flags & Data::SkillFlags::Critical) {
-                        // critical 적용..
-                        damage *= 2;
-                    }
-                    monsters.At(mon).hp -= damage;
-                    if (monsters.At(mon).hp <= 0) {
-                        monsters.At(mon).hp = 0;
-                        // 일단 막타 친 사람만 보상..
-                        // 보스몬스터의 경우 hitter list로 보상 분배하도록 처리해야됨.
-                        caster.AddExperience(monsters.At(mon).data->reward.exp);
-                        if (monsters.At(mon).data->id <= 1) GrantMonsterReward(caster, monsters.At(mon).data->reward.gold);
-                        characters.MarkDirty(caster);
-                    }
-                    monsters.At(mon).SetAggro(caster.zoneInternalID);
-                    monsters.At(mon).dirtyBit |= 0x01; // hp
+                    ApplyHitToMonster(caster, monsters.At(mon), skill, skillData);
                     if (!AOE)
                         break;
                 }
             }
         }
+    }
+
+    void ZoneSkillProcessor::ApplyHitToMonster(CharacterState& caster, MonsterState& target,
+        const ActiveSkill& skill, const Data::SkillData& skillData) {
+        const auto& phase = skillData.phases[skill.currentPhase];
+        auto damage = caster.EffectiveAttack() * phase.attack;
+        if (skillData.flags & Data::SkillFlags::Critical) {
+            // critical 적용..
+            damage *= 2;
+        }
+        target.hp -= damage;
+        if (target.hp <= 0) {
+            target.hp = 0;
+            // 일단 막타 친 사람만 보상..
+            // 보스몬스터의 경우 hitter list로 보상 분배하도록 처리해야됨.
+            caster.AddExperience(target.data->reward.exp);
+            if (target.data->id <= 1) GrantMonsterReward(caster, target.data->reward.gold);
+            characters.MarkDirty(caster);
+        }
+        target.SetAggro(caster.zoneInternalID);
+        target.dirtyBit |= 0x01; // hp
     }
 
     void ZoneSkillProcessor::ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
@@ -206,35 +229,45 @@ namespace Core {
 
                 if (character.hp > 0 && phase.range.InRange(skill.dir, skill.x, skill.y, character.x, character.y))
                 {
-                    uint64_t damage = static_cast<uint64_t>(caster.data->attack) * phase.attack;
-                    if (skillData.flags & Data::SkillFlags::Critical) {
-                        // critical 적용..
-                        damage = damage > UINT64_MAX / 2 ? UINT64_MAX : damage * 2;
-                    }
-                    // Skill 0 is the untelegraphed basic attack; it neither blocks nor consumes parry.
-                    if (skill.skillId != 0 && damage > 0 && character.parryWindowTicks != 0) {
-                        character.parryWindowTicks = 0;
-                        cells[character.cellY][character.cellX].actionResults.push_back({0, character.zoneInternalID, 0,
-                            Data::parrySkillSlot, character.dir, character.x, character.y, Data::parrySkillID, 1,
-                            character.dir == 0 ? 0.0f : character.dir == 1 ? 180.0f : character.dir == 2 ? 270.0f : 90.0f});
+                    const auto result = ApplyHitToCharacter(caster, character, skill, skillData);
+                    if (result == CharacterHitResult::Parried) {
                         if (!AOE) return; // This attack was consumed, including across adjacent AOI cells.
                         continue;
                     }
-                    damage = character.DamageAfterDefense(damage);
-                    character.hp = damage >= static_cast<uint64_t>(character.hp) ? 0 : character.hp - static_cast<int>(damage);
-                    if (character.hp <= 0) {
-                        character.hp = 0;
-                        character.parryWindowTicks = 0;
-                    }
-                    else
-                        caster.aggroTick = 0; // 공격시에도 어그로 틱 초기화.
-                    character.dirtyBit |= 0x01; // hp
-                    characters.MarkDirty(character);
                     if (!AOE)
                         break;
                 }
             }
         }
+    }
+
+    ZoneSkillProcessor::CharacterHitResult ZoneSkillProcessor::ApplyHitToCharacter(MonsterState& caster,
+        CharacterState& character, const ActiveSkill& skill, const Data::SkillData& skillData) {
+        const auto& phase = skillData.phases[skill.currentPhase];
+        uint64_t damage = static_cast<uint64_t>(caster.data->attack) * phase.attack;
+        if (skillData.flags & Data::SkillFlags::Critical) {
+            // critical 적용..
+            damage = damage > UINT64_MAX / 2 ? UINT64_MAX : damage * 2;
+        }
+        // Skill 0 is the untelegraphed basic attack; it neither blocks nor consumes parry.
+        if (skill.skillId != 0 && damage > 0 && character.parryWindowTicks != 0) {
+            character.parryWindowTicks = 0;
+            cells[character.cellY][character.cellX].actionResults.push_back({0, character.zoneInternalID, 0,
+                Data::parrySkillSlot, character.dir, character.x, character.y, Data::parrySkillID, 1,
+                character.dir == 0 ? 0.0f : character.dir == 1 ? 180.0f : character.dir == 2 ? 270.0f : 90.0f});
+            return CharacterHitResult::Parried;
+        }
+        damage = character.DamageAfterDefense(damage);
+        character.hp = damage >= static_cast<uint64_t>(character.hp) ? 0 : character.hp - static_cast<int>(damage);
+        if (character.hp <= 0) {
+            character.hp = 0;
+            character.parryWindowTicks = 0;
+        }
+        else
+            caster.aggroTick = 0; // 공격시에도 어그로 틱 초기화.
+        character.dirtyBit |= 0x01; // hp
+        characters.MarkDirty(character);
+        return CharacterHitResult::Damaged;
     }
 
     void ZoneSkillProcessor::GrantMonsterReward(const CharacterState& character, uint64_t gold) {

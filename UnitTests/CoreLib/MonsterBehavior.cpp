@@ -62,7 +62,7 @@ namespace Core {
         bool MoveTo(size_t index, float x, float y) { return zone.m_monsterController.MoveMonster(zone.m_monsters.At(index), x, y); }
         void MoveToward(MonsterState& monster, CharacterState& character) { zone.m_monsterController.MoveToward(monster, character); }
         void Skill(uint64_t session, uint8_t slot, float angle) { zone.m_skills.Skill(session, slot, angle); }
-        void SkillCoolDown() { zone.m_skills.SkillCoolDown(); }
+        void SkillCoolDown() { zone.m_skills.AdvanceTimers(); }
         float HomeX() const { const auto& area = CellAt(2, 2).area; return (area.x_min + area.x_max) * 0.5f; }
         float HomeY() const { const auto& area = CellAt(2, 2).area; return (area.y_min + area.y_max) * 0.5f; }
 
