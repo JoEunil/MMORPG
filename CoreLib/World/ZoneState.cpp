@@ -43,7 +43,7 @@ namespace Core {
             return;
         }
 
-        Skill(sessionID, action.skillSlot, action.aimAngle);
+        ApplySkillAndMarkDirty(sessionID, action.skillSlot, action.aimAngle);
     }
 
     ParryResponseBody ZoneState::Parry(uint64_t sessionID, const ParryRequestBody& request) {
@@ -81,18 +81,18 @@ namespace Core {
             return std::nullopt;
         const auto outcome = ItemUseProcessor::Apply(*character, request, inventory);
         if (outcome.changed)
-            m_cells[character->cellY][character->cellX].dirtyChar.push_back(character->zoneInternalID);
+            m_characters.MarkDirty(*character);
         return outcome.response;
     }
 
-    void ZoneState::Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
+    void ZoneState::ApplySkillAndMarkDirty(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
         m_skills.Skill(sessionID, skillSlot, aimAngle);
         auto* found = FindCharacter(sessionID);
         if (!found) {
             return;
         }
         auto& character = *found;
-        m_cells[character.cellY][character.cellX].dirtyChar.push_back(character.zoneInternalID);
+        m_characters.MarkDirty(character);
     }
 
     void ZoneState::FlushCheat() {

@@ -259,7 +259,7 @@ namespace Core {
         if (!character.UpdateProfileVersion(profileID, version))
             return;
         character.dirtyBit |= 0x200;
-        cells[character.cellY][character.cellX].dirtyChar.push_back(character.zoneInternalID);
+        characters.MarkDirty(character);
     }
 
 

@@ -23,6 +23,10 @@ namespace Core {
         character.cellY = y;
     }
 
+    void ZoneCharacterStorage::MarkDirty(const CharacterState& character) {
+        m_cells[character.cellY][character.cellX].dirtyChar.push_back(character.zoneInternalID);
+    }
+
     bool ZoneCharacterStorage::Register(CharacterState&& incoming) {
         static_assert(std::is_nothrow_move_constructible_v<CharacterState>);
         if (m_chars.size() >= MAX_ZONE_CAPACITY)

@@ -92,6 +92,8 @@ namespace Core {
         CharacterState* FindCharacter(uint64_t sessionID) {
             return m_characters.Find(sessionID);
         }
+        void ApplySkillAndMarkDirty(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
+
         friend class Initializer;
         friend class ZoneBenchmarkAccess;
         friend class MonsterBehaviorFixture;
@@ -150,7 +152,7 @@ namespace Core {
         void FullSnapshotMonster() { m_snapshots.FullSnapshotMonster(); }
         void ActionSnapshot() { m_snapshots.ActionSnapshot(); }
         void ReplenishMoveBudget() { m_movement.ReplenishMoveBudget(); }
-        void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
+        void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle) { ApplySkillAndMarkDirty(sessionID, skillSlot, aimAngle); }
         void FlushCheat();
         void UpdateMonster() { m_monsterController.UpdateMonster(); }
         void SkillCoolDown() { m_skills.SkillCoolDown(); }

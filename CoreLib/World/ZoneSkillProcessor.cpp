@@ -181,7 +181,7 @@ namespace Core {
                         // 보스몬스터의 경우 hitter list로 보상 분배하도록 처리해야됨.
                         caster.AddExperience(monsters.At(mon).data->reward.exp);
                         if (monsters.At(mon).data->id <= 1) GrantMonsterReward(caster, monsters.At(mon).data->reward.gold);
-                        cells[caster.cellY][caster.cellX].dirtyChar.push_back(caster.zoneInternalID);
+                        characters.MarkDirty(caster);
                     }
                     monsters.At(mon).SetAggro(caster.zoneInternalID);
                     monsters.At(mon).dirtyBit |= 0x01; // hp
@@ -229,7 +229,7 @@ namespace Core {
                     else
                         caster.aggroTick = 0; // 공격시에도 어그로 틱 초기화.
                     character.dirtyBit |= 0x01; // hp
-                    cell.dirtyChar.push_back(character.zoneInternalID);
+                    characters.MarkDirty(character);
                     if (!AOE)
                         break;
                 }
