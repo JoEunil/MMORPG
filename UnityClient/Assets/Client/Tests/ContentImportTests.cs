@@ -140,7 +140,7 @@ namespace Mmorpg.Client.Tests
                     dir => File.AppendAllText(Path.Combine(dir, "Items/Weapons.csv"), "\n1,Duplicate item,1,2\n"),
                     dir => ReplaceCell(dir, "Items/Potions.csv", "itemID", "1", "recovery", "1.5"),
                     dir => File.WriteAllText(Path.Combine(dir, "Growth/Growth.csv"), "level,requiredTotalExp,maxHpIncrease\n1,0,0\n"),
-                    dir => ReplaceCell(dir, "Skills/MonsterSkillPhases.csv", "skillID", "0", "range1", "NaN"),
+                    dir => ReplaceCell(dir, "Skills/MonsterSkillPhases.csv", "skillID", "0", "radius", "NaN"),
                     dir => File.AppendAllText(Path.Combine(dir, "Monsters/HuntingSkillOverrides.csv"), "\n6,1,0,0,65535,20\n"),
                     dir => File.AppendAllText(Path.Combine(dir, "Monsters/HuntingSpecies.csv"), "\n501,2,0,Duplicate type\n"),
                     dir => File.WriteAllText(Path.Combine(dir, "Monsters/HuntingSpecies.csv"), "speciesID,zoneID,monsterType,name\n501,2,0,\"unterminated\n")

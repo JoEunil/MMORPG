@@ -74,7 +74,7 @@ namespace Core {
                     return phase.actionID == Data::SkillActionType::Hit;
                 });
                 if (hit != skill.phases.end() && hit->range.type == Data::SkillRangeType::Circle)
-                    return hit->range.range1 * hit->range.range1;
+                    return hit->range.radius * hit->range.radius;
             }
             // The non-basic cast trigger is still sqrt(2) metres, independently of the hit area.
             return 2.0f;

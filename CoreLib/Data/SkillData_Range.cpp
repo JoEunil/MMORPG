@@ -13,7 +13,7 @@ namespace Data {
         const float dx = mx - cx, dy = my - cy;
         const float along = dx * forwardX + dy * forwardY;
         const float across = dx * forwardY - dy * forwardX;
-        return along >= 0 && along <= range1 && std::abs(across) <= range2 * 0.5f;
+        return along >= 0 && along <= length && std::abs(across) <= width * 0.5f;
     }
 
     bool SkillRange::InRange(uint8_t dir, float cx, float cy, float mx, float my) const
@@ -25,59 +25,48 @@ namespace Data {
         {
         case SkillRangeType::Circle:
         {
-            float r2 = range1 * range1;
+            float r2 = radius * radius;
             return (dx * dx + dy * dy) <= r2;
         }
 
         case SkillRangeType::Rectangle:
         {
-            // range 1 길이, range2 폭
-            float halfWidth = range2 * 0.5f;
+            float halfWidth = width * 0.5f;
 
             switch (dir)
             {
             case 0:
-                return (dx >= -halfWidth && dx <= halfWidth && dy >= 0 && dy <= range1);
+                return (dx >= -halfWidth && dx <= halfWidth && dy >= 0 && dy <= length);
             case 1:
-                return (dx >= -halfWidth && dx <= halfWidth && dy <= 0 && dy >= -range1);
+                return (dx >= -halfWidth && dx <= halfWidth && dy <= 0 && dy >= -length);
             case 2: 
-                return (dy >= -halfWidth && dy <= halfWidth && dx <= 0 && dx >= -range1);
+                return (dy >= -halfWidth && dy <= halfWidth && dx <= 0 && dx >= -length);
             case 3: 
-                return (dy >= -halfWidth && dy <= halfWidth && dx >= 0 && dx <= range1);
+                return (dy >= -halfWidth && dy <= halfWidth && dx >= 0 && dx <= length);
             }
             return false;
         }
-        case SkillRangeType::Boss1_1:
-        case SkillRangeType::Boss1_2:
+        case SkillRangeType::VerticalSectors:
+        case SkillRangeType::HorizontalSectors:
         {
-            // range 1: 범위, range2: skill
-            float r2 = range1 * range1;
+            float r2 = radius * radius;
             if ((dx * dx + dy * dy) > r2)
                 return false;
 
             float angle = std::atan2(dy, dx) * 180.0f / 3.141592f;
-            // atan (arctangent): vector의 각도 계산, 파이 값
-            // 비싼 함수.. 
             if (angle < 0) angle += 360.0f;
 
             // UP, Down
-            if (type == SkillRangeType::Boss1_1)
+            if (type == SkillRangeType::VerticalSectors)
                 return (angle >= 210 && angle <= 330) || (angle >= 30 && angle <= 150);
             // RIGHT, Left
             return (angle >= 330 || angle <= 30) || (angle >= 150 && angle <= 210);
         }
 
-        // -------------------------
-        // 4) 보스2 : 직선 파동형 (range1: length, range2: width)
-        //    dir 방향으로 뻗어가는 레이저/파동
-        // -------------------------
-        case SkillRangeType::Boss2:
+        case SkillRangeType::SquareRing:
         {
-            float outerLen = range1;      // 바깥 사각형 길이
-            float innerLen = range2;      // 빈 사각형 길이 (내부 구멍)
-
-            float halfOuter = outerLen * 0.5f;
-            float halfInner = innerLen * 0.5f;
+            float halfOuter = outerSideLength * 0.5f;
+            float halfInner = innerSideLength * 0.5f;
 
             // 바깥 사각형 범위 벗어나면
             if (!(dx >= -halfOuter && dx <= halfOuter && dy <= halfOuter && dy >= -halfOuter))

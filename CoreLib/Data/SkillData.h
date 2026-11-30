@@ -14,9 +14,9 @@ namespace Data {
         None = 0,
         Circle = 1,     // 원형
         Rectangle = 2,  // 직사각형 (전방)
-        Boss1_1 = 3,    // 보스 방사형
-        Boss1_2 = 4,
-        Boss2 = 5,      // 보스 직선 파동형
+        VerticalSectors = 3,   // 위·아래 고정 부채꼴
+        HorizontalSectors = 4, // 좌·우 고정 부채꼴
+        SquareRing = 5,        // 중심 기준 사각 테두리
     };
     enum class SkillActionType : uint8_t {
         Charging = 0,
@@ -31,9 +31,11 @@ namespace Data {
 
     struct SkillRange {
         SkillRangeType type;
-        float range1; 
-        float range2;
-        // skill range 계산에 필요한 필드
+        float radius = 0;
+        float length = 0;
+        float width = 0;
+        float outerSideLength = 0;
+        float innerSideLength = 0;
         bool InRange(uint8_t dir, float cx, float cy, float mx, float my) const;
         bool InRangeAngle(float aimAngle, float cx, float cy, float mx, float my) const;
     };
