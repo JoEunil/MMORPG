@@ -27,7 +27,7 @@ namespace Data {
         if (result.empty())
             skills.Fail("skillID", "skill catalog cannot be empty");
 
-        CsvReader phases(phasesPath, {"skillID", "phaseIndex", "tick", "actionID", "rangeType", "range1", "range2", "attack"});
+        CsvReader phases(phasesPath, {"skillID", "phaseIndex", "tick", "actionID", "rangeType", "radius", "length", "width", "outerSideLength", "innerSideLength", "attack"});
         while (phases.ReadRow()) {
             const auto id = phases.GetUnsigned<uint16_t>("skillID");
             if (id >= result.size())
@@ -40,30 +40,50 @@ namespace Data {
             if (action > static_cast<uint8_t>(SkillActionType::Hit))
                 phases.Fail("actionID", "expected 0 (Charging) or 1 (Hit)");
             const auto range = phases.GetUnsigned<uint8_t>("rangeType");
-            if (range > static_cast<uint8_t>(SkillRangeType::Boss2))
+            if (range > static_cast<uint8_t>(SkillRangeType::SquareRing))
                 phases.Fail("rangeType", "unknown skill range type");
-            const float range1 = phases.GetFloat("range1");
-            const float range2 = phases.GetFloat("range2");
-            if (range1 < 0)
-                phases.Fail("range1", "range must be nonnegative");
-            if (range2 < 0)
-                phases.Fail("range2", "range must be nonnegative");
-            const auto rangeType = static_cast<SkillRangeType>(range);
-            if (rangeType == SkillRangeType::None) {
-                if (range1 != 0) phases.Fail("range1", "empty ranges must have zero dimensions");
-                if (range2 != 0) phases.Fail("range2", "empty ranges must have zero dimensions");
+            SkillRange shape{static_cast<SkillRangeType>(range), phases.GetFloat("radius"),
+                phases.GetFloat("length"), phases.GetFloat("width"), phases.GetFloat("outerSideLength"),
+                phases.GetFloat("innerSideLength")};
+            for (const auto column : {"radius", "length", "width", "outerSideLength", "innerSideLength"})
+                if (phases.GetFloat(column) < 0)
+                    phases.Fail(column, "range dimensions must be nonnegative");
+
+            switch (shape.type) {
+            case SkillRangeType::None:
                 if (action != static_cast<uint8_t>(SkillActionType::Charging))
                     phases.Fail("actionID", "empty ranges cannot hit");
+                break;
+            case SkillRangeType::Circle:
+            case SkillRangeType::VerticalSectors:
+            case SkillRangeType::HorizontalSectors:
+                if (shape.radius == 0)
+                    phases.Fail("radius", "circular ranges require a positive radius");
+                break;
+            case SkillRangeType::Rectangle:
+                if (shape.length == 0) phases.Fail("length", "rectangles require a positive length");
+                if (shape.width == 0) phases.Fail("width", "rectangles require a positive width");
+                break;
+            case SkillRangeType::SquareRing:
+                if (shape.outerSideLength == 0)
+                    phases.Fail("outerSideLength", "square rings require a positive outer side length");
+                if (shape.innerSideLength >= shape.outerSideLength)
+                    phases.Fail("innerSideLength", "inner side length must be smaller than outer side length");
+                break;
             }
-            else {
-                if (range1 == 0)
-                    phases.Fail("range1", "nonempty ranges require a positive first dimension");
-                if ((rangeType == SkillRangeType::Rectangle || rangeType == SkillRangeType::Boss1_1 || rangeType == SkillRangeType::Boss1_2)
-                    && range2 == 0)
-                    phases.Fail("range2", "this range type requires a positive second dimension");
+            const bool circular = shape.type == SkillRangeType::Circle || shape.type == SkillRangeType::VerticalSectors
+                || shape.type == SkillRangeType::HorizontalSectors;
+            if (!circular && shape.radius != 0) phases.Fail("radius", "unused dimensions must be zero");
+            if (shape.type != SkillRangeType::Rectangle) {
+                if (shape.length != 0) phases.Fail("length", "unused dimensions must be zero");
+                if (shape.width != 0) phases.Fail("width", "unused dimensions must be zero");
+            }
+            if (shape.type != SkillRangeType::SquareRing) {
+                if (shape.outerSideLength != 0) phases.Fail("outerSideLength", "unused dimensions must be zero");
+                if (shape.innerSideLength != 0) phases.Fail("innerSideLength", "unused dimensions must be zero");
             }
             skill.phases.push_back({phases.GetUnsigned<uint32_t>("tick"), static_cast<SkillActionType>(action),
-                {rangeType, range1, range2}, phases.GetUnsigned<uint32_t>("attack")});
+                shape, phases.GetUnsigned<uint32_t>("attack")});
         }
         for (const auto& skill : result)
             if (skill.phases.empty())

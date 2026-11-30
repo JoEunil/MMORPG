@@ -53,7 +53,7 @@ namespace Mmorpg.Client
                 csv.Require(result.Count > 0, "skillID", "skill catalog cannot be empty");
             }
             using (var csv = new ContentCsvReader(Path.Combine(directory, prefix + "SkillPhases.csv"),
-                "skillID", "phaseIndex", "tick", "actionID", "rangeType", "range1", "range2", "attack"))
+                "skillID", "phaseIndex", "tick", "actionID", "rangeType", "radius", "length", "width", "outerSideLength", "innerSideLength", "attack"))
             {
                 while (csv.Read())
                 {
@@ -63,10 +63,23 @@ namespace Mmorpg.Client
                         "phaseIndex", "phases must be consecutive from zero and fit the runtime counter");
                     int action = csv.Index("actionID", 1);
                     int range = csv.Index("rangeType", 5);
-                    float range1 = csv.Float("range1"), range2 = csv.Float("range2");
-                    csv.Require(range1 >= 0 && range2 >= 0, "range1/range2", "range dimensions cannot be negative");
-                    if (range == 0) csv.Require(range1 == 0 && range2 == 0 && action == 0, "rangeType", "empty ranges must be charging with zero dimensions");
-                    else csv.Require(range1 > 0 && (range != 2 && range != 3 && range != 4 || range2 > 0), "range1/range2", "invalid nonempty range dimensions");
+                    float radius = csv.Float("radius"), length = csv.Float("length"), width = csv.Float("width");
+                    float outerSideLength = csv.Float("outerSideLength"), innerSideLength = csv.Float("innerSideLength");
+                    csv.Require(radius >= 0 && length >= 0 && width >= 0 && outerSideLength >= 0 && innerSideLength >= 0,
+                        "rangeType", "range dimensions cannot be negative");
+                    bool circular = range == 1 || range == 3 || range == 4;
+                    if (range == 0) csv.Require(action == 0, "actionID", "empty ranges must be charging");
+                    if (circular) csv.Require(radius > 0, "radius", "circular ranges require a positive radius");
+                    else csv.Require(radius == 0, "radius", "unused dimensions must be zero");
+                    if (range == 2) csv.Require(length > 0 && width > 0, "length/width", "rectangles require positive dimensions");
+                    else csv.Require(length == 0 && width == 0, "length/width", "unused dimensions must be zero");
+                    if (range == 5) csv.Require(outerSideLength > innerSideLength, "outerSideLength/innerSideLength",
+                        "inner side length must be smaller than outer side length");
+                    else csv.Require(outerSideLength == 0 && innerSideLength == 0,
+                        "outerSideLength/innerSideLength", "unused dimensions must be zero");
+                    // Preserve the client asset's serialized presentation fields.
+                    float range1 = circular ? radius : range == 2 ? length : outerSideLength;
+                    float range2 = range == 2 ? width : innerSideLength;
                     phases[id].Add(new ServerContent.SkillPhase { waitTicks = csv.UInt("tick"), action = (SkillAction)action,
                         range = (SkillRange)range, range1 = range1, range2 = range2, attack = csv.UInt("attack") });
                 }

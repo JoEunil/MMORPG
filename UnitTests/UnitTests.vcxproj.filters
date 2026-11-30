@@ -57,9 +57,6 @@
     <ClCompile Include="BaseLib\WAL.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="CoreLib\MonsterBehavior.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="CoreLib\CharacterGrowth.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -76,12 +73,6 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="CoreLib\MessageContractsTest.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="CoreLib\MonsterState.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="CoreLib\SkillRange.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="NetLib\TrafficFloodDetector.cpp">

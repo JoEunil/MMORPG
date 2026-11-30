@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <functional>
-#include <optional>
 #include <CoreLib/LoggerGlobal.h>
 #include "../DB/DBConfig.h"
 
@@ -56,9 +55,6 @@ namespace Cache {
         }
 
         friend class Initializer;
-
-        std::optional<BazaarRegistrationStatus> DeductCosts(
-            const BazaarRegistrationRequest& request, uint32_t itemID, uint64_t fee);
 
     public:
         using Completion = std::function<void(BazaarRegistrationStatus)>;
