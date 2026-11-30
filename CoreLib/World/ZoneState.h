@@ -16,6 +16,7 @@
 #include "ZoneMonsterController.h"
 #include "ZoneSnapshotPublisher.h"
 #include "CharacterEquipmentProcessor.h"
+#include "CharacterParryProcessor.h"
 #include "CharacterDeltaTracker.h"
 #include "MonsterDeltaTracker.h"
 #include "WorldConfig.h"
@@ -61,6 +62,7 @@ namespace Core {
         ZoneSnapshotPublisher m_snapshots{m_cells, m_characters, m_monsters, m_characterDeltas, m_monsterDeltas,
             m_lifecycle.GetGeneration(), m_zoneID};
         CharacterEquipmentProcessor m_equipment{m_characters};
+        CharacterParryProcessor m_parry{m_characters, m_cells};
 
         inline static ICheatReporter* cheatReporter = nullptr;
         inline static IInventoryOperations* inventory = nullptr;
@@ -114,7 +116,7 @@ namespace Core {
         uint16_t GetZoneID() const { return m_zoneID; }
 
         void ApplyAction(uint64_t sessionID, const ActionRequestBody& action, IZoneTransfer& zoneTransfer);
-        ParryResponseBody Parry(uint64_t sessionID, const ParryRequestBody& request);
+        ParryResponseBody Parry(uint64_t sessionID, const ParryRequestBody& request) { return m_parry.Process(sessionID, request); }
         bool AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result) {
             return m_lifecycle.AdmitLobbyCharacter(sessionID, std::move(incoming), result);
         }

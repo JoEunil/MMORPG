@@ -92,6 +92,9 @@
     <ClInclude Include="World\CharacterEquipmentProcessor.h">
       <Filter>World</Filter>
     </ClInclude>
+    <ClInclude Include="World\CharacterParryProcessor.h">
+      <Filter>World</Filter>
+    </ClInclude>
     <ClInclude Include="World\ZoneSnapshotPublisher.h">
       <Filter>World</Filter>
     </ClInclude>
@@ -379,6 +382,9 @@
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\CharacterEquipmentProcessor.cpp">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\CharacterParryProcessor.cpp">
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneMovementProcessor.cpp">
