@@ -144,10 +144,10 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="World\CharacterState.h" />
-    <ClInclude Include="World\ItemUseState.h" />
-    <ClInclude Include="World\ItemUseProcessor.h" />
-    <ClInclude Include="World\Equipment.h" />
+    <ClInclude Include="World\Character\CharacterState.h" />
+    <ClInclude Include="World\Character\ItemUseState.h" />
+    <ClInclude Include="World\Character\ItemUseProcessor.h" />
+    <ClInclude Include="World\Character\Equipment.h" />
     <ClInclude Include="Response\ServerResponseWorker.h" />
     <ClInclude Include="Response\Interface\IServerResponseQueue.h" />
     <ClInclude Include="NonSimulation\ChatSessionManager.h" />
@@ -160,7 +160,7 @@
     <ClInclude Include="LoggerGlobal.h" />
     <ClInclude Include="Data\MonsterData.h" />
     <ClInclude Include="HuntingZoneData.h" />
-    <ClInclude Include="World\MonsterState.h" />
+    <ClInclude Include="World\Monster\MonsterState.h" />
     <ClInclude Include="NonSimulation\NonSimulationDispatcher.h" />
     <ClInclude Include="NonSimulation\WorldEntryHandler.h" />
     <ClInclude Include="NonSimulation\BazaarRequestHandler.h" />
@@ -171,8 +171,8 @@
     <ClInclude Include="NonSimulation\NonSimulationThreadPool.h" />
     <ClInclude Include="NonSimulation\NonSimulationEvent.h" />
     <ClInclude Include="NonSimulation\ChatEvent.h" />
-    <ClInclude Include="World\ZoneEvent.h" />
-    <ClInclude Include="World\BroadcastThreadPool.h" />
+    <ClInclude Include="World\Runtime\ZoneEvent.h" />
+    <ClInclude Include="World\Snapshot\BroadcastThreadPool.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="Cache\CacheConfig.h" />
     <ClInclude Include="Cache\CacheCommandSender.h" />
@@ -205,7 +205,7 @@
     <ClInclude Include="Interface\ICachedClock.h" />
     <ClInclude Include="Interface\IPacketView.h" />
     <ClInclude Include="Interface\ISessionAuth.h" />
-    <ClInclude Include="World\LobbyZone.h" />
+    <ClInclude Include="World\Session\LobbyZone.h" />
     <ClInclude Include="Cache\Message.h" />
     <ClInclude Include="Cache\CacheResponseHandler.h" />
     <ClInclude Include="Cache\MessageTypes.h" />
@@ -217,31 +217,31 @@
     <ClInclude Include="Interface\IPingPacketWriter.h" />
     <ClInclude Include="Data\SkillData.h" />
     <ClInclude Include="Data\GrowthData.h" />
-    <ClInclude Include="World\SessionManager.h" />
-    <ClInclude Include="World\ZoneChangeResult.h" />
-    <ClInclude Include="World\SessionZoneTransition.h" />
+    <ClInclude Include="World\Session\SessionManager.h" />
+    <ClInclude Include="World\Session\ZoneChangeResult.h" />
+    <ClInclude Include="World\Session\SessionZoneTransition.h" />
     <ClInclude Include="World\Cell.h" />
     <ClInclude Include="World\WorldMap.h" />
     <ClInclude Include="Data\Generated\WorldMap.inc" />
-    <ClInclude Include="World\ZoneEventRouter.h" />
-    <ClInclude Include="World\ZoneHandler.h" />
-    <ClInclude Include="World\ZoneTickRunner.h" />
-    <ClInclude Include="World\ZoneEventHandler.h" />
-    <ClInclude Include="World\ZoneSnapshotBuilder.h" />
-    <ClInclude Include="World\ZoneCharacterStorage.h" />
-    <ClInclude Include="World\CharacterLifecycle.h" />
-    <ClInclude Include="World\CharacterEquipmentProcessor.h" />
-    <ClInclude Include="World\CharacterParryProcessor.h" />
-    <ClInclude Include="World\ZoneSnapshotPublisher.h" />
-    <ClInclude Include="World\ZoneMonsterController.h" />
-    <ClInclude Include="World\ZoneSkillProcessor.h" />
-    <ClInclude Include="World\ZoneMovementProcessor.h" />
-    <ClInclude Include="World\ZoneMonsterStorage.h" />
-    <ClInclude Include="World\CharacterDeltaTracker.h" />
-    <ClInclude Include="World\MonsterDeltaTracker.h" />
-    <ClInclude Include="World\ZoneTransfer.h" />
+    <ClInclude Include="World\Runtime\ZoneEventRouter.h" />
+    <ClInclude Include="World\Runtime\ZoneHandler.h" />
+    <ClInclude Include="World\Runtime\ZoneTickRunner.h" />
+    <ClInclude Include="World\Runtime\ZoneEventHandler.h" />
+    <ClInclude Include="World\Snapshot\ZoneSnapshotBuilder.h" />
+    <ClInclude Include="World\Storage\ZoneCharacterStorage.h" />
+    <ClInclude Include="World\Character\CharacterLifecycle.h" />
+    <ClInclude Include="World\Character\CharacterEquipmentProcessor.h" />
+    <ClInclude Include="World\Character\CharacterParryProcessor.h" />
+    <ClInclude Include="World\Snapshot\ZoneSnapshotPublisher.h" />
+    <ClInclude Include="World\Monster\ZoneMonsterController.h" />
+    <ClInclude Include="World\Character\ZoneSkillProcessor.h" />
+    <ClInclude Include="World\Character\ZoneMovementProcessor.h" />
+    <ClInclude Include="World\Storage\ZoneMonsterStorage.h" />
+    <ClInclude Include="World\Snapshot\CharacterDeltaTracker.h" />
+    <ClInclude Include="World\Snapshot\MonsterDeltaTracker.h" />
+    <ClInclude Include="World\Session\ZoneTransfer.h" />
     <ClInclude Include="World\ZoneState.h" />
-    <ClInclude Include="World\ZoneThread.h" />
+    <ClInclude Include="World\Runtime\ZoneThread.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="NonSimulation\ChatSessionManager.cpp" />
@@ -258,7 +258,7 @@
     <ClCompile Include="NonSimulation\ChatRequestHandler.cpp" />
     <ClCompile Include="NonSimulation\SessionLifecycleHandler.cpp" />
     <ClCompile Include="NonSimulation\NonSimulationThreadPool.cpp" />
-    <ClCompile Include="World\BroadcastThreadPool.cpp" />
+    <ClCompile Include="World\Snapshot\BroadcastThreadPool.cpp" />
     <ClCompile Include="Packet\PacketDispatcher.cpp" />
     <ClCompile Include="Data\SkillData.cpp" />
     <ClCompile Include="Data\ItemData.cpp" />
@@ -267,14 +267,14 @@
     <ClCompile Include="Data\MonsterData.cpp" />
     <ClCompile Include="Data\HuntingZoneData.cpp" />
     <ClCompile Include="Data\SkillData_Range.cpp" />
-    <ClCompile Include="World\ZoneHandler.cpp" />
-    <ClCompile Include="World\ZoneEventHandler.cpp" />
-    <ClCompile Include="World\ItemUseProcessor.cpp" />
-    <ClCompile Include="World\Equipment.cpp" />
+    <ClCompile Include="World\Runtime\ZoneHandler.cpp" />
+    <ClCompile Include="World\Runtime\ZoneEventHandler.cpp" />
+    <ClCompile Include="World\Character\ItemUseProcessor.cpp" />
+    <ClCompile Include="World\Character\Equipment.cpp" />
     <ClCompile Include="Response\ServerResponseWorker.cpp" />
-    <ClCompile Include="World\ZoneSnapshotBuilder.cpp" />
-    <ClCompile Include="World\ZoneEventRouter.cpp" />
-    <ClCompile Include="World\ZoneThread.cpp" />
+    <ClCompile Include="World\Snapshot\ZoneSnapshotBuilder.cpp" />
+    <ClCompile Include="World\Runtime\ZoneEventRouter.cpp" />
+    <ClCompile Include="World\Runtime\ZoneThread.cpp" />
     <ClInclude Include="Interface\IMessage.h" />
     <ClInclude Include="Interface\IMessagePool.h" />
     <ClInclude Include="Interface\ICacheResponseWriter.h" />
@@ -295,19 +295,19 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="World\SessionManager.cpp" />
-    <ClCompile Include="World\SessionZoneTransition.cpp" />
-    <ClCompile Include="World\CharacterLifecycle.cpp" />
-    <ClCompile Include="World\ZoneSkillProcessor.cpp" />
-    <ClCompile Include="World\ZoneMonsterController.cpp" />
-    <ClCompile Include="World\CharacterEquipmentProcessor.cpp" />
-    <ClCompile Include="World\CharacterParryProcessor.cpp" />
-    <ClCompile Include="World\ZoneMovementProcessor.cpp" />
-    <ClCompile Include="World\ZoneSnapshotPublisher.cpp" />
-    <ClCompile Include="World\ZoneCharacterStorage.cpp" />
-    <ClCompile Include="World\ZoneMonsterStorage.cpp" />
-    <ClCompile Include="World\CharacterDeltaTracker.cpp" />
-    <ClCompile Include="World\MonsterDeltaTracker.cpp" />
+    <ClCompile Include="World\Session\SessionManager.cpp" />
+    <ClCompile Include="World\Session\SessionZoneTransition.cpp" />
+    <ClCompile Include="World\Character\CharacterLifecycle.cpp" />
+    <ClCompile Include="World\Character\ZoneSkillProcessor.cpp" />
+    <ClCompile Include="World\Monster\ZoneMonsterController.cpp" />
+    <ClCompile Include="World\Character\CharacterEquipmentProcessor.cpp" />
+    <ClCompile Include="World\Character\CharacterParryProcessor.cpp" />
+    <ClCompile Include="World\Character\ZoneMovementProcessor.cpp" />
+    <ClCompile Include="World\Snapshot\ZoneSnapshotPublisher.cpp" />
+    <ClCompile Include="World\Storage\ZoneCharacterStorage.cpp" />
+    <ClCompile Include="World\Storage\ZoneMonsterStorage.cpp" />
+    <ClCompile Include="World\Snapshot\CharacterDeltaTracker.cpp" />
+    <ClCompile Include="World\Snapshot\MonsterDeltaTracker.cpp" />
     <ClCompile Include="World\ZoneState.cpp" />
   </ItemGroup>
   <ItemGroup>

@@ -1,6 +1,6 @@
 ﻿#include "pch.h"
 #include "CacheCommandSender.h"
-#include "../World/CharacterState.h"
+#include "../World/Character/CharacterState.h"
 #include "../Interface/IMessageQueue.h"
 #include "../LoggerGlobal.h"
 #include "Message.h"

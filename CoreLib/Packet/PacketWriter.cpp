@@ -4,9 +4,9 @@
 #include "../Interface/IPacket.h"
 #include "PacketConfig.h"
 #include "../LoggerGlobal.h"
-#include "../World/ZoneChangeResult.h"
-#include "../World/CharacterState.h"
-#include "../World/MonsterState.h"
+#include "../World/Session/ZoneChangeResult.h"
+#include "../World/Character/CharacterState.h"
+#include "../World/Monster/MonsterState.h"
 #include "../World/Cell.h"
 #include <cstddef>
 namespace Core {

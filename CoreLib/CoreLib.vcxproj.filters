@@ -39,6 +39,12 @@
     <Filter Include="NonSimulation\Interface">
       <UniqueIdentifier>{D6EA34D2-1889-52AB-89E5-4450D67803E4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="World\Character" />
+    <Filter Include="World\Monster" />
+    <Filter Include="World\Session" />
+    <Filter Include="World\Runtime" />
+    <Filter Include="World\Snapshot" />
+    <Filter Include="World\Storage" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -80,44 +86,44 @@
     <ClInclude Include="Initializer.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneSnapshotBuilder.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Snapshot\ZoneSnapshotBuilder.h">
+      <Filter>World\Snapshot</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneCharacterStorage.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Storage\ZoneCharacterStorage.h">
+      <Filter>World\Storage</Filter>
     </ClInclude>
-    <ClInclude Include="World\CharacterLifecycle.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Character\CharacterLifecycle.h">
+      <Filter>World\Character</Filter>
     </ClInclude>
-    <ClInclude Include="World\CharacterEquipmentProcessor.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Character\CharacterEquipmentProcessor.h">
+      <Filter>World\Character</Filter>
     </ClInclude>
-    <ClInclude Include="World\CharacterParryProcessor.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Character\CharacterParryProcessor.h">
+      <Filter>World\Character</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneSnapshotPublisher.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Snapshot\ZoneSnapshotPublisher.h">
+      <Filter>World\Snapshot</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneMonsterController.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Monster\ZoneMonsterController.h">
+      <Filter>World\Monster</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneSkillProcessor.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Character\ZoneSkillProcessor.h">
+      <Filter>World\Character</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneMovementProcessor.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Character\ZoneMovementProcessor.h">
+      <Filter>World\Character</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneMonsterStorage.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Storage\ZoneMonsterStorage.h">
+      <Filter>World\Storage</Filter>
     </ClInclude>
-    <ClInclude Include="World\CharacterDeltaTracker.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Snapshot\CharacterDeltaTracker.h">
+      <Filter>World\Snapshot</Filter>
     </ClInclude>
-    <ClInclude Include="World\MonsterDeltaTracker.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Snapshot\MonsterDeltaTracker.h">
+      <Filter>World\Snapshot</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneTransfer.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Session\ZoneTransfer.h">
+      <Filter>World\Session</Filter>
     </ClInclude>
     <ClInclude Include="World\ZoneState.h">
       <Filter>World</Filter>
@@ -185,20 +191,20 @@
     <ClInclude Include="Interface\IMessageQueue.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="World\SessionManager.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Session\SessionManager.h">
+      <Filter>World\Session</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneChangeResult.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Session\ZoneChangeResult.h">
+      <Filter>World\Session</Filter>
     </ClInclude>
-    <ClInclude Include="World\SessionZoneTransition.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Session\SessionZoneTransition.h">
+      <Filter>World\Session</Filter>
     </ClInclude>
-    <ClInclude Include="World\BroadcastThreadPool.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Snapshot\BroadcastThreadPool.h">
+      <Filter>World\Snapshot</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneEventRouter.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Runtime\ZoneEventRouter.h">
+      <Filter>World\Runtime</Filter>
     </ClInclude>
     <ClInclude Include="World\Interface\IZonePacketQueue.h">
       <Filter>World\Interface</Filter>
@@ -230,20 +236,20 @@
     <ClInclude Include="World\Interface\IZoneTransfer.h">
       <Filter>World\Interface</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneThread.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Runtime\ZoneThread.h">
+      <Filter>World\Runtime</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneHandler.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Runtime\ZoneHandler.h">
+      <Filter>World\Runtime</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneTickRunner.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Runtime\ZoneTickRunner.h">
+      <Filter>World\Runtime</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneEventHandler.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Runtime\ZoneEventHandler.h">
+      <Filter>World\Runtime</Filter>
     </ClInclude>
-    <ClInclude Include="World\LobbyZone.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Session\LobbyZone.h">
+      <Filter>World\Session</Filter>
     </ClInclude>
     <ClInclude Include="Packet\PacketDispatcher.h">
       <Filter>Packet</Filter>
@@ -275,8 +281,8 @@
     <ClInclude Include="NonSimulation\ChatEvent.h">
       <Filter>NonSimulation</Filter>
     </ClInclude>
-    <ClInclude Include="World\ZoneEvent.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Runtime\ZoneEvent.h">
+      <Filter>World\Runtime</Filter>
     </ClInclude>
     <ClInclude Include="NonSimulation\NonSimulationThreadPool.h">
       <Filter>NonSimulation</Filter>
@@ -293,8 +299,8 @@
     <ClInclude Include="NonSimulation\ChatThreadPool.h">
       <Filter>NonSimulation</Filter>
     </ClInclude>
-    <ClInclude Include="World\MonsterState.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Monster\MonsterState.h">
+      <Filter>World\Monster</Filter>
     </ClInclude>
     <ClInclude Include="Response\ServerResponseWorker.h">
       <Filter>Response</Filter>
@@ -302,13 +308,13 @@
     <ClInclude Include="Response\Interface\IServerResponseQueue.h">
       <Filter>Response\Interface</Filter>
     </ClInclude>
-    <ClInclude Include="World\Equipment.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Character\Equipment.h">
+      <Filter>World\Character</Filter>
     </ClInclude>
-    <ClInclude Include="World\ItemUseState.h"><Filter>World</Filter></ClInclude>
-    <ClInclude Include="World\ItemUseProcessor.h"><Filter>World</Filter></ClInclude>
-    <ClInclude Include="World\CharacterState.h">
-      <Filter>World</Filter>
+    <ClInclude Include="World\Character\ItemUseState.h"><Filter>World\Character</Filter></ClInclude>
+    <ClInclude Include="World\Character\ItemUseProcessor.h"><Filter>World\Character</Filter></ClInclude>
+    <ClInclude Include="World\Character\CharacterState.h">
+      <Filter>World\Character</Filter>
     </ClInclude>
     <ClInclude Include="Data\GrowthData.h">
       <Filter>Data</Filter>
@@ -372,38 +378,38 @@
     <ClCompile Include="Cache\CacheCommandSender.cpp">
       <Filter>Cache</Filter>
     </ClCompile>
-    <ClCompile Include="World\CharacterLifecycle.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Character\CharacterLifecycle.cpp">
+      <Filter>World\Character</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneSkillProcessor.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Character\ZoneSkillProcessor.cpp">
+      <Filter>World\Character</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneMonsterController.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Monster\ZoneMonsterController.cpp">
+      <Filter>World\Monster</Filter>
     </ClCompile>
-    <ClCompile Include="World\CharacterEquipmentProcessor.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Character\CharacterEquipmentProcessor.cpp">
+      <Filter>World\Character</Filter>
     </ClCompile>
-    <ClCompile Include="World\CharacterParryProcessor.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Character\CharacterParryProcessor.cpp">
+      <Filter>World\Character</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneMovementProcessor.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Character\ZoneMovementProcessor.cpp">
+      <Filter>World\Character</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneSnapshotPublisher.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Snapshot\ZoneSnapshotPublisher.cpp">
+      <Filter>World\Snapshot</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneCharacterStorage.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Storage\ZoneCharacterStorage.cpp">
+      <Filter>World\Storage</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneMonsterStorage.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Storage\ZoneMonsterStorage.cpp">
+      <Filter>World\Storage</Filter>
     </ClCompile>
-    <ClCompile Include="World\CharacterDeltaTracker.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Snapshot\CharacterDeltaTracker.cpp">
+      <Filter>World\Snapshot</Filter>
     </ClCompile>
-    <ClCompile Include="World\MonsterDeltaTracker.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Snapshot\MonsterDeltaTracker.cpp">
+      <Filter>World\Snapshot</Filter>
     </ClCompile>
     <ClCompile Include="World\ZoneState.cpp">
       <Filter>World</Filter>
@@ -414,23 +420,23 @@
     <ClCompile Include="Cache\CacheResponseHandler.cpp">
       <Filter>Cache</Filter>
     </ClCompile>
-    <ClCompile Include="World\SessionManager.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Session\SessionManager.cpp">
+      <Filter>World\Session</Filter>
     </ClCompile>
-    <ClCompile Include="World\SessionZoneTransition.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Session\SessionZoneTransition.cpp">
+      <Filter>World\Session</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneEventRouter.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Runtime\ZoneEventRouter.cpp">
+      <Filter>World\Runtime</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneThread.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Runtime\ZoneThread.cpp">
+      <Filter>World\Runtime</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneHandler.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Runtime\ZoneHandler.cpp">
+      <Filter>World\Runtime</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneEventHandler.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Runtime\ZoneEventHandler.cpp">
+      <Filter>World\Runtime</Filter>
     </ClCompile>
     <ClCompile Include="Packet\PacketDispatcher.cpp">
       <Filter>Packet</Filter>
@@ -459,8 +465,8 @@
     <ClCompile Include="NonSimulation\NonSimulationThreadPool.cpp">
       <Filter>NonSimulation</Filter>
     </ClCompile>
-    <ClCompile Include="World\BroadcastThreadPool.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Snapshot\BroadcastThreadPool.cpp">
+      <Filter>World\Snapshot</Filter>
     </ClCompile>
     <ClCompile Include="NonSimulation\ChatEventHandler.cpp">
       <Filter>NonSimulation</Filter>
@@ -471,12 +477,12 @@
     <ClCompile Include="Response\ServerResponseWorker.cpp">
       <Filter>Response</Filter>
     </ClCompile>
-    <ClCompile Include="World\Equipment.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Character\Equipment.cpp">
+      <Filter>World\Character</Filter>
     </ClCompile>
-    <ClCompile Include="World\ItemUseProcessor.cpp"><Filter>World</Filter></ClCompile>
-    <ClCompile Include="World\ZoneSnapshotBuilder.cpp">
-      <Filter>World</Filter>
+    <ClCompile Include="World\Character\ItemUseProcessor.cpp"><Filter>World\Character</Filter></ClCompile>
+    <ClCompile Include="World\Snapshot\ZoneSnapshotBuilder.cpp">
+      <Filter>World\Snapshot</Filter>
     </ClCompile>
     <ClCompile Include="Data\SkillData.cpp">
       <Filter>Data</Filter>
