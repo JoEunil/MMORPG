@@ -56,6 +56,10 @@ namespace Core {
                 sysLogger->LogError("zone state", "writer not initialized");
                 return false;
             }
+            if (perfCollector == nullptr) {
+                sysLogger->LogError("zone state", "perfCollector not initialized");
+                return false;
+            }
             return true;
         }
         SessionSnapshotView ReadSessionSnapshot() { return tripleBuffer.Read(); }
