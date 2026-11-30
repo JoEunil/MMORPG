@@ -96,12 +96,23 @@ namespace Core {
             return m_characters.Find(sessionID);
         }
         void ApplySkillAndMarkDirty(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
+        void FlushCheat();
 
         friend class Initializer;
         friend class ZoneBenchmarkAccess;
         friend class MonsterBehaviorFixture;
 
       public:
+        enum class TickSnapshot {
+            None,
+            Delta,
+            Full
+        };
+
+        void BeginTick();
+        void EndTick();
+        void Publish(TickSnapshot kind);
+
         explicit ZoneState(uint16_t zone) : m_zoneID(zone) {
             m_cheatList.reserve(MAX_ZONE_CAPACITY);
 
@@ -150,16 +161,6 @@ namespace Core {
         void InitializeMonster() { m_monsterController.InitializeMonster(); }
         bool EmigrateChar(uint64_t sessionID, CharacterState& out) { return m_lifecycle.EmigrateChar(sessionID, out); }
         SessionSnapshotView ReadSessionSnapshot() { return m_snapshots.ReadSessionSnapshot(); }
-        void DeltaSnapshot() { m_snapshots.DeltaSnapshot(); }
-        void DeltaSnapshotMonster() { m_snapshots.DeltaSnapshotMonster(); }
-        void FullSnapshot() { m_snapshots.FullSnapshot(); }
-        void FullSnapshotMonster() { m_snapshots.FullSnapshotMonster(); }
-        void ActionSnapshot() { m_snapshots.ActionSnapshot(); }
-        void ReplenishMoveBudget() { m_movement.ReplenishMoveBudget(); }
-        void FlushCheat();
-        void UpdateMonster() { m_monsterController.UpdateMonster(); }
-        void SkillCoolDown() { m_skills.SkillCoolDown(); }
-        void ApplySkill() { m_skills.ApplySkill(); }
         uint32_t GetUserCnt() const { return m_snapshots.GetUserCnt(); }
     };
 }

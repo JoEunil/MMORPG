@@ -61,13 +61,13 @@ namespace Core {
                 if (now - lastFullSnapshot >= FULL_SNAPSHOT_TICK) {
                     lastFullSnapshot = now;
                     lastDeltaSnapshot = now;
-                    return ZoneTickRunner::TickSnapshot::Full;
+                    return ZoneState::TickSnapshot::Full;
                 }
                 if (now - lastDeltaSnapshot >= DELTA_SNAPSHOT_TICK) {
                     lastDeltaSnapshot = now;
-                    return ZoneTickRunner::TickSnapshot::Delta;
+                    return ZoneState::TickSnapshot::Delta;
                 }
-                return ZoneTickRunner::TickSnapshot::None;
+                return ZoneState::TickSnapshot::None;
             });
 
             const auto tickElapsed = std::chrono::steady_clock::now() - lastTick;

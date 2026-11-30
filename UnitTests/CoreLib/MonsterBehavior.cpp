@@ -62,6 +62,7 @@ namespace Core {
         bool MoveTo(size_t index, float x, float y) { return zone.m_monsterController.MoveMonster(zone.m_monsters.At(index), x, y); }
         void MoveToward(MonsterState& monster, CharacterState& character) { zone.m_monsterController.MoveToward(monster, character); }
         void Skill(uint64_t session, uint8_t slot, float angle) { zone.m_skills.Skill(session, slot, angle); }
+        void SkillCoolDown() { zone.m_skills.SkillCoolDown(); }
         float HomeX() const { const auto& area = CellAt(2, 2).area; return (area.x_min + area.x_max) * 0.5f; }
         float HomeY() const { const auto& area = CellAt(2, 2).area; return (area.y_min + area.y_max) * 0.5f; }
 
@@ -724,9 +725,9 @@ namespace Core {
         EXPECT_EQ(repeated.ownershipEpoch, request.ownershipEpoch);
         EXPECT_EQ(repeated.cooldownRemainingTicks, Data::parryCooldownTicks);
         EXPECT_EQ(fixture.CellAt(2, 2).actionResults.size(), 1u);
-        for (uint32_t tick = 0; tick < Data::parryCooldownTicks; ++tick) fixture.zone.SkillCoolDown();
+        for (uint32_t tick = 0; tick < Data::parryCooldownTicks; ++tick) fixture.SkillCoolDown();
         EXPECT_EQ(fixture.zone.Parry(player.sessionID, request).status, static_cast<uint8_t>(ParryStatus::Accepted));
-        for (uint32_t tick = 0; tick < Data::parryCooldownTicks; ++tick) fixture.zone.SkillCoolDown();
+        for (uint32_t tick = 0; tick < Data::parryCooldownTicks; ++tick) fixture.SkillCoolDown();
         EXPECT_EQ(fixture.zone.Parry(player.sessionID, {1, 1}).status, static_cast<uint8_t>(ParryStatus::Accepted));
         fixture.CharacterAt(0).hp = 0;
         EXPECT_EQ(fixture.zone.Parry(player.sessionID, request).status, static_cast<uint8_t>(ParryStatus::Dead));
@@ -774,17 +775,17 @@ namespace Core {
         fixture.QueueMonsterHit(0, 1);
         fixture.AdvancePhaseAt(2, 2);
         EXPECT_EQ(fixture.CharacterAt(0).parryWindowTicks, 5u);
-        for (int i = 0; i < 4; ++i) fixture.zone.SkillCoolDown();
+        for (int i = 0; i < 4; ++i) fixture.SkillCoolDown();
         EXPECT_EQ(fixture.CharacterAt(0).parryWindowTicks, 1u);
-        fixture.zone.SkillCoolDown();
+        fixture.SkillCoolDown();
         EXPECT_EQ(fixture.CharacterAt(0).parryWindowTicks, 0u);
         EXPECT_EQ(fixture.CharacterAt(0).parryCooldownTicks, 55u);
-        for (int i = 0; i < 55; ++i) fixture.zone.SkillCoolDown();
+        for (int i = 0; i < 55; ++i) fixture.SkillCoolDown();
         EXPECT_EQ(fixture.CharacterAt(0).parryCooldownTicks, 0u);
         fixture.CharacterAt(0).hp = 0;
         fixture.CharacterAt(0).parryWindowTicks = 5;
         fixture.CharacterAt(0).parryCooldownTicks = 60;
-        fixture.zone.SkillCoolDown();
+        fixture.SkillCoolDown();
         EXPECT_EQ(fixture.CharacterAt(0).parryWindowTicks, 0u);
         EXPECT_EQ(fixture.CharacterAt(0).parryCooldownTicks, 59u);
     }

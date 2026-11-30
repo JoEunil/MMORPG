@@ -8,6 +8,34 @@
 #include <memory>
 
 namespace Core {
+    void ZoneState::BeginTick() {
+        m_skills.SkillCoolDown();
+        m_movement.ReplenishMoveBudget();
+    }
+
+    void ZoneState::EndTick() {
+        m_skills.ApplySkill();
+        m_monsterController.UpdateMonster();
+        FlushCheat();
+    }
+
+    void ZoneState::Publish(TickSnapshot kind) {
+        switch (kind) {
+        case TickSnapshot::Full:
+            m_snapshots.FullSnapshot();
+            m_snapshots.FullSnapshotMonster();
+            m_snapshots.ActionSnapshot();
+            break;
+        case TickSnapshot::Delta:
+            m_snapshots.DeltaSnapshot();
+            m_snapshots.DeltaSnapshotMonster();
+            m_snapshots.ActionSnapshot();
+            break;
+        case TickSnapshot::None:
+            break;
+        }
+    }
+
     void ZoneState::ApplyAction(uint64_t sessionID, const ActionRequestBody& action, IZoneTransfer& zoneTransfer) {
         auto* member = FindCharacter(sessionID);
         if (!member)

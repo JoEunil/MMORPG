@@ -15,16 +15,9 @@ namespace Core {
         ZoneTickRunner(ZoneState& state, ZoneHandler& eventHandler, CorePerfCollector& collector)
             : zone(state), handler(eventHandler), perf(collector) {}
 
-        enum class TickSnapshot {
-            None,
-            Delta,
-            Full
-        };
-
         template <class Queue, class SelectSnapshot>
         size_t RunTick(Queue& queue, size_t maxEvents, SelectSnapshot selectSnapshot) {
-            zone.SkillCoolDown();
-            zone.ReplenishMoveBudget();
+            zone.BeginTick();
             size_t processed = 0;
             size_t packets = 0;
             {
@@ -35,32 +28,10 @@ namespace Core {
                 }
             }
             perf.AddPacketProcessCnt(zone.GetZoneID(), packets);
-            zone.ApplySkill();
-            zone.UpdateMonster();
-            zone.FlushCheat();
-            switch (selectSnapshot()) {
-            case TickSnapshot::Full:
-                BroadcastFullState(zone);
-                break;
-            case TickSnapshot::Delta:
-                BroadcastDeltaState(zone);
-                break;
-            case TickSnapshot::None:
-                break;
-            }
+            zone.EndTick();
+            zone.Publish(selectSnapshot());
             return processed;
         }
 
-    private:
-        static void BroadcastDeltaState(ZoneState& zone) {
-            zone.DeltaSnapshot();
-            zone.DeltaSnapshotMonster();
-            zone.ActionSnapshot();
-        }
-        static void BroadcastFullState(ZoneState& zone) {
-            zone.FullSnapshot();
-            zone.FullSnapshotMonster();
-            zone.ActionSnapshot();
-        }
     };
 }
