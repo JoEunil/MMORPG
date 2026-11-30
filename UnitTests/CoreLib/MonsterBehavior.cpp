@@ -39,8 +39,8 @@ namespace Core {
                 CorePerfCollector*& current;
                 CorePerfCollector* previous;
                 ~RestorePerf() { current = previous; }
-            } restore{ZoneState::perfCollector, ZoneState::perfCollector};
-            ZoneState::perfCollector = &perf;
+            } restore{ZoneSkillProcessor::perfCollector, ZoneSkillProcessor::perfCollector};
+            ZoneSkillProcessor::perfCollector = &perf;
             auto& cell = zone.m_cells[y][x];
             const auto& active = cell.activeSkills[0];
             cell.activeSkills[0].currentTick = (active.casterType == 0 ? Data::skillList : Data::monsterSkillList)[active.skillId].phases[active.currentPhase].tick;

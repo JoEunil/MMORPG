@@ -19,6 +19,7 @@
 #include "ZoneCharacterStorage.h"
 #include "ZoneMonsterStorage.h"
 #include "ZoneMovementProcessor.h"
+#include "ZoneSkillProcessor.h"
 #include "CharacterEquipmentProcessor.h"
 #include "CharacterDeltaTracker.h"
 #include "MonsterDeltaTracker.h"
@@ -57,25 +58,6 @@ namespace Core {
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
-        class ZoneSkillProcessor {
-            ZoneState& zone;
-
-            bool TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster);
-            void ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
-            void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
-            void GrantMonsterReward(const CharacterState& character, uint64_t gold);
-
-        public:
-            explicit ZoneSkillProcessor(ZoneState& state) : zone(state) {}
-
-            void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
-            void SkillCoolDown();
-            void ApplySkill();
-            void PopSkill(int idx, std::vector<ActiveSkill>& list);
-            void ProcessCellActiveSkills(Cell& cell);
-            void ApplyHit(std::optional<std::reference_wrapper<CharacterState>> caster, ActiveSkill& skill, int idx);
-            void RegisterMonsterSkill(MonsterState& monster, uint16_t skillID);
-        };
         class ZoneMonsterController {
             ZoneState& zone;
 
@@ -125,7 +107,7 @@ namespace Core {
         SessionSnapshot* sessionSnapshotWriter;
 
         CharacterLifecycle m_lifecycle{m_area, m_cells, m_characters, m_zoneID};
-        ZoneSkillProcessor m_skills{*this};
+        ZoneSkillProcessor m_skills{m_area, m_cells, m_characters, m_monsters, m_cheatList, m_zoneID};
         ZoneMonsterController m_monsterController{*this};
         ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
         ZoneSnapshotPublisher m_snapshots{*this};
@@ -134,8 +116,6 @@ namespace Core {
         inline static BroadcastThreadPool* broadcast;
         inline static PacketWriter* writer;
         inline static ICheatReporter* cheatReporter = nullptr;
-        inline static const CacheCommandSender* cacheCommands = nullptr;
-        inline static IServerResponseQueue* responses = nullptr;
         inline static IInventoryOperations* inventory = nullptr;
         inline static CorePerfCollector* perfCollector;
         static void Initialize(BroadcastThreadPool* b, PacketWriter* p, ICheatReporter& cheats, ISessionZoneTransfer& transfers, CorePerfCollector* pc, const CacheCommandSender& commands,
@@ -144,8 +124,7 @@ namespace Core {
             writer = p;
             cheatReporter = &cheats;
             CharacterLifecycle::Initialize(transfers);
-            cacheCommands = &commands;
-            responses = &responseQueue;
+            ZoneSkillProcessor::Initialize(commands, responseQueue, p, pc);
             inventory = items;
             CharacterEquipmentProcessor::Initialize(items);
             perfCollector = pc;
@@ -167,14 +146,8 @@ namespace Core {
                 sysLogger->LogError("zone state", "session zone transfer not initialized");
                 return false;
             }
-            if (cacheCommands == nullptr) {
-                sysLogger->LogError("zone state", "cache command sender not initialized");
+            if (!ZoneSkillProcessor::IsReady())
                 return false;
-            }
-            if (responses == nullptr) {
-                sysLogger->LogError("zone state", "response queue not initialized");
-                return false;
-            }
             return true;
         }
 

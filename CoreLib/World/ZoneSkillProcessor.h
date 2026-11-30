@@ -1,0 +1,67 @@
+﻿#pragma once
+
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <utility>
+#include <vector>
+#include "ZoneCharacterStorage.h"
+#include "../LoggerGlobal.h"
+
+namespace Data { struct SkillData; }
+
+namespace Core {
+    class ZoneMonsterStorage;
+    class CacheCommandSender;
+    class IServerResponseQueue;
+    class PacketWriter;
+    class CorePerfCollector;
+    struct MonsterState;
+
+    class ZoneSkillProcessor {
+        const ZoneArea& area;
+        ZoneCells& cells;
+        ZoneCharacterStorage& characters;
+        ZoneMonsterStorage& monsters;
+        std::vector<std::pair<uint64_t, uint16_t>>& cheatList;
+        const uint16_t zoneID;
+        inline static const CacheCommandSender* cacheCommands = nullptr;
+        inline static IServerResponseQueue* responses = nullptr;
+        inline static PacketWriter* writer = nullptr;
+        inline static CorePerfCollector* perfCollector = nullptr;
+        friend class MonsterBehaviorFixture;
+
+        bool TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster);
+        void ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+        void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+        void GrantMonsterReward(const CharacterState& character, uint64_t gold);
+
+    public:
+        ZoneSkillProcessor(const ZoneArea& zoneArea, ZoneCells& zoneCells, ZoneCharacterStorage& characterStorage,
+            ZoneMonsterStorage& monsterStorage, std::vector<std::pair<uint64_t, uint16_t>>& cheats, uint16_t id)
+            : area(zoneArea), cells(zoneCells), characters(characterStorage), monsters(monsterStorage), cheatList(cheats), zoneID(id) {}
+        static void Initialize(const CacheCommandSender& commands, IServerResponseQueue& responseQueue,
+            PacketWriter* packetWriter, CorePerfCollector* collector) {
+            cacheCommands = &commands; responses = &responseQueue; writer = packetWriter; perfCollector = collector;
+        }
+        static bool IsReady() {
+            if (cacheCommands == nullptr) {
+                sysLogger->LogError("zone state", "cache command sender not initialized");
+                return false;
+            }
+            if (responses == nullptr) {
+                sysLogger->LogError("zone state", "response queue not initialized");
+                return false;
+            }
+            return true;
+        }
+
+        void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
+        void SkillCoolDown();
+        void ApplySkill();
+        void PopSkill(int idx, std::vector<ActiveSkill>& list);
+        void ProcessCellActiveSkills(Cell& cell);
+        void ApplyHit(std::optional<std::reference_wrapper<CharacterState>> caster, ActiveSkill& skill, int idx);
+        void RegisterMonsterSkill(MonsterState& monster, uint16_t skillID);
+    };
+}

@@ -231,6 +231,7 @@
     <ClInclude Include="World\ZoneCharacterStorage.h" />
     <ClInclude Include="World\CharacterLifecycle.h" />
     <ClInclude Include="World\CharacterEquipmentProcessor.h" />
+    <ClInclude Include="World\ZoneSkillProcessor.h" />
     <ClInclude Include="World\ZoneMovementProcessor.h" />
     <ClInclude Include="World\ZoneMonsterStorage.h" />
     <ClInclude Include="World\CharacterDeltaTracker.h" />

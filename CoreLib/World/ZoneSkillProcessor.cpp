@@ -1,5 +1,9 @@
 #include "pch.h"
-#include "ZoneState.h"
+#include "ZoneSkillProcessor.h"
+#include "ZoneMonsterStorage.h"
+#include "WorldConfig.h"
+#include "../CorePerfCollector.h"
+#include "../Data/SkillData.h"
 #include "../Cache/CacheCommandSender.h"
 #include "../Response/Interface/IServerResponseQueue.h"
 #include "../Packet/PacketWriter.h"
@@ -9,23 +13,23 @@
 namespace Core {
     static const uint8_t NONE_SKILL = 255;
 
-    void ZoneState::ZoneSkillProcessor::Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
+    void ZoneSkillProcessor::Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
         if (skillSlot == NONE_SKILL || !std::isfinite(aimAngle) || aimAngle < 0 || aimAngle >= 360) {
             return;
         }
-        auto* found = zone.FindCharacter(sessionID);
+        auto* found = characters.Find(sessionID);
         if (!found) {
             return;
         }
         auto& character = *found;
         if (skillSlot >= character.skillSlotCnt || skillSlot >= character.skillSlot.size()) {
             gameLogger->LogInfo("zone state", "invalid skill slot", {{"sessionID", sessionID}, {"skillSlot", skillSlot}});
-            zone.m_cheatList.emplace_back(sessionID, 1);
+            cheatList.emplace_back(sessionID, 1);
             return;
         }
         auto& skill = character.skillSlot[skillSlot];
         if (skill.skillID >= Data::skillList.size()) {
-            zone.m_cheatList.emplace_back(sessionID, 1);
+            cheatList.emplace_back(sessionID, 1);
             return;
         }
         const Data::SkillData& skillInfo = Data::skillList[skill.skillID];
@@ -37,13 +41,13 @@ namespace Core {
             character.dirtyBit |= 0x02;
         }
         skill.skillCoolDownTick = skillInfo.coolDown;
-        zone.m_cells[character.cellY][character.cellX].activeSkills.emplace_back(0, sessionID, character.zoneInternalID, 0, skillSlot, character.dir, character.x,
+        cells[character.cellY][character.cellX].activeSkills.emplace_back(0, sessionID, character.zoneInternalID, 0, skillSlot, character.dir, character.x,
             character.y, skill.skillID, 0, 0, aimAngle);
     }
 
 
-    void ZoneState::ZoneSkillProcessor::SkillCoolDown() {
-        for (auto& character : zone.m_characters.All())
+    void ZoneSkillProcessor::SkillCoolDown() {
+        for (auto& character : characters.All())
         {
             if (character.hp <= 0) character.parryWindowTicks = 0;
             else if (character.parryWindowTicks != 0) --character.parryWindowTicks;
@@ -58,7 +62,7 @@ namespace Core {
         {
             for (int j = 0; j < CELLS_X; j++)
             {
-                auto& cell = zone.m_cells[i][j];
+                auto& cell = cells[i][j];
                 for (auto& skill : cell.activeSkills)
                 {
                     skill.currentTick++;
@@ -67,26 +71,26 @@ namespace Core {
         }
     }
 
-    void ZoneState::ZoneSkillProcessor::ApplySkill() {
+    void ZoneSkillProcessor::ApplySkill() {
 
         for (int i = 0; i < CELLS_Y; i++)
         {
             for (int j = 0; j < CELLS_X; j++)
             {
-                auto& cell = zone.m_cells[i][j];
+                auto& cell = cells[i][j];
                 ProcessCellActiveSkills(cell);
             }
         }
     }
 
-    void ZoneState::ZoneSkillProcessor::PopSkill(int idx, std::vector<ActiveSkill>& list) {
+    void ZoneSkillProcessor::PopSkill(int idx, std::vector<ActiveSkill>& list) {
         std::swap(list[idx], list.back());
         list.pop_back();
     }
 
-    bool ZoneState::ZoneSkillProcessor::TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster) {
+    bool ZoneSkillProcessor::TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster) {
         if (skill.casterType == 0) {
-            auto* character = zone.FindCharacter(skill.sessionId);
+            auto* character = characters.Find(skill.sessionId);
             if (character == nullptr)
                 return false;
             caster = *character;
@@ -94,7 +98,7 @@ namespace Core {
             skill.y = character->y;
         }
         else {
-            const auto& monster = zone.m_monsters.At(skill.monsterId);
+            const auto& monster = monsters.At(skill.monsterId);
             if (monster.hp == 0)
                 return false;
             skill.x = monster.x;
@@ -103,7 +107,7 @@ namespace Core {
         return true;
     }
 
-    void ZoneState::ZoneSkillProcessor::ProcessCellActiveSkills(Cell& cell) {
+    void ZoneSkillProcessor::ProcessCellActiveSkills(Cell& cell) {
         for (int k = 0; k < cell.activeSkills.size(); k++)
         {
             auto& skill = cell.activeSkills[k];
@@ -118,12 +122,12 @@ namespace Core {
                 continue;
             }
             // Keep the timer list stable; resolve each phase around the caster's current position.
-            const auto [cellX, cellY] = GetCell(skill.x, skill.y, zone.m_area);
+            const auto [cellX, cellY] = GetCell(skill.x, skill.y, area);
             const int effectCellIndex = cellY * CELLS_X + cellX;
             auto actionID = skillData.phases[skill.currentPhase].actionID;
             if (actionID == Data::SkillActionType::Hit)
                 ApplyHit(caster, skill, effectCellIndex);
-            zone.m_cells[cellY][cellX].actionResults.emplace_back(
+            cells[cellY][cellX].actionResults.emplace_back(
             skill.casterType,
             skill.zoneInternalId,
             skill.monsterId,
@@ -145,8 +149,8 @@ namespace Core {
         }
     }
 
-    void ZoneState::ZoneSkillProcessor::ApplyHit(std::optional<std::reference_wrapper<CharacterState>> c, ActiveSkill& skill, int idx) {
-        zone.perfCollector->AddHitCnt(zone.m_zoneID);
+    void ZoneSkillProcessor::ApplyHit(std::optional<std::reference_wrapper<CharacterState>> c, ActiveSkill& skill, int idx) {
+        perfCollector->AddHitCnt(zoneID);
         const auto& skillData = skill.casterType == 0 ? Data::skillList[skill.skillId] : Data::monsterSkillList[skill.skillId];
         if (skill.casterType == 0)
             ApplyPlayerHit(c.value().get(), skill, skillData, idx);
@@ -154,33 +158,33 @@ namespace Core {
             ApplyMonsterHit(skill, skillData, idx);
     }
 
-    void ZoneState::ZoneSkillProcessor::ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
+    void ZoneSkillProcessor::ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
         auto& phase = skillData.phases[skill.currentPhase];
         bool AOE = skillData.flags & Data::SkillFlags::AreaOfEffect;
         for (auto& cellIdx : AOI[idx]) {
-            auto& cell = zone.m_cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
+            auto& cell = cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
             for (uint16_t mon : cell.monsterIndexes)
             {
-                if (zone.m_monsters.At(mon).hp == 0)
+                if (monsters.At(mon).hp == 0)
                     continue;
-                if (phase.range.InRangeAngle(skill.aimAngle, skill.x, skill.y, zone.m_monsters.At(mon).x, zone.m_monsters.At(mon).y))
+                if (phase.range.InRangeAngle(skill.aimAngle, skill.x, skill.y, monsters.At(mon).x, monsters.At(mon).y))
                 {
                     auto damage = caster.EffectiveAttack() * phase.attack;
                     if (skillData.flags & Data::SkillFlags::Critical) {
                         // critical 적용..
                         damage *= 2;
                     }
-                    zone.m_monsters.At(mon).hp -= damage;
-                    if (zone.m_monsters.At(mon).hp <= 0) {
-                        zone.m_monsters.At(mon).hp = 0;
+                    monsters.At(mon).hp -= damage;
+                    if (monsters.At(mon).hp <= 0) {
+                        monsters.At(mon).hp = 0;
                         // 일단 막타 친 사람만 보상..
                         // 보스몬스터의 경우 hitter list로 보상 분배하도록 처리해야됨.
-                        caster.AddExperience(zone.m_monsters.At(mon).data->reward.exp);
-                        if (zone.m_monsters.At(mon).data->id <= 1) GrantMonsterReward(caster, zone.m_monsters.At(mon).data->reward.gold);
-                        zone.m_cells[caster.cellY][caster.cellX].dirtyChar.push_back(caster.zoneInternalID);
+                        caster.AddExperience(monsters.At(mon).data->reward.exp);
+                        if (monsters.At(mon).data->id <= 1) GrantMonsterReward(caster, monsters.At(mon).data->reward.gold);
+                        cells[caster.cellY][caster.cellX].dirtyChar.push_back(caster.zoneInternalID);
                     }
-                    zone.m_monsters.At(mon).SetAggro(caster.zoneInternalID);
-                    zone.m_monsters.At(mon).dirtyBit |= 0x01; // hp
+                    monsters.At(mon).SetAggro(caster.zoneInternalID);
+                    monsters.At(mon).dirtyBit |= 0x01; // hp
                     if (!AOE)
                         break;
                 }
@@ -188,14 +192,14 @@ namespace Core {
         }
     }
 
-    void ZoneState::ZoneSkillProcessor::ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
+    void ZoneSkillProcessor::ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
         auto& phase = skillData.phases[skill.currentPhase];
         bool AOE = skillData.flags & Data::SkillFlags::AreaOfEffect;
-        auto& caster = zone.m_monsters.At(skill.monsterId);
+        auto& caster = monsters.At(skill.monsterId);
         for (auto& cellIdx : AOI[idx]) {
-            auto& cell = zone.m_cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
+            auto& cell = cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
             for (auto session : cell.charSessions) {
-                auto* target = zone.m_characters.Find(session);
+                auto* target = characters.Find(session);
                 if (!target)
                     continue;
                 auto& character = *target;
@@ -210,7 +214,7 @@ namespace Core {
                     // Skill 0 is the untelegraphed basic attack; it neither blocks nor consumes parry.
                     if (skill.skillId != 0 && damage > 0 && character.parryWindowTicks != 0) {
                         character.parryWindowTicks = 0;
-                        zone.m_cells[character.cellY][character.cellX].actionResults.push_back({0, character.zoneInternalID, 0,
+                        cells[character.cellY][character.cellX].actionResults.push_back({0, character.zoneInternalID, 0,
                             Data::parrySkillSlot, character.dir, character.x, character.y, Data::parrySkillID, 1,
                             character.dir == 0 ? 0.0f : character.dir == 1 ? 180.0f : character.dir == 2 ? 270.0f : 90.0f});
                         if (!AOE) return; // This attack was consumed, including across adjacent AOI cells.
@@ -233,15 +237,15 @@ namespace Core {
         }
     }
 
-    void ZoneState::ZoneSkillProcessor::GrantMonsterReward(const CharacterState& character, uint64_t gold) {
+    void ZoneSkillProcessor::GrantMonsterReward(const CharacterState& character, uint64_t gold) {
         const auto sessionID = character.sessionID;
-        if (zone.cacheCommands->EnqueueGoldDeposit(sessionID, character.characterID, gold) == Base::EnqueueResult::Rejected) {
+        if (cacheCommands->EnqueueGoldDeposit(sessionID, character.characterID, gold) == Base::EnqueueResult::Rejected) {
             errorLogger->LogError("monster reward", "gold deposit queue rejected", {{"characterID", character.characterID}});
-            zone.responses->Enqueue(sessionID, zone.writer->WriteGoldReward(0));
+            responses->Enqueue(sessionID, writer->WriteGoldReward(0));
         }
     }
-    void ZoneState::ZoneSkillProcessor::RegisterMonsterSkill(MonsterState& monster, uint16_t skillID) {
-        zone.m_cells[monster.cellY][monster.cellX].activeSkills.emplace_back(
+    void ZoneSkillProcessor::RegisterMonsterSkill(MonsterState& monster, uint16_t skillID) {
+        cells[monster.cellY][monster.cellX].activeSkills.emplace_back(
             1, 0, 0, monster.internalID, 0, monster.dir, monster.x, monster.y, skillID, 0, 0);
     }
 }
