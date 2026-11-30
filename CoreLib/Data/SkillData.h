@@ -1,4 +1,5 @@
 #pragma once
+#include <limits>
 #include <cstdint>
 #include <filesystem>
 #include <algorithm>
@@ -9,7 +10,7 @@ namespace Data {
     inline constexpr uint32_t parryCooldownTicks = 60;
     inline constexpr uint32_t parryCharges = 1;
     inline constexpr uint8_t parrySkillSlot = 254;
-    inline constexpr uint32_t parrySkillID = UINT32_MAX;
+    inline constexpr uint32_t parrySkillID = (std::numeric_limits<uint32_t>::max)();
     enum class SkillRangeType : uint8_t {
         None = 0,
         Circle = 1,     // 원형

@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <limits>
 #include "IOCP.h"
 #include <Ws2tcpip.h>
 #include <CoreLib/LoggerGlobal.h>
@@ -83,7 +84,7 @@ namespace Net {
             unsigned parsedPort = 0;
             const auto parsed = std::from_chars(configuredPort, configuredPort + (std::min)(length, DWORD{5}), parsedPort);
             if (length >= sizeof(configuredPort) || parsed.ec != std::errc{} ||
-                parsed.ptr != configuredPort + length || parsedPort == 0 || parsedPort > UINT16_MAX) {
+                parsed.ptr != configuredPort + length || parsedPort == 0 || parsedPort > (std::numeric_limits<uint16_t>::max)()) {
                 Core::errorLogger->LogError("iocp", "MMORPG_GAME_PORT must be an integer from 1 to 65535.");
                 return false;
             }

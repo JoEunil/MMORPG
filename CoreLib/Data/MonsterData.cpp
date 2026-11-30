@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <limits>
 #include "MonsterData.h"
 #include "SkillData.h"
 #include "CsvReader.h"
@@ -53,7 +54,7 @@ namespace Data {
 
     void ValidateMonsterData(const MonsterData& monster, const std::filesystem::path& source) {
         const auto prefix = source.string() + " [monsterID=" + std::to_string(monster.id) + "]: ";
-        uint32_t previousThreshold = UINT32_MAX;
+        uint32_t previousThreshold = (std::numeric_limits<uint32_t>::max)();
         for (std::size_t index = 0; index < monster.phasesCnt; ++index) {
             const auto& phase = monster.phases[index];
             if (phase.stepCnt == 0 || phase.stepCnt > MAX_STEPS_PER_PHASE || (phase.stepCnt & (phase.stepCnt - 1)) != 0)
@@ -85,7 +86,7 @@ namespace Data {
             if (found == phases.end() || found->second.empty())
                 csv.Fail("monsterID", "monster requires at least one phase");
             const auto hp = csv.GetUnsigned<uint32_t>("maxHp");
-            if (hp == 0 || hp > INT32_MAX)
+            if (hp == 0 || hp > (std::numeric_limits<int32_t>::max)())
                 csv.Fail("maxHp", "HP must be positive and fit INT32_MAX");
             const auto respawn = csv.GetUnsigned<uint32_t>("respawn");
             if (respawn == 0) csv.Fail("respawn", "respawn ticks must be positive");

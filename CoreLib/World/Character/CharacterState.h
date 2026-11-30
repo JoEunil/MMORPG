@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <limits>
 #include <cstdint>
 #include <vector>
 #include <array>
@@ -56,7 +57,8 @@ namespace Core {
 
         void AddExperience(uint32_t reward) {
             const uint64_t totalExp = static_cast<uint64_t>(exp) + reward;
-            const uint32_t newExp = totalExp > UINT32_MAX ? UINT32_MAX : static_cast<uint32_t>(totalExp);
+            const uint32_t newExp = totalExp > (std::numeric_limits<uint32_t>::max)()
+                ? (std::numeric_limits<uint32_t>::max)() : static_cast<uint32_t>(totalExp);
             if (exp != newExp) {
                 exp = newExp;
                 dirtyBit |= 0x10;
@@ -72,14 +74,16 @@ namespace Core {
                 level = growth.level;
                 dirtyBit |= 0x20;
                 const int64_t increasedMaxHp = static_cast<int64_t>(maxHp) + growth.maxHpIncrease;
-                const int newMaxHp = increasedMaxHp > INT32_MAX ? INT32_MAX : static_cast<int>(increasedMaxHp);
+                const int newMaxHp = increasedMaxHp > (std::numeric_limits<int32_t>::max)()
+                    ? (std::numeric_limits<int32_t>::max)() : static_cast<int>(increasedMaxHp);
                 const int64_t actualIncrease = static_cast<int64_t>(newMaxHp) - maxHp;
                 if (actualIncrease > 0) {
                     maxHp = newMaxHp;
                     dirtyBit |= 0x04;
                     if (hp > 0) {
                         const int64_t increasedHp = static_cast<int64_t>(hp) + actualIncrease;
-                        const int newHp = increasedHp > INT32_MAX ? INT32_MAX : static_cast<int>(increasedHp);
+                        const int newHp = increasedHp > (std::numeric_limits<int32_t>::max)()
+                            ? (std::numeric_limits<int32_t>::max)() : static_cast<int>(increasedHp);
                         if (hp != newHp) {
                             hp = newHp;
                             dirtyBit |= 0x01;

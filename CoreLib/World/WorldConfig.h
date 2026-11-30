@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <limits>
 #include <chrono>
 #include <cstdint>
 #include "../Config.h"
@@ -8,7 +9,7 @@
 namespace Core {
     static_assert(WorldMap::FormatVersion == 1 && WorldMap::ZoneColumns > 0 && WorldMap::ZoneRows > 0
         && WorldMap::Zones.size() == WorldMap::ZoneColumns * WorldMap::ZoneRows
-        && WorldMap::Zones.size() <= UINT16_MAX,
+        && WorldMap::Zones.size() <= (std::numeric_limits<uint16_t>::max)(),
         "The exported world must contain a complete supported layout with wire-compatible zone IDs.");
     inline constexpr uint16_t ZONE_COUNT = static_cast<uint16_t>(WorldMap::Zones.size()); // Lobby excluded.
     inline constexpr uint16_t TOWN_ZONE_ID = 1;
@@ -24,7 +25,7 @@ namespace Core {
     // zoneInternalID는 zone별로 단조 증가하며 재사용하지 않는다.
     // 초당 1000회 발급해도 약 50일치라 정상 운영 중 고갈되지 않지만,
     // wrap-around로 ID가 중복되면 조용히 오동작하므로 상한에서 발급을 중단한다.
-    inline constexpr uint32_t MAX_ZONE_INTERNAL_ID = UINT32_MAX;
+    inline constexpr uint32_t MAX_ZONE_INTERNAL_ID = (std::numeric_limits<uint32_t>::max)();
     inline constexpr auto FULL_SNAPSHOT_TICK = std::chrono::milliseconds(5000);
     inline constexpr auto DELTA_SNAPSHOT_TICK = std::chrono::milliseconds(50);
     inline constexpr auto GAME_TICK = std::chrono::milliseconds(50);

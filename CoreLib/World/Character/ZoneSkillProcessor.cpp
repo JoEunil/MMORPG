@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <limits>
 #include "ZoneSkillProcessor.h"
 #include "../Storage/ZoneMonsterStorage.h"
 #include "../WorldConfig.h"
@@ -247,7 +248,7 @@ namespace Core {
         uint64_t damage = static_cast<uint64_t>(caster.data->attack) * phase.attack;
         if (skillData.flags & Data::SkillFlags::Critical) {
             // critical 적용..
-            damage = damage > UINT64_MAX / 2 ? UINT64_MAX : damage * 2;
+            damage = damage > (std::numeric_limits<uint64_t>::max)() / 2 ? (std::numeric_limits<uint64_t>::max)() : damage * 2;
         }
         // Skill 0 is the untelegraphed basic attack; it neither blocks nor consumes parry.
         if (skill.skillId != 0 && damage > 0 && character.parryWindowTicks != 0) {

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <limits>
 #include "GrowthData.h"
 #include "CsvReader.h"
 
@@ -19,7 +20,7 @@ namespace Data {
                 csv.GetUnsigned<uint32_t>("maxHpIncrease")};
             if (row.level != result.size() + 1 || row.level > growthMaxLevel)
                 csv.Fail("level", "levels must be consecutive from 1 through 100");
-            if (row.maxHpIncrease > INT32_MAX)
+            if (row.maxHpIncrease > (std::numeric_limits<int32_t>::max)())
                 csv.Fail("maxHpIncrease", "HP increase must not exceed INT32_MAX");
             if (result.empty()) {
                 if (row.requiredTotalExp != 0)

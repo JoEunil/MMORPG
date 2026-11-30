@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <limits>
 #include "CacheStorageInventory.h"
 
 #include <algorithm>
@@ -143,7 +144,7 @@ namespace Cache {
         const int current = item.itemID == itemID ? item.quantity : 0;
         const int next = current + quantity;
         if (next < 0) return {Core::ItemOperationStatus::Missing, static_cast<uint16_t>(current)};
-        if (next > UINT16_MAX) return {Core::ItemOperationStatus::Full, static_cast<uint16_t>(current)};
+        if (next > (std::numeric_limits<uint16_t>::max)()) return {Core::ItemOperationStatus::Full, static_cast<uint16_t>(current)};
         if (next == 0) {
             if (item.itemID != 0) { item = EMPTY_SLOT; --image.count; }
         } else {
@@ -305,7 +306,7 @@ namespace Cache {
 
     // status, itemID, slot, quantity
     std::tuple<CACHE_STATUS, uint32_t, uint16_t, uint16_t> CacheStorageInventory::PartialUpdate(uint64_t characterID, uint32_t itemID, uint8_t op, int32_t change) {
-        if (itemID == 0 || change == 0 || change < -static_cast<int32_t>(UINT16_MAX) || change > UINT16_MAX || (op == 1 && change < 0))
+        if (itemID == 0 || change == 0 || change < -static_cast<int32_t>((std::numeric_limits<uint16_t>::max)()) || change > (std::numeric_limits<uint16_t>::max)() || (op == 1 && change < 0))
             return { CACHE_STATUS::BLOCKED, 0, 0, 0 };
         const Key key{characterID};
         const uint16_t shardIndex = characterID & SHARD_SIZE_MASK;
@@ -338,7 +339,7 @@ namespace Cache {
             Core::gameLogger->LogInfo("cache storage inventory", "not enough item", {{"char_id", characterID}, {"item_id", itemID}});
             return {CACHE_STATUS::BLOCKED, 0, 0, 0};
         }
-        if (newQuantity > UINT16_MAX) {
+        if (newQuantity > (std::numeric_limits<uint16_t>::max)()) {
             Core::gameLogger->LogInfo("cache5", "quantity overflow", {{"char_id", characterID}, {"item_id", itemID}});
             return {CACHE_STATUS::BLOCKED, 0, 0, 0};
         }
@@ -374,7 +375,7 @@ namespace Cache {
     }
 
     CACHE_STATUS CacheStorageInventory::DeliverItem(uint64_t characterID, uint64_t event_id, uint32_t itemID, uint32_t quantity) {
-        if (event_id == 0 || itemID == 0 || quantity == 0 || quantity > UINT16_MAX)
+        if (event_id == 0 || itemID == 0 || quantity == 0 || quantity > (std::numeric_limits<uint16_t>::max)())
             return CACHE_STATUS::BLOCKED;
         const Key key{characterID};
         const uint16_t shardIndex = characterID & SHARD_SIZE_MASK;
@@ -417,7 +418,7 @@ namespace Cache {
 
         auto& itemSlot = res.data.items[slot];
         uint32_t newQuantity = (itemSlot.itemID == itemID ? itemSlot.quantity : 0) + quantity;
-        if (newQuantity > UINT16_MAX) {
+        if (newQuantity > (std::numeric_limits<uint16_t>::max)()) {
             Core::gameLogger->LogInfo("cache5", "quantity overflow", {{"char_id", characterID}, {"item_id", itemID}});
             return CACHE_STATUS::BLOCKED;
         }

@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <limits>
 #include "BroadcastThreadPool.h"
 #include "../../CorePerfCollector.h"
 #include "../../Interface/IPacket.h"
@@ -116,7 +117,7 @@ namespace Core {
                 if (!visibleFrom(current, source)) append(work.exitChunks[source]);
             for (int source : AOI[current])
                 append(visibleFrom(previous, source) ? work.cellChunks[source] : work.entryChunks[source]);
-            if (count == 0 || count > UINT16_MAX) continue;
+            if (count == 0 || count > (std::numeric_limits<uint16_t>::max)()) continue;
             writer->AddChunk(header, length, static_cast<uint16_t>(count));
             for (uint16_t i = work.recipientOffsets[batch]; i < work.recipientOffsets[batch + 1]; ++i) {
                 networkSender->SendDataChunks(work.recipientSessions[i], header, chunks);

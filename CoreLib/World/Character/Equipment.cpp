@@ -1,4 +1,5 @@
 #include "pch.h"
+#include <limits>
 #include "Equipment.h"
 
 #include "../../Data/ItemData.h"
@@ -12,7 +13,7 @@ namespace Core {
 
     uint16_t Equipment::EffectiveAttack(uint16_t baseAttack) const {
         const uint32_t total = static_cast<uint32_t>(baseAttack) + AttackBonus();
-        return static_cast<uint16_t>(total > UINT16_MAX ? UINT16_MAX : total);
+        return static_cast<uint16_t>(total > (std::numeric_limits<uint16_t>::max)() ? (std::numeric_limits<uint16_t>::max)() : total);
     }
 
     uint8_t Equipment::DefensePercent() const {

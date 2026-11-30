@@ -145,7 +145,7 @@ namespace Cache {
                 const uint64_t listingID = result->getUInt64("listing_id");
                 const uint64_t itemID = result->getUInt64("item_id");
                 const uint64_t quantity = result->getUInt64("quantity");
-                if (eventID == 0 || listingID == 0 || itemID == 0 || itemID > UINT32_MAX || quantity == 0 || quantity > UINT16_MAX)
+                if (eventID == 0 || listingID == 0 || itemID == 0 || itemID > (std::numeric_limits<uint32_t>::max)() || quantity == 0 || quantity > (std::numeric_limits<uint16_t>::max)())
                     throw std::runtime_error("outbox list value range");
                 for (uint16_t i = 0; i < seenCount; ++i)
                     if (seen[i] == eventID) throw std::runtime_error("outbox list duplicate event");

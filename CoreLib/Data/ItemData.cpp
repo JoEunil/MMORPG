@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <limits>
 #include "ItemData.h"
 #include "CsvReader.h"
 
@@ -28,7 +29,7 @@ namespace Data {
             return false;
         if (const auto* potion = std::get_if<ItemDataPotion>(&item.details))
             return (potion->type == PotionType::HP || potion->type == PotionType::MP) &&
-                potion->recovery > 0 && potion->recovery <= INT32_MAX && potion->cooldownTicks > 0;
+                potion->recovery > 0 && potion->recovery <= (std::numeric_limits<int32_t>::max)() && potion->cooldownTicks > 0;
         if (const auto* shield = std::get_if<ItemDataShield>(&item.details))
             return shield->defensePercent <= 99;
         if (const auto* armor = std::get_if<ItemDataArmor>(&item.details))
@@ -68,7 +69,7 @@ namespace Data {
                 if (type != static_cast<uint8_t>(PotionType::HP) && type != static_cast<uint8_t>(PotionType::MP))
                     csv.Fail("potionType", "expected 0 (HP) or 1 (MP)");
                 const auto recovery = csv.GetUnsigned<uint32_t>("recovery");
-                if (recovery == 0 || recovery > INT32_MAX)
+                if (recovery == 0 || recovery > (std::numeric_limits<int32_t>::max)())
                     csv.Fail("recovery", "expected a positive recovery no greater than INT32_MAX");
                 const auto cooldown = csv.GetUnsigned<uint32_t>("cooldownTicks");
                 if (cooldown == 0)
