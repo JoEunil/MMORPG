@@ -111,7 +111,7 @@ uint64_t MySQLResultAdapter::getUInt64(std::string_view column) const {
 
 고전적인 Visitor의 가상 함수 기반 이중 디스패치 대신 `std::variant`와 `std::visit`을 사용한다. 이벤트 타입 집합은 컴파일 시 정해지고, 실제 저장된 타입에 맞는 처리는 실행 시 선택된다.
 
-**선택하지 않은 구조.** 처음에는 공통 이벤트 인터페이스 상속, 이벤트 풀, 이벤트별 Handler와 Facade를 고려했다. 하지만 Zone의 진입·이전·거절 등은 같은 상태 전이 흐름에 연결되어 있어 이벤트마다 독립 Handler로 나누기 애매했다. 기존 처리 진입점이 있어 별도 Facade의 필요도 작았고, 이 방향은 할당·풀 수명 관리와 호출 경로만 늘린다고 판단했다. variant는 이벤트 저장을 위한 별도 힙 할당 없이 큐 슬롯에 값을 보관한다. 내부 문자열·포인터 대상의 할당은 별개이며, 슬롯 크기는 가장 큰 이벤트와 타입 구분·정렬 공간에 따라 정해진다.
+**선택하지 않은 구조.** 이벤트 전달 구조를 정리할 당시에는 공통 이벤트 인터페이스 상속, 이벤트 풀, 이벤트별 Handler와 Facade를 고려했다. 하지만 Zone의 진입·이전·거절 등은 같은 상태 전이 흐름에 연결되어 있어 이벤트마다 독립 Handler로 나누기 애매했다. 기존 처리 진입점이 있어 별도 Facade의 필요도 작았고, 이 방향은 할당·풀 수명 관리와 호출 경로만 늘린다고 판단했다. variant는 이벤트 저장을 위한 별도 힙 할당 없이 큐 슬롯에 값을 보관한다. 내부 문자열·포인터 대상의 할당은 별개이며, 슬롯 크기는 가장 큰 이벤트와 타입 구분·정렬 공간에 따라 정해진다.
 
 <details>
 <summary>코드 보기</summary>
@@ -150,6 +150,43 @@ void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationLobbyReturnE
 ```
 
 [NonSimulationEvent.h](../../../CoreLib/NonSimulation/NonSimulationEvent.h) · [NonSimulationDispatcher.cpp](../../../CoreLib/NonSimulation/NonSimulationDispatcher.cpp)
+
+</details>
+
+### Facade 패턴 — Zone 상태 처리
+
+- **기존 문제.** ZoneState에 이동·전투·입퇴장·스냅샷 처리가 모여 있었다. 하위 객체로 나눈 뒤에도 외부에서 세부 메서드의 호출 순서와 조건을 조립해야 했다.
+- **목적.** 개별 처리 책임을 분리하고, 호출자가 Zone 내부 절차를 몰라도 요청과 틱을 실행할 수 있게 한다.
+- **적용.** ZoneState가 공유 데이터와 독립 처리 객체를 값 멤버로 소유한다. 외부에는 `ApplyAction`, `Respawn`, `BeginTick`·`EndTick`·`Publish`처럼 기능 단위 API를 제공하고, 내부에서 필요한 객체를 호출한다.
+- **효과.** 리스폰의 마을/이동 분기와 틱 세부 순서가 ZoneState 안으로 모였다. 세션 검증·확정·응답은 Handler에 유지하고, 하위 객체는 필요한 데이터만 참조한다.
+
+![이미지 로드 실패](../../../images/Architecture_ZoneState.png)
+
+Facade는 하위 객체들의 사용 절차를 단순하게 제공한다. 이 사례에서는 상속이나 공통 가상 인터페이스를 추가하지 않고, 객체 소유와 호출 조합으로 구현했다. 개별 판정과 상태 갱신은 하위 객체에 두고 ZoneState에는 조율을 남겼다.
+
+<details>
+<summary>코드 보기</summary>
+
+```cpp
+void ZoneState::EndTick() {
+    m_skills.ApplySkill();
+    m_monsterController.UpdateMonster();
+    FlushCheat();
+}
+
+ZoneState::RespawnResult ZoneState::Respawn(uint64_t sessionID, uint64_t characterID,
+    uint64_t ownershipEpoch, bool replay, IZoneTransfer& zoneTransfer, ZoneChangeResult& result) {
+    if (m_zoneID != TOWN_ZONE_ID)
+        return m_lifecycle.StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer)
+            ? RespawnResult::TransferStarted : RespawnResult::Failed;
+    return m_lifecycle.DescribeOrRespawnInTown(sessionID, characterID, replay, result)
+        ? RespawnResult::RespawnedInTown : RespawnResult::Failed;
+}
+```
+
+`TransferStarted`는 이동 접수 성공이다. `RespawnedInTown`도 월드 상태 복원 또는 재확인 결과이며, 이후의 세션 확정과 응답은 Handler가 수행한다.
+
+[ZoneState.h](../../../CoreLib/World/ZoneState.h) · [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) · [ZoneTickRunner.h](../../../CoreLib/World/Runtime/ZoneTickRunner.h)
 
 </details>
 

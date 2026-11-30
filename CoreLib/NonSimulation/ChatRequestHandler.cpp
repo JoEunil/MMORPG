@@ -1,7 +1,7 @@
 ﻿#include "pch.h"
 #include "ChatRequestHandler.h"
 #include "../Packet/PacketTypes.h"
-#include "../World/SessionManager.h"
+#include "../World/Session/SessionManager.h"
 #include "ChatThreadPool.h"
 #include <string>
 #include <utility>

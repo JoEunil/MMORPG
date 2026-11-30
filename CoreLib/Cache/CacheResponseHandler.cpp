@@ -4,8 +4,8 @@
 #include "MessageTypes.h"
 #include "../Response/Interface/IServerResponseQueue.h"
 #include "../Packet/PacketWriter.h"
-#include "../World/LobbyZone.h"
-#include "../World/SessionManager.h"
+#include "../World/Session/LobbyZone.h"
+#include "../World/Session/SessionManager.h"
 #include "../LoggerGlobal.h"
 #include "../World/Interface/IZoneRequestQueue.h"
 

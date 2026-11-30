@@ -18,12 +18,12 @@ Tick 처리의 주요 목적은 다음과 같다.
 - CPU burst 방지
 
 ## 3. Tick 처리 흐름
-`ZoneEventRouter`가 Zone별 `ZoneState`와 `ZoneThread`를 소유한다. 워커는 자기 상태를 `ZoneHandler::RunTick()`에 넘겨 다음 순서로 처리한다.
+`ZoneEventRouter`가 Zone별 `ZoneState`와 `ZoneThread`를 소유한다. ZoneThread가 주입받은 `ZoneTickRunner`를 호출하고, Runner는 ZoneState의 틱 단계 API 사이에서 이벤트를 처리한다.
 
-1. **틱 시작:** 스킬 쿨다운·활성 스킬 phase를 갱신하고 이동 예산을 보충한다.
+1. **BeginTick:** 스킬·아이템·패링의 쿨다운과 활성 스킬의 틱을 갱신하고 이동 예산을 보충한다.
 2. **Zone 이벤트:** BackPressure queue의 `Dequeue()`로 기본·지연 작업을 합쳐 최대 2,000개 처리한다. 패킷뿐 아니라 Zone 이동·거절, 진입, 리스폰, 프로필 갱신, bootstrap, 접속 종료를 처리한다.
-3. **게임 상태:** `ZoneState`의 스킬 적용·몬스터 갱신·치트 집계를 실행한다.
-4. **Snapshot:** 5초 Full 주기가 되면 Full을, 아니면 Delta 주기를 확인해 Delta를 생성한다. Action Snapshot도 같은 경로에서 생성하며 송신은 Broadcast 워커에 맡긴다.
+3. **EndTick:** 스킬 Phase 적용 → 몬스터 갱신 → 치트 반영 순서로 실행한다.
+4. **Publish:** EndTick 후 발행 시점을 확인한다. 5초 Full 주기가 되면 Full, 아니면 Delta 주기를 확인하고 각각 캐릭터 → 몬스터 → Action 순서로 발행한다. None이면 발행하지 않으며, 송신은 Broadcast 워커에 맡긴다.
 5. **대기 보정:** 틱 소요 시간을 빼고 남은 시간이 15ms보다 크면 `sleep_for()`를 호출한다. `lastTick += GAME_TICK`으로 다음 기준을 유지한다.
 
 아이템 사용·장비 처리도 Zone 패킷 경로에서 실행한다. 가변 게임 상태는 담당 Zone 워커만 접근하므로 `ZoneState`에 mutex를 두지 않는다. 종료 시에는 남은 접속 종료 이벤트를 처리하고, 해당 Zone의 캐릭터 저장을 요청한 뒤 워커가 끝난다.
@@ -86,8 +86,10 @@ Tick 처리의 주요 목적은 다음과 같다.
 - **원격 엔티티:** 현재 AI Agent Unity 클라이언트는 최근 좌표 표본을 저장하고 과거 시각을 렌더하는 보간을 사용한다. 이전의 ‘마지막 좌표를 향한 스무딩만 사용’ 설명과 구분한다. 수신 틱 제거 단계에서는 보간을 바꾸지 않았고, 후속 개선에서 최근8개 좌표를150ms 지연해 보간하도록 조정했다. 메인 스레드 큐 대기 시간도 좌표 표본 시각에서 빼서 같은 프레임에 처리된 패킷의 수신 간격을 보존한다. 서버 시각이 없는 현재 패킷에서 네트워크 자체의 묶음 도착까지 복원하는 것은 아니다.
 
 ## 6. 참고
-- [ZoneThread.cpp](../../../CoreLib/World/ZoneThread.cpp)
-- [ZoneHandler.h](../../../CoreLib/World/ZoneHandler.h) — 틱 처리 순서
-- [ZoneEventRouter.h](../../../CoreLib/World/ZoneEventRouter.h) — Zone별 소유와 요청 경계
+- [ZoneThread.cpp](../../../CoreLib/World/Runtime/ZoneThread.cpp) — 주기·대기·종료
+- [ZoneTickRunner.h](../../../CoreLib/World/Runtime/ZoneTickRunner.h) — 이벤트 루프·집계
+- [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) — 틱 단계 내부 순서
+- [ZoneHandler.h](../../../CoreLib/World/Runtime/ZoneHandler.h) — 이벤트 처리
+- [ZoneEventRouter.h](../../../CoreLib/World/Runtime/ZoneEventRouter.h) — Zone별 소유와 요청 경계
 - [CachedClock.h](../../../ExternalLib/CachedClock.h) · [ICachedClock.h](../../../CoreLib/Interface/ICachedClock.h)
 - [PingLoop](PingLoop.md) — RTT 측정 경로

@@ -32,9 +32,18 @@ IOCP가 받은 데이터를 세션별 `ClientContext`에서 누적하고, `NetPa
 
 ### CoreLib — 게임 상태와 요청 처리
 
-`PacketDispatcher`가 요청을 Zone과 NonSimulation 처리 경로로 나눈다. `ZoneEventRouter`가 Zone별 상태와 워커를 소유한다. `ZoneThread`가 `ZoneTickRunner`로 틱을 실행하고, `ZoneHandler`가 이벤트를 처리해 `ZoneState`를 갱신한다. `SessionManager`는 세션과 Zone 소속을 관리하며, 채팅과 스냅샷 전송은 별도 워커가 맡는다.
+`PacketDispatcher`가 요청을 Zone과 NonSimulation 경로로 나눈다. Zone은 전용 워커에서 이벤트와 게임 상태를 처리하고, 비시뮬레이션 요청은 `NonSimulationDispatcher`가 기능별 Handler로 연결한다. `SessionManager`와 `SessionZoneTransition`이 세션·Zone 소속을 관리하며, 채팅·응답·스냅샷 송신은 별도 워커가 맡는다.
 
 ![이미지 로드 실패](images/Architecture_CoreLib.png)
+
+#### Zone 상태 — ZoneState Facade
+
+CoreLib 내 `ZoneState`는 공유 월드 상태와 처리 객체를 소유하고, 외부에는 요청·틱 단위 API를 제공한다. 개별 판정은 하위 객체가 맡고, ZoneState는 여러 처리를 조율한다.
+
+![이미지 로드 실패](images/Architecture_ZoneState.png)
+
+- **실행:** ZoneThread가 ZoneTickRunner를 호출하고, Runner는 틱 시작 → 이벤트 처리 → 틱 마무리 → 상태 발행 순서로 실행한다.
+- **경계:** 세션 검증·확정과 응답은 Handler에, 입퇴장·게임 상태 갱신·스냅샷 전파의 내부 절차는 ZoneState와 하위 객체에 둔다.
 
 ### CacheLib — 캐시와 DB 저장
 

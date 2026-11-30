@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <algorithm>
 #include <optional>
@@ -92,36 +93,34 @@ namespace Core {
         float y_min, y_max;
     };
 
-    inline std::array<std::vector<int>, CELLS_X* CELLS_Y> AOI;
+    struct AOINeighbors {
+        std::array<int, 9> indices{};
+        std::size_t count = 0;
 
-    inline void InitAOI()
-    {
-        for (int i = 0; i < CELLS_Y; ++i)
-        {
-            for (int j = 0; j < CELLS_X; ++j)
-            {
-                int idx = i * CELLS_X + j;
-                AOI[idx].clear();
+        constexpr auto begin() const { return indices.begin(); }
+        constexpr auto end() const { return indices.begin() + count; }
+    };
 
-                // 3x3 AOI → 인접 Cell만 적용
-                for (int dy = -1; dy <= 1; ++dy)
-                {
-                    for (int dx = -1; dx <= 1; ++dx)
-                    {
-                        int nx = j + dx;
-                        int ny = i + dy;
-
-                        // grid 범위 체크
-                        if (nx < 0 || nx >= CELLS_X) continue;
-                        if (ny < 0 || ny >= CELLS_Y) continue;
-
-                        int nIndex = ny * CELLS_X + nx;
-                        AOI[idx].push_back(nIndex);
+    constexpr auto BuildAOI() {
+        std::array<AOINeighbors, CELLS_X * CELLS_Y> neighbors{};
+        for (int y = 0; y < CELLS_Y; ++y) {
+            for (int x = 0; x < CELLS_X; ++x) {
+                auto& cell = neighbors[y * CELLS_X + x];
+                for (int dy = -1; dy <= 1; ++dy) {
+                    for (int dx = -1; dx <= 1; ++dx) {
+                        const int nx = x + dx;
+                        const int ny = y + dy;
+                        if (nx < 0 || nx >= CELLS_X || ny < 0 || ny >= CELLS_Y)
+                            continue;
+                        cell.indices[cell.count++] = ny * CELLS_X + nx;
                     }
                 }
             }
         }
+        return neighbors;
     }
+
+    inline constexpr auto AOI = BuildAOI();
 
     inline void ZoneInit(ZoneArea& z, uint16_t zone) {
         const auto& layout = WorldMap::Zones[zone - 1];

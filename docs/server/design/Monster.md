@@ -40,7 +40,7 @@ Phase마다 반복적으로 Hit 판정이 발생한다.
 
 ## 3. 상태 머신
 
-`MonsterState::behavior`에 현재 행동을 저장하고, `ZoneState::UpdateMonster()`에서 전환 조건을 확인한 뒤 상태별 함수를 실행한다.  
+`MonsterState::behavior`에 현재 행동을 저장하고, `ZoneMonsterController::UpdateMonster()`에서 전환 조건을 확인한 뒤 상태별 함수를 실행한다.
 HP에 따른 전투 Phase와 행동 상태는 별개다. Phase는 사용할 스킬 순서와 간격을 정하고, 행동 상태는 이번 틱의 이동·시전·부활 대기를 정한다.
 
 ![이미지 로드 실패](../../../images/MonsterAI.png)
@@ -70,5 +70,5 @@ HP에 따른 전투 Phase와 행동 상태는 별개다. Phase는 사용할 스�
 ## 5. 참고 
 
 - [MonsterData.h](../../../CoreLib/Data/MonsterData.h)  
-- [MonsterState.h](../../../CoreLib/World/MonsterState.h)  
-- [ZoneState_Monsters.cpp](../../../CoreLib/World/ZoneState_Monsters.cpp)  
+- [MonsterState.h](../../../CoreLib/World/Monster/MonsterState.h)
+- [ZoneMonsterController.cpp](../../../CoreLib/World/Monster/ZoneMonsterController.cpp)

@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <memory>
-#include <CoreLib/World/ZoneThread.h>
-#include <CoreLib/World/ZoneState.h>
+#include <CoreLib/World/Runtime/ZoneThread.h>
+#include <CoreLib/World/Session/ZoneTransfer.h>
 
 TEST(ZoneEventQueueTest, FullQueueRejectsTransferButDefersProfileAndDisconnect) {
     auto queue = std::make_unique<Core::ZoneEventQueue>();

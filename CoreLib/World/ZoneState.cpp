@@ -1,53 +1,101 @@
 #include "pch.h"
 #include "ZoneState.h"
 #include "../Packet/PacketTypes.h"
-#include "WorldMap.h"
-#include "../LoggerGlobal.h"
-#include <utility>
-#include <type_traits>
+#include "Interface/ICheatReporter.h"
+#include "Interface/IZoneTransfer.h"
+#include <chrono>
+#include <limits>
+#include <memory>
 
 namespace Core {
-    uint32_t ZoneState::ImmigrateChar(uint64_t sessionID, const CharacterState& state) {
-        return m_lifecycle.ImmigrateChar(sessionID, state);
+    void ZoneState::BeginTick() {
+        m_skills.SkillCoolDown();
+        m_movement.ReplenishMoveBudget();
     }
 
-    bool ZoneState::AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result) {
-        return m_lifecycle.AdmitLobbyCharacter(sessionID, std::move(incoming), result);
+    void ZoneState::EndTick() {
+        m_skills.ApplySkill();
+        m_monsterController.UpdateMonster();
+        FlushCheat();
     }
 
-    bool ZoneState::DescribeOrRespawnInTown(uint64_t sessionID, uint64_t characterID, bool replay, ZoneChangeResult& result) {
-        return m_lifecycle.DescribeOrRespawnInTown(sessionID, characterID, replay, result);
+    void ZoneState::Publish(TickSnapshot kind) {
+        switch (kind) {
+        case TickSnapshot::Full:
+            m_snapshots.FullSnapshot();
+            m_snapshots.FullSnapshotMonster();
+            m_snapshots.ActionSnapshot();
+            break;
+        case TickSnapshot::Delta:
+            m_snapshots.DeltaSnapshot();
+            m_snapshots.DeltaSnapshotMonster();
+            m_snapshots.ActionSnapshot();
+            break;
+        case TickSnapshot::None:
+            break;
+        }
     }
 
-    bool ZoneState::StartRespawnTransfer(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& zoneTransfer) {
-        return m_lifecycle.StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer);
+    ZoneState::RespawnResult ZoneState::Respawn(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch,
+        bool replay, IZoneTransfer& zoneTransfer, ZoneChangeResult& result) {
+        if (m_zoneID != TOWN_ZONE_ID)
+            return m_lifecycle.StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer)
+                ? RespawnResult::TransferStarted : RespawnResult::Failed;
+        return m_lifecycle.DescribeOrRespawnInTown(sessionID, characterID, replay, result)
+            ? RespawnResult::RespawnedInTown : RespawnResult::Failed;
     }
 
-    bool ZoneState::TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer) {
-        return m_lifecycle.TryStartZoneTransfer(destination, transfer, zoneTransfer);
+    void ZoneState::ApplyAction(uint64_t sessionID, const ActionRequestBody& action, IZoneTransfer& zoneTransfer) {
+        auto* member = FindCharacter(sessionID);
+        if (!member)
+            return;
+        const auto& character = *member;
+        const float previousX = character.x;
+        const float previousY = character.y;
+        const float previousBudget = character.moveBudget;
+        const uint8_t previousDir = character.dir;
+        const uint32_t previousDirty = character.dirtyBit;
+
+        m_movement.Move(sessionID, action.dir, action.x, action.y);
+        const auto destination =
+            action.ownershipEpoch == (std::numeric_limits<uint64_t>::max)() ? 0 : zoneTransfer.FindDestination(m_zoneID, character.x, character.y);
+        if (destination != 0) {
+            const float x = character.x, y = character.y, moveBudget = character.moveBudget;
+            const uint8_t dir = character.dir;
+            m_movement.RestoreMovement(sessionID, previousX, previousY, previousDir, previousBudget, previousDirty);
+
+            auto transfer = std::make_shared<ZoneTransfer>();
+            transfer->character = character;
+            transfer->sourceZoneID = m_zoneID;
+            transfer->ownershipEpoch = action.ownershipEpoch;
+            transfer->x = x;
+            transfer->y = y;
+            transfer->moveBudget = moveBudget;
+            transfer->dir = dir;
+            transfer->skillSlot = action.skillSlot;
+            transfer->aimAngle = action.aimAngle;
+            m_lifecycle.TryStartZoneTransfer(destination, transfer, zoneTransfer);
+            return;
+        }
+
+        ApplySkillAndMarkDirty(sessionID, action.skillSlot, action.aimAngle);
     }
 
-    bool ZoneState::TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result) {
-        return m_lifecycle.TryResolveZoneTransfer(transfer, returning, result);
+    void ZoneState::CommitZoneArrival(uint64_t sessionID, uint32_t profileID, uint32_t profileVersion,
+        bool replayAction, uint8_t skillSlot, float aimAngle) {
+        UpdateProfileVersion(sessionID, profileID, profileVersion);
+        if (replayAction)
+            ApplySkillAndMarkDirty(sessionID, skillSlot, aimAngle);
     }
 
-    void ZoneState::RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit) {
-        m_movement.RestoreMovement(sessionID, x, y, dir, moveBudget, dirtyBit);
-    }
-
-    bool ZoneState::EmigrateChar(uint64_t sessionID, CharacterState& out) {
-        return m_lifecycle.EmigrateChar(sessionID, out);
-    }
-
-    void ZoneState::UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version) {
+    void ZoneState::ApplySkillAndMarkDirty(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
+        m_skills.Skill(sessionID, skillSlot, aimAngle);
         auto* found = FindCharacter(sessionID);
-        if (!found)
+        if (!found) {
             return;
+        }
         auto& character = *found;
-        if (!character.UpdateProfileVersion(profileID, version))
-            return;
-        character.dirtyBit |= 0x200;
-        m_cells[character.cellY][character.cellX].dirtyChar.push_back(character.zoneInternalID);
+        m_characters.MarkDirty(character);
     }
 
     void ZoneState::FlushCheat() {
@@ -55,13 +103,5 @@ namespace Core {
         for (auto [session, cheat] : m_cheatList)
             cheatReporter->Cheat(session, cheat, timePoint);
         m_cheatList.clear();
-    }
-
-    bool ZoneState::DescribeZoneChange(uint64_t sessionID, uint64_t chatID, uint64_t ownershipEpoch, ZoneChangeResult& result) {
-        return m_lifecycle.DescribeZoneChange(sessionID, chatID, ownershipEpoch, result);
-    }
-
-    bool ZoneState::TakeCharacter(CharacterState& out) {
-        return m_lifecycle.TakeCharacter(out);
     }
 }

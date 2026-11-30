@@ -4,7 +4,7 @@
 #include "../Packet/PacketTypes.h"
 #include "../Response/Interface/IServerResponseQueue.h"
 #include "../Packet/PacketWriter.h"
-#include "../World/SessionManager.h"
+#include "../World/Session/SessionManager.h"
 #include <optional>
 
 namespace Core {

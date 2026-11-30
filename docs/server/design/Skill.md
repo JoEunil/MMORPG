@@ -4,6 +4,8 @@
 **요약.** 캐릭터와 몬스터의 스킬 시전, Phase(Ready/Hit), 범위 판정, 쿨다운 구현을 정리한다.  
 **현재 상태.** 캐릭터는 Action 패킷, 몬스터는 Monster Data의 AI 동작으로 시전하며, 보스 스킬은 여러 Phase를 순서대로 반복한다.
 
+스킬 처리는 `ZoneSkillProcessor`가 맡고, ZoneState의 요청·틱 API를 통해 실행한다.
+
 ## 2. 구현 범위
 
 스킬 사용 주체 및 대상은 다음과 같다.
@@ -32,25 +34,13 @@ Action Packet으로 들어온 요청을 정의된 Phase 순서에 따라 처리�
 
 __Hit 판정__  
 ```cpp
-void ZoneState::ApplyHit(std::optional<std::reference_wrapper<CharacterState>> c, ActiveSkill& skill, int idx) {
-	~~~
-	if (skill.casterType == 0) { // 캐릭터 -> 몬스터
-		auto& caster = c.value().get();
-		for (auto& cellIdx : AOI[idx]) {
-			auto& cell = m_cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
-			for (uint16_t mon : cell.monsterIndexes)
-			{
-				if (m_monsters[mon].hp == 0)
-					continue;
-				if (phase.range.InRange(skill.dir, skill.x, skill.y, m_monsters[mon].x, m_monsters[mon].y))
-				{
-					~~~
-					// 스킬 처리
-					~~~
-				}
-			}
-		}
-	}
+void ZoneSkillProcessor::ApplyHit(std::optional<std::reference_wrapper<CharacterState>> c, ActiveSkill& skill, int idx) {
+    perfCollector->AddHitCnt(zoneID);
+    const auto& skillData = skill.casterType == 0 ? Data::skillList[skill.skillId] : Data::monsterSkillList[skill.skillId];
+    if (skill.casterType == 0)
+        ApplyPlayerHit(c.value().get(), skill, skillData, idx);
+    else
+        ApplyMonsterHit(skill, skillData, idx);
 }
 ```
 스킬 Hit 판정은 스킬의 AOI(Area of Interest) 범위 내의 타겟을 순회하며 처리한다.
@@ -72,5 +62,5 @@ Monster AI 로직에 대한 추가 내용은 [Monster 구현 설명](Monster.md)
 [SkillData.h](../../../CoreLib/Data/SkillData.h)  
 [SkillData.cpp](../../../CoreLib/Data/SkillData.cpp)  
 [SkillData_Range.cpp](../../../CoreLib/Data/SkillData_Range.cpp)  
-[ZoneState_Skills.cpp](../../../CoreLib/World/ZoneState_Skills.cpp)  
-[ZoneState_Actions.cpp](../../../CoreLib/World/ZoneState_Actions.cpp)  
+[ZoneSkillProcessor.cpp](../../../CoreLib/World/Character/ZoneSkillProcessor.cpp)
+[ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp)

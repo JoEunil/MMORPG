@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <CoreLib/World/ZoneState.h>
+#include <CoreLib/CorePerfCollector.h>
+#include <CoreLib/Data/SkillData.h>
 #include <CoreLib/World/WorldMap.h>
 #include <CoreLib/HuntingZoneData.h>
 #include "../../UnityClient/Exports/ServerData/MonsterSpawns.inc"
@@ -39,12 +41,12 @@ namespace Core {
                 CorePerfCollector*& current;
                 CorePerfCollector* previous;
                 ~RestorePerf() { current = previous; }
-            } restore{ZoneState::perfCollector, ZoneState::perfCollector};
-            ZoneState::perfCollector = &perf;
+            } restore{ZoneSkillProcessor::perfCollector, ZoneSkillProcessor::perfCollector};
+            ZoneSkillProcessor::perfCollector = &perf;
             auto& cell = zone.m_cells[y][x];
             const auto& active = cell.activeSkills[0];
             cell.activeSkills[0].currentTick = (active.casterType == 0 ? Data::skillList : Data::monsterSkillList)[active.skillId].phases[active.currentPhase].tick;
-            zone.ProcessCellActiveSkills(cell);
+            zone.m_skills.ProcessCellActiveSkills(cell);
         }
         void QueueMonsterHit(uint16_t index, uint16_t skillID = 0) {
             const auto& monster = zone.m_monsters.At(index);
@@ -53,11 +55,14 @@ namespace Core {
         MonsterState& MonsterAt(size_t index) { return zone.m_monsters.At(index); }
         CharacterState& CharacterAt(size_t index) { return zone.m_characters.All()[index]; }
         size_t ActiveSkillCount() const { return zone.m_cells[2][2].activeSkills.size(); }
-        void Update() { zone.UpdateMonster(); }
-        void InitializeSpawns() { zone.InitializeMonster(); }
+        void Update() { zone.m_monsterController.UpdateMonster(); }
+        void InitializeSpawns() { zone.m_monsterController.InitializeMonster(); }
         std::span<const MonsterState> Monsters() const { return zone.m_monsters.All(); }
         const Cell& CellAt(int x, int y) const { return zone.m_cells[y][x]; }
-        bool MoveTo(size_t index, float x, float y) { return zone.MoveMonster(zone.m_monsters.At(index), x, y); }
+        bool MoveTo(size_t index, float x, float y) { return zone.m_monsterController.MoveMonster(zone.m_monsters.At(index), x, y); }
+        void MoveToward(MonsterState& monster, CharacterState& character) { zone.m_monsterController.MoveToward(monster, character); }
+        void Skill(uint64_t session, uint8_t slot, float angle) { zone.m_skills.Skill(session, slot, angle); }
+        void SkillCoolDown() { zone.m_skills.SkillCoolDown(); }
         float HomeX() const { const auto& area = CellAt(2, 2).area; return (area.x_min + area.x_max) * 0.5f; }
         float HomeY() const { const auto& area = CellAt(2, 2).area; return (area.y_min + area.y_max) * 0.5f; }
 
@@ -465,14 +470,14 @@ namespace Core {
         strong.x = x;
         strong.y = y;
         strong.aggro = 700;
-        fixture.zone.MoveToward(strong, target);
+        fixture.MoveToward(strong, target);
         EXPECT_NEAR(strong.x, x + 0.18f, 0.0001f);
         const float cellEdge = fixture.CellAt(2, 2).area.x_max;
         strong.x = cellEdge - 0.1f;
         strong.aggro = 0;
         strong.SetAggro(700);
         target.x = cellEdge + 20.0f;
-        fixture.zone.MoveToward(strong, target);
+        fixture.MoveToward(strong, target);
         EXPECT_NEAR(strong.x, cellEdge + 0.08f, 0.0001f);
         EXPECT_EQ(strong.aggro, 700u);
         EXPECT_EQ(strong.aggroTick, 0u);
@@ -593,10 +598,10 @@ namespace Core {
         fixture.AddCaster(caster);
         const auto before = fixture.CharacterAt(0).mp;
         for (const float angle : { -1.0f, 360.0f, std::numeric_limits<float>::infinity(), std::numeric_limits<float>::quiet_NaN() })
-            fixture.zone.Skill(91, 2, angle);
+            fixture.Skill(91, 2, angle);
         EXPECT_EQ(fixture.CharacterAt(0).mp, before);
         EXPECT_EQ(fixture.ActiveSkillCount(), 0u);
-        fixture.zone.Skill(91, 2, 37.5f);
+        fixture.Skill(91, 2, 37.5f);
         ASSERT_EQ(fixture.ActiveSkillCount(), 1u);
         EXPECT_EQ(fixture.CharacterAt(0).mp, before - Data::skillList[2].mana);
         EXPECT_FLOAT_EQ(fixture.CellAt(2, 2).activeSkills[0].aimAngle, 37.5f);
@@ -702,6 +707,33 @@ namespace Core {
         EXPECT_FLOAT_EQ(actions[0].aimAngle, 0);
     }
 
+    TEST(ParryCombat, RequestsUseCurrentCooldownInsteadOfRequestHistory) {
+        MonsterBehaviorFixture fixture;
+        CharacterState player{};
+        player.sessionID = 91;
+        player.zoneInternalID = 701;
+        player.hp = player.maxHp = 100;
+        player.cellX = player.cellY = 2;
+        player.x = fixture.HomeX(); player.y = fixture.HomeY();
+        fixture.AddCaster(player);
+        const ParryRequestBody request{10, 1};
+        const auto accepted = fixture.zone.Parry(player.sessionID, request);
+        ASSERT_EQ(accepted.status, static_cast<uint8_t>(ParryStatus::Accepted));
+        const auto repeated = fixture.zone.Parry(player.sessionID, request);
+        EXPECT_EQ(repeated.status, static_cast<uint8_t>(ParryStatus::Cooldown));
+        EXPECT_EQ(repeated.requestID, request.requestID);
+        EXPECT_EQ(repeated.ownershipEpoch, request.ownershipEpoch);
+        EXPECT_EQ(repeated.cooldownRemainingTicks, Data::parryCooldownTicks);
+        EXPECT_EQ(fixture.CellAt(2, 2).actionResults.size(), 1u);
+        for (uint32_t tick = 0; tick < Data::parryCooldownTicks; ++tick) fixture.SkillCoolDown();
+        EXPECT_EQ(fixture.zone.Parry(player.sessionID, request).status, static_cast<uint8_t>(ParryStatus::Accepted));
+        for (uint32_t tick = 0; tick < Data::parryCooldownTicks; ++tick) fixture.SkillCoolDown();
+        EXPECT_EQ(fixture.zone.Parry(player.sessionID, {1, 1}).status, static_cast<uint8_t>(ParryStatus::Accepted));
+        fixture.CharacterAt(0).hp = 0;
+        EXPECT_EQ(fixture.zone.Parry(player.sessionID, request).status, static_cast<uint8_t>(ParryStatus::Dead));
+        EXPECT_EQ(fixture.CellAt(2, 2).actionResults.size(), 3u);
+    }
+
     TEST(ParryCombat, OneChargeBlocksOnePositiveHitAndExpiresAtFiveTicks) {
         MonsterBehaviorFixture fixture;
         CharacterState player{};
@@ -743,17 +775,17 @@ namespace Core {
         fixture.QueueMonsterHit(0, 1);
         fixture.AdvancePhaseAt(2, 2);
         EXPECT_EQ(fixture.CharacterAt(0).parryWindowTicks, 5u);
-        for (int i = 0; i < 4; ++i) fixture.zone.SkillCoolDown();
+        for (int i = 0; i < 4; ++i) fixture.SkillCoolDown();
         EXPECT_EQ(fixture.CharacterAt(0).parryWindowTicks, 1u);
-        fixture.zone.SkillCoolDown();
+        fixture.SkillCoolDown();
         EXPECT_EQ(fixture.CharacterAt(0).parryWindowTicks, 0u);
         EXPECT_EQ(fixture.CharacterAt(0).parryCooldownTicks, 55u);
-        for (int i = 0; i < 55; ++i) fixture.zone.SkillCoolDown();
+        for (int i = 0; i < 55; ++i) fixture.SkillCoolDown();
         EXPECT_EQ(fixture.CharacterAt(0).parryCooldownTicks, 0u);
         fixture.CharacterAt(0).hp = 0;
         fixture.CharacterAt(0).parryWindowTicks = 5;
         fixture.CharacterAt(0).parryCooldownTicks = 60;
-        fixture.zone.SkillCoolDown();
+        fixture.SkillCoolDown();
         EXPECT_EQ(fixture.CharacterAt(0).parryWindowTicks, 0u);
         EXPECT_EQ(fixture.CharacterAt(0).parryCooldownTicks, 59u);
     }

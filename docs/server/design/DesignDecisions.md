@@ -29,7 +29,7 @@
 
 같은 공간의 이동·전투·몬스터 갱신을 함께 처리하도록 Zone마다 전용 틱 스레드를 뒀다.  
 IOCP 워커가 받은 시뮬레이션 패킷과 진입·이동·리스폰·프로필 갱신·접속 종료 요청을 `ZoneEvent`로 전달한다.
-`ZoneEventRouter`가 Zone별 상태와 워커를 소유하고, 워커는 `ZoneHandler`에 자기 `ZoneState`를 넘겨 처리한다. 아이템 사용·장비 변경과 종료 시 캐릭터 저장도 담당 워커에서 수행해 `ZoneState`의 mutex를 제거했다.
+`ZoneEventRouter`가 Zone별 상태와 워커를 소유한다. `ZoneThread`가 `ZoneTickRunner`를 호출하고, Runner는 틱 단계 사이에서 이벤트를 꺼내 `ZoneHandler`·`ZoneEventHandler`로 전달한다. `ZoneState`는 상태와 처리 객체를 소유하는 Facade로 요청 처리와 틱 내부 순서를 조율한다. 아이템 사용·장비 변경과 종료 시 캐릭터 저장도 담당 워커에서 수행해 `ZoneState`의 mutex를 제거했다.
 세션 인증·소속·`ownershipEpoch`는 `SessionManager`의 샤드 잠금으로, 로비의 대기 캐릭터는 `LobbyZone`의 mutex로 보호한다.
 
 ### 2.2 20Hz와 되감기
@@ -59,7 +59,7 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 - **송신 큐.** Broadcast는 워커별 큐를 사용하며 전체 대기 작업 예산을 넘으면 drop을 집계한다. 같은 Zone의 작업은 같은 워커로 보낸다.
 - **송신 순서.** 같은 Zone의 작업은 같은 Broadcast 워커 큐에서 순서대로 송신한다. Delta는 변경 필드만 담으므로 오래된 패킷을 버리면 그 패킷에만 있던 변경이 누락될 수 있다.
 - **초기 계획과 변경.** 처음에는 패킷에 seq를 붙여 클라이언트가 순서를 맞출 계획이었다. seq를 넣으면 Delta 패킷이 커지고 클라이언트 처리도 늘어, Zone을 고정 워커에 배정해 서버에서 순서를 지키는 더 단순한 방식으로 바꿨다. [DummyTest2](../testing/DummyTest2.md)
-- **전송 대상.** Cell별 session ID 목록은 `ZoneState`가 Triple Buffer로 발행한다. Broadcast는 `ISessionSnapshotReader`를 통해 작업을 처리할 때 목록을 읽으며, `SessionManager`나 `ZoneState`를 직접 조회하지 않는다. 기존 읽기 참조가 모두 반환된 뒤 새 읽기에서 최신 목록으로 교체한다.
+- **전송 대상.** ZoneState가 소유한 `ZoneSnapshotPublisher`가 Cell별 session ID 목록과 Triple Buffer 쓰기 슬롯을 관리하고, 담당 Zone 워커에서 발행한다. Broadcast는 `ISessionSnapshotReader`를 통해 작업을 처리할 때 목록을 읽으며, `SessionManager`나 `ZoneState`를 직접 조회하지 않는다. 기존 읽기 참조가 모두 반환된 뒤 새 읽기에서 최신 목록으로 교체한다.
 
 → [작업 큐](WorkQueue.md), [Triple Buffer](TripleBuffer.md), [WorkerQueue 벤치마크](../testing/Benchmark_WorkerQueue.md)  
 
@@ -79,6 +79,12 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 - 스레드를 넘는 작업은 생산자 → 큐 → 소비자 → 반납 지점을 따라간다.
 
 ![이미지 로드 실패](../../../images/Architecture_CoreLib.png)
+
+ZoneState 내부는 입퇴장·전환, 게임 상태 갱신, 스냅샷 전파로 나눈다. 하위 객체는 필요한 데이터·형제 객체만 참조하며 ZoneState를 역참조하지 않는다. 현재 연결은 순환 없이 구성된다.
+
+![이미지 로드 실패](../../../images/Architecture_ZoneState.png)
+
+[ZoneState Facade 적용 과정](../refactoring/ServerRefactoring.md#facade-패턴--zone-상태-처리)
 
 ### 2.7 Zone 이동과 초기 상태 전송
 
