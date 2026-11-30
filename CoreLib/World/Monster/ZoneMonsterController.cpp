@@ -63,13 +63,6 @@ namespace Core {
             monster.wanderPauseTicks = static_cast<uint8_t>(10u + NextWanderValue(monster) % 21u);
         }
 
-        void EndMonsterCombat(MonsterState& monster) {
-            monster.aggro = 0;
-            monster.aggroTick = 0;
-            monster.behavior = HomeBehavior(monster);
-            PauseWandering(monster);
-        }
-
         const Data::SkillData& NextMonsterSkill(const MonsterState& monster) {
             const auto& phase = monster.data->phases[monster.phase];
             return Data::monsterSkillList[phase.steps[monster.skillStep & (phase.stepCnt - 1)].skillID];
@@ -87,16 +80,47 @@ namespace Core {
             return 2.0f;
         }
 
-        MonsterBehavior CombatBehavior(const MonsterState& monster, const CharacterState& target) {
+        void EnterDeadState(MonsterState& monster) {
+            // Do not restart the respawn timer when processing another dead tick.
+            monster.behavior = MonsterBehavior::Dead;
+        }
+
+        void EndCombat(MonsterState& monster) {
+            monster.aggro = 0;
+            monster.aggroTick = 0;
+            monster.behavior = HomeBehavior(monster);
+            PauseWandering(monster);
+        }
+
+        void AdvanceCombatPhase(MonsterState& monster) {
+            monster.phase++;
+            monster.tick = 0;
+            monster.skillStep = 0;
+        }
+
+        void UpdateCombatBehavior(MonsterState& monster, const CharacterState& target) {
             const auto& phase = monster.data->phases[monster.phase];
             const auto& step = phase.steps[monster.skillStep & (phase.stepCnt - 1)];
             const auto& skill = Data::monsterSkillList[step.skillID];
             const float dx = target.x - monster.x, dy = target.y - monster.y;
             if (monster.tick >= step.delayTicks &&
                 (monster.data->id == 2 || dx * dx + dy * dy <= MonsterApproachRangeSquared(monster, skill)))
-                return MonsterBehavior::Attacking;
-            return MonsterBehavior::Chasing;
+                monster.behavior = MonsterBehavior::Attacking;
+            else
+                monster.behavior = MonsterBehavior::Chasing;
         }
+
+        void FinishReturnStep(MonsterState& monster) {
+            monster.behavior = HomeBehavior(monster);
+            if (monster.behavior == MonsterBehavior::Wandering)
+                PauseWandering(monster);
+        }
+    }
+
+    void ZoneMonsterController::RespawnMonster(MonsterState& monster) {
+        SetMonsterPosition(monster, monster.spawnX, monster.spawnY);
+        monster.Respawn();
+        monsterDeltas.MarkRespawn(monster.internalID);
     }
 
     void ZoneMonsterController::InitializeMonster() {
@@ -189,70 +213,90 @@ namespace Core {
             uniqueId++;
         }
     }
+    bool ZoneMonsterController::EvaluateTransitions(MonsterState& monster, CharacterState*& target) {
+        target = nullptr;
+        if (monster.hp == 0) {
+            EnterDeadState(monster);
+            return true;
+        }
+
+        const float aggroDx = monster.x - monster.aggroX;
+        const float aggroDy = monster.y - monster.aggroY;
+        if (monster.aggro != 0 &&
+            (++monster.aggroTick >= monster.data->aggroTimeOut ||
+             aggroDx * aggroDx + aggroDy * aggroDy >= monster.data->chaseDistance * monster.data->chaseDistance)) {
+            EndCombat(monster);
+        }
+
+        // HP phases are attack patterns, separate from the behavior state.
+        const auto& phase = monster.data->phases[monster.phase];
+        if (monster.phase < monster.data->phasesCnt - 1 && monster.hp < phase.hpThresholdAbs) {
+            AdvanceCombatPhase(monster);
+            return false;
+        }
+
+        if (monster.aggro != 0) {
+            target = characters.FindByInternalID(monster.aggro);
+            if (!target || target->hp <= 0) {
+                EndCombat(monster);
+                return false;
+            }
+        }
+        if (target)
+            UpdateCombatBehavior(monster, *target);
+        else if (monster.behavior == MonsterBehavior::Chasing || monster.behavior == MonsterBehavior::Attacking)
+            EndCombat(monster);
+        return true;
+    }
+
+    ZoneMonsterController::MonsterOutcome ZoneMonsterController::RunBehavior(MonsterState& monster, CharacterState* target) {
+        switch (monster.behavior) {
+        case MonsterBehavior::Wandering:
+            MoveAround(monster);
+            return MonsterOutcome::None;
+        case MonsterBehavior::Returning:
+            MoveMonsterHome(monster);
+            return MonsterOutcome::ReturnStepDone;
+        case MonsterBehavior::Chasing:
+            return MoveToward(monster, *target);
+        case MonsterBehavior::Attacking: {
+            const CharacterState& character = *target;
+            const float dx = character.x - monster.x, dy = character.y - monster.y;
+            if (monster.data->id != 2 && (dx != 0.0f || dy != 0.0f))
+                SetDirection(monster, std::abs(dx) > std::abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 0 : 1));
+            UseMonsterSkill(monster);
+            return MonsterOutcome::None;
+        }
+        case MonsterBehavior::Dead:
+            return --monster.respawnTick == 0 ? MonsterOutcome::RespawnDue : MonsterOutcome::None;
+        }
+        return MonsterOutcome::None;
+    }
+
+    void ZoneMonsterController::ApplyOutcome(MonsterState& monster, MonsterOutcome outcome) {
+        switch (outcome) {
+        case MonsterOutcome::ReturnStepDone:
+            FinishReturnStep(monster);
+            break;
+        case MonsterOutcome::ChaseAborted:
+            EndCombat(monster);
+            break;
+        case MonsterOutcome::RespawnDue:
+            RespawnMonster(monster);
+            break;
+        case MonsterOutcome::None:
+            break;
+        }
+    }
+
     void ZoneMonsterController::UpdateMonster() {
         for (auto& monster : monsters.All()) {
             monster.tick++;
             CharacterState* target = nullptr;
-            if (monster.hp == 0) {
-                monster.behavior = MonsterBehavior::Dead;
-            }
-            else {
-                const float aggroDx = monster.x - monster.aggroX;
-                const float aggroDy = monster.y - monster.aggroY;
-                if (monster.aggro != 0 &&
-                    (++monster.aggroTick >= monster.data->aggroTimeOut ||
-                     aggroDx * aggroDx + aggroDy * aggroDy >= monster.data->chaseDistance * monster.data->chaseDistance)) {
-                    EndMonsterCombat(monster);
-                }
-
-                // HP phases are attack patterns, separate from the behavior state.
-                const auto& phase = monster.data->phases[monster.phase];
-                if (monster.phase < monster.data->phasesCnt - 1 && monster.hp < phase.hpThresholdAbs) {
-                    monster.phase++;
-                    monster.tick = 0;
-                    monster.skillStep = 0;
-                    monster.behavior = monster.aggro != 0 ? MonsterBehavior::Chasing : HomeBehavior(monster);
-                    continue;
-                }
-
-                if (monster.aggro != 0) {
-                    target = characters.FindByInternalID(monster.aggro);
-                    if (!target || target->hp <= 0) {
-                        EndMonsterCombat(monster);
-                        continue;
-                    }
-                }
-                if (target)
-                    monster.behavior = CombatBehavior(monster, *target);
-                else if (monster.behavior == MonsterBehavior::Chasing || monster.behavior == MonsterBehavior::Attacking)
-                    EndMonsterCombat(monster);
-
-            }
-            switch (monster.behavior) {
-            case MonsterBehavior::Wandering:
-                MoveAround(monster);
-                break;
-            case MonsterBehavior::Returning:
-                MoveMonsterHome(monster);
-                break;
-            case MonsterBehavior::Chasing:
-                MoveToward(monster, *target);
-                break;
-            case MonsterBehavior::Attacking: {
-                const float dx = target->x - monster.x, dy = target->y - monster.y;
-                if (monster.data->id != 2 && (dx != 0.0f || dy != 0.0f))
-                    SetDirection(monster, std::abs(dx) > std::abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 0 : 1));
-                UseMonsterSkill(monster);
-                break;
-            }
-            case MonsterBehavior::Dead:
-                if (--monster.respawnTick == 0) {
-                    SetMonsterPosition(monster, monster.spawnX, monster.spawnY);
-                    monster.Respawn();
-                    monsterDeltas.MarkRespawn(monster.internalID);
-                }
-                break;
-            }
+            if (!EvaluateTransitions(monster, target))
+                continue;
+            const auto outcome = RunBehavior(monster, target);
+            ApplyOutcome(monster, outcome);
         }
     }
 
@@ -280,11 +324,11 @@ namespace Core {
         return true;
     }
 
-    void ZoneMonsterController::MoveToward(MonsterState& monster, CharacterState& character) {
+    ZoneMonsterController::MonsterOutcome ZoneMonsterController::MoveToward(MonsterState& monster, CharacterState& character) {
         const float dx = character.x - monster.x;
         const float dy = character.y - monster.y;
         const float rangeSquared = MonsterApproachRangeSquared(monster, NextMonsterSkill(monster));
-        if (dx * dx + dy * dy <= rangeSquared) return;
+        if (dx * dx + dy * dy <= rangeSquared) return MonsterOutcome::None;
 
         const float speed = monster.data->moveSpeed * MONSTER_CHASE_SPEED_SCALE * WORLD_MOVEMENT_SCALE;
         const bool moveX = std::abs(dx) > std::abs(dy);
@@ -301,10 +345,10 @@ namespace Core {
         const float aggroDy = y - monster.aggroY;
         if (aggroDx * aggroDx + aggroDy * aggroDy > monster.data->chaseDistance * monster.data->chaseDistance ||
             x < area.x_min || x > area.x_max || y < area.y_min || y > area.y_max) {
-            EndMonsterCombat(monster);
-            return;
+            return MonsterOutcome::ChaseAborted;
         }
         MoveMonster(monster, x, y);
+        return MonsterOutcome::None;
     }
 
     void ZoneMonsterController::MoveMonsterHome(MonsterState& monster) {
@@ -322,9 +366,6 @@ namespace Core {
             if (!MoveMonster(monster, monster.x, monster.y + stepY) && stepX != 0.0f)
                 MoveMonster(monster, monster.x + stepX, monster.y);
         }
-        monster.behavior = HomeBehavior(monster);
-        if (monster.behavior == MonsterBehavior::Wandering)
-            PauseWandering(monster);
     }
 
     void ZoneMonsterController::MoveAround(MonsterState& monster) {
