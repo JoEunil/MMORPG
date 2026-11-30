@@ -118,7 +118,6 @@ namespace Core {
 
             ZoneInit(m_area, m_zoneID);
             CellInit(m_cells, m_area);
-            InitAOI();
         }
         ZoneState(const ZoneState&) = delete;
         ZoneState& operator=(const ZoneState&) = delete;
