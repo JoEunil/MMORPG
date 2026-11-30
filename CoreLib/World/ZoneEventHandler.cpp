@@ -77,7 +77,6 @@ namespace Core {
         result.ownershipEpoch = committed->ownershipEpoch;
         if (!snapshot->IsRespawn()) {
             zone.Skill(sessionID, snapshot->skillSlot, snapshot->aimAngle);
-            zone.DirtyCheck(sessionID);
         }
         SendZoneChange(sessionID, result);
     }

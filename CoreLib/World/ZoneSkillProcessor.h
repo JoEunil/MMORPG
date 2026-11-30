@@ -36,6 +36,10 @@ namespace Core {
         void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
         void GrantMonsterReward(const CharacterState& character, uint64_t gold);
 
+        void PopSkill(int idx, std::vector<ActiveSkill>& list);
+        void ProcessCellActiveSkills(Cell& cell);
+        void ApplyHit(std::optional<std::reference_wrapper<CharacterState>> caster, ActiveSkill& skill, int idx);
+
     public:
         ZoneSkillProcessor(const ZoneArea& zoneArea, ZoneCells& zoneCells, ZoneCharacterStorage& characterStorage,
             ZoneMonsterStorage& monsterStorage, std::vector<std::pair<uint64_t, uint16_t>>& cheats, uint16_t id)
@@ -59,9 +63,6 @@ namespace Core {
         void Skill(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
         void SkillCoolDown();
         void ApplySkill();
-        void PopSkill(int idx, std::vector<ActiveSkill>& list);
-        void ProcessCellActiveSkills(Cell& cell);
-        void ApplyHit(std::optional<std::reference_wrapper<CharacterState>> caster, ActiveSkill& skill, int idx);
         void RegisterMonsterSkill(MonsterState& monster, uint16_t skillID);
     };
 }

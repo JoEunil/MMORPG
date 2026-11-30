@@ -8,8 +8,10 @@ namespace Core {
     class ZoneBenchmarkAccess {
     public:
         static uint32_t Admit(ZoneState& zone, uint64_t session, const CharacterState& character) {
-            return zone.ImmigrateChar(session, character);
+            return zone.m_lifecycle.ImmigrateChar(session, character);
         }
+        static void Move(ZoneState& zone, uint64_t session, uint8_t dir, float x, float y) { zone.m_movement.Move(session, dir, x, y); }
+        static void Wander(ZoneState& zone, MonsterState& monster) { zone.m_monsterController.MoveAround(monster); }
         static CharacterState& Character(ZoneState& zone) { return zone.m_characters.All().front(); }
         static size_t CheatCount(const ZoneState& zone) { return zone.m_cheatList.size(); }
     };
@@ -94,13 +96,13 @@ namespace Core {
         incoming.hp = 100;
         incoming.moveBudget = 0.1f;
         ASSERT_NE(ZoneBenchmarkAccess::Admit(zone, 42, incoming), INVALID_ZONE_INTERNAL_ID);
-        zone.Move(42, 3, targetX, incoming.y);
+        ZoneBenchmarkAccess::Move(zone, 42, 3, targetX, incoming.y);
         auto& character = ZoneBenchmarkAccess::Character(zone);
         EXPECT_NEAR(character.x, incoming.x + 0.1f + MOVE_BUDGET_EPSILON, 0.0001f);
         EXPECT_FLOAT_EQ(character.y, incoming.y);
         const float beforeBlockedX = character.x;
         character.moveBudget = MOVE_BUDGET_CAP;
-        zone.Move(42, 3, targetX, incoming.y);
+        ZoneBenchmarkAccess::Move(zone, 42, 3, targetX, incoming.y);
         EXPECT_FLOAT_EQ(character.x, beforeBlockedX);
         EXPECT_FLOAT_EQ(character.moveBudget, MOVE_BUDGET_CAP);
         EXPECT_EQ(ZoneBenchmarkAccess::CheatCount(zone), 0u);
@@ -111,7 +113,7 @@ namespace Core {
         monster.dir = 3;
         monster.wanderTargetX = monster.x + 0.375f * WORLD_MOVEMENT_SCALE;
         const float beforeWanderX = monster.x;
-        zone.MoveAround(monster);
+        ZoneBenchmarkAccess::Wander(zone, monster);
         EXPECT_FLOAT_EQ(monster.x, beforeWanderX);
         EXPECT_GT(monster.wanderPauseTicks, 0);
         EXPECT_EQ(monster.dirtyBit, 0);

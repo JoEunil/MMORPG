@@ -462,9 +462,6 @@
     <ClCompile Include="NonSimulation\ChatThreadPool.cpp">
       <Filter>NonSimulation</Filter>
     </ClCompile>
-    <ClCompile Include="World\ZoneState_Skills.cpp">
-      <Filter>World</Filter>
-    </ClCompile>
     <ClCompile Include="Response\ServerResponseWorker.cpp">
       <Filter>Response</Filter>
     </ClCompile>
@@ -472,16 +469,7 @@
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="World\ItemUseProcessor.cpp"><Filter>World</Filter></ClCompile>
-    <ClCompile Include="World\ZoneState_Actions.cpp">
-      <Filter>World</Filter>
-    </ClCompile>
-    <ClCompile Include="World\ZoneState_Monsters.cpp">
-      <Filter>World</Filter>
-    </ClCompile>
     <ClCompile Include="World\ZoneSnapshotBuilder.cpp">
-      <Filter>World</Filter>
-    </ClCompile>
-    <ClCompile Include="World\ZoneState_Snapshots.cpp">
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="Data\SkillData.cpp">

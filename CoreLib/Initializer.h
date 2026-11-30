@@ -33,6 +33,7 @@
 #include "Interface/IInventoryOperations.h"
 #include "Cache/DurableLogger.h"
 
+#include "CorePerfCollector.h"
 #include "LoggerGlobal.h"
 
 namespace Core {

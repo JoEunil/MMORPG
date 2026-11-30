@@ -268,14 +268,10 @@
     <ClCompile Include="Data\SkillData_Range.cpp" />
     <ClCompile Include="World\ZoneHandler.cpp" />
     <ClCompile Include="World\ZoneEventHandler.cpp" />
-    <ClCompile Include="World\ZoneState_Actions.cpp" />
     <ClCompile Include="World\ItemUseProcessor.cpp" />
     <ClCompile Include="World\Equipment.cpp" />
     <ClCompile Include="Response\ServerResponseWorker.cpp" />
-    <ClCompile Include="World\ZoneState_Monsters.cpp" />
-    <ClCompile Include="World\ZoneState_Skills.cpp" />
     <ClCompile Include="World\ZoneSnapshotBuilder.cpp" />
-    <ClCompile Include="World\ZoneState_Snapshots.cpp" />
     <ClCompile Include="World\ZoneEventRouter.cpp" />
     <ClCompile Include="World\ZoneThread.cpp" />
     <ClInclude Include="Interface\IMessage.h" />
