@@ -44,7 +44,7 @@ void ZoneSkillProcessor::ApplyHit(std::optional<std::reference_wrapper<Character
 }
 ```
 스킬 Hit 판정은 스킬의 AOI(Area of Interest) 범위 내의 타겟을 순회하며 처리한다.
-- 단일 대상 스킬: 범위 내 첫 번째 타겟에게만 피격 처리
+- 단일 대상 스킬: AOI의 Cell을 순회하며, 각 Cell에서 범위에 들어오는 첫 번째 타겟을 처리한 뒤 다음 Cell을 확인한다. 단, 몬스터의 단일 대상 공격이 패링되면 해당 공격의 탐색을 종료한다.
 - AOE(Area of Effect) 스킬: 범위 내 모든 타겟에게 피격 처리
 - 후보 수와 활성 스킬 수에 따라 비용이 커질 수 있는 경로다. 실제 최대 병목 여부는 프로파일링으로 확인해야 한다.
 Monster AI 로직에 대한 추가 내용은 [Monster 구현 설명](Monster.md)을 참고한다.

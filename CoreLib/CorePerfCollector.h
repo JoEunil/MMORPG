@@ -133,10 +133,10 @@ namespace Core {
         }
         void AddZoneDropCnt(uint16_t zoneID) {
             if (zoneID - 1 >= ZONE_COUNT) {
-                errorLogger->LogInfo("core perf", "AddHitCnt zoneID out of bound", {{"zoneID", zoneID}});
+                errorLogger->LogInfo("core perf", "AddZoneDropCnt zoneID out of bound", {{"zoneID", zoneID}});
                 return;
             }
-            zones[zoneID - 1].hitCount.fetch_add(1, std::memory_order_relaxed);
+            zones[zoneID - 1].zoneWorkDropCnt.fetch_add(1, std::memory_order_relaxed);
         }
         void AddChatSend(size_t cnt) {
             chatSendCnt.fetch_add(cnt, std::memory_order_relaxed);
