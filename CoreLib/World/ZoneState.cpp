@@ -36,6 +36,15 @@ namespace Core {
         }
     }
 
+    ZoneState::RespawnResult ZoneState::Respawn(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch,
+        bool replay, IZoneTransfer& zoneTransfer, ZoneChangeResult& result) {
+        if (m_zoneID != TOWN_ZONE_ID)
+            return m_lifecycle.StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer)
+                ? RespawnResult::TransferStarted : RespawnResult::Failed;
+        return m_lifecycle.DescribeOrRespawnInTown(sessionID, characterID, replay, result)
+            ? RespawnResult::RespawnedInTown : RespawnResult::Failed;
+    }
+
     void ZoneState::ApplyAction(uint64_t sessionID, const ActionRequestBody& action, IZoneTransfer& zoneTransfer) {
         auto* member = FindCharacter(sessionID);
         if (!member)

@@ -109,6 +109,12 @@ namespace Core {
             Full
         };
 
+        enum class RespawnResult {
+            TransferStarted,   // Transfer accepted; arrival is still pending.
+            RespawnedInTown,   // Restored or replay verified; session completion is still required.
+            Failed
+        };
+
         void BeginTick();
         void EndTick();
         void Publish(TickSnapshot kind);
@@ -131,12 +137,8 @@ namespace Core {
         bool AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result) {
             return m_lifecycle.AdmitLobbyCharacter(sessionID, std::move(incoming), result);
         }
-        bool DescribeOrRespawnInTown(uint64_t sessionID, uint64_t characterID, bool replay, ZoneChangeResult& result) {
-            return m_lifecycle.DescribeOrRespawnInTown(sessionID, characterID, replay, result);
-        }
-        bool StartRespawnTransfer(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& zoneTransfer) {
-            return m_lifecycle.StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer);
-        }
+        // result is valid only for RespawnedInTown.
+        RespawnResult Respawn(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, bool replay, IZoneTransfer& zoneTransfer, ZoneChangeResult& result);
         bool TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result) {
             return m_lifecycle.TryResolveZoneTransfer(transfer, returning, result);
         }
@@ -160,6 +162,5 @@ namespace Core {
         void InitializeMonster() { m_monsterController.InitializeMonster(); }
         bool EmigrateChar(uint64_t sessionID, CharacterState& out) { return m_lifecycle.EmigrateChar(sessionID, out); }
         SessionSnapshotView ReadSessionSnapshot() { return m_snapshots.ReadSessionSnapshot(); }
-        uint32_t GetUserCnt() const { return m_snapshots.GetUserCnt(); }
     };
 }

@@ -1,9 +1,7 @@
 ﻿#pragma once
 
-#include <atomic>
 #include <cstdint>
 #include <memory>
-#include <new>
 #include "../Storage/ZoneCharacterStorage.h"
 #include "../Interface/ISessionSnapshotReader.h"
 #include "../../LoggerGlobal.h"
@@ -26,8 +24,6 @@ namespace Core {
         const CharacterLifecycle& lifecycle;
         const uint16_t zoneID;
         uint64_t deltaTickCounter = 0;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> userCnt{0};
-        char padding[std::hardware_destructive_interference_size - sizeof(uint32_t)];
         Base::TripleBuffer<SessionSnapshot> tripleBuffer;
         SessionSnapshot* sessionSnapshotWriter = nullptr;
         inline static BroadcastThreadPool* broadcast = nullptr;
@@ -78,7 +74,6 @@ namespace Core {
             return true;
         }
         SessionSnapshotView ReadSessionSnapshot() { return tripleBuffer.Read(); }
-        uint32_t GetUserCnt() const { return userCnt.load(std::memory_order_relaxed); }
 
         bool EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID);
         void DeltaSnapshot();

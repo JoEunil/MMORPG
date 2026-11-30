@@ -85,7 +85,6 @@ namespace Core {
 
     void ZoneSnapshotPublisher::DeltaSnapshot() {
         UpdateSessionSnapshot();
-        userCnt.store(characters.Size(), std::memory_order_relaxed);
         characterDeltas.Build(*writer, zoneID, lifecycle.GetGeneration());
         // Count each built shared Chunk once, independently of recipients and enqueue success.
         perfCollector->AddDeltaFieldCnt(zoneID, CountDeltaFields(characterDeltas));

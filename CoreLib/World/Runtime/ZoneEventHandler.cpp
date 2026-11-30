@@ -28,19 +28,18 @@ namespace Core {
             SendZoneChangeFailed(sessionID);
             return;
         }
-        if (zone.GetZoneID() != TOWN_ZONE_ID) {
-            if (!zone.StartRespawnTransfer(sessionID, respawn.characterID, request.ownershipEpoch, *zoneTransfer))
-                SendZoneChangeFailed(sessionID);
-            return;
-        }
-
         ZoneChangeResult result;
-        if (!zone.DescribeOrRespawnInTown(sessionID, respawn.characterID, respawn.status == RespawnRequest::Status::Replay, result)) {
+        switch (zone.Respawn(sessionID, respawn.characterID, request.ownershipEpoch, respawn.status == RespawnRequest::Status::Replay, *zoneTransfer, result)) {
+        case ZoneState::RespawnResult::TransferStarted:
+            return;
+        case ZoneState::RespawnResult::RespawnedInTown:
+            if (sessionManager->CompleteTownRespawn(sessionID, request.ownershipEpoch, result))
+                SendZoneChange(sessionID, result);
+            return;
+        case ZoneState::RespawnResult::Failed:
             SendZoneChangeFailed(sessionID);
             return;
         }
-        if (sessionManager->CompleteTownRespawn(sessionID, request.ownershipEpoch, result))
-            SendZoneChange(sessionID, result);
     }
 
     void ZoneEventHandler::ProcessZoneTransfer(ZoneState& zone, const std::shared_ptr<ZoneTransfer>& transfer, bool returning) {
