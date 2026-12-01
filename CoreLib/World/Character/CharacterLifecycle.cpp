@@ -259,7 +259,7 @@ namespace Core {
         if (!character.UpdateProfileVersion(profileID, version))
             return;
         character.dirtyBit |= 0x200;
-        characters.MarkDirty(character);
+        characters.AddToDirtyList(character);
     }
 
 

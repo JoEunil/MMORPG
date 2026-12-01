@@ -12,7 +12,7 @@ namespace Core {
             return std::nullopt;
         const auto outcome = Apply(*character, request);
         if (outcome.changed)
-            characters.MarkDirty(*character);
+            characters.AddToDirtyList(*character);
         return outcome.response;
     }
 

@@ -23,7 +23,7 @@ namespace Core {
         character.cellY = y;
     }
 
-    void ZoneCharacterStorage::MarkDirty(const CharacterState& character) {
+    void ZoneCharacterStorage::AddToDirtyList(const CharacterState& character) {
         m_cells[character.cellY][character.cellX].dirtyChar.push_back(character.zoneInternalID);
     }
 

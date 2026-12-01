@@ -210,7 +210,7 @@ namespace Core {
             // 보스몬스터의 경우 hitter list로 보상 분배하도록 처리해야됨.
             caster.AddExperience(target.data->reward.exp);
             if (target.data->id <= 1) GrantMonsterReward(caster, target.data->reward.gold);
-            characters.MarkDirty(caster);
+            characters.AddToDirtyList(caster);
         }
         target.SetAggro(caster.zoneInternalID);
         target.dirtyBit |= 0x01; // hp
@@ -267,7 +267,7 @@ namespace Core {
         else
             caster.aggroTick = 0; // 공격시에도 어그로 틱 초기화.
         character.dirtyBit |= 0x01; // hp
-        characters.MarkDirty(character);
+        characters.AddToDirtyList(character);
         return CharacterHitResult::Damaged;
     }
 

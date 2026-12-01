@@ -78,24 +78,24 @@ namespace Core {
             return;
         }
 
-        ApplySkillAndMarkDirty(sessionID, action.skillSlot, action.aimAngle);
+        ApplySkillAndAddToDirtyList(sessionID, action.skillSlot, action.aimAngle);
     }
 
     void ZoneState::CommitZoneArrival(uint64_t sessionID, uint32_t profileID, uint32_t profileVersion,
         bool replayAction, uint8_t skillSlot, float aimAngle) {
         UpdateProfileVersion(sessionID, profileID, profileVersion);
         if (replayAction)
-            ApplySkillAndMarkDirty(sessionID, skillSlot, aimAngle);
+            ApplySkillAndAddToDirtyList(sessionID, skillSlot, aimAngle);
     }
 
-    void ZoneState::ApplySkillAndMarkDirty(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
+    void ZoneState::ApplySkillAndAddToDirtyList(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
         m_skills.Skill(sessionID, skillSlot, aimAngle);
         auto* found = FindCharacter(sessionID);
         if (!found) {
             return;
         }
         auto& character = *found;
-        m_characters.MarkDirty(character);
+        m_characters.AddToDirtyList(character);
     }
 
     void ZoneState::FlushCheat() {
