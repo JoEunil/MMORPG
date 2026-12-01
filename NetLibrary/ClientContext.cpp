@@ -29,7 +29,7 @@ namespace Net {
 
         PacketView* packet = packetViewPool.Allocate();
         if (!packet) {
-            Core::errorLogger->LogWarn("context", "packetViewPool empty");
+            Core::errorLogger->LogWarn("ClientContext", "packetViewPool empty", {{"func", __func__}});
             m_gameSession.store(false, std::memory_order_release);
             return false;
         }
@@ -57,7 +57,7 @@ namespace Net {
         uint16_t len = m_buffer.TryAcquireBuffer(temp, RECV_BUFFER_SIZE);
         buffer = temp.startPtr;
         if (len == 0) {
-            Core::errorLogger->LogError("context", "can't allocate pending recv buffer", {{"sessionID", m_sessionID}, {"front", m_accBuf.GetFront()}, {"rear", m_accBuf.GetRear()}});
+            Core::errorLogger->LogError("ClientContext", "can't allocate pending recv buffer", {{"func", __func__}, {"sessionID", m_sessionID}, {"front", m_accBuf.GetFront()}, {"rear", m_accBuf.GetRear()}});
             return 0;
         }
 
@@ -67,14 +67,14 @@ namespace Net {
 
     void ClientContext::CompleteRecvIO(uint64_t expectedSessionID) {
         if (m_sessionID != expectedSessionID) {
-            Core::errorLogger->LogError("context", "pending IO session mismatch", {{"expected", expectedSessionID}, {"actual", m_sessionID}});
+            Core::errorLogger->LogError("ClientContext", "pending IO session mismatch", {{"func", __func__}, {"expected", expectedSessionID}, {"actual", m_sessionID}});
             return;
         }
 
         int16_t previous = m_pendingIOCnt.fetch_sub(1, std::memory_order_seq_cst);
         if (previous <= 0) {
             m_pendingIOCnt.fetch_add(1, std::memory_order_seq_cst);
-            Core::errorLogger->LogError("context", "pending IO counter underflow", {{"sessionID", expectedSessionID}, {"previous", previous}});
+            Core::errorLogger->LogError("ClientContext", "pending IO counter underflow", {{"func", __func__}, {"sessionID", expectedSessionID}, {"previous", previous}});
             return;
         }
     }

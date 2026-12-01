@@ -54,23 +54,23 @@ namespace Cache {
         }
         bool IsReady() const {
             if (bazaar == nullptr) {
-                Core::sysLogger->LogError("cache dispatcher", "bazaar handler not initialized");
+                Core::sysLogger->LogError("MessageDispatcher", "bazaar handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (currency == nullptr) {
-                Core::sysLogger->LogError("cache dispatcher", "currency handler not initialized");
+                Core::sysLogger->LogError("MessageDispatcher", "currency handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (diamond == nullptr) {
-                Core::sysLogger->LogError("cache dispatcher", "diamond handler not initialized");
+                Core::sysLogger->LogError("MessageDispatcher", "diamond handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (inventory == nullptr) {
-                Core::sysLogger->LogError("cache dispatcher", "inventory handler not initialized");
+                Core::sysLogger->LogError("MessageDispatcher", "inventory handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (character == nullptr) {
-                Core::sysLogger->LogError("cache dispatcher", "character handler not initialized");
+                Core::sysLogger->LogError("MessageDispatcher", "character handler not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

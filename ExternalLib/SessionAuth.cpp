@@ -54,7 +54,7 @@ namespace External {
                 if (status != REDIS_OK) {
                     static_cast<SessionAuth*>(c->data)->m_context = nullptr;
                     if (Core::sysLogger)
-                        Core::sysLogger->LogError("Redis(session) connect failed");
+                        Core::sysLogger->LogError("SessionAuth", "Redis(session) connect failed", {{"func", __func__}});
                 }
             }) != REDIS_OK || redisAsyncSetDisconnectCallback(m_context, [](const redisAsyncContext* c, int) {
                 static_cast<SessionAuth*>(c->data)->m_context = nullptr;

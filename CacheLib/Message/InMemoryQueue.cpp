@@ -31,7 +31,7 @@ namespace Cache {
             case Core::MSG_CHARACTER_STATE_UPDATE:
                 return Base::Priority::Important;
             default:
-                Core::errorLogger->LogWarn("cache mq", "unknown message priority", {{"messageType", Core::parseMsgHeader(message->GetBuffer())->messageType}});
+                Core::errorLogger->LogWarn("InMemoryQueue", "unknown message priority", {{"func", __func__}, {"messageType", Core::parseMsgHeader(message->GetBuffer())->messageType}});
                 return Base::Priority::Important;
             }
         }
@@ -39,7 +39,7 @@ namespace Cache {
 
     bool InMemoryQueue::WriteDurable(const Core::IMessage* message) {
         if (message == nullptr || message->GetLength() < sizeof(Core::MsgHeader)) {
-            Core::errorLogger->LogError("cache mq", "durable write failed - invalid message");
+            Core::errorLogger->LogError("InMemoryQueue", "durable write failed - invalid message", {{"func", __func__}});
             return false;
         }
 
@@ -49,9 +49,9 @@ namespace Cache {
         if (header->messageType == Core::MSG_CHARACTER_STATE_UPDATE) {
             std::vector<std::byte> binary(message->GetLength());
             std::memcpy(binary.data(), message->GetBuffer(), message->GetLength());
-            Core::errorLogger->LogError("cache mq", "disconnect durable write failed", {{"sessionID", header->sessionID}, {"character state", binary}});
+            Core::errorLogger->LogError("InMemoryQueue", "disconnect durable write failed", {{"func", __func__}, {"sessionID", header->sessionID}, {"character state", binary}});
         } else {
-            Core::errorLogger->LogError("cache mq", "durable write failed", {{"sessionID", header->sessionID}, {"messageType", header->messageType}});
+            Core::errorLogger->LogError("InMemoryQueue", "durable write failed", {{"func", __func__}, {"sessionID", header->sessionID}, {"messageType", header->messageType}});
         }
         return false;
     }
@@ -60,13 +60,13 @@ namespace Cache {
         auto tid = std::this_thread::get_id();
         std::stringstream ss;
         ss << tid;
-        Core::sysLogger->LogInfo("cache mq", "mq thread started", {{"threadID", ss.str()}});
+        Core::sysLogger->LogInfo("InMemoryQueue", "mq thread started", {{"func", __func__}, {"threadID", ss.str()}});
         Core::ScopedMessage work;
         while (m_workQueue.Dequeue(work))
         {
             messageDispatcher->Process(std::move(work));
         }
-        Core::sysLogger->LogInfo("cache mq", "mq thread stopped", {{"threadID", ss.str()}});
+        Core::sysLogger->LogInfo("InMemoryQueue", "mq thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
     }
 
     void InMemoryQueue::Start() {
@@ -94,7 +94,7 @@ namespace Cache {
         if (!m_running.load(std::memory_order_relaxed))
             return Base::EnqueueResult::Rejected;
         if (msg == nullptr || msg->GetLength() < sizeof(Core::MsgHeader) || msg->GetLength() > msg->GetCapacity()) {
-            Core::errorLogger->LogWarn("cache mq", "invalid message");
+            Core::errorLogger->LogWarn("InMemoryQueue", "invalid message", {{"func", __func__}});
             return Base::EnqueueResult::Rejected;
         }
         const Base::Priority priority = GetMessagePriority(msg);
@@ -102,13 +102,13 @@ namespace Cache {
         if (!cacheMsg) {
             if (priority == Base::Priority::Important && WriteDurable(msg))
                 return Base::EnqueueResult::RecordedForRecovery;
-            Core::errorLogger->LogError("cache mq", "message pool exhausted");
+            Core::errorLogger->LogError("InMemoryQueue", "message pool exhausted", {{"func", __func__}});
             return Base::EnqueueResult::Rejected;
         }
         if (cacheMsg->GetCapacity() < msg->GetLength()) {
             if (priority == Base::Priority::Important && WriteDurable(msg))
                 return Base::EnqueueResult::RecordedForRecovery;
-            Core::errorLogger->LogError("cache mq", "message exceeds receiver capacity");
+            Core::errorLogger->LogError("InMemoryQueue", "message exceeds receiver capacity", {{"func", __func__}});
             return Base::EnqueueResult::Rejected;
         }
         std::memcpy(cacheMsg->GetBuffer(), msg->GetBuffer(), msg->GetLength());
@@ -119,9 +119,9 @@ namespace Cache {
         if (result == Base::EnqueueResult::Rejected) {
             const auto messageType = Core::parseMsgHeader(cacheMsg->GetBuffer())->messageType;
             if (priority == Base::Priority::Important)
-                Core::errorLogger->LogError("cache mq", "queue rejected important message", {{"messageType", messageType}});
+                Core::errorLogger->LogError("InMemoryQueue", "queue rejected important message", {{"func", __func__}, {"messageType", messageType}});
             else
-                Core::errorLogger->LogWarn("cache mq", "queue rejected message", {{"messageType", messageType}});
+                Core::errorLogger->LogWarn("InMemoryQueue", "queue rejected message", {{"func", __func__}, {"messageType", messageType}});
             return Base::EnqueueResult::Rejected;
         }
 

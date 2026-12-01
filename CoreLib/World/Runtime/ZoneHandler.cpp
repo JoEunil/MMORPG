@@ -129,7 +129,7 @@ namespace Core {
             ProcessAction(zone, *parseBody<ActionRequestBody>(p->GetPtr()), p->GetSessionID());
             break;
         default:
-            errorLogger->LogInfo("zone Handler", "UnDefined OPCODE", {{"zone", zone.GetZoneID()}, {"opcode", p->GetOpcode()}, {"session", p->GetSessionID()}});
+            errorLogger->LogInfo("ZoneHandler", "UnDefined OPCODE", {{"func", __func__}, {"zone", zone.GetZoneID()}, {"opcode", p->GetOpcode()}, {"session", p->GetSessionID()}});
             break;
         }
     }

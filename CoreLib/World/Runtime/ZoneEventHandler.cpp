@@ -63,7 +63,7 @@ namespace Core {
             // Disconnect may have taken the pending record while admission was in progress.
             CharacterState discarded;
             if (!zone.EmigrateChar(sessionID, discarded))
-                errorLogger->LogError("zone handler", "could not roll back transfer admission", {{"sessionID", sessionID}});
+                errorLogger->LogError("ZoneEventHandler", "could not roll back transfer admission", {{"func", __func__}, {"sessionID", sessionID}});
             return;
         }
         zone.CommitZoneArrival(sessionID, committed->profileID, committed->profileVersion, !returning && !snapshot->IsRespawn(), snapshot->skillSlot, snapshot->aimAngle);
@@ -86,7 +86,7 @@ namespace Core {
         if (route && *route == 0)
             route = lobbyZone->ApplyProfileVersion(update);
         if (route && !zoneRequests->TryEnqueueProfileVersion(*route, update))
-            errorLogger->LogWarn("zone handler", "could not route profile version", {{"sessionID", update.sessionID}, {"zoneID", *route}});
+            errorLogger->LogWarn("ZoneEventHandler", "could not route profile version", {{"func", __func__}, {"sessionID", update.sessionID}, {"zoneID", *route}});
     }
 
     void ZoneEventHandler::ProcessDisconnect(ZoneState& zone, const ZoneDisconnectEvent& request) {
@@ -103,7 +103,7 @@ namespace Core {
         if (zone.EmigrateChar(request.sessionID, character))
             cacheCommands->EnqueueCharacterStateUpdate(request.sessionID, character);
         else
-            gameLogger->LogWarn("zone handler", "disconnect character not found", {{"sessionID", request.sessionID}, {"zoneID", zoneID}});
+            gameLogger->LogWarn("ZoneEventHandler", "disconnect character not found", {{"func", __func__}, {"sessionID", request.sessionID}, {"zoneID", zoneID}});
     }
 
     void ZoneEventHandler::ProcessBootstrap(ZoneState& zone, const ZoneBootstrapEvent& request) {

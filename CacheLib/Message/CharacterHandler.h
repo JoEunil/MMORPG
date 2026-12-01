@@ -29,7 +29,7 @@ namespace Cache {
         }
         bool IsReady() const {
             if (!responses || !dbWorkerGame || !cache_inventory || !cache_profile) {
-                Core::sysLogger->LogError("character handler", "dependencies not initialized");
+                Core::sysLogger->LogError("CharacterHandler", "dependencies not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

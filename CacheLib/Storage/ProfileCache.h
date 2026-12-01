@@ -33,7 +33,7 @@ namespace Cache {
         }
         bool IsReady() {
             if (dbWorker == nullptr) {
-                Core::sysLogger->LogError("profile cache", "dbWorker not initialized");
+                Core::sysLogger->LogError("ProfileCache", "dbWorker not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

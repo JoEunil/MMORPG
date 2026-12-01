@@ -55,7 +55,7 @@ namespace Core {
             if (zonePackets->TryEnqueuePacket(zoneID, std::move(packet)))
                 return;
             const ItemUseResponseBody result{request.requestID, request.itemID, 6, 0, 0};
-            errorLogger->LogWarn("non simulation handler", "item request queue full", {{"sessionID", sessionID}, {"zoneID", zoneID}});
+            errorLogger->LogWarn("ZoneRequestHandler", "item request queue full", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", zoneID}});
             responses->Enqueue(sessionID, writer->WriteItemUseResponse(result));
             return;
         }
@@ -82,7 +82,7 @@ namespace Core {
             if (zonePackets->TryEnqueuePacket(zoneID, std::move(packet)))
                 return;
             result.status = static_cast<uint8_t>(EquipmentStatus::Busy);
-            errorLogger->LogWarn("non simulation handler", "equipment request queue full", {{"sessionID", sessionID}, {"zoneID", zoneID}});
+            errorLogger->LogWarn("ZoneRequestHandler", "equipment request queue full", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", zoneID}});
         } else if (check == SessionRequestStatus::StaleOwnership)
             result.status = static_cast<uint8_t>(EquipmentStatus::StaleOwnership);
         else if (check == SessionRequestStatus::StaleRequest)

@@ -28,23 +28,23 @@ namespace Core {
         }
         bool IsReady() const {
             if (responses == nullptr) {
-                sysLogger->LogError("WorldEntryHandler", "responses not initialized");
+                sysLogger->LogError("WorldEntryHandler", "responses not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("WorldEntryHandler", "writer not initialized");
+                sysLogger->LogError("WorldEntryHandler", "writer not initialized", {{"func", __func__}});
                 return false;
             }
             if (auth == nullptr) {
-                sysLogger->LogError("WorldEntryHandler", "auth not initialized");
+                sysLogger->LogError("WorldEntryHandler", "auth not initialized", {{"func", __func__}});
                 return false;
             }
             if (cacheCommands == nullptr) {
-                sysLogger->LogError("WorldEntryHandler", "cacheCommands not initialized");
+                sysLogger->LogError("WorldEntryHandler", "cacheCommands not initialized", {{"func", __func__}});
                 return false;
             }
             if (sessionManager == nullptr) {
-                sysLogger->LogError("WorldEntryHandler", "sessionManager not initialized");
+                sysLogger->LogError("WorldEntryHandler", "sessionManager not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

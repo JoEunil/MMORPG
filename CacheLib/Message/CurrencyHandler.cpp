@@ -36,10 +36,10 @@ namespace Cache {
                     static_cast<uint8_t>(status == CACHE_STATUS::AVAILABLE), gold, request.characterID
                 };
                 if (status != CACHE_STATUS::AVAILABLE)
-                    Core::errorLogger->LogWarn("cache handler", "currency deposit failed", {{"characterID", request.characterID}, {"status", status}});
+                    Core::errorLogger->LogWarn("CurrencyHandler", "currency deposit failed", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});
                 if (const auto result = responses->Send({ sessionID, Core::MSG_CURRENCY_DEPOSIT_RES }, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
-                    Core::errorLogger->LogError("cache handler", "currency deposit response rejected", {{"characterID", request.characterID}, {"status", status}});
+                    Core::errorLogger->LogError("CurrencyHandler", "currency deposit response rejected", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});
             });
     }
 }

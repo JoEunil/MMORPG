@@ -76,11 +76,11 @@ namespace Net {
         }
         static bool IsReady() {
             if (overlappedExPool == nullptr) {
-                Core::errorLogger->LogError("context", "overlappedPool not Initialized");
+                Core::errorLogger->LogError("ClientContext", "overlappedPool not Initialized", {{"func", __func__}});
                 return false;
             }
             if (pongReceiver == nullptr) {
-                Core::errorLogger->LogError("context", "pongReceiver not initialized");
+                Core::errorLogger->LogError("ClientContext", "pongReceiver not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

@@ -14,11 +14,11 @@ namespace Net {
         IAbortSocket* abortSocket = nullptr;
         bool IsReady() const {
             if (sessionManager == nullptr) {
-                Core::sysLogger->LogError("net handler", "sessionManager not initialized");
+                Core::sysLogger->LogError("NetHandler", "sessionManager not initialized", {{"func", __func__}});
                 return false;
             }
             if (abortSocket == nullptr) {
-                Core::sysLogger->LogError("net handler", "abortSocket not initialized");
+                Core::sysLogger->LogError("NetHandler", "abortSocket not initialized", {{"func", __func__}});
                 return false;
             }
             return true;
@@ -40,7 +40,7 @@ namespace Net {
             const bool validPacket = validNetwork && ctx->CheckGameSession() && ctx->EnqueueRecvQ(sessionID, buf, len);
             if (!validPacket) {
                 sessionManager->SetContextInvalid(sock, sessionID);
-                Core::sysLogger->LogInfo("net handler", "game session died", {{"socket", sock}});
+                Core::sysLogger->LogInfo("NetHandler", "game session died", {{"func", __func__}, {"socket", sock}});
                 abortSocket->AbortSocket(sock, sessionID);
                 return;
             }

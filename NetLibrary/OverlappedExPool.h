@@ -18,11 +18,11 @@ namespace Net {
         ~OverlappedExPool();
         bool IsReady() const {
             if (m_acceptBuffers.empty()) {
-                Core::sysLogger->LogError("ovelapped pool", "m_acceptBuffers not initialized");
+                Core::sysLogger->LogError("OverlappedExPool", "m_acceptBuffers not initialized", {{"func", __func__}});
                 return false;
             }
             if (m_fixedPool.GetPoolSize() < OVERLAPPEDPOOL_SIZE / 2) {
-                Core::sysLogger->LogError("ovelapped pool", "m_fixedPool not initialized");
+                Core::sysLogger->LogError("OverlappedExPool", "m_fixedPool not initialized", {{"func", __func__}});
                 return false;
 			}
             return true;

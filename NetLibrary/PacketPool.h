@@ -21,7 +21,7 @@ namespace Net {
 
         bool IsReady() const {
             if (m_fixedPool.GetPoolSize() < PoolSize / 2) {
-                Core::sysLogger->LogError("packet pool", "m_fixedPool not initialized");
+                Core::sysLogger->LogError("PacketPool", "m_fixedPool not initialized", {{"func", __func__}});
                 return false;
 			}
             return true;

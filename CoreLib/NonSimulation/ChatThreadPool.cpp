@@ -31,7 +31,7 @@ namespace Core {
         auto tid = std::this_thread::get_id();
         std::stringstream ss;
         ss << tid;
-        sysLogger->LogInfo("chat thread", "chat thread started", {{"threadID", ss.str()}});
+        sysLogger->LogInfo("ChatThreadPool", "chat thread started", {{"func", __func__}, {"threadID", ss.str()}});
         while (m_running.load(std::memory_order_relaxed)) {
             int processed = 0;
             for (; processed < CHAT_BATCH_SIZE; ++processed) {
@@ -75,7 +75,7 @@ namespace Core {
         std::lock_guard<std::mutex> lock(m_zoneSequenceMutex);
         auto sequenceIt = m_currentZoneSequence.find(event.senderSessionID);
         if (sequenceIt == m_currentZoneSequence.end()) {
-            errorLogger->LogError("chat thread", "zone transition before session add", {{"session", event.senderSessionID}, {"sequence", event.zoneSequence}});
+            errorLogger->LogError("ChatThreadPool", "zone transition before session add", {{"func", __func__}, {"session", event.senderSessionID}, {"sequence", event.zoneSequence}});
             return;
         }
 

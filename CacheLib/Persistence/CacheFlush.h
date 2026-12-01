@@ -46,19 +46,19 @@ namespace Cache {
         }
         bool IsReady() {
             if (connectionPoolGame == nullptr) {
-                Core::sysLogger->LogError("cache flush", "connectionPoolGame not initialized");
+                Core::sysLogger->LogError("CacheFlush", "connectionPoolGame not initialized", {{"func", __func__}});
                 return false;
             }
             if (connectionPoolBazaar == nullptr) {
-                Core::sysLogger->LogError("cache flush", "connectionPoolBazaar not initialized");
+                Core::sysLogger->LogError("CacheFlush", "connectionPoolBazaar not initialized", {{"func", __func__}});
                 return false;
             }
             if (cache_inventory == nullptr) {
-                Core::sysLogger->LogError("cache flush", "cache_inventory not initialized");
+                Core::sysLogger->LogError("CacheFlush", "cache_inventory not initialized", {{"func", __func__}});
                 return false;
             }
             if (cache_currency == nullptr) {
-                Core::sysLogger->LogError("cache flush", "cache_currency not initialized");
+                Core::sysLogger->LogError("CacheFlush", "cache_currency not initialized", {{"func", __func__}});
                 return false;
             }
             return true;
@@ -77,8 +77,8 @@ namespace Cache {
             auto conn = connectionPoolGame->AcquireScoped();
             if (!conn) {
                 storage.Rollback(shardIndex, key, command.generation);
-                Core::errorLogger->LogError("cache flush", "connection acquire failed",
-                    {{"stmtID", stmtID}, {"char_id", key.characterID}});
+                Core::errorLogger->LogError("CacheFlush", "connection acquire failed",
+                    {{"func", __func__}, {"stmtID", stmtID}, {"char_id", key.characterID}});
                 return false;
             }
 
@@ -87,8 +87,8 @@ namespace Cache {
                 affectedRows = conn->ExecuteUpdate(command.stmtID, value, key.characterID);
             }
             catch (const sql::SQLException& e) {
-                Core::errorLogger->LogError("cache flush", "DB write exception",
-                    {{"stmtID", stmtID}, {"code", e.getErrorCode()}, {"msg", e.what()}});
+                Core::errorLogger->LogError("CacheFlush", "DB write exception",
+                    {{"func", __func__}, {"stmtID", stmtID}, {"code", e.getErrorCode()}, {"msg", e.what()}});
                 storage.Rollback(shardIndex, key, command.generation);
                 return false;
             }
@@ -96,8 +96,8 @@ namespace Cache {
             conn.reset();
             if (affectedRows <= 0) {
                 storage.Rollback(shardIndex, key, command.generation);
-                Core::errorLogger->LogInfo("cache flush", "DB write failed",
-                    {{"stmtID", stmtID}, {"char_id", key.characterID}});
+                Core::errorLogger->LogInfo("CacheFlush", "DB write failed",
+                    {{"func", __func__}, {"stmtID", stmtID}, {"char_id", key.characterID}});
                 return false;
             }
             return true;

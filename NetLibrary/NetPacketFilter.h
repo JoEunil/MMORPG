@@ -27,15 +27,15 @@ namespace Net {
         };
         static bool IsReady() {
             if (packetDispatcher == nullptr) {
-                Core::sysLogger->LogError("net filter", "packetDispatcher not initialized");
+                Core::sysLogger->LogError("NetPacketFilter", "packetDispatcher not initialized", {{"func", __func__}});
                 return false;
             }
             if (perfCollector == nullptr) {
-                Core::sysLogger->LogError("net filter", "perfCollector not initialized");
+                Core::sysLogger->LogError("NetPacketFilter", "perfCollector not initialized", {{"func", __func__}});
                 return false;
             }
             if (clock == nullptr) {
-                Core::sysLogger->LogError("net filter", "clock not initialized");
+                Core::sysLogger->LogError("NetPacketFilter", "clock not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

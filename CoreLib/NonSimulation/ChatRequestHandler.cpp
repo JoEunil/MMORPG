@@ -24,7 +24,7 @@ namespace Core {
             event.key.id = static_cast<uint64_t>(zoneID);
         }
         if (p->GetLength() < sizeof(PacketStruct<ChatRequestBody>) + body->messageLength) {
-            errorLogger->LogError("non zone handler", "message length invalid", {{"session", session}, {"messageLength", body->messageLength}});
+            errorLogger->LogError("ChatRequestHandler", "message length invalid", {{"func", __func__}, {"session", session}, {"messageLength", body->messageLength}});
             return false;
         }
         event.message = std::string(reinterpret_cast<char*>(startPtr), body->messageLength);

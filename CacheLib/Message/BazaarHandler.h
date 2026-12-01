@@ -29,7 +29,7 @@ namespace Cache {
         }
         bool IsReady() const {
             if (!responses || !dbWorkerBazaar || !cache_inventory || !bazaarRegistration) {
-                Core::sysLogger->LogError("bazaar handler", "dependencies not initialized");
+                Core::sysLogger->LogError("BazaarHandler", "dependencies not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

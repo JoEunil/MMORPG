@@ -153,7 +153,7 @@ int main(int argc, char* argv[]) {
                 std::cout << "cache 체크 실패" << std::endl;
         }
         std::cout << "서버 종료" << std::endl;
-        Core::sysLogger->LogInfo("server stop");
+        Core::sysLogger->LogInfo("MainServer", "server stop", {{"func", __func__}});
         // === Graceful shutdown ===
         // 자원 소유/의존 순서에 맞춰 정리한다. 특히 종료 시점의 캐릭터 상태는
         // sessionManager.CleanUp()(core.CleanUp2) 에서 cache 큐로 enqueue → cache.CleanUp()의
@@ -164,12 +164,12 @@ int main(int argc, char* argv[]) {
     }
     catch (const std::exception& e) {
         std::cerr << "Standard exception: " << e.what() << std::endl;
-        Core::errorLogger->LogError(std::format("exception: {}", e.what()));
+        Core::errorLogger->LogError("MainServer", std::format("exception: {}", e.what()), {{"func", __func__}});
         result = EXIT_FAILURE;
     }
     catch (...) {
         std::cerr << "Unknown exception caught in main()" << std::endl;
-        Core::errorLogger->LogError(std::format("undefined excetion"));
+        Core::errorLogger->LogError("MainServer", std::format("undefined excetion"), {{"func", __func__}});
         result = EXIT_FAILURE;
     }
 

@@ -51,19 +51,19 @@ namespace Core {
         }
         bool IsReady() const {
             if (networkSender == nullptr) {
-                sysLogger->LogError("broadcast thread", "iocp not initialized");
+                sysLogger->LogError("BroadcastThreadPool", "iocp not initialized", {{"func", __func__}});
                 return false;
             }
             if (sessionSnapshots == nullptr) {
-                sysLogger->LogError("broadcast thread", "session snapshot reader not initialized");
+                sysLogger->LogError("BroadcastThreadPool", "session snapshot reader not initialized", {{"func", __func__}});
                 return false;
             }
             if (perfCollector == nullptr) {
-                sysLogger->LogError("broadcast thread", "perfCollector not initialized");
+                sysLogger->LogError("BroadcastThreadPool", "perfCollector not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("broadcast thread", "writer not initialized");
+                sysLogger->LogError("BroadcastThreadPool", "writer not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

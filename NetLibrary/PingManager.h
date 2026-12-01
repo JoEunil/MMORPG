@@ -36,23 +36,23 @@ namespace Net {
 
         bool IsReady() const {
             if (abortSocket == nullptr) {
-                Core::sysLogger->LogError("ping manager", "abortSocket not initialized");
+                Core::sysLogger->LogError("PingManager", "abortSocket not initialized", {{"func", __func__}});
                 return false;
             }
             if (sessionManager == nullptr) {
-                Core::sysLogger->LogError("ping manager", "sessionManager not initialized");
+                Core::sysLogger->LogError("PingManager", "sessionManager not initialized", {{"func", __func__}});
                 return false;
             }
             if (networkSender == nullptr) {
-                Core::sysLogger->LogError("ping manager", "iocp not initialized");
+                Core::sysLogger->LogError("PingManager", "iocp not initialized", {{"func", __func__}});
                 return false;
             }
             if (clock == nullptr) {
-                Core::sysLogger->LogError("ping manager", "clock not initialized");
+                Core::sysLogger->LogError("PingManager", "clock not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                Core::sysLogger->LogError("ping manager", "writer not initialized");
+                Core::sysLogger->LogError("PingManager", "writer not initialized", {{"func", __func__}});
                 return false;
             }
             return true;
@@ -68,7 +68,7 @@ namespace Net {
             m_running.store(false, std::memory_order_relaxed);
             if (m_pingThread.joinable())
                 m_pingThread.join();
-            Core::sysLogger->LogInfo("ping manager", "Ping thread stopped");
+            Core::sysLogger->LogInfo("PingManager", "Ping thread stopped", {{"func", __func__}});
         }
 
         void CleanUp() {

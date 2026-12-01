@@ -63,11 +63,11 @@ namespace Cache {
 
         bool IsReady() {
             if (connectionPool == nullptr) {
-                Core::sysLogger->LogError("DB worker thread", "connectionPool not initilaized");
+                Core::sysLogger->LogError("DBWorker", "connectionPool not initilaized", {{"func", __func__}});
                 return false;
             }
             if (m_threadPoolSize == 0) {
-                Core::sysLogger->LogError("DB worker thread", "invalid thread size");
+                Core::sysLogger->LogError("DBWorker", "invalid thread size", {{"func", __func__}});
                 return false;
             }
             return true;
@@ -78,7 +78,7 @@ namespace Cache {
             auto tid = std::this_thread::get_id();
             std::stringstream ss;
             ss << tid;
-            Core::sysLogger->LogInfo("DB worker thread", "DB worker thread started", {{"threadID", ss.str()}});
+            Core::sysLogger->LogInfo("DBWorker", "DB worker thread started", {{"func", __func__}, {"threadID", ss.str()}});
             
             while (true)
             {
@@ -96,7 +96,7 @@ namespace Cache {
                 ExecuteWork(work);
             }
 
-            Core::sysLogger->LogInfo("DB worker thread", "DB worker thread stopped", {{"threadID", ss.str()}});
+            Core::sysLogger->LogInfo("DBWorker", "DB worker thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
         }
         void ExecuteWork(const QueuedWork& work) {
             T* conn = connectionPool->Acquire();
@@ -112,14 +112,14 @@ namespace Cache {
                     work.onFailure(conn == nullptr ? FailureReason::NotStarted : FailureReason::ExecutionUnknown);
                 }
                 catch (...) {
-                    Core::errorLogger->LogError("DB worker thread", "failure callback threw");
+                    Core::errorLogger->LogError("DBWorker", "failure callback threw", {{"func", __func__}});
                 }
             }
         }
 
         bool TryExecuteWork(const QueuedWork& work, T* conn) {
             if (conn == nullptr) {
-                Core::errorLogger->LogError("DB worker thread", "work failed", {{"msg", "DB connection pool exhausted"}});
+                Core::errorLogger->LogError("DBWorker", "work failed", {{"func", __func__}, {"msg", "DB connection pool exhausted"}});
                 return false;
             }
 
@@ -128,10 +128,10 @@ namespace Cache {
                 return true;
             }
             catch (const std::exception& e) {
-                Core::errorLogger->LogError("DB worker thread", "work failed", {{"msg", e.what()}});
+                Core::errorLogger->LogError("DBWorker", "work failed", {{"func", __func__}, {"msg", e.what()}});
             }
             catch (...) {
-                Core::errorLogger->LogError("DB worker thread", "work failed with unknown exception");
+                Core::errorLogger->LogError("DBWorker", "work failed with unknown exception", {{"func", __func__}});
             }
             return false;
         }
@@ -141,10 +141,10 @@ namespace Cache {
                 conn.ClearResults();
             }
             catch (const std::exception& e) {
-                Core::errorLogger->LogError("DB worker thread", "clear results failed", {{"msg", e.what()}});
+                Core::errorLogger->LogError("DBWorker", "clear results failed", {{"func", __func__}, {"msg", e.what()}});
             }
             catch (...) {
-                Core::errorLogger->LogError("DB worker thread", "clear results failed with unknown exception");
+                Core::errorLogger->LogError("DBWorker", "clear results failed with unknown exception", {{"func", __func__}});
             }
         }
 
@@ -187,7 +187,7 @@ namespace Cache {
                 }
             }
 
-            Core::errorLogger->LogError("DB worker thread", "queue full");
+            Core::errorLogger->LogError("DBWorker", "queue full", {{"func", __func__}});
             return DBEnqueueResult::Rejected;
         }
 

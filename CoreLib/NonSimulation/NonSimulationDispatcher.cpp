@@ -101,7 +101,7 @@ namespace Core {
             }
             break;
         default:
-            errorLogger->LogInfo("non zone handler", "UnDefined OPCODE", {{"opcode", p->GetOpcode()}, {"header opcode", h->opcode}, {"sessionId", p->GetSessionID()}});
+            errorLogger->LogInfo("NonSimulationDispatcher", "UnDefined OPCODE", {{"func", __func__}, {"opcode", p->GetOpcode()}, {"header opcode", h->opcode}, {"sessionId", p->GetSessionID()}});
             break;
         }
     }

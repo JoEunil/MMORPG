@@ -70,7 +70,7 @@ namespace Net{
 
         bool IsReady() const {
             if (contextPool == nullptr || clock == nullptr) {
-                Core::sysLogger->LogError("net session", "contextPool or clock not initialized");
+                Core::sysLogger->LogError("SessionManager", "contextPool or clock not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

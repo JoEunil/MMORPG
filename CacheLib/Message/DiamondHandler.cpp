@@ -22,7 +22,7 @@ namespace Cache {
 
             if (!res || !res->next()) {
                 responses->Send(header, response);
-                Core::gameLogger->LogInfo("cache handler diamond", "diamond read failed", {{"sessionID", sessionID}, {"char_id", characterID}});
+                Core::gameLogger->LogInfo("DiamondHandler", "diamond read failed", {{"func", __func__}, {"sessionID", sessionID}, {"char_id", characterID}});
                 return;
             }
 
@@ -43,7 +43,7 @@ namespace Cache {
 
             if (affected <= 0) {
                 responses->Send(header, response);
-                Core::gameLogger->LogInfo("cache handler diamond", "diamond deposit failed", {{"sessionID", sessionID}, {"char_id", request.characterID}});
+                Core::gameLogger->LogInfo("DiamondHandler", "diamond deposit failed", {{"func", __func__}, {"sessionID", sessionID}, {"char_id", request.characterID}});
                 return;
             }
 

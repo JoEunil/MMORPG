@@ -44,11 +44,11 @@ namespace Core {
 
         bool IsReady() const {
             if (networkSender == nullptr) {
-                sysLogger->LogError("chat handler", "network sender not initialized");
+                sysLogger->LogError("ChatEventHandler", "network sender not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("chat handler", "writer not initialized");
+                sysLogger->LogError("ChatEventHandler", "writer not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

@@ -20,7 +20,7 @@ namespace Core {
                 auto header = CreateHeader(kind, generation);
                 if (!chunk || !header) {
                     m_acquiredAllCells = false;
-                    sysLogger->LogError("zone state", "failed to acquire packet", {{"zoneID", m_zoneID}, {"cellX", x}, {"cellY", y}});
+                    sysLogger->LogError("ZoneSnapshotBuilder", "failed to acquire packet", {{"func", __func__}, {"zoneID", m_zoneID}, {"cellX", x}, {"cellY", y}});
                     continue;
                 }
                 m_chunks[index] = std::move(chunk);

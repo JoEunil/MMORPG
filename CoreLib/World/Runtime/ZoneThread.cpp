@@ -26,19 +26,19 @@ namespace Core {
 
     bool ZoneThread::IsReady() const {
         if (zone == nullptr) {
-            sysLogger->LogError("zone thread", "zone state not initialized", {{"zoneID", zoneID}});
+            sysLogger->LogError("ZoneThread", "zone state not initialized", {{"func", __func__}, {"zoneID", zoneID}});
             return false;
         }
         if (tickRunner == nullptr) {
-            sysLogger->LogError("zone thread", "tick runner not initialized", {{"zoneID", zoneID}});
+            sysLogger->LogError("ZoneThread", "tick runner not initialized", {{"func", __func__}, {"zoneID", zoneID}});
             return false;
         }
         if (handler == nullptr) {
-            sysLogger->LogError("zone thread", "handler not initialized", {{"zoneID", zoneID}});
+            sysLogger->LogError("ZoneThread", "handler not initialized", {{"func", __func__}, {"zoneID", zoneID}});
             return false;
         }
         if (perfCollector == nullptr) {
-            sysLogger->LogError("zone thread", "perfCollector not initialized", {{"zoneID", zoneID}});
+            sysLogger->LogError("ZoneThread", "perfCollector not initialized", {{"func", __func__}, {"zoneID", zoneID}});
             return false;
         }
 
@@ -52,7 +52,7 @@ namespace Core {
 
         std::stringstream ss;
         ss << std::this_thread::get_id();
-        sysLogger->LogInfo("zone thread", "zone thread started", {{"threadID", ss.str()}});
+        sysLogger->LogInfo("ZoneThread", "zone thread started", {{"func", __func__}, {"threadID", ss.str()}});
 
         zone->InitializeMonster();
         while (running) {
@@ -73,7 +73,7 @@ namespace Core {
             const auto tickElapsed = std::chrono::steady_clock::now() - lastTick;
             const auto delay = tickElapsed - GAME_TICK;
             if (delay > std::chrono::milliseconds(50)) {
-                sysLogger->LogWarn("zone thread", "tick delayed", {{"zoneID", zoneID},
+                sysLogger->LogWarn("ZoneThread", "tick delayed", {{"func", __func__}, {"zoneID", zoneID},
                     {"delay", std::chrono::duration_cast<std::chrono::milliseconds>(delay).count()}});
             }
 
@@ -105,7 +105,7 @@ namespace Core {
 
         const DWORD_PTR mask = 1ull << ((zoneID - 1) * 2);
         if (SetThreadAffinityMask(thread.native_handle(), mask) == 0)
-            sysLogger->LogError("zone thread", "Failed to set thread affinity", {{"zoneID", zoneID}});
+            sysLogger->LogError("ZoneThread", "Failed to set thread affinity", {{"func", __func__}, {"zoneID", zoneID}});
     }
 
     void ZoneThread::Stop() {
@@ -114,7 +114,7 @@ namespace Core {
         if (thread.joinable())
             thread.join();
         if (sysLogger)
-            sysLogger->LogInfo("zone thread", "zone thread stopped", {{"zoneID", zoneID}});
+            sysLogger->LogInfo("ZoneThread", "zone thread stopped", {{"func", __func__}, {"zoneID", zoneID}});
     }
 
     bool ZoneThread::CanEnqueue(const ZoneEvent& event) const {

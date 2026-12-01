@@ -26,7 +26,7 @@ namespace Core {
 
     bool ZoneEventRouter::IsReady() const {
         if (lobbyReturns == nullptr) {
-            sysLogger->LogError("zone router", "lobby return queue not initialized");
+            sysLogger->LogError("ZoneEventRouter", "lobby return queue not initialized", {{"func", __func__}});
             return false;
         }
         for (const auto& zone : zones) {

@@ -26,17 +26,17 @@ namespace Net {
         uint16_t rear = accBuf.GetRear();
         uint16_t len = accBuf.GetLen();
         if (magic != MAGIC) {
-            Core::gameLogger->LogWarn("context", "packet Magic invalid", {{"session", sessionID}, {"magic", magic}, {"packetLen", packetLen}, {"opcode", opcode}, {"m_front", front}, {"m_rear", rear}, {"GetLen()", len}});
+            Core::gameLogger->LogWarn("NetPacketFilter", "packet Magic invalid", {{"func", __func__}, {"session", sessionID}, {"magic", magic}, {"packetLen", packetLen}, {"opcode", opcode}, {"m_front", front}, {"m_rear", rear}, {"GetLen()", len}});
             return false;
         }
 
         if (opcode == 0 || opcode > MAX_DEFINED_OPCODE) {
-            Core::gameLogger->LogWarn("context", "undefined opcode", {{"session", sessionID}, {"magic", magic}, {"packetLen", packetLen}, {"opcode", opcode}, {"m_front", front}, {"GetLen()", len}});
+            Core::gameLogger->LogWarn("NetPacketFilter", "undefined opcode", {{"func", __func__}, {"session", sessionID}, {"magic", magic}, {"packetLen", packetLen}, {"opcode", opcode}, {"m_front", front}, {"GetLen()", len}});
             return false;
         }
 
         if (packetLen < sizeof(PacketHeader) || packetLen > MAX_PACKET_LEN) {
-            Core::gameLogger->LogWarn("context", "invalid packet length", {{"session", sessionID}, {"packetLen", packetLen}, {"opcode", opcode}});
+            Core::gameLogger->LogWarn("NetPacketFilter", "invalid packet length", {{"func", __func__}, {"session", sessionID}, {"packetLen", packetLen}, {"opcode", opcode}});
             return false;
         }
         const int32_t expectedLen = GetReqPacketLen(opcode);
@@ -85,16 +85,16 @@ namespace Net {
                 packetDispatcher->Process(std::move(pv));
                 return true;
             }
-            Core::gameLogger->LogWarn("net filter", "session not exist", {{"session", session}});
+            Core::gameLogger->LogWarn("NetPacketFilter", "session not exist", {{"func", __func__}, {"session", session}});
             return false;
         }
 
         if (!(health & MASK_NOT_CHEAT)) {
-            Core::gameLogger->LogWarn("net filter", "cheat detect", {{"session", session}});
+            Core::gameLogger->LogWarn("NetPacketFilter", "cheat detect", {{"func", __func__}, {"session", session}});
             return false;
         }
         if (!(health & MASK_AUTHENTICATED)) {
-            Core::gameLogger->LogWarn("net filter", "session not authenticated", {{"session", session}});
+            Core::gameLogger->LogWarn("NetPacketFilter", "session not authenticated", {{"func", __func__}, {"session", session}});
             switch (op) {
             case AUTH_OPCODE: {
                 packetDispatcher->Process(std::move(pv));

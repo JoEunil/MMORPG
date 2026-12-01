@@ -37,31 +37,31 @@ namespace Core {
         }
         bool IsReady() const {
             if (sessionManager == nullptr) {
-                sysLogger->LogError("zone event handler", "session manager not initialized");
+                sysLogger->LogError("ZoneEventHandler", "session manager not initialized", {{"func", __func__}});
                 return false;
             }
             if (lobbyZone == nullptr) {
-                sysLogger->LogError("zone event handler", "lobby zone not initialized");
+                sysLogger->LogError("ZoneEventHandler", "lobby zone not initialized", {{"func", __func__}});
                 return false;
             }
             if (zoneTransfer == nullptr) {
-                sysLogger->LogError("zone event handler", "zone transfer not initialized");
+                sysLogger->LogError("ZoneEventHandler", "zone transfer not initialized", {{"func", __func__}});
                 return false;
             }
             if (zoneRequests == nullptr) {
-                sysLogger->LogError("zone event handler", "zone request queue not initialized");
+                sysLogger->LogError("ZoneEventHandler", "zone request queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (cacheCommands == nullptr) {
-                sysLogger->LogError("zone event handler", "cache command sender not initialized");
+                sysLogger->LogError("ZoneEventHandler", "cache command sender not initialized", {{"func", __func__}});
                 return false;
             }
             if (responses == nullptr) {
-                sysLogger->LogError("zone event handler", "response queue not initialized");
+                sysLogger->LogError("ZoneEventHandler", "response queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("zone event handler", "packet writer not initialized");
+                sysLogger->LogError("ZoneEventHandler", "packet writer not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

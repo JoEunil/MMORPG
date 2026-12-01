@@ -58,19 +58,19 @@ namespace Core {
         }
         static bool IsReady() {
             if (cacheCommands == nullptr) {
-                sysLogger->LogError("zone state", "cache command sender not initialized");
+                sysLogger->LogError("ZoneSkillProcessor", "cache command sender not initialized", {{"func", __func__}});
                 return false;
             }
             if (responses == nullptr) {
-                sysLogger->LogError("zone state", "response queue not initialized");
+                sysLogger->LogError("ZoneSkillProcessor", "response queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("zone state", "writer not initialized");
+                sysLogger->LogError("ZoneSkillProcessor", "writer not initialized", {{"func", __func__}});
                 return false;
             }
             if (perfCollector == nullptr) {
-                sysLogger->LogError("zone state", "perfCollector not initialized");
+                sysLogger->LogError("ZoneSkillProcessor", "perfCollector not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

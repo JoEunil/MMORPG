@@ -37,11 +37,11 @@ namespace Cache {
         
         bool IsReady() {
             if (messageDispatcher == nullptr) {
-                Core::sysLogger->LogError("cache mq", "message dispatcher not initialized");
+                Core::sysLogger->LogError("InMemoryQueue", "message dispatcher not initialized", {{"func", __func__}});
                 return false;
             }
             if (messagePool == nullptr) {
-                Core::sysLogger->LogError("cache mq", "messagePool not initialized");
+                Core::sysLogger->LogError("InMemoryQueue", "messagePool not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

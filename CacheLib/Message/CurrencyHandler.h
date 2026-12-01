@@ -17,7 +17,7 @@ namespace Cache {
         }
         bool IsReady() const {
             if (!responses || !cache_currency) {
-                Core::sysLogger->LogError("currency handler", "dependencies not initialized");
+                Core::sysLogger->LogError("CurrencyHandler", "dependencies not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

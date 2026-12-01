@@ -8,7 +8,7 @@ namespace Core {
         auto tid = std::this_thread::get_id();
         std::stringstream ss;
         ss << tid;
-        sysLogger->LogInfo("core mq", "mq thread started", {{"threadID", ss.str()}});
+        sysLogger->LogInfo("InMemoryQueue", "mq thread started", {{"func", __func__}, {"threadID", ss.str()}});
         while (true)
         {
             CoreMessagePool::ScopedMessage work;
@@ -27,7 +27,7 @@ namespace Core {
 
             handler->Process(work.get());
         }
-        sysLogger->LogInfo("core mq", "mq thread stopped", {{"threadID", ss.str()}});
+        sysLogger->LogInfo("InMemoryQueue", "mq thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
     }
 
     void InMemoryQueue::Start() {
@@ -66,7 +66,7 @@ namespace Core {
             return Base::EnqueueResult::Rejected;
         auto coreMsg = messagePool->AcquireScoped();
         if (coreMsg == nullptr) {
-            errorLogger->LogWarn("core mq", "message pool empty");
+            errorLogger->LogWarn("InMemoryQueue", "message pool empty", {{"func", __func__}});
             return Base::EnqueueResult::Rejected;
         }
         if (coreMsg->GetCapacity() < msg->GetLength())
@@ -90,7 +90,7 @@ namespace Core {
 
         if (!enqueued) {
             if (queueFull)
-                errorLogger->LogWarn("core mq", "queue full");
+                errorLogger->LogWarn("InMemoryQueue", "queue full", {{"func", __func__}});
             return Base::EnqueueResult::Rejected;
         }
 

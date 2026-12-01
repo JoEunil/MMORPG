@@ -33,11 +33,11 @@ namespace Core {
         
         bool IsReady() {
             if (handler == nullptr) {
-                sysLogger->LogError("core mq", "handler not initialized");
+                sysLogger->LogError("InMemoryQueue", "handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (messagePool == nullptr) {
-                sysLogger->LogError("core mq", "messagePool not initialized");
+                sysLogger->LogError("InMemoryQueue", "messagePool not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

@@ -107,7 +107,7 @@ namespace Cache {
 			auto tid = std::this_thread::get_id();
 			std::stringstream ss;
 			ss << tid;
-			Core::sysLogger->LogInfo("WAL manager", "WAL manager thread started", {{"threadID", ss.str()}});
+			Core::sysLogger->LogInfo("WALManager", "WAL manager thread started", {{"func", __func__}, {"threadID", ss.str()}});
 
 			std::optional<std::chrono::steady_clock::time_point> resumeAt;
 			auto nextTruncate = std::chrono::steady_clock::now() + TRUNCATE_INTERVAL;
@@ -115,7 +115,7 @@ namespace Cache {
 			while (m_running.load(std::memory_order_relaxed)) {
 				std::this_thread::sleep_for(m_fsyncInterval);
 				if (!m_wal->Fsync() && !m_blocked.exchange(true, std::memory_order_relaxed))
-					Core::errorLogger->LogError("WAL manager", "fsync failed; durability temporarily degraded");
+					Core::errorLogger->LogError("WALManager", "fsync failed; durability temporarily degraded", {{"func", __func__}});
 
 				const auto now = std::chrono::steady_clock::now();
 				if (m_blocked.load(std::memory_order_relaxed)) {
@@ -138,7 +138,7 @@ namespace Cache {
 
 
 			m_wal->Fsync();
-			Core::sysLogger->LogInfo("WAL manager", "WAL manager thread stopped", {{"threadID", ss.str()}});
+			Core::sysLogger->LogInfo("WALManager", "WAL manager thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
 		}
 
 		void Initialize(CacheStorageInventory* ci, DBConnectionPool<DBConnectionGame>* p) {
@@ -148,8 +148,8 @@ namespace Cache {
 			if (m_wal->ReplayDegraded()) {
 				// 손상 파일은 새 세그먼트에서 재개한다.
 				// 유실 범위는 "flush 안 된 변경분"으로 한정되고 DB 반영분은 무사하므로 로그를 남기고 서비스는 진행한다.  
-				Core::errorLogger->LogError("WAL manager",
-					"closed WAL segment corrupted on replay - quarantined, resuming on a fresh segment");
+				Core::errorLogger->LogError("WALManager",
+					"closed WAL segment corrupted on replay - quarantined, resuming on a fresh segment", {{"func", __func__}});
 			}
 			cache_inventory->SetWalFn([this](uint64_t id, const InventoryData& d) {
 				return this->WriteInventory(id, d);  
@@ -164,7 +164,7 @@ namespace Cache {
 
 		bool IsReady() {
 			if (!cache_inventory) {
-				Core::sysLogger->LogError("WAL manager", "cache_inventory not Initialized");
+				Core::sysLogger->LogError("WALManager", "cache_inventory not Initialized", {{"func", __func__}});
 				return false;
 			}
 			return true;

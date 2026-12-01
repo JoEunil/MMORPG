@@ -24,20 +24,20 @@ namespace Core {
             if (t.joinable())
                 t.join();
         }
-        sysLogger->LogInfo("non zone thread", "non zone thread stopped");
+        sysLogger->LogInfo("NonSimulationThreadPool", "non zone thread stopped", {{"func", __func__}});
     }
 
     void NonSimulationThreadPool::WorkFunc() {
         auto tid = std::this_thread::get_id();
         std::stringstream ss;
         ss << tid;
-        sysLogger->LogInfo("non zone thread", "non zone thread started", {{"threadID", ss.str()}});
+        sysLogger->LogInfo("NonSimulationThreadPool", "non zone thread started", {{"func", __func__}, {"threadID", ss.str()}});
         NonSimulationEvent event;
         while (m_eventQueue.Dequeue(event))
         {
             dispatcher->Process(event);
         }
-        sysLogger->LogInfo("non zone thread", "non zone worker stopped", {{"threadID", ss.str()}});
+        sysLogger->LogInfo("NonSimulationThreadPool", "non zone worker stopped", {{"func", __func__}, {"threadID", ss.str()}});
     }
 
     void NonSimulationThreadPool::EnqueuePacket(std::unique_ptr<IPacketView, PacketViewDeleter> packet) {
@@ -46,7 +46,7 @@ namespace Core {
 
         NonSimulationEvent event = NonSimulationWorkEvent{std::move(packet)};
         if (m_eventQueue.Enqueue(event, Base::Priority::Droppable) == Base::EnqueueResult::Rejected)
-            errorLogger->LogWarn("non zone thread", "work queue full");
+            errorLogger->LogWarn("NonSimulationThreadPool", "work queue full", {{"func", __func__}});
     }
 
     void NonSimulationThreadPool::EnqueueLobbyReturn(const std::shared_ptr<ZoneTransfer>& transfer) {
@@ -55,7 +55,7 @@ namespace Core {
 
         NonSimulationEvent event = NonSimulationLobbyReturnEvent{transfer};
         if (m_eventQueue.Enqueue(event, Base::Priority::Important) == Base::EnqueueResult::Rejected) {
-            errorLogger->LogWarn("non zone thread", "lobby return queue overflow");
+            errorLogger->LogWarn("NonSimulationThreadPool", "lobby return queue overflow", {{"func", __func__}});
             dispatcher->Process(event);
         }
     }
@@ -66,7 +66,7 @@ namespace Core {
 
         NonSimulationEvent event = NonSimulationDisconnectEvent{sessionID};
         if (m_eventQueue.Enqueue(event, Base::Priority::Important) == Base::EnqueueResult::Rejected) {
-            errorLogger->LogError("non zone thread", "disconnect queue overflow", {{"session", sessionID}});
+            errorLogger->LogError("NonSimulationThreadPool", "disconnect queue overflow", {{"func", __func__}, {"session", sessionID}});
             dispatcher->Process(event);
         }
     }

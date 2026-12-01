@@ -11,15 +11,15 @@
 namespace Core {
     bool CacheCommandSender::IsReady() const {
         if (queue == nullptr) {
-            sysLogger->LogError("cache command sender", "message queue not initialized");
+            sysLogger->LogError("CacheCommandSender", "message queue not initialized", {{"func", __func__}});
             return false;
         }
         if (writer == nullptr) {
-            sysLogger->LogError("cache command sender", "message writer not initialized");
+            sysLogger->LogError("CacheCommandSender", "message writer not initialized", {{"func", __func__}});
             return false;
         }
         if (messagePool == nullptr) {
-            sysLogger->LogError("cache command sender", "message pool not initialized");
+            sysLogger->LogError("CacheCommandSender", "message pool not initialized", {{"func", __func__}});
             return false;
         }
         return true;
@@ -27,7 +27,7 @@ namespace Core {
 
     Base::EnqueueResult CacheCommandSender::EnqueueCharacterStateUpdate(uint64_t sessionID, const CharacterState& character) const {
         if (queue == nullptr || writer == nullptr) {
-            errorLogger->LogError("cache command sender", "character state sender not initialized", {{"sessionID", sessionID}, {"characterID",
+            errorLogger->LogError("CacheCommandSender", "character state sender not initialized", {{"func", __func__}, {"sessionID", sessionID}, {"characterID",
                 character.characterID}});
             return Base::EnqueueResult::Rejected;
         }
@@ -46,7 +46,7 @@ namespace Core {
             .y = character.y,
             .lastZone = static_cast<uint8_t>(character.lastZone)};
         if (!writer->Write(msg, {sessionID, MSG_CHARACTER_STATE_UPDATE}, body)) {
-            errorLogger->LogError("cache command sender", "could not encode character state", {{"sessionID", sessionID}, {"characterID", character.characterID}});
+            errorLogger->LogError("CacheCommandSender", "could not encode character state", {{"func", __func__}, {"sessionID", sessionID}, {"characterID", character.characterID}});
             return Base::EnqueueResult::Rejected;
         }
         const auto result = queue->EnqueueMessage(&msg);
@@ -55,7 +55,7 @@ namespace Core {
 
         std::vector<std::byte> bytes(msg.GetLength());
         std::memcpy(bytes.data(), msg.GetBuffer(), bytes.size());
-        errorLogger->LogError("cache command sender", "character state queue rejected", {{"sessionID", sessionID}, {"character state update message", bytes}});
+        errorLogger->LogError("CacheCommandSender", "character state queue rejected", {{"func", __func__}, {"sessionID", sessionID}, {"character state update message", bytes}});
         return Base::EnqueueResult::Rejected;
     }
 

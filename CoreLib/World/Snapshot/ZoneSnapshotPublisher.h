@@ -60,15 +60,15 @@ namespace Core {
         }
         static bool IsReady() {
             if (broadcast == nullptr) {
-                sysLogger->LogError("zone state", "broadcast not initialized");
+                sysLogger->LogError("ZoneSnapshotPublisher", "broadcast not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("zone state", "writer not initialized");
+                sysLogger->LogError("ZoneSnapshotPublisher", "writer not initialized", {{"func", __func__}});
                 return false;
             }
             if (perfCollector == nullptr) {
-                sysLogger->LogError("zone state", "perfCollector not initialized");
+                sysLogger->LogError("ZoneSnapshotPublisher", "perfCollector not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

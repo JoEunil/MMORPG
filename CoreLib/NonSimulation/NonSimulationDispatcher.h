@@ -37,27 +37,27 @@ namespace Core {
 
         bool IsReady() const {
             if (worldEntry == nullptr) {
-                sysLogger->LogError("non simulation dispatcher", "worldEntry handler not initialized");
+                sysLogger->LogError("NonSimulationDispatcher", "worldEntry handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (bazaar == nullptr) {
-                sysLogger->LogError("non simulation dispatcher", "bazaar handler not initialized");
+                sysLogger->LogError("NonSimulationDispatcher", "bazaar handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (zone == nullptr) {
-                sysLogger->LogError("non simulation dispatcher", "zone handler not initialized");
+                sysLogger->LogError("NonSimulationDispatcher", "zone handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (playerData == nullptr) {
-                sysLogger->LogError("non simulation dispatcher", "playerData handler not initialized");
+                sysLogger->LogError("NonSimulationDispatcher", "playerData handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (chatRequests == nullptr) {
-                sysLogger->LogError("non simulation dispatcher", "chatRequests handler not initialized");
+                sysLogger->LogError("NonSimulationDispatcher", "chatRequests handler not initialized", {{"func", __func__}});
                 return false;
             }
             if (lifecycle == nullptr) {
-                sysLogger->LogError("non simulation dispatcher", "lifecycle handler not initialized");
+                sysLogger->LogError("NonSimulationDispatcher", "lifecycle handler not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

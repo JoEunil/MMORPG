@@ -25,19 +25,19 @@ namespace Core {
         }
         bool IsReady() const {
             if (responses == nullptr) {
-                sysLogger->LogError("BazaarRequestHandler", "responses not initialized");
+                sysLogger->LogError("BazaarRequestHandler", "responses not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("BazaarRequestHandler", "writer not initialized");
+                sysLogger->LogError("BazaarRequestHandler", "writer not initialized", {{"func", __func__}});
                 return false;
             }
             if (cacheCommands == nullptr) {
-                sysLogger->LogError("BazaarRequestHandler", "cacheCommands not initialized");
+                sysLogger->LogError("BazaarRequestHandler", "cacheCommands not initialized", {{"func", __func__}});
                 return false;
             }
             if (sessionManager == nullptr) {
-                sysLogger->LogError("BazaarRequestHandler", "sessionManager not initialized");
+                sysLogger->LogError("BazaarRequestHandler", "sessionManager not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

@@ -18,7 +18,7 @@ namespace Cache {
         }
         bool IsReady() const {
             if (!responses || !dbWorkerBazaar) {
-                Core::sysLogger->LogError("diamond handler", "dependencies not initialized");
+                Core::sysLogger->LogError("DiamondHandler", "dependencies not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

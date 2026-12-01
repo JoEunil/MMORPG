@@ -40,15 +40,15 @@ namespace Cache {
 
         bool IsReady() const {
             if (inventory == nullptr) {
-                Core::sysLogger->LogError("bazaar registration", "inventory not initialized");
+                Core::sysLogger->LogError("BazaarRegistration", "inventory not initialized", {{"func", __func__}});
                 return false;
             }
             if (currency == nullptr) {
-                Core::sysLogger->LogError("bazaar registration", "currency not initialized");
+                Core::sysLogger->LogError("BazaarRegistration", "currency not initialized", {{"func", __func__}});
                 return false;
             }
             if (worker == nullptr) {
-                Core::sysLogger->LogError("bazaar registration", "DB worker not initialized");
+                Core::sysLogger->LogError("BazaarRegistration", "DB worker not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

@@ -17,7 +17,7 @@ namespace Cache {
         }
         bool IsReady() const {
             if (!responses || !cache_inventory) {
-                Core::sysLogger->LogError("inventory handler", "dependencies not initialized");
+                Core::sysLogger->LogError("InventoryHandler", "dependencies not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

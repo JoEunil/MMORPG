@@ -30,11 +30,11 @@ namespace Core {
 
     bool ServerResponseWorker::IsReady() const {
         if (!networkSender) {
-            sysLogger->LogError("server response", "network sender not initialized");
+            sysLogger->LogError("ServerResponseWorker", "network sender not initialized", {{"func", __func__}});
             return false;
         }
         if (!zoneRequests) {
-            sysLogger->LogError("server response", "zone request queue not initialized");
+            sysLogger->LogError("ServerResponseWorker", "zone request queue not initialized", {{"func", __func__}});
             return false;
         }
 
@@ -63,7 +63,7 @@ namespace Core {
     bool ServerResponseWorker::EnqueueWork(std::unique_ptr<Work> work) {
         const auto sessionID = work->sessionID;
         if (!work->packet) {
-            errorLogger->LogWarn("server response", "response packet unavailable", {{"sessionID", sessionID}});
+            errorLogger->LogWarn("ServerResponseWorker", "response packet unavailable", {{"func", __func__}, {"sessionID", sessionID}});
             return false;
         }
         m_enqueuing.fetch_add(1);
@@ -79,12 +79,12 @@ namespace Core {
         if (m_enqueuing.fetch_sub(1) == 1)
             m_enqueuing.notify_all();
         if (!accepted)
-            errorLogger->LogWarn("server response", "response queue closed", {{"sessionID", sessionID}});
+            errorLogger->LogWarn("ServerResponseWorker", "response queue closed", {{"func", __func__}, {"sessionID", sessionID}});
         return accepted;
     }
 
     void ServerResponseWorker::ThreadFunc() {
-        sysLogger->LogInfo("server response", "worker started");
+        sysLogger->LogInfo("ServerResponseWorker", "worker started", {{"func", __func__}});
         while (m_available.Acquire()) {
             if (m_ready == nullptr) {
                 auto* entry = m_pending.exchange(nullptr, std::memory_order_acquire);
@@ -100,7 +100,7 @@ namespace Core {
             m_ready = work->next;
             Process(*work);
         }
-        sysLogger->LogInfo("server response", "worker stopped");
+        sysLogger->LogInfo("ServerResponseWorker", "worker stopped", {{"func", __func__}});
     }
 
     void ServerResponseWorker::Process(Work& work) {
@@ -109,7 +109,7 @@ namespace Core {
             // Capture bootstrap on the owning Zone only after the ACK is submitted.
             const auto& request = *work.bootstrap;
             if (!zoneRequests->TryEnqueueBootstrap({work.sessionID, request.zoneID, request.ownershipEpoch}, false))
-                errorLogger->LogWarn("server response", "bootstrap request rejected", {{"sessionID", work.sessionID}, {"zoneID", request.zoneID}});
+                errorLogger->LogWarn("ServerResponseWorker", "bootstrap request rejected", {{"func", __func__}, {"sessionID", work.sessionID}, {"zoneID", request.zoneID}});
         }
     }
 

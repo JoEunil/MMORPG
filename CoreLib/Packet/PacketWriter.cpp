@@ -17,7 +17,7 @@ namespace Core {
 
     bool PacketWriter::IsReady() const {
         if (packetPoolManager == nullptr) {
-            sysLogger->LogError("packet writer", "packetPoolManager not initialized");
+            sysLogger->LogError("PacketWriter", "packetPoolManager not initialized", {{"func", __func__}});
             return false;
         }
         return true;

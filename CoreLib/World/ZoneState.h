@@ -80,11 +80,11 @@ namespace Core {
             if (!ZoneSnapshotPublisher::IsReady())
                 return false;
             if (cheatReporter == nullptr) {
-                sysLogger->LogError("zone state", "cheat reporter not initialized");
+                sysLogger->LogError("ZoneState", "cheat reporter not initialized", {{"func", __func__}});
                 return false;
             }
             if (!CharacterLifecycle::IsReady()) {
-                sysLogger->LogError("zone state", "session zone transfer not initialized");
+                sysLogger->LogError("ZoneState", "session zone transfer not initialized", {{"func", __func__}});
                 return false;
             }
             if (!ZoneSkillProcessor::IsReady())

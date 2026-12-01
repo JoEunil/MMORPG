@@ -24,7 +24,7 @@ namespace Core {
         }
         auto& character = *found;
         if (skillSlot >= character.skillSlotCnt || skillSlot >= character.skillSlot.size()) {
-            gameLogger->LogInfo("zone state", "invalid skill slot", {{"sessionID", sessionID}, {"skillSlot", skillSlot}});
+            gameLogger->LogInfo("ZoneSkillProcessor", "invalid skill slot", {{"func", __func__}, {"sessionID", sessionID}, {"skillSlot", skillSlot}});
             cheatList.emplace_back(sessionID, 1);
             return;
         }
@@ -274,7 +274,7 @@ namespace Core {
     void ZoneSkillProcessor::GrantMonsterReward(const CharacterState& character, uint64_t gold) {
         const auto sessionID = character.sessionID;
         if (cacheCommands->EnqueueGoldDeposit(sessionID, character.characterID, gold) == Base::EnqueueResult::Rejected) {
-            errorLogger->LogError("monster reward", "gold deposit queue rejected", {{"characterID", character.characterID}});
+            errorLogger->LogError("ZoneSkillProcessor", "gold deposit queue rejected", {{"func", __func__}, {"characterID", character.characterID}});
             responses->Enqueue(sessionID, writer->WriteGoldReward(0));
         }
     }

@@ -53,23 +53,23 @@ namespace Net {
         }
         bool IsReady() const {
             if (overlappedExPool == nullptr) {
-                Core::sysLogger->LogError("iocp", "overlappedExPool not initialized");
+                Core::sysLogger->LogError("IOCP", "overlappedExPool not initialized", {{"func", __func__}});
                 return false;
             }
             if (netHandler == nullptr) {
-                Core::sysLogger->LogError("iocp", "netHandler not initialized");
+                Core::sysLogger->LogError("IOCP", "netHandler not initialized", {{"func", __func__}});
                 return false;
             }
             if (fatalError == nullptr) {
-                Core::sysLogger->LogError("iocp", "fatalError not initialized");
+                Core::sysLogger->LogError("IOCP", "fatalError not initialized", {{"func", __func__}});
                 return false;
             }
             if (cv == nullptr) {
-                Core::sysLogger->LogError("iocp", "cv not initialized");
+                Core::sysLogger->LogError("IOCP", "cv not initialized", {{"func", __func__}});
                 return false;
             }
             if (perfCollector == nullptr) {
-                Core::sysLogger->LogError("iocp", "perfCollector not initialized");
+                Core::sysLogger->LogError("IOCP", "perfCollector not initialized", {{"func", __func__}});
                 return false;
             }
            return true;

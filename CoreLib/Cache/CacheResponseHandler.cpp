@@ -63,11 +63,11 @@ namespace Core {
 
     void CacheResponseHandler::Process(IMessage* msg) {
         if (msg == nullptr) {
-            errorLogger->LogError("mq handler", "Invlid IMessage");
+            errorLogger->LogError("CacheResponseHandler", "Invlid IMessage", {{"func", __func__}});
             return;
         }
         if (msg->GetLength() < sizeof(MsgHeader)) {
-            errorLogger->LogError("mq handler", "invalid message length");
+            errorLogger->LogError("CacheResponseHandler", "invalid message length", {{"func", __func__}});
             return;
         }
 
@@ -126,7 +126,7 @@ namespace Core {
                 ProfileRenameResponse(sessionID, body);
             break;
         default:
-            errorLogger->LogError("mq handler", "invalid message type");
+            errorLogger->LogError("CacheResponseHandler", "invalid message type", {{"func", __func__}});
         }
     }
 
@@ -135,7 +135,7 @@ namespace Core {
         if (body->resStatus != 0) {
             auto character = BuildCharacterState(sessionID, *body);
             if (!lobbyZone->ImmigrateChar(sessionID, character)) {
-                errorLogger->LogError("mq handler", "Failed to enter lobby");
+                errorLogger->LogError("CacheResponseHandler", "Failed to enter lobby", {{"func", __func__}});
                 return;
             }
         }
@@ -152,16 +152,16 @@ namespace Core {
 
     void CacheResponseHandler::ProfileRenameResponse(uint64_t sessionID, const MsgProfileRenameResBody* body) {
         if (body->resStatus != 1) {
-            gameLogger->LogInfo("mq handler", "profile rename failed", {{"sessionID", sessionID}, {"profile_id", body->profileId}});
+            gameLogger->LogInfo("CacheResponseHandler", "profile rename failed", {{"func", __func__}, {"sessionID", sessionID}, {"profile_id", body->profileId}});
             return;
         }
         if (sessionManager == nullptr) {
-            errorLogger->LogError("mq handler", "sessionManager not initialized", {{"sessionID", sessionID}});
+            errorLogger->LogError("CacheResponseHandler", "sessionManager not initialized", {{"func", __func__}, {"sessionID", sessionID}});
             return;
         }
         const ProfileVersionUpdate update{sessionID, body->profileId, body->version};
         const auto route = lobbyZone->ApplyProfileVersion(update);
         if (route && !zoneRequests->TryEnqueueProfileVersion(*route, update))
-            errorLogger->LogWarn("mq handler", "could not route profile version", {{"sessionID", sessionID}, {"zoneID", *route}});
+            errorLogger->LogWarn("CacheResponseHandler", "could not route profile version", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", *route}});
     }
 }

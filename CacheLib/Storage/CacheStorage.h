@@ -58,15 +58,15 @@ namespace Cache {
         void Initialize(DBWorker<DBConnectionGame>* d, Core::ICachedClock* clock);
         bool IsReady() {
             if (clock == nullptr) {
-                Core::sysLogger->LogError("cache storage", "clock not initialized");
+                Core::sysLogger->LogError("CacheStorage", "clock not initialized", {{"func", __func__}});
                 return false;
             }
             if (m_flushFn == nullptr) {
-                Core::sysLogger->LogError("cache storage", "m_flushFn not initialized");
+                Core::sysLogger->LogError("CacheStorage", "m_flushFn not initialized", {{"func", __func__}});
                 return false;
             }
             if (dbWorker == nullptr) {
-                Core::sysLogger->LogError("cache storage", "dbWorker not initialized");
+                Core::sysLogger->LogError("CacheStorage", "dbWorker not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

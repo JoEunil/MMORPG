@@ -24,7 +24,7 @@ namespace Net {
         void Initialize();
         bool IsReady() const {
             if (!m_running) {
-                Core::errorLogger->LogError("context pool", "not running");
+                Core::errorLogger->LogError("ClientContextPool", "not running", {{"func", __func__}});
                 return false;
             }
             return true;

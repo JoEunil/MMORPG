@@ -14,7 +14,7 @@ namespace Core {
             return;
         if (request->zoneID != 0) {
             if (!zoneRequests->TryEnqueueDisconnect({sessionID, request->zoneID, request->ownershipEpoch}))
-                errorLogger->LogError("non simulation handler", "could not queue zone disconnect", {{"sessionID", sessionID}, {"zoneID", request->zoneID}});
+                errorLogger->LogError("SessionLifecycleHandler", "could not queue zone disconnect", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", request->zoneID}});
             return;
         }
         CharacterState character;
@@ -22,7 +22,7 @@ namespace Core {
         if (request->chatID == 0)
             lobbyZone->Disconnect(sessionID);
         if (!sessionManager->CompleteLobbyDisconnect(sessionID, request->ownershipEpoch))
-            errorLogger->LogError("non simulation handler", "lobby disconnect metadata changed", {{"sessionID", sessionID}});
+            errorLogger->LogError("SessionLifecycleHandler", "lobby disconnect metadata changed", {{"func", __func__}, {"sessionID", sessionID}});
         if (save)
             cacheCommands->EnqueueCharacterStateUpdate(sessionID, character);
     }

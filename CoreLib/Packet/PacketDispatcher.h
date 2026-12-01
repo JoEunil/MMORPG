@@ -18,15 +18,15 @@ namespace Core {
         }
         bool IsReady() const {
             if (sessions == nullptr) {
-                sysLogger->LogError("packet dispatcher", "session reader not initialized");
+                sysLogger->LogError("PacketDispatcher", "session reader not initialized", {{"func", __func__}});
                 return false;
             }
             if (nonSimulationQueue == nullptr) {
-                sysLogger->LogError("packet dispatcher", "non-simulation queue not initialized");
+                sysLogger->LogError("PacketDispatcher", "non-simulation queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (zonePackets == nullptr) {
-                sysLogger->LogError("packet dispatcher", "zone packet queue not initialized");
+                sysLogger->LogError("PacketDispatcher", "zone packet queue not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

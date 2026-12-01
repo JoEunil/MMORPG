@@ -21,15 +21,15 @@ namespace Cache {
 
         bool IsReady() const {
             if (messageQ == nullptr) {
-                Core::sysLogger->LogError("cache response", "message queue not initialized");
+                Core::sysLogger->LogError("CacheResponseSender", "message queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                Core::sysLogger->LogError("cache response", "response writer not initialized");
+                Core::sysLogger->LogError("CacheResponseSender", "response writer not initialized", {{"func", __func__}});
                 return false;
             }
             if (messagePool == nullptr) {
-                Core::sysLogger->LogError("cache response", "message pool not initialized");
+                Core::sysLogger->LogError("CacheResponseSender", "message pool not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

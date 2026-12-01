@@ -30,19 +30,19 @@ namespace Core {
         }
         bool IsReady() const {
             if (responses == nullptr) {
-                sysLogger->LogError("PlayerDataRequestHandler", "responses not initialized");
+                sysLogger->LogError("PlayerDataRequestHandler", "responses not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("PlayerDataRequestHandler", "writer not initialized");
+                sysLogger->LogError("PlayerDataRequestHandler", "writer not initialized", {{"func", __func__}});
                 return false;
             }
             if (cacheCommands == nullptr) {
-                sysLogger->LogError("PlayerDataRequestHandler", "cacheCommands not initialized");
+                sysLogger->LogError("PlayerDataRequestHandler", "cacheCommands not initialized", {{"func", __func__}});
                 return false;
             }
             if (sessionManager == nullptr) {
-                sysLogger->LogError("PlayerDataRequestHandler", "sessionManager not initialized");
+                sysLogger->LogError("PlayerDataRequestHandler", "sessionManager not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

@@ -13,7 +13,7 @@ namespace Net {
             return;
         const SOCKET clientSocket = work->clientSocket;
         if (bytesTransferred == 0) {
-            Core::sysLogger->LogInfo("iocp", "Client FIN received", {{"socket", clientSocket}});
+            Core::sysLogger->LogInfo("IOCP", "Client FIN received", {{"func", __func__}, {"socket", clientSocket}});
             CleanUpSocket(clientSocket, work->sessionID);
             return;
         }
@@ -23,7 +23,7 @@ namespace Net {
                 reinterpret_cast<std::byte*>(work->wsaBuf[0].buf), bytesTransferred);
 
             if (work->receiveContext->IsSessionAlive(work->sessionID) && !PostRecv(clientSocket, work->sessionID)) {
-                Core::errorLogger->LogWarn("iocp", "Post Receive Failed(recv)", {{"socket", clientSocket}});
+                Core::errorLogger->LogWarn("IOCP", "Post Receive Failed(recv)", {{"func", __func__}, {"socket", clientSocket}});
                 CleanUpSocket(clientSocket, work->sessionID);
             }
         }
@@ -43,13 +43,13 @@ namespace Net {
         std::byte* buf = nullptr;
         IReceiveContext* receiveContext = sessionManager->GetContext(clientSocket);
         if (!receiveContext) {
-            Core::errorLogger->LogWarn("iocp", "PostRecv failed: receiveContext is null", {{"socket", clientSocket}});
+            Core::errorLogger->LogWarn("IOCP", "PostRecv failed: receiveContext is null", {{"func", __func__}, {"socket", clientSocket}});
             overlappedExPool->Return(pOverlappedEx);
             return false;
         }
         uint16_t bufferLength = receiveContext->BeginRecvIO(sessionID, buf);
         if (bufferLength == 0) {
-            Core::errorLogger->LogWarn("iocp", "can't allocate buffer", {{"socket", clientSocket}});
+            Core::errorLogger->LogWarn("IOCP", "can't allocate buffer", {{"func", __func__}, {"socket", clientSocket}});
             overlappedExPool->Return(pOverlappedEx);
             return false;
         }
@@ -63,7 +63,7 @@ namespace Net {
         if (result == SOCKET_ERROR) {
             int err = WSAGetLastError();
             if (err != WSA_IO_PENDING) {
-                Core::errorLogger->LogError("iocp", "WSAGetLastError ", {{"socket", clientSocket}, {"error message", std::to_string(err)}});
+                Core::errorLogger->LogError("IOCP", "WSAGetLastError ", {{"func", __func__}, {"socket", clientSocket}, {"error message", std::to_string(err)}});
                 receiveContext->CompleteRecvIO(sessionID);
                 overlappedExPool->Return(pOverlappedEx);
                 return false;

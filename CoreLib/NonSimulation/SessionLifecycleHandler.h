@@ -32,27 +32,27 @@ namespace Core {
         }
         bool IsReady() const {
             if (sessionManager == nullptr) {
-                sysLogger->LogError("session lifecycle handler", "session manager not initialized");
+                sysLogger->LogError("SessionLifecycleHandler", "session manager not initialized", {{"func", __func__}});
                 return false;
             }
             if (lobbyZone == nullptr) {
-                sysLogger->LogError("session lifecycle handler", "lobby zone not initialized");
+                sysLogger->LogError("SessionLifecycleHandler", "lobby zone not initialized", {{"func", __func__}});
                 return false;
             }
             if (zoneRequests == nullptr) {
-                sysLogger->LogError("session lifecycle handler", "zone request queue not initialized");
+                sysLogger->LogError("SessionLifecycleHandler", "zone request queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (cacheCommands == nullptr) {
-                sysLogger->LogError("session lifecycle handler", "cache command sender not initialized");
+                sysLogger->LogError("SessionLifecycleHandler", "cache command sender not initialized", {{"func", __func__}});
                 return false;
             }
             if (responses == nullptr) {
-                sysLogger->LogError("session lifecycle handler", "response queue not initialized");
+                sysLogger->LogError("SessionLifecycleHandler", "response queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("session lifecycle handler", "packet writer not initialized");
+                sysLogger->LogError("SessionLifecycleHandler", "packet writer not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

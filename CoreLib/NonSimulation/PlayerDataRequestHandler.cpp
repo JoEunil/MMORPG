@@ -11,7 +11,7 @@
 namespace Core {
     void PlayerDataRequestHandler::RequestProfileRename(uint64_t sessionID, uint32_t profileId, const char* name, uint16_t nameLen) {
         if (profileId == INVALID_PROFILE_ID || name == nullptr || nameLen == 0 || nameLen >= MAX_CHARNAME_LEN) {
-            errorLogger->LogError("non zone handler", "profile rename invalid", {{"session", sessionID}, {"profile_id", profileId}, {"nameLen", nameLen}});
+            errorLogger->LogError("PlayerDataRequestHandler", "profile rename invalid", {{"func", __func__}, {"session", sessionID}, {"profile_id", profileId}, {"nameLen", nameLen}});
             return;
         }
         cacheCommands->EnqueueProfileRename(sessionID, profileId, {name, nameLen});
@@ -58,19 +58,19 @@ namespace Core {
     bool PlayerDataRequestHandler::GetProfileBatch(IPacketView* p) {
         auto session = p->GetSessionID();
         if (profileCache == nullptr) {
-            errorLogger->LogError("non zone handler", "profileCache not initialized", {{"session", session}});
+            errorLogger->LogError("PlayerDataRequestHandler", "profileCache not initialized", {{"func", __func__}, {"session", session}});
             return true;
         }
         auto body = parseBody<ProfileBatchReqBody>(p->GetPtr());
 
         // count는 클라이언트가 보낸 값이라 그대로 믿고 인덱싱하면 버퍼를 넘는다.
         if (body->count == 0 || body->count > MAX_PROFILE_BATCH) {
-            errorLogger->LogError("non zone handler", "profile batch count invalid", {{"session", session}, {"count", body->count}});
+            errorLogger->LogError("PlayerDataRequestHandler", "profile batch count invalid", {{"func", __func__}, {"session", session}, {"count", body->count}});
             return false;
         }
         const size_t needed = sizeof(PacketHeader) + sizeof(body->count) + body->count * sizeof(uint32_t);
         if (p->GetLength() < needed) {
-            errorLogger->LogError("non zone handler", "profile batch length invalid", {{"session", session}, {"count", body->count}, {"length", p->GetLength()}});
+            errorLogger->LogError("PlayerDataRequestHandler", "profile batch length invalid", {{"func", __func__}, {"session", session}, {"count", body->count}, {"length", p->GetLength()}});
             return false;
         }
 

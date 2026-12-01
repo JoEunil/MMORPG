@@ -30,7 +30,7 @@ namespace Net {
 
         uint64_t sessionID = sessionManager->GetSession(clientSocket);
         if (sessionID == 0 || !PostRecv(clientSocket, sessionID)) {
-            Core::errorLogger->LogWarn("iocp", "Post Receive Failed(accept)", {{"socket", clientSocket}});
+            Core::errorLogger->LogWarn("IOCP", "Post Receive Failed(accept)", {{"func", __func__}, {"socket", clientSocket}});
             CleanUpSocket(clientSocket);
         }
         PostAccept();
@@ -42,13 +42,13 @@ namespace Net {
             return;
         SOCKET clientSocket = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0, WSA_FLAG_OVERLAPPED);
         if (clientSocket == INVALID_SOCKET) {
-            Core::errorLogger->LogWarn("iocp", "failed to create client socket");
+            Core::errorLogger->LogWarn("IOCP", "failed to create client socket", {{"func", __func__}});
             return;
         }
 
         STOverlappedEx* pOverlappedEx = overlappedExPool->Acquire();
         if (!pOverlappedEx) {
-            Core::errorLogger->LogWarn("iocp", "failed to acquire overlappedEx");
+            Core::errorLogger->LogWarn("IOCP", "failed to acquire overlappedEx", {{"func", __func__}});
             closesocket(clientSocket);
             return;
         }
@@ -60,7 +60,7 @@ namespace Net {
         pOverlappedEx->wsaBuf[0].buf = overlappedExPool->AcquireAcceptBuffer();
         if (pOverlappedEx->wsaBuf[0].buf == nullptr) {
             // PREPOSTED_ACCEPT 만큼만 PostAccept가 유지되기 때문에 발생할 일이 없음. Accept가 실패될 순 있어도 PostAccept가 실패될 순 없음
-            Core::errorLogger->LogError("iocp", "Failed to acquire Accept Buffer");
+            Core::errorLogger->LogError("IOCP", "Failed to acquire Accept Buffer", {{"func", __func__}});
             overlappedExPool->Return(pOverlappedEx);
             closesocket(clientSocket);
             return;
@@ -90,7 +90,7 @@ namespace Net {
                     !m_receiving.load(std::memory_order_relaxed) &&
                     (err == ERROR_OPERATION_ABORTED || err == WSAENOTSOCK);
                 if (!expectedShutdown) {
-                    Core::errorLogger->LogError("iocp", "Critical: failed to post AcceptEx", {{"error", err}});
+                    Core::errorLogger->LogError("IOCP", "Critical: failed to post AcceptEx", {{"func", __func__}, {"error", err}});
                     fatalError->store(true, std::memory_order_relaxed);
                     cv->notify_one();
                 }

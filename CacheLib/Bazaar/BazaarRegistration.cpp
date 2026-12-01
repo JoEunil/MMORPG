@@ -71,8 +71,8 @@ namespace Cache {
             }
 
             void ReportUnknown() const {
-                Core::errorLogger->LogError("cache handler bazaar", "register result or compensation unknown; manual investigation required",
-                    {{"char_id", request.characterID}, {"item_id", itemID}, {"quantity", request.quantity}, {"fee", fee}});
+                Core::errorLogger->LogError("BazaarRegistrationOperation", "register result or compensation unknown; manual investigation required",
+                    {{"func", __func__}, {"char_id", request.characterID}, {"item_id", itemID}, {"quantity", request.quantity}, {"fee", fee}});
             }
 
             void CompleteNotStarted() {

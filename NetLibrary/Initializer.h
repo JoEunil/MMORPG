@@ -116,7 +116,7 @@ namespace Net {
             std::unique_lock<std::mutex> lock(mutex);
             while (true) {
                 if (fatalError.load(std::memory_order_relaxed)) {
-                    Core::errorLogger->LogError("signal", "Fatal error Occured");
+                    Core::errorLogger->LogError("Initializer", "Fatal error Occured", {{"func", __func__}});
                     break;
                 }
 
@@ -124,7 +124,7 @@ namespace Net {
                 if (_kbhit()) {
                     char ch = _getch();
                     if (ch == 'q' || ch == 'Q') {
-                        Core::sysLogger->LogWarn("signal", "Close signal received");
+                        Core::sysLogger->LogWarn("Initializer", "Close signal received", {{"func", __func__}});
                         break;
                     }
                 }
@@ -132,7 +132,7 @@ namespace Net {
                 if (stopFile && *stopFile != '\0') {
                     std::error_code error;
                     if (std::filesystem::exists(stopFile.get(), error)) {
-                        Core::sysLogger->LogWarn("signal", "Local launcher close signal received");
+                        Core::sysLogger->LogWarn("Initializer", "Local launcher close signal received", {{"func", __func__}});
                         break;
                     }
                 }

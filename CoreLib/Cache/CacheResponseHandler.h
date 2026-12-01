@@ -31,23 +31,23 @@ namespace Core {
         }
         bool IsReady() const {
             if (writer == nullptr) {
-                sysLogger->LogError("mq handler", "packet writer not initialized");
+                sysLogger->LogError("CacheResponseHandler", "packet writer not initialized", {{"func", __func__}});
                 return false;
             }
             if (responses == nullptr) {
-                sysLogger->LogError("mq handler", "response queue not initialized");
+                sysLogger->LogError("CacheResponseHandler", "response queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (zoneRequests == nullptr) {
-                sysLogger->LogError("mq handler", "zone request queue not initialized");
+                sysLogger->LogError("CacheResponseHandler", "zone request queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (sessionManager == nullptr) {
-                sysLogger->LogError("mq handler", "session manager not initialized");
+                sysLogger->LogError("CacheResponseHandler", "session manager not initialized", {{"func", __func__}});
                 return false;
             }
             if (lobbyZone == nullptr) {
-                sysLogger->LogError("mq handler", "lobby zone not initialized");
+                sysLogger->LogError("CacheResponseHandler", "lobby zone not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

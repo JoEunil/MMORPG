@@ -19,11 +19,11 @@ namespace Core {
         }
         bool IsReady() const {
             if (sessionManager == nullptr) {
-                sysLogger->LogError("ChatRequestHandler", "sessionManager not initialized");
+                sysLogger->LogError("ChatRequestHandler", "sessionManager not initialized", {{"func", __func__}});
                 return false;
             }
             if (chat == nullptr) {
-                sysLogger->LogError("ChatRequestHandler", "chat not initialized");
+                sysLogger->LogError("ChatRequestHandler", "chat not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

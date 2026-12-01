@@ -28,7 +28,7 @@ namespace Cache {
             shard.lru_list.splice(shard.lru_list.begin(), shard.lru_list, posIt->second);
         }
         else {
-            Core::errorLogger->LogError("cache storage", "AVAILABLE entry missing from lru_pos, re-registering");
+            Core::errorLogger->LogError("CacheStorage", "AVAILABLE entry missing from lru_pos, re-registering", {{"func", __func__}});
             shard.lru_list.push_front(key);
             shard.lru_pos[key] = shard.lru_list.begin();
         }
@@ -68,7 +68,7 @@ namespace Cache {
         const auto oldKey = shard.lru_list.back();
         const auto oldIt = shard.cache_data.find(oldKey);
         if (oldIt == shard.cache_data.end()) {
-            Core::errorLogger->LogError("cache storage", "LRU eviction target missing from cache_data");
+            Core::errorLogger->LogError("CacheStorage", "LRU eviction target missing from cache_data", {{"func", __func__}});
             shard.lru_pos.erase(oldKey);
             shard.lru_list.pop_back();
             return true;
@@ -194,7 +194,7 @@ namespace Cache {
         std::lock_guard<std::mutex> lock(shard.mutex);
         auto it = shard.cache_data.find(key);
         if (it == shard.cache_data.end()) {
-            Core::errorLogger->LogError("cache storage", "rollback target not found");
+            Core::errorLogger->LogError("CacheStorage", "rollback target not found", {{"func", __func__}});
             return;
         }
         if (!it->second.flushInFlight || it->second.flushGeneration != generation)
@@ -205,7 +205,7 @@ namespace Cache {
         RestoreEvictingEntryLocked(shard, key, it->second);
 
         if (it->second.rollbackCnt >= 3) {
-            Core::errorLogger->LogError("cache storage", "rollback limit exceeded", {{"detail", ResultToString(it->first, it->second)}});
+            Core::errorLogger->LogError("CacheStorage", "rollback limit exceeded", {{"func", __func__}, {"detail", ResultToString(it->first, it->second)}});
             // 즉시 재시도 중단 — 데이터는 버리지 않고 다음 dirty flush pass에 위임한다.
             shard.dirty_list.insert(key);
             return;

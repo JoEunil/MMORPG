@@ -27,7 +27,7 @@ namespace Core {
         void Stop();
         bool IsReady() {
             if (dispatcher == nullptr) {
-                sysLogger->LogError("non zone thread", "dispatcher not initialized");
+                sysLogger->LogError("NonSimulationThreadPool", "dispatcher not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

@@ -33,27 +33,27 @@ namespace Core {
 
         bool IsReady() const {
             if (sessionManager == nullptr) {
-                sysLogger->LogError("zone handler", "sessionManager not initialized");
+                sysLogger->LogError("ZoneHandler", "sessionManager not initialized", {{"func", __func__}});
                 return false;
             }
             if (writer == nullptr) {
-                sysLogger->LogError("zone handler", "packet writer not initialized");
+                sysLogger->LogError("ZoneHandler", "packet writer not initialized", {{"func", __func__}});
                 return false;
             }
             if (responses == nullptr) {
-                sysLogger->LogError("zone handler", "response queue not initialized");
+                sysLogger->LogError("ZoneHandler", "response queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (zoneRequests == nullptr) {
-                sysLogger->LogError("zone handler", "zone request queue not initialized");
+                sysLogger->LogError("ZoneHandler", "zone request queue not initialized", {{"func", __func__}});
                 return false;
             }
             if (zoneTransfer == nullptr) {
-                sysLogger->LogError("zone handler", "zone transfer not initialized");
+                sysLogger->LogError("ZoneHandler", "zone transfer not initialized", {{"func", __func__}});
                 return false;
             }
             if (events == nullptr) {
-                sysLogger->LogError("zone handler", "zone event handler not initialized");
+                sysLogger->LogError("ZoneHandler", "zone event handler not initialized", {{"func", __func__}});
                 return false;
             }
             return true;
