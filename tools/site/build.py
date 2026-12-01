@@ -353,13 +353,15 @@ def render_home_work_groups(section, cards):
     return "".join(groups)
 
 
-def document(title, description, content, references, site_title, *, show_navigation=True):
-    browser_title = title if title == site_title else f"{title} · {site_title}"
+def document(title, description, content, references, site_title, *, show_navigation=True, home=False):
+    browser_title = title if title == site_title else f"{title} | {site_title}"
     navigation = f'''<header class="site-header"><a class="brand" href="{BASE}">{escape(site_title)}</a><nav aria-label="주 메뉴"><a href="{BASE}play/">콘텐츠 둘러보기</a><a href="{BASE}#work">작업과 결과</a><a href="{BASE}process/">Agent 작업 방식</a></nav></header>''' if show_navigation else ""
+    portfolio_style = f'<link rel="stylesheet" href="{BASE}agent-portfolio.css">'
+    body_class = ' class="agent-site agent-home"' if home else ' class="agent-site agent-inner"'
     return f'''<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{escape(description, quote=True)}"><title>{escape(browser_title)}</title>
-<link rel="stylesheet" href="{BASE}style.css"></head><body>
+<link rel="stylesheet" href="{BASE}style.css">{portfolio_style}</head><body{body_class}>
 <a class="skip-link" href="#top">본문으로 바로가기</a>
 {navigation}
 {content}<footer class="site-footer">{escape(site_title)}</footer>
@@ -472,7 +474,7 @@ def build_work(work, references, site_title, works):
     preview_section = next(s for s in work["sections"] if s["title"] == "대표 화면")
     preview_html = render_blocks(preview_section["blocks"], work["source"])
     page_content = f'''<main class="page narrow work-detail" id="top" tabindex="-1">
-<p class="work-status">{escape(work['status'])}</p><h1>{escape(work['title'])}</h1><p class="lead">{escape(work['summary'])}</p>
+<header class="detail-heading"><h1>{escape(work['title'])}</h1><p class="lead">{escape(work['summary'])}</p><p class="work-status">{escape(work['status'])}</p></header>
 <div class="detail-preview" id="preview">{preview_html}</div>
 {''.join(sections)}<section class="content-section history-images" id="history"><h2>화면 이력</h2>{history}</section></main>'''
     folder = SITE / "work" / key
@@ -509,7 +511,7 @@ def sync_readme_preview(home_sections):
     shutil.copyfile(source, target)
 
 
-def main(require_tour_media=False):
+def main(require_tour_media=False, preserve_code_explorer=False):
     if not CONTENT.is_dir():
         raise SystemExit(f"Portfolio content directory not found: {CONTENT.relative_to(ROOT)}")
     # Earlier stages now share the market's detail and screen history.
@@ -527,7 +529,7 @@ def main(require_tour_media=False):
         key, detail, history = build_work(work, references, title, works)
         card_image = find_image(work)
         media = f'<div class="card-image"><img src="{card_image[1]}" alt="{escape(card_image[0], quote=True)}" {image_size_attributes(card_image[1])} loading="lazy"></div>'
-        cards[key] = f'<article class="featured-work" id="featured-{key}"><a class="feature-entry" href="{detail}">{media}<div class="work-copy"><h3>{escape(work["title"])}</h3><p>{escape(work["summary"])}</p><span class="feature-cta">결과 보기 <span aria-hidden="true">→</span></span></div></a></article>'
+        cards[key] = f'<article class="featured-work" id="featured-{key}"><a class="feature-entry" href="{detail}">{media}<div class="work-copy"><h3>{escape(work["title"])}</h3><p>{escape(work["summary"])}</p><span class="feature-cta">결과 보기</span></div></a></article>'
 
     sections_by_title = {section["title"]: section for section in home_sections}
     process_html = render_workflow(sections_by_title["AI Agent 워크플로우"])
@@ -536,19 +538,20 @@ def main(require_tour_media=False):
     case = render_comparison_case(sections_by_title["선택한 방향을 결과로"])
     usage_html = render_agent_usage(sections_by_title["Agent 활용 지표"], case)
     work_groups = render_home_work_groups(sections_by_title["작업과 결과"], cards)
-    tour_preview = BASE + "media/releases/2026-10-27/live-hunt-defeat-exp.png"
-    process_preview = BASE + "media/diagrams/agent-workflow-desktop.svg"
-    hero = f'''<main id="top" tabindex="-1"><section class="home-hero"><h1>{escape(title)}</h1><p class="lead">{inline(intro)}</p></section>
-<section class="section-wrap home-actions" aria-label="자세히 보기">
-<a class="home-entry" href="{BASE}play/"><span class="entry-copy"><strong>콘텐츠 둘러보기</strong><span>실제 플레이 장면</span><span class="entry-arrow" aria-hidden="true">→</span></span><span class="entry-image"><img src="{tour_preview}" alt="전방 스킬로 몬스터를 처치한 실제 사냥 화면" {image_size_attributes(tour_preview)}></span></a>
-<a class="home-entry" href="{BASE}process/"><span class="entry-copy"><strong>Agent 작업 방식</strong><span>역할 · 검수 흐름</span><span class="entry-arrow" aria-hidden="true">→</span></span><span class="entry-image"><img src="{process_preview}" alt="사용자와 전문 Agent의 배정·검토·피드백 흐름도" {image_size_attributes(process_preview)}></span></a>
+    hero_image = BASE + "media/releases/2026-11-14/monster-inspection.jpg"
+    hero = f'''<header class="agent-masthead"><span class="agent-wordmark">AI-AGENT</span><span>Unity 클라이언트 구현 작업</span></header>
+<main id="top" tabindex="-1">
+<section class="agent-intro">
+<div class="intro-copy"><h1>AI Agent와 만든<br><span>3D MMORPG</span><br>클라이언트.</h1><p class="design-credit">디자인 개선에 Taste Skill과 Hallmark를 활용했습니다.</p><div class="intro-actions"><a class="primary-action" href="{BASE}play/">콘텐츠 둘러보기</a><a class="secondary-action" href="{BASE}process/">Agent 작업 방식</a></div></div>
+<figure class="intro-capture"><img src="{hero_image}" alt="현재 3D 클라이언트의 전투와 몬스터 정보창" {image_size_attributes(hero_image)} fetchpriority="high"><figcaption>실제 게임 화면: 전투와 몬스터 정보창</figcaption></figure>
 </section>
-<section class="section-wrap origin-overview" id="legacy"><div class="section-title"><h2>기존 구현과 달라진 점</h2></div><div class="implementation-comparison">{comparison}</div></section>
-<section class="section-wrap work-section" id="work"><div class="section-title"><h2>작업과 결과</h2></div>{work_groups}</section></main>'''
+<section class="origin-overview" id="legacy"><div class="section-wrap"><div class="section-title"><h2>직접 만든 2D에서,<br>3D 쿼터뷰로.</h2><p>기존 기능을 이어가며 조작과 화면을 바꾸고,<br>인벤토리와 거래소 등의 기능을 추가했습니다.</p></div><div class="implementation-comparison">{comparison}</div></div></section>
+<section class="section-wrap work-section" id="work"><div class="section-title"><h2>플레이 화면으로 보는<br>작업과 결과.</h2><p>전투와 이동부터 가방과 거래까지.<br>기능별 화면에서 구현 결과와 확인 범위를 살펴보세요.</p></div>{work_groups}</section>
+</main>'''
     (SITE / "index.html").write_text(
-        document(title, intro, hero, references, title, show_navigation=False), encoding="utf-8", newline="\n"
+        document(title, "AI Agent와 함께한 3D MMORPG 클라이언트 구현 결과", hero, references, title, show_navigation=False, home=True), encoding="utf-8", newline="\n"
     )
-    process_content = f'''<main class="process-page" id="top" tabindex="-1"><header class="page narrow"><h1>Agent 작업 방식과 기록</h1></header>{process_html}{usage_html}{decisions_html}</main>'''
+    process_content = f'''<main class="process-page" id="top" tabindex="-1"><header class="page narrow"><h1>Agent 작업 방식과 기록</h1><p class="lead">사람의 판단, 역할별 실행, 검토와 피드백을 기록했습니다.</p></header>{process_html}{usage_html}{decisions_html}</main>'''
     process_folder = SITE / "process"
     process_folder.mkdir(exist_ok=True)
     (process_folder / "index.html").write_text(document("Agent 작업 방식과 기록", "사람의 판단, Agent 역할과 작업 과정", process_content, references, title), encoding="utf-8", newline="\n")
@@ -566,7 +569,8 @@ def main(require_tour_media=False):
     build_tour(references, title, require_tour_media)
     report = SITE / "reports/server-project-map.html"
     report.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(ROOT / "Resources/CodeExplorer/Reports/server-project-map.html", report)
+    if not preserve_code_explorer:
+        shutil.copyfile(ROOT / "Resources/CodeExplorer/Reports/server-project-map.html", report)
     check_site()
     check_work_navigation(works)
     print(f"Built home and {len(works)} project pages with screen histories and CodeExplorer")
@@ -633,4 +637,6 @@ def check_site():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-tour-media", action="store_true", help="Require the original eight GIFs and every additional Markdown recording, including posters")
-    main(parser.parse_args().require_tour_media)
+    parser.add_argument("--preserve-code-explorer", action="store_true", help="Keep the existing CodeExplorer output when rebuilding only the portfolio")
+    args = parser.parse_args()
+    main(args.require_tour_media, args.preserve_code_explorer)
