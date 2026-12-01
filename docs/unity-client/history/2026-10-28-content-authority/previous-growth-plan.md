@@ -4,7 +4,7 @@
 
 ## 현재 지원과 필요한 확장
 
-기준은 Git 정본 `UnityClient/Builds/C10-Delivery/source`다. 최신 사용자 서버의 실행 상태와 동일하다는 뜻은 아니다. 정확한 경로·행은 [서버 지원 분석](history/2026-10-28-growth-items-planning/server-support.txt), 최초 상세 초안은 [기획 근거](history/2026-10-28-growth-items-planning/growth-plan-draft.md)에 보존한다.
+기준은 Git 정본 `UnityClient/Builds/C10-Delivery/source`다. 최신 사용자 서버의 실행 상태와 동일하다는 뜻은 아니다. 정확한 경로·행은 [서버 지원 분석](../2026-10-28-growth-items-planning/server-support.txt), 최초 상세 초안은 [기획 근거](../2026-10-28-growth-items-planning/growth-plan-draft.md)에 보존한다.
 
 | 항목 | 현재 확인 | 필요한 확장 |
 | --- | --- | --- |

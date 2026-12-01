@@ -56,7 +56,7 @@ LRU overflow 발생
 ```
 
 **접근 차단은 실패하는 순간 즉시 풀린다.** flush가 실패하면 그 즉시 AVAILABLE로 되돌리고, `Insert()`에서 뺐던 LRU 리스트 등록도 복원한다(다시 넣지 않으면 이 entry가 LRU 추적에서 이탈해 `MAX_CACHE_SIZE` 상한을 우회하는 좀비 entry가 된다). 
-eviction이었다는 사실 자체는 여기서 취소되고, 이후로는 일반 dirty entry와 동일한 재시도 경로(즉시 2회 → 30초 주기 백오프)를 탄다. 데이터는 write가 성공할 때까지 버리지 않는다.
+eviction 시도는 취소되지만 dirty 데이터는 write가 성공할 때까지 버리지 않는다.
 
 ### DB_READING
 
@@ -115,7 +115,7 @@ __Isolation (격리성)__
 - DB_READING 상태인 키에 대해 중복 조회 차단
 - 같은 키의 flush는 하나만 in-flight로 허용하며, 완료·롤백 콜백은 발행 generation이 일치할 때만 적용한다. DB I/O 중의 새 변경은 dirty로 남겨 다음 snapshot에 포함한다.
 - DB write 성공 시 `WriteDone`이 재시도 카운터를 초기화한다. eviction 대상이었던 키만 캐시에서 최종 제거되고, 그 외에는 AVAILABLE 상태로 캐시에 남아 계속 접근 가능하다 (write-back 캐시 본연의 동작 — flush됐다고 캐시에서 쫓아내지 않는다).
-- DB write 실패 시 `Rollback`이 처리한다. eviction 시도였다면 즉시 AVAILABLE로 되돌리고 LRU에 재등록해 접근 차단을 풀고 eviction 자체를 취소한다. 이후 재flush는 처음 2회 즉시, 3회째부터는 `dirty_list` 재등록으로 백오프하며 재시도한다.
+- DB write 실패 시 `Rollback`이 처리한다. eviction 취소·LRU 복원·재시도 순서는 [EVICTING 처리 흐름](#처리-흐름)을 따른다.
 - 다만 이 재시도에는 상한이 없다. DB 장애가 길어지면 dirty entry가 계속 쌓이는데, evict하려면 DB write가 먼저 성공해야 하므로 그동안은 `MAX_CACHE_SIZE` 상한도 실질적으로 강제되지 않는다. WAL이 기록 실패에 degraded mode를 두는 것처럼 flush 경로에도 같은 장치가 필요하다.
 
 __Durability (지속성)__
@@ -123,8 +123,8 @@ __Durability (지속성)__
 - Gold는 WAL 보호 대상이 아니며, 마지막 변경 후 30초 write-back 또는 정상 종료 시 DB 반영에 의존한다. 계속 변경되는 키에 대해 30초는 최대 유실 시간의 상한이 아니다.
 - 서버 크래시 시 재기동 과정에서 WAL Replay로 flush되지 않은 Dirty 데이터를 캐시에 복원한다. 복원 판정은 `레코드 LSN > blob의 lastLsn` 비교이며, 몇 번을 재실행해도 같은 결과가 나오는 멱등한 절차다.
 - 복원된 데이터는 이후 백그라운드 Write-Back을 통해 다시 DB와 동기화된다.
-- 정상 종료는 입력 큐와 DB 작업 워커를 먼저 drain하여 마지막 rollback까지 반영한 뒤, dirty 데이터를 여러 batch로 DB에 저장하고 WAL을 최종 fsync한다. DB 저장이 성공한 경우 다음 부팅에서 해당 WAL 이미지는 `lastLsn` 비교로 skip한다. 종료 중에도 DB 저장이 실패하면 인벤토리는 남은 WAL 복구에 의존하고, WAL이 없는 Gold는 복구를 보장하지 않는다.
-- WAL 기록(`fwrite`·`fflush`) 또는 비동기 `fsync`가 실패하면 즉시 서비스를 막지 않고 WAL 보호만 일시적으로 내려놓는다(degraded mode). 이 구간의 변경은 기존 30초 write-back 창으로만 보호되며, 일정 시간 후 자동으로 WAL 기록을 재개한다. 재개 후 첫 기록이 그 시점의 전체 상태를 다시 실어 보내므로 별도 보정 없이 자동으로 수렴한다. 상세는 [WAL.md](WAL.md) 참고.
+- 정상 종료는 입력 큐와 DB 작업 워커를 먼저 drain하여 마지막 rollback까지 반영한 뒤, dirty 데이터를 여러 batch로 DB에 저장하고 WAL을 최종 fsync한다. DB 저장이 성공한 경우 다음 부팅에서 해당 WAL 이미지는 `lastLsn` 비교로 skip한다. 종료 시 DB 저장이 3회 이상 실패한 항목은 첫 batch 이후 다시 발행하지 않고 dirty를 남긴 채 종료한다. 인벤토리는 남은 WAL 복구에 의존하고, WAL이 없는 Gold는 복구를 보장하지 않는다. 전체 종료 순서는 [Graceful Shutdown](GracefulShutdown.md)을 따른다.
+- WAL 기록 또는 비동기 fsync 실패 중에도 메모리 변경과 DB write-back은 유지하지만, WAL에 남지 않은 변경은 복구하지 못할 수 있다. 재시도와 재개 후 전체 이미지 기록은 [WAL Degraded Mode](WAL.md#10-장애-대응--degraded-mode)를 따른다. 마지막 변경 후 30초 조건은 최대 유실 시간의 상한이 아니다.
 
 ## 5. 참고
 - [WAL 설계 문서](WAL.md)

@@ -65,7 +65,7 @@ C++ 메모리 모델은 캐시나 버퍼를 말하지 않는다.
 
 ### Debug 빌드에서도 재현되는 이유
 
-Debug 빌드는 컴파일러가 재배치를 하지 않는데도 이 문제가 재현된다. 원인은 store buffer다.  
+컴파일러의 명령어 재배치가 없어도 하드웨어의 메모리 순서 때문에 같은 관측이 가능하다. 아래는 x86 store buffer로 설명하는 사례이며, Debug 빌드 자체가 명령 순서를 보장한다는 뜻은 아니다.
 
 코어는 store를 캐시에 바로 쓰지 않고 **store buffer**에 넣은 뒤 다음 명령으로 넘어간다.   
 그래서 그 store가 다른 코어에 보이기 전에, 뒤따르는 load가 먼저 실행될 수 있다.   
@@ -87,9 +87,9 @@ memory_order는 **멀티스레드 환경에서 메모리 재배치와 가시성�
 
 | memory_order | 설명 |
 |--------------|------|
-| `relaxed` | 다른 메모리 접근과의 순서나 가시성을 보장하지 않음. 단일 atomic 변수 접근에만 사용 가능 |
-| `acquire` | 이 스레드에서 acquire 이후 수행하는 모든 read/write는, 다른 스레드의 release 이전에 수행된 write를 모두 관측 |
-| `release` | 이 스레드에서 release 이전의 모든 write는, 다른 스레드가 acquire할 때 반드시 보임 |
+| `relaxed` | 해당 atomic 연산의 원자성과 객체별 modification order는 유지하지만, 이 연산만으로 다른 메모리 접근과의 스레드 간 동기화를 만들지는 않음 |
+| `acquire` | 같은 atomic 객체의 release 연산 또는 그 release sequence가 기록한 값을 읽으면 해당 release와 동기화하며, release 이전의 쓰기는 acquire 이후의 접근보다 happens-before 관계에 놓임 |
+| `release` | 같은 atomic 객체에서 이 release 또는 그 release sequence의 값을 읽는 acquire와 동기화하여, release 이전의 쓰기를 acquire 이후의 접근에 전달 |
 | `acq_rel` | 읽기와 쓰기 모두에 대해 acquire와 release 효과를 동시에 적용, 보통 read-modify-write(RMW) 연산, 예를 들어 fetch_add, compare_exchange 같은 atomic 연산에서 사용 |
 | `seq_cst` | 가장 강력한 순서 보장. 모든 스레드에서 단일 순서 유지. 꼭 필요한 곳이 아니라면 acquire/release로 충분한 경우가 많다 |
 
@@ -122,11 +122,14 @@ Thread 2도 동시에 똑같은 상황이라면, 두 load 모두 상대방의 st
 > SB 리트머스 테스트는 store buffer가 만들어내는 재배치 효과를 드러내는 최소 테스트  
 > x86-TSO 모델에서도 store-load 재배치는 허용하기 때문에 이 문제가 발생한다. 
 
+관련 표준 초안: [atomic 연산의 순서](https://eel.is/c++draft/atomics.order), [데이터 경쟁과 happens-before](https://eel.is/c++draft/intro.races).
+
 ## 5. 예시
 
 ```cpp
 	class SpinLockGuard {
 		std::atomic_flag& lock; 
+	public:
 		SpinLockGuard(std::atomic_flag& lo) : lock(lo)
 		{
 			while (lock.test_and_set(std::memory_order_acquire)) {}

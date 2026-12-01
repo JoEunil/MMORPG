@@ -24,17 +24,11 @@ RECV 횟수 제한: 데이터 크기와 별도로 수신 완료마다 토큰을 
 ![이미지 로드 실패](../../../images/IOCPWorkerThreadRecv.png)
 > IOCP 워커스레드 내부 동작 구조
 
-### 왜 NetHandler에서 Flood를 처리해야하는가?  
-*ClientContext는 TCP 스트림을 패킷 단위로 잘라내는 로직을 담당
-1. 호출 스택 오염  
-AbortSocket() 호출 시 ClientContext의 종료 처리 메서드를 수행하게 됨.
-따라서 ClientContext 이후 로직에서 AbortSocket()을 호출하게 된다면,   
-호출스택 상위에 ClientContext를 남겨둔 채 해당 인스턴스를 종료 상태로 만들게 된다.  
-이는 코드의 실행 흐름을 예측하기 어렵게 만드는 주요 원인이 된다.   
--> 객체 지향 설계 관점에서도 제어권을 하위 레이어에 부여하는건 위험  
--> 상태값을 가지지 않고 전달자 역할만 하는 NetHandler에서 제어하는 것은 안전한 설계
-2. DoS 방어의 효율성  
-패킷 조립 전 NetHandler에서 차단하여 후속 파싱·요청 처리 비용을 제한한다.
+### NetHandler에서 검사하는 이유
+
+NetHandler는 ClientContext에 수신 데이터를 넘기기 전에 Flood를 검사한다. 허용량 초과 시 Context의 패킷 조립 경로에 진입하지 않고 소켓 종료를 요청하므로 후속 파싱·요청 처리 비용을 제한한다.
+
+이는 Pong 미응답을 Ping 전용 스레드에서 종료하는 경로와 다르다. 잘못된 패킷의 종료는 Context 검증을 마치고 mutex를 해제한 뒤 NetHandler에서 요청한다. 잠금·수명 조건과 사유별 종료 경로는 [Ping 처리](PingLoop.md#4-종료-사유별-경로)에 정리했다.
 
 ## 4. 구현
 아래 Sliding window, Fixed window, Count 방식은 기존 비교안과 변경 이력이다. 현재 구현은 마지막의 토큰 버킷 방식을 따른다. 앞선 시간 기반 예시들은 바이트량만 검사하므로 RECV 횟수 제한을 별도로 다루지 않는다.

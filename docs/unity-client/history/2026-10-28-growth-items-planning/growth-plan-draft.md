@@ -17,9 +17,9 @@
 | `UnityClient/Assets/Client/Runtime/UI/CombatScreen.cs`, `WorldScreen.cs` | HUD는 Lv와 누적 EXP를 표시하며 서버 EXP/level 갱신을 반영한다. | 다음 레벨 필요 EXP·진행률·능력치 상승을 임의로 계산하지 않는다. |
 | `UnityClient/Exports/ServerData/Skills.inc`, `CoreLib/SkillData.h` | 플레이어 기존 ID0/1/2의 MP는 1/20/20, 재사용 tick은 20/120/80, 타격 phase attack 값은 5/100/100이다. `ApplyHit`은 캐릭터 attack과 phase attack을 곱한다. | phase attack을 최종 피해량이라고 표시하거나 원본 수치를 이번 기획에서 변경하지 않는다. |
 
-기존 가방·거래소·재화 표시의 완료 범위는 [BRIEF](BRIEF.md)와 [HANDOFF](HANDOFF.md)를 따른다. 거래로 아이템을 수령할 수 있다는 사실과 사냥에서 그 아이템이 생성된다는 사실은 별개다.
+기존 가방·거래소·재화 표시의 완료 범위는 [BRIEF](../../BRIEF.md)와 [HANDOFF](../../HANDOFF.md)를 따른다. 거래로 아이템을 수령할 수 있다는 사실과 사냥에서 그 아이템이 생성된다는 사실은 별개다.
 
-**병행 서버 분석에서 확인한 지원 경계:** 자동 레벨업·아이템 드롭·포션 사용·장착은 없다. EXP/level/HP/MP/최대치는 기존 snapshot/delta로 전달되고, 정상 disconnect/서버 정리 저장에는 EXP/level/attack이 포함된다. 매 처치 즉시 내구화는 아니다. 근거: `CoreLib/ZoneState_Skills.cpp:121`, `CoreLib/StateManager.cpp:354`, `CoreLib/StateManager.cpp:456`, `CacheLib/Handler.cpp:168`. 상세 정본은 [서버 지원 분석](history/2026-10-28-growth-items-planning/server-support.txt)이다.
+**병행 서버 분석에서 확인한 지원 경계:** 자동 레벨업·아이템 드롭·포션 사용·장착은 없다. EXP/level/HP/MP/최대치는 기존 snapshot/delta로 전달되고, 정상 disconnect/서버 정리 저장에는 EXP/level/attack이 포함된다. 매 처치 즉시 내구화는 아니다. 근거: `CoreLib/ZoneState_Skills.cpp:121`, `CoreLib/StateManager.cpp:354`, `CoreLib/StateManager.cpp:456`, `CacheLib/Handler.cpp:168`. 상세 정본은 [서버 지원 분석](server-support.txt)이다.
 
 인벤토리 내부 수량 증감과 WAL 경로는 있으나 외부 `INVENTORY_UPDATE(18)`은 enum만 있고 실제 연결돼 있지 않다. 가방은 10슬롯, 수량은 ushort이며 거래 Outbox는 범용 사냥 보상 API가 아니다. 근거: `CacheLib/Handler_Inventory.cpp:12`, `CacheLib/CacheStorageInventory.cpp:135`, `:157`, `:268`, `:278`, `ClientCore/PacketHelper/Packet.cs:623`. 이 결과는 분석 담당의 소스 추적 인계이며 이 기획 담당이 별도 실행 검증한 것이 아니다.
 

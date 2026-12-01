@@ -52,7 +52,7 @@ AVAILABLE 상태로 전환되면 이후 요청에서 정상 응답을 받는다.
 DB 워커는 IO-bound 작업 특성상 컨텍스트 스위칭이 자연스러운 구조로,  
 Lock-Free 큐 대신 mutex + condition_variable 기반 작업 큐를 채택하였다.  
 캐시 미스 최초 로딩 시 클라이언트가 재시도해야 하는 구조로 변경되었으나,  
-DB 쿼리 완료까지 수~수십ms 수준으로 체감 지연은 없다.  
+DB 완료까지의 지연 외에 클라이언트의 재요청 간격만큼 추가 대기가 생길 수 있다. 이 기록에는 응답 지연 분포나 사용자 체감 평가를 별도로 측정한 결과가 없다.
 
 ## 5. 참고
 - 관련 커밋: [DB 워커 분리](https://github.com/JoEunil/MMORPG/commit/9caf5ff7788781056c8595e301cf1f4c8f9fd09c#diff-4b7f47e557be8c119db15289ba1cc1a173ab61b7e3e432ea76214cdeb033fcc8R48)

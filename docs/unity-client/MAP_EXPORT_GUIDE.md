@@ -1,6 +1,6 @@
-## 현재 경로 구분 — 2026-10-28
+## 현재 데이터 경로
 
-맵·구역·충돌과 스폰 배치는 아래 Unity→서버 경로를 유지한다. 스킬·몬스터 능력치는 서버 C++ Data→공통 JSON→ServerContentImport로 전환했고 옛 ServerContentExport는 제거했다. 두 소유권을 구분하며 [데이터 공유 경로](CONTENT_PIPELINE.md)를 따른다. 아래 과거 상태/검증 기록은 당시 근거다.
+맵·구역·충돌과 스폰 배치는 아래 Unity→서버 경로를 유지한다. 스킬·몬스터·성장·아이템 수치는 공용 CSV를 서버와 Unity가 직접 읽으며, 수치 데이터의 exporter/importer는 제거했다. 두 경로를 구분하며 [데이터 공유 경로](CONTENT_PIPELINE.md)를 따른다. 아래 날짜별 상태·검증 기록은 당시 근거이며 현재 실행 상태는 [HANDOFF](HANDOFF.md)를 따른다.
 
 ## 현재 Unity 경로 — 2026-10-27
 

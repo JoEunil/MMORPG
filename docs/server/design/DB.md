@@ -113,7 +113,7 @@ Outbox가 남아 있는 한 배송은 계속 재시도되고, 이미 처리한 e
 ```
 로그인 서버 토큰 발급 → 게임 서버 진입 요청 → 토큰 검증(user_id 인가) → 캐릭터 선택 → 게임 진입
 ```
-![이미지 로드 실패](../../../images/SessionManagerDeadLock1.png)  
+![이미지 로드 실패](../../../images/SessionManagerDeadLock1.png)
 > 캐릭터 선택 화면
 
 캐릭터 선택 단계에서 `characters` 테이블을 `user_id`, `channel_id` 기준으로 필터링하여 캐릭터 목록을 조회해야 한다.   

@@ -9,11 +9,11 @@
 
 아이템 사용 요청·응답에서 Zone 소유권 epoch를 제거했다. 요청은 전체 20바이트(requestID u64/itemID u32), 응답은 전체 27바이트(requestID u64/itemID u32/status u8/remainingQuantity u16/cooldownRemainingTicks u32)다. 중복 검사는 캐릭터의 ItemUseState에서 요청 ID·아이템 ID로 처리한다. Zone 전환 자체의 epoch 계약은 유지한다. 아래 11월 7일의 패킷 길이·epoch 설명은 변경 전 기록이다.
 
-## 최신 소비·보상 연결 — 2026-11-07
+## 소비·보상 연결 당시 계약 — 2026-11-07
 
-이 절은 현재 코드 계약이며 아래 최초 기획·당시 미실행 기록을 대체해 읽는다. 실제 적용·검증·입력 허용 상태는 HANDOFF를 따른다. 사용자 몬스터 AI·DB 스키마는 이번 범위에서 바꾸지 않는다.
+아래 표는 11월 7일 후보의 계약 기록이다. 아이템 사용 패킷은 위의 11월 24일 변경을, 데이터 공유는 [현재 CSV 경로](CONTENT_PIPELINE.md)를 따른다. 실제 적용·검증·입력 허용 상태는 [HANDOFF](HANDOFF.md)를 따른다. 당시 범위에는 사용자 몬스터 AI·DB 스키마 변경이 없었다.
 
-| 경로 | 현재 계약 |
+| 경로 | 2026-11-07 당시 계약 |
 | --- | --- |
 | 아이템 후보 | PR73 후보의 9개 항목: 기본 포션 ID1/2, 장비 ID3~5, 등급 포션 ID6~9. 신규 상점·지급·드롭·DB 시딩은 포함하지 않는다. |
 | 포션 데이터 | 서버 `ItemData.h` 정본 → `items` JSON → 기존 Unity importer. 기본 HP ID1 1500/MP ID2 500, 등급 HP ID6/8 3000/4500·MP ID7/9 1000/1500 회복, 공용120틱(6초). |
@@ -27,7 +27,7 @@ HP·MP·골드 보상은 하나의 원자적 묶음이 아니라 개별 성공/�
 
 근거: [패킷](../../CoreLib/Packet/PacketTypes.h), [소비 처리](../../CoreLib/World/Character/ItemUseProcessor.cpp)·[보상 처리](../../CoreLib/World/Character/ZoneSkillProcessor.cpp), [서버 데이터](../../CoreLib/Data/ItemData.h), [데이터 공유](CONTENT_PIPELINE.md). 숫자 키1/2·가방 사용·공유 쿨 상태는 기존 InventoryScreen이 표시한다. 서버 실제 지급·MP 사용의 최종 실전 확인은 HANDOFF의 미확인 범위를 유지한다.
 
-위 현재 표는 PR73 후보의 아이템 목록·소스 및 fixture 검증 범위다. 새 Windows Player의 오프라인 빌드는 완료했다. 기본 런처를 최신 쌍으로 전환하고 서버 단독 준비·연결·정상 종료를 확인했다. 최신 Player의 가방·거래소 효과 표시는 실제 확인했고, 등급 포션 소비는 미확인이다. 아래 최초 기획 및 날짜가 붙은 내용은 당시 기록으로 보존한다.
+위 표와 실행 관찰은 PR73 후보 당시의 아이템 목록·소스 및 fixture 검증 범위다. 당시 Windows Player의 오프라인 빌드와 기본 런처 전환, 서버 단독 준비·연결·정상 종료를 확인했다. 해당 Player의 가방·거래소 효과 표시는 실제 확인했고, 등급 포션 소비는 미확인이었다. 아래 최초 기획 및 날짜가 붙은 내용도 당시 기록으로 보존하며 현재 실행·검증 상태는 HANDOFF를 따른다.
 
 
 > 아래는 최초 기획 시점 기록이다. 성장·HP 포션의 실행/재접속 검증과 PR60 병합은 완료했다. 현재 상태는 [HANDOFF](HANDOFF.md), 새 플레이 피드백과 미구현 후보는 [후속 작업안](PLAY_FEEDBACK_PLAN.md)을 따른다. 서버 리팩토링 동안 구현은 보류한다.

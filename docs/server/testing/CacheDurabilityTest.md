@@ -14,19 +14,32 @@
 - 크래시 지점은 매크로가 아니라 **환경변수**로 제어한다 (재빌드 불필요, `Cache::CrashPoint`).  
 - WAL 세그먼트 파일(테스트 prefix 아래의 `redo.*`)은 테스트 종료 시 삭제하지 않는다 — WAL만 지우면 아직 DB에 반영되지 않은 이미지의 유일한 사본이 사라질 수 있다. 새 노드의 append는 DB에서 로드한 lastLsn보다 크게 발급하도록 보완했지만, 삭제한 미반영 변경을 복구해주지는 않는다.
 
-__실행 방법__ 
+__실행 방법__ (Windows 명령 프롬프트 `cmd.exe`):
 
-```
-# 공통: 테스트 모드 진입(1·2단계는 같은 WAL prefix 유지)
+빌드한 `MainServer.exe`와 종속 DLL이 있는 출력 디렉터리에서 실행한다. 실제 출력 위치는 빌드 설정에서 확인한다. 아래 명령은 [main.cpp](../../../MainServer/main.cpp)와 [CacheDurabilityTest.h](../../../MainServer/CacheDurabilityTest.h)의 모드 분기를 따른다. 기록된 실행 결과는 아래 스크린샷의 측정 당시 결과다.
+
+이 테스트는 실제 DB의 캐릭터 19 인벤토리에 아이템 77을 추가·정리한다. 해당 데이터와 DB 접속 설정이 준비된 테스트 환경을 사용한다. 두 단계의 작업 디렉터리와 DB를 유지하고, 상대경로 `wal/cache-durable/redo.*`를 삭제하지 않는다.
+
+1단계는 캐시와 WAL 반영 후 DB flush 전에 abort한다.
+
+```bat
+set TEST_BAZAAR=
+set TEST_CACHE=
 set TEST_CACHE_DURABLE=1
-
-# 1단계: 크래시 유발
-set CRASH_POINT=WAL_DIRTY   후 실행 → 캐시+WAL 반영 직후, DB flush 전 abort
-
-# 2단계: 복구 검증 (cleanup 없이 크래시 당시 상태에서 재실행)
-set CRASH_POINT=
-set CRASH_VERIFY=1          후 재실행
+set CRASH_VERIFY=
+set CRASH_POINT=WAL_DIRTY
+.\MainServer.exe
 ```
+
+1단계의 abort 후에는 DB나 WAL을 정리하지 않고 2단계를 실행한다.
+
+```bat
+set CRASH_POINT=
+set CRASH_VERIFY=1
+.\MainServer.exe
+```
+
+복구 결과를 확인한 뒤 일반 서버 기동으로 돌아갈 때는 `set TEST_CACHE_DURABLE=`와 `set CRASH_VERIFY=`로 이 셸의 테스트 모드를 해제한다.
 
 ## 4. 시나리오
 

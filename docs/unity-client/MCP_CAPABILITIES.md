@@ -45,7 +45,7 @@ Unity 설치·프로젝트 생성·라이선스·소스 관리 등은 CLI의 별
 | 몬스터·스킬·맵 데이터 export | 작은 Editor exporter로 가능. 서버 파일 적용·DB·프로토콜 변경은 기존 사전 승인 대상 |
 | 부족한 Editor 조작 추가 | 등록된 `eval`/C# 실행 또는 작은 커스텀 명령으로 확장 가능. 사용 가능한 API·패키지·Editor 상태의 제약을 받음 |
 
-입력 모사는 [Input System 테스트 기능](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.14/manual/Testing.html)을 활용할 수 있다. 실제 사용하는 패키지 버전에 맞춰 검증한다. 거래소는 현재 내부 캐시/DB 기능만 확인됐으며 클라이언트 접속 경로는 추가 확인 대상이다. 해당 서버 연결이 없으면 S04 승인 전까지 Unity 거래소 E2E는 차단 상태로 둔다.
+입력 모사는 [Input System 테스트 기능](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.14/manual/Testing.html)을 활용할 수 있다. 실제 사용하는 패키지 버전에 맞춰 검증한다. 초기 조사에서는 거래소 내부 캐시/DB 기능만 확인했으나, 이후 실제 거래 연결·검증은 [거래소 결과](portfolio/market.md)에 기록했다. 현재 후보·검증 범위는 [HANDOFF](HANDOFF.md)를 따른다.
 
 PNG는 [Game View 캡처](https://docs.unity3d.com/Packages/com.unity.pipeline@0.8/manual/commands/capture.html)의 `screen` 경로가 Play mode의 Overlay UI를 포함한다. 특정 카메라 렌더는 Overlay UI를 포함하지 않는다. [Recorder](https://docs.unity3d.com/Packages/com.unity.recorder@5.1/manual/index.html)는 GIF/영상/이미지 시퀀스를 지원하지만 Standalone 빌드 녹화에는 별도 방법이 필요하다.
 
@@ -59,11 +59,11 @@ PNG는 [Game View 캡처](https://docs.unity3d.com/Packages/com.unity.pipeline@0
 6. **Coordinator·GitHub·Slack·게임 서버 관리는 별도 계층이다.** 역할 배정/리뷰/재시도는 Codex Coordinator, 커밋/게시와 서버 프로세스는 각각 파일·Git·실행 도구가 맡는다. MCP 설치만으로 8개 역할의 상시 무인 실행이 구성되지는 않는다.
 7. **MCP가 서버 수정 금지를 강제하지 않는다.** Editor에서 실행하는 C#도 파일 접근이 가능하므로 지침과 실제 실행 권한을 함께 적용한다. 현재 서버 승인 정책은 그대로 유지한다.
 
-## 연결 후 남은 실측 확인
+## 초기 연결 시 확인 절차
 
 1. CLI 경로/버전, 지정 프로젝트의 Pipeline 버전, `unity status`로 대상 확인.
 2. `unity list` 또는 태그를 붙인 명령 조회로 **실제 등록된 모든 도구와 인자** 확인. 공개 목록과 다른 항목만 짧게 기록.
 3. 전용 테스트 Scene에서 생성→속성 변경→저장/재열기→컴파일→작은 테스트→HUD 포함 캡처 검증.
 4. 그 뒤 실제 서버의 이동/스킬→두 계정 동기화→연결이 준비된 거래소→대표 GIF 순서로 검증.
 
-참고 명령은 `unity command --caller plugin --skill unity-cli --project-path <대상>`이다. 이번에는 실행 가능한 CLI와 대상 프로젝트 연결이 없어 실제 명령 목록 조회까지 수행하지 않았다. 현재 도구·연결 기준은 [PIPELINE_GUIDE.md](PIPELINE_GUIDE.md), 테스트/캡처 기준은 [DELIVERY.md](DELIVERY.md)를 따른다. [초기 구축 기록](history/2026-10-24-work-records/MCP_SETUP.md)은 당시 기록이며 현재 연결 성공의 근거가 아니다.
+참고 명령은 `unity command --caller plugin --skill unity-cli --project-path <대상>`이다. 초기 조사 당시에는 실행 가능한 CLI와 대상 프로젝트 연결이 없어 실제 명령 목록 조회까지 수행하지 않았다. 위 목록은 새 연결을 확인하는 절차이며 현재 미완료 작업 목록이 아니다. 현재 도구·연결 기준은 [PIPELINE_GUIDE.md](PIPELINE_GUIDE.md), 테스트/캡처 기준은 [DELIVERY.md](DELIVERY.md)를 따른다. [초기 구축 기록](history/2026-10-24-work-records/MCP_SETUP.md)은 당시 기록이며 현재 연결 성공의 근거가 아니다.

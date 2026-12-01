@@ -131,9 +131,9 @@ __Update__
 
 __종료 처리__
 
-정상 종료 시 `CleanUp()`은 입력 큐를 중단·drain하고, DB 작업 워커의 처리 및 rollback을 마친 뒤 최종 dirty snapshot을 만든다. FlushDispatcher는 큐 용량을 넘는 dirty entry도 여러 batch로 발행하며, 배송 CLAIM 이후 변경된 Inbox head까지 추가 flush한다. 마지막으로 flush 워커를 종료하고 WAL을 fsync한다.
+정상 종료는 입력 큐와 DB 작업 워커를 drain한 뒤 마지막 rollback까지 반영한 dirty snapshot을 여러 batch로 저장한다. 배송 CLAIM 이후 변경된 Inbox head도 추가 flush하고 WAL을 최종 fsync한다. 큐 drain이 DB 저장 성공을 뜻하지는 않는다.
 
-이 순서는 **DB 저장 성공 시** 마지막 변경이 누락되지 않도록 하는 계약이다. 종료 시 DB 저장이 3회 이상 실패한 항목은 첫 batch 이후 다시 발행하지 않고, dirty를 버리지 않은 채 종료한다. 인벤토리는 남은 WAL로 복구해야 한다. Gold는 WAL이 없어 이 상황의 복구를 보장하지 않는다. WAL은 매 기록마다 fflush하고 fsync만 20ms 주기로 비동기 수행하므로, OS 크래시·정전 시 아직 fsync되지 않은 tail이 유실될 수 있다. 상세는 WAL 설계 문서 참고.
+종료 순서와 캐릭터 상태 저장의 실패 범위는 [Graceful Shutdown](GracefulShutdown.md), 캐시 flush 실패와 종료 시 재시도 한계는 [캐시 ACID 설계](CacheLib_ACID.md#4-acid-보장)를 따른다. 인벤토리는 남은 WAL에 복구를 의존할 수 있지만 Gold에는 WAL이 없다. append·fsync의 장애별 보장 범위는 [WAL](WAL.md#6-동기-write--비동기-fsync)에 정리했다.
 
 ### CacheLib 아키텍처
 

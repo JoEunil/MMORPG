@@ -3,7 +3,7 @@
 ## 1. 개요
 
 **요약.** 거래소의 기능, 동시 구매 경합, 크래시 복구, 부하를 실제 DB에 연결해 검증한 기록이다.  
-**현재 상태.** 구매·취소 배송이 크래시 후에도 정확히 한 번으로 수렴하는 것을 확인했다(Test 6). 등록 중 크래시 보상은 구현되지 않아 검증 범위에 없다.
+**검증 범위.** Test 6에서 구매 배송의 두 크래시 지점을 확인했다. 취소 반환 회귀(Test 9)는 별도 구현 항목이며 아래 과거 실행 결과에 포함하지 않는다. 등록 중 크래시 보상은 구현되지 않아 검증 범위에 없다.
 
 
 ## 2. 목적
@@ -45,19 +45,33 @@ __결과__
 Outbox·Inbox 배송 파이프라인의 두 취약 지점에서 크래시를 유발하고, 재시작 후 **유실도 중복도 없이** 수렴하는지 확인한다.  
 크래시 지점은 매크로가 아니라 **환경변수**로 제어한다 (재빌드 불필요, `Cache::CrashPoint`).  
 
-__실행 방법__ (2단계):  
+__실행 방법__ (Windows 명령 프롬프트 `cmd.exe`, 2단계):
 
-```
-# 공통: 테스트 모드 진입 (미설정 시 일반 서버로 기동)
+빌드한 `MainServer.exe`와 종속 DLL이 있는 출력 디렉터리에서 실행한다. 실제 출력 위치는 빌드 설정에서 확인한다. 아래 명령은 [main.cpp](../../../MainServer/main.cpp)와 [IntegrationTestBazaar.h](../../../MainServer/IntegrationTestBazaar.h)의 모드 분기를 따른다. 기록된 실행 결과는 아래 스크린샷의 측정 당시 결과다.
+
+테스트는 실제 Game·Bazaar DB에 연결하고 거래소 테스트 데이터를 정리·변경한다. 해당 테스트의 캐릭터·재화 데이터와 `sp_bazaar_buy`·`sp_bazaar_cancel`·`sp_bazaar_claim`이 준비된 테스트 DB를 사용한다. 두 단계는 같은 작업 디렉터리와 DB를 유지한다. 상대경로 `wal/bazaar-test/<node>/redo.*`도 보존한다.
+
+1단계는 `DELIVER`로 배송 반영 후 flush 전 크래시를 유발한다. 다른 지점을 확인할 때는 값을 `CLAIM`으로 바꾸어 각 1·2단계를 수행한다.
+
+```bat
+set TEST_CACHE=
+set TEST_CACHE_DURABLE=
+set TEST_MODE=
 set TEST_BAZAAR=1
-
-# 1단계: 크래시 유발
-set CRASH_POINT=DELIVER   (또는 CLAIM) 후 실행 → abort
-
-# 2단계: 복구 검증 (cleanup 없이 크래시 당시 DB 상태에서 재시작)  
-set CRASH_POINT=
-set CRASH_VERIFY=1        후 재실행
+set CRASH_VERIFY=
+set CRASH_POINT=DELIVER
+.\MainServer.exe
 ```
+
+1단계의 abort 후에는 DB나 WAL을 정리하지 않고 2단계를 실행한다.
+
+```bat
+set CRASH_POINT=
+set CRASH_VERIFY=1
+.\MainServer.exe
+```
+
+복구 결과를 확인한 뒤 일반 서버 기동으로 돌아갈 때는 `set TEST_BAZAAR=`와 `set CRASH_VERIFY=`로 이 셸의 테스트 모드를 해제한다.
 
 __크래시 지점과 기대 결과__:  
 
@@ -146,6 +160,12 @@ stored procedure 40회 호출 중 3회만 slow query로 기록되었으며, 이�
 나머지 37회는 1ms 미만에 처리되어 기록되지 않았다.   
 임계값을 1ms로 설정했기 때문에 관측된 수치인 것일 뿐 실제로는 전부 정상범위 내에서 처리된 것이다. 
 
+### 4.5 취소 반환 회귀 (Test 9) — 구현 범위
+
+`TEST_BAZAAR=1`, `TEST_MODE=CANCEL`로 `Test9_CancelOutbox`를 별도 실행할 수 있다. 기본 전체 모드에도 포함된다. 크래시 모드가 먼저 선택되므로 `CRASH_POINT`와 `CRASH_VERIFY`는 비워야 한다.
+
+이 테스트는 40,000개짜리 테스트 listing을 취소하고, 캐시 배송과 독립적으로 반환 Outbox가 남는지, 반복 취소가 동일 event_id와 단일 행을 유지하는지, CLAIMED 이후 재취소가 `delivery_pending=0`을 반환하는지를 Release에서도 활성인 검사로 확인하도록 구현했다. 기존 DB에는 `sp_bazaar_cancel`이 필요하다. 앞의 기존 스크린샷은 당시 실행 결과이며, 이 회귀 항목의 실행 결과를 대신하지 않는다. 이 문서에는 Test 9의 실행 결과가 남아 있지 않다.
+
 ## 5. 테스트 결과 정리
 
 | 테스트 | 결과 | 비고 |
@@ -162,10 +182,6 @@ __lock_waits는 발생했지만 lock_time은 짧았던 이유__
 
 ## 6. 참고
 
-## 취소 반환 회귀 검증
-
-`TEST_BAZAAR=1`, `TEST_MODE=CANCEL`로 `Test9_CancelOutbox`를 별도 실행할 수 있다. 기본 전체 모드에도 포함된다. 새 테스트는 40,000개짜리 테스트 listing을 취소하고, 캐시 배송과 독립적으로 반환 Outbox가 남는지, 반복 취소가 동일 event_id와 단일 행을 유지하는지, CLAIMED 이후 재취소가 `delivery_pending=0`을 반환하는지를 Release에서도 활성인 검사로 확인한다. 기존 DB에 `sp_bazaar_cancel`을 적용해야 한다.
-
 동시에 생성되는 테스트 캐시 노드에는 seller/buyer/부하 작업별로 서로 다른 `wal/bazaar-test/<node>/redo` prefix를 부여한다. 크래시 1·2단계는 같은 buyer prefix를 재사용한다. 테스트용 WAL과 DB의 lastLsn은 함께 보존해야 한다.
 
-기존 스크린샷은 당시 실행 결과이며, 새 회귀 항목의 실행 결과를 대신하지 않는다.
+- [IntegrationTestBazaar.h](../../../MainServer/IntegrationTestBazaar.h)

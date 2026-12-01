@@ -12,11 +12,7 @@ Snapshot 단위로 클라이언트는 캐릭터 위치, 상태, 스킬 시전, H
 - `ZoneSnapshotPublisher`가 스냅샷·전송 대상 목록을 발행하고, `ZoneSnapshotBuilder`와 두 DeltaTracker가 패킷을 조립한다.
 - `BroadcastThreadPool`이 공유 Cell Chunk를 수신자별로 묶어 송신한다. 캐릭터·몬스터 저장소와 Tracker는 ZoneState가, Triple Buffer와 쓰기 슬롯은 Publisher가 소유한다.
 
-## 2. 목적
-Zone 상태를 Full Snapshot / Delta Snapshot으로 분리하여,
-전체 상태 전파 횟수를 줄이고 네트워크 대역폭 소모를 최소화하는 것을 목표로 한다.
-
-## 3. Snapshot 종류
+## 2. Snapshot 종류
 - Session Snapshot  
 	- 전파 대상을 결정 
 	- [TripleBuffer](TripleBuffer.md)를 사용
@@ -41,7 +37,9 @@ Delta Snapshot은 캐릭터 구분 ID + 필드 ID + 필드 값으로 구성되�
 변경된 필드만 전송한다.  
 - 한 틱에 4개 이하의 필드 변경이 발생하면, Full Snapshot 대비 효율적이다.
 
-## 4. 추후 변경 사항
+## 3. 전파 규칙과 변경 기록
+
+### 완료한 최적화와 검토 중인 크기 축소
 - InternalID 최적화
 	- 8바이트 → 4바이트 적용 완료 (재사용 없이 단조 증가, 상한 도달 시 발급 중단)
 	- 2바이트까지 줄이려면 자원 할당/반납 정책 활용 필요
@@ -51,7 +49,8 @@ Delta Snapshot은 캐릭터 구분 ID + 필드 ID + 필드 값으로 구성되�
 - 예상 Snapshot 크기 (InternalID를 2바이트까지 줄였을 때)
 	- Delta Field 1개: 8바이트
 	- Full Field 1개: 41바이트
-- Delta Snapshot이 Full Snapshot 보다 효율성이 높음
+
+### 현재 AOI 전파 규칙
 - AOI 진입·이탈과 리스폰은 Delta Add·Remove로 처리한다. Add는 기본값에서 생성 필드를 모아 패킷 전체를 수신한 뒤 적용하며, 기존 값이 0으로 바뀌는 Update는 생략하지 않는다.
 - 대상의 Cell 이동은 이전 Cell의 Remove와 새 Cell의 Add로 기록하고, 기존처럼 송신 Cell별 Chunk를 AOI로 묶는다. 서버는 관찰자별 AOI 개체 목록을 비교하지 않는다.
 - 클라이언트는 Add·Remove를 패킷 처리 동안 보류한다. 같은 InternalID에 둘 다 있으면 객체는 유지하고 Add의 생성 필드와 일반 Delta를 반영한다. 순서는 결과에 영향을 주지 않으며, 단독 Add·Remove만 생성·제거한다.
@@ -129,13 +128,13 @@ AOI는 게임 시야에 맞춰 주변 3×3 Cell로 설정했다. 작은 맵에�
 AOI 적용 전후 절감률과 맵 크기의 관계는 AOI 적용 리팩터링 기록에 정리했다.  
 
 __Zone 처리 관련 주의점__
-- Zone은 1개의 전용 코어를 필요로 한다.  
+- Zone별 전용 스레드를 두고, 현재 설정에서는 Zone ID에 따라 지정 논리 CPU에 고정한다. 물리 코어 하나의 독점이 필수라는 뜻은 아니다.
 - Zone 내부에서는 Cell 단위, AOI 범위 단위로 Skill, Hit, 상태 전파 처리
 - Skill Hit 판정 시 AOI 범위 내 모든 유저를 참조해야 하므로 TPS 유지 관점에서 Zone Depth(유저 수) 제한 필요
 - Zone 내부 TPS 한계와 AOI 처리 비용은 실제 테스트를 통해 측정 필요
 
 
-## 5. 참고 
+## 4. 참고
 - [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp)
 - [ZoneSnapshotPublisher.cpp](../../../CoreLib/World/Snapshot/ZoneSnapshotPublisher.cpp)
 - [CharacterDeltaTracker.cpp](../../../CoreLib/World/Snapshot/CharacterDeltaTracker.cpp) · [MonsterDeltaTracker.cpp](../../../CoreLib/World/Snapshot/MonsterDeltaTracker.cpp)

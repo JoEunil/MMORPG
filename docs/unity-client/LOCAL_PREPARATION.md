@@ -2,7 +2,7 @@
 
 현재 목표·입력·실행 후보는 HANDOFF, 권한은 AGENTS.md를 따른다. 아래는 2026-10-24 감사 관찰과 확인 절차이며 영구 실행 상태가 아니다.
 
-## 위치
+## 2026-10-24 감사 당시 위치
 
 - Editor: C:/Users/joeun/Desktop/workspace/Game-UnityClient/UnityClient
 - Git 정본: 위 프로젝트 Builds/C10-Delivery/source
@@ -51,7 +51,14 @@ Windows 예약 범위가9999를 포함하면 예약·방화벽 설정을 자동 
 
 현 도우미: ROOT/UnityClient/Builds/ClientGrowthHUD/verification/netlib65/live/protected-login.cs와 read-protected-login.ps1. 정상 로그인 UI에 입력하며 비밀번호를 명령 인자·파일·로그에 풀어 저장하지 않는다. 2026-11-04 실제 인증·월드 진입은 Computer Use의 정상 입력란 선택·type_text·로그인 클릭으로 확인했다. 보호 reader stdout은 메모리에만 두고 입력한다. 기존 C# 합성 입력 도우미의 완료 반환은 인증 성공 증거가 아니며, 현재 검증한 경로는 native UI 입력이다. 입력 허용과 대상 창을 확인한 뒤 사용하고 정책 거절을 우회하지 않는다.
 
-## 바탕화면 테스트 실행 환경 — 2026-11-04
+## 바탕화면 실행 환경 전환 기록
+
+현재 실행 후보·기본 BAT 경로와 종료 상태는 [HANDOFF](HANDOFF.md)를 따른다. 아래는 2026-11-04~05 당시 전환·검증 기록이며 현재 실행 경로나 대기 상태가 아니다.
+
+<details>
+<summary>2026-11-04~05 실행 환경과 당시 확인 범위</summary>
+
+### 바탕화면 테스트 실행 환경 — 2026-11-04
 
 바탕화면 `MMORPG 테스트 시작.bat`와 `MMORPG 테스트 종료.bat`는 ROOT의 기존 StartGame/StopGame 도우미를 호출한다. 최신 Windows Player·MainServer·로그인 앱의 비밀 제외 소스를 ROOT/UnityClient/Builds/LocalGame/Aim360에 배치했다. 실행 경로는 ROOT/tools/local-game/settings.json에서 관리하며 임시 Git 작업 폴더 삭제에 의존하지 않는다. 로그인 `.env`와 설치된 Node 의존성은 기존 Game/Login에서 읽고 복제하지 않는다.
 
@@ -61,7 +68,7 @@ Unity CLI beta.16의 Windows 독립 빌드와 MainServer 빌드 성공. 현재 r
 
 검증 후 동일 로그인 소스를 고정 실행 묶음으로 복사하고 app.js 해시 일치 및 경로 check를 확인했다. 비밀 파일은 복사하지 않았다. MySQL·Redis는 기존 실행 상태를 유지하며 BAT가 시작/종료하지 않는다. 서버 강제 종료나 정책 변경 없음. 상세 로그 Builds/ClientGrowthHUD/verification/desktop-launch 및 LocalGame/Run.
 
-## 창 모드·포인터 — 2026-11-04
+### 창 모드·포인터 — 2026-11-04
 
 다음 BAT 실행부터1280×720 창 모드로 시작한다. ROOT/tools/local-game/settings.json의 ClientArguments(-screen-fullscreen0/-screen-width1280/-screen-height720)를 기존 실행 도우미의 ArgumentList로 전달한다. 변경한 도우미는bin-windowed에별도빌드해이전실행중인프로세스를교체/종료하지않았다. 현재BAT대상은LocalGame/Aim360/Player-Windowed/MMORPG.exe. 설정경로check와dotnetpublish성공, Player독립빌드성공.
 
@@ -69,10 +76,12 @@ UnityAPI로PlayerSettings.fullScreenMode=Windowed/defaultIsNativeResolution=fals
 
 빌드·설정근거 Builds/ClientGrowthHUD/verification/windowed-cursor. 포인터는하드웨어커서라게임화면캡처에포함되지않을수있다. 현재단계에서실제OS커서조작감평가나새로그인검사를반복하지않았다. 최종패링묶음의입력검증과구분한다.
 
-## 패링 묶음 실행 — 최신
+### 패링·아이템 묶음 실행 전환 — 2026-11-04~05 당시 기록
 
 바탕화면BAT의현재대상은ROOT/UnityClient/Builds/LocalGame/Parry/Player/MMORPG.exe와동일폴더의Server/Login이다. 창모드인자와커서는유지한다. 새Windows빌드·서버해시·Launcher check를확인했으며사용자입력보류때문에이번묶음을기동/로그인하지않았다. 이전BAT시작/종료검증을패링실전검증으로재사용하지않는다.
 
 2026-11-05: 기본 공격 패링 제외 서버는 ROOT/UnityClient/Builds/LocalGame/Parry/Server-SkillOnly/MainServer.exe. Player/Login은 기존Parry묶음유지. 다음BAT시작부터적용하며실행중세션은교체하지않았다. 새서버와필수DLL해시/launcher check확인,실전새정책확인은미실행.
 
 2026-11-05 최신다음기동: ROOT/UnityClient/Builds/LocalGame/ItemsCaster/Player-Fixed/MMORPG.exe + ItemsCaster/Server/MainServer.exe. Login은기존Parry/Login/app.js와보호Game/Login환경재사용. launcher check/서버준비/빌드확인. Windows보안창수동처리대기로현재게임은첫Player이며종료·재시작하지않았다. 실제MP/골드/추종미확인.
+
+</details>

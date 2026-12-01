@@ -6,7 +6,7 @@ ROOT=C:/Users/joeun/Desktop/workspace/Game-UnityClient. 웹 Git 정본은 ROOT/U
 ## 완료와 검증
 실제 게임 스킬3종·거래소 등록/취소·채팅3종을 8 GIF·8 포스터로 제작했다. 홈/메뉴에서 콘텐츠 둘러보기로 바로 접근한다. 과거 이력은 날짜—핵심 한 줄과 접힌 이미지로 정리하고 기능 상세에 통합했다. 홈→상세→원본 최대3단계 탐색을 검사하며 기존 history.html도 유지한다. 관계도는 사용자↔총괄, 선택적 병렬 배정, 담당자의 하위 배정, 검수 피드백→동일 담당자, 통합→기록→사용자를 표시한다.
 
-엄격 사이트 빌드·경로/앵커/미디어/직접 탐색 검사 통과. 데스크톱·모바일 브라우저에서 GIF 펼침·이력 이미지·가독성·가로 넘침을 확인했다. 최종 종합 검수 통과/필수0이다. 실제 Agent 지표553회(새218+후속335)로 갱신했다. 상세는 [결과](history/2026-11-02-content-tour/RESULTS.md), [원문 보존](history/2026-11-02-content-tour/archive/README.md)을 따른다. 이전 인계는 같은 이력 폴더 PREVIOUS_HANDOFF.md에 보존했다.
+엄격 사이트 빌드·경로/앵커/미디어/직접 탐색 검사 통과. 데스크톱·모바일 브라우저에서 GIF 펼침·이력 이미지·가독성·가로 넘침을 확인했다. 최종 종합 검수 통과/필수0이다. 실제 Agent 지표553회(새218+후속335)로 갱신했다. 상세는 [결과](../2026-11-02-content-tour/RESULTS.md), [원문 보존](../2026-11-02-content-tour/archive/README.md)을 따른다. 이전 인계는 같은 이력 폴더 PREVIOUS_HANDOFF.md에 보존했다.
 
 ## 실행 상태와 다음 행동
 촬영 후 게임 연결·보조 캐릭터·로그인 서버·MainServer를 정상 종료했다. Unity Play는 껐고 runInBackground=false로 복원했다. 이번 게임·서버 코드 변경은 없다. 자료·운영 정보는 ROOT/UnityClient/Builds/ContentTourCapture-2026-11-02에 있다.

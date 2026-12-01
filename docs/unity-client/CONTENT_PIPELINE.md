@@ -26,9 +26,12 @@ Windows/Linux 빌드는 CSV를 변환 없이 실행 파일 옆 Data/에 복사�
 
 ## 이전 공유 경로 기록
 
-아래는 CSV 전환 전 구현 기록이다. 현재 실행 절차는 위 내용을 따른다.
+아래는 CSV 전환 전 구현 기록이다. 폐기된 exporter/importer 명령을 포함하므로 현재 실행 절차로 사용하지 않는다. 현재 경로는 위의 CSV 안내를 따른다.
 
-# 게임 데이터 공유 경로
+<details>
+<summary>CSV 전환 전 C++ → JSON → Unity 가져오기 기록</summary>
+
+### 이전 데이터 소유권과 전달 방향
 
 현재 게임 규칙의 정본은 서버 C++ Data다. 맵·배치의 정본은 Unity다. 서로 다른 소유권을 같은 방향으로 강제하지 않는다.
 
@@ -44,7 +47,7 @@ Windows/Linux 빌드는 CSV를 변환 없이 실행 파일 옆 Data/에 복사�
 
 방어율을 포함한 format5는 PR71에 병합됐다. PR73은 기존 형식에 아이템 4종을 추가하며 JSON 구조는 바꾸지 않는다. format4 이하 JSON은 importer에서 명시 거부하고 마지막 유효 에셋을 보존한다. 각 방어율과 방패·갑옷 합산0~99%를 서버 초기화/exporter/importer에서 검증하며, 기존 GUID 에셋에 가져온다.
 
-## 서버 규칙 수정과 로컬 테스트
+### 당시 서버 규칙 수정과 로컬 테스트
 
 서버 정본 `.inc`는 이제 자동 생성물이 아니라 개발자가 관리하는 C++ 초기값이다. 스킬·몬스터 Data 소비처는 Unity 파일을 include하지 않는다. SkillData.cpp와 MonsterData.h가 서버 정본을 포함하므로 서버 빌드·테스트에는 Unity 실행이 필요 없다. 서버 Data 타입/저장소를 조회하며 처치 때마다 새 Data 객체를 만드는 구조가 아니다.
 
@@ -60,7 +63,7 @@ Unity에서 `Tools → Client → Content → Import Validated Server Content`�
 
 현재 작업은 Git 정본과 실행 Editor 사본이 다르다. Git 정본은 HANDOFF의 CAND이며 실제 Editor는 ROOT/UnityClient다. 이때 위 OutputPath에 실제 Editor의 `Exports/ClientData/ServerContent.json` 절대 경로를 주거나 검증된 산출물만 복사한다. 사용자 작업 중인 다른 서버 사본을 자동 덮어쓰지 않는다.
 
-## 통일한 규칙과 남은 차이
+### 당시 통일한 규칙과 남은 차이
 
 - 데이터마다 정본과 전달 방향 하나를 명시한다. 생성 JSON과 Unity 에셋을 별도 원본으로 편집하지 않는다.
 - 반영 전에 전체 ID·참조·수치·phase·형식 버전을 확인한다. JSON은 UTF-8·ID 순서·float roundtrip으로 결정적으로 출력한다.
@@ -72,10 +75,12 @@ Unity에서 `Tools → Client → Content → Import Validated Server Content`�
 
 최초 경로 전환은 5개 스킬·3개 몬스터 값을 그대로 보존했다. 몬스터 AI/이동·전투 판정·패킷·DB·맵·스폰은 바꾸지 않는다. MonsterData 생성자의 phase1~8 검사만 추가해 서버 수동 저작 오류가 고정 배열 복사 전에 차단되게 했다. 새 ID/콘텐츠 구조를 추가할 때에는 exporter와 importer의 지원 범위를 함께 갱신한다.
 
-## 성장 데이터 도입 당시 기록
+### 성장 데이터 도입 당시 기록
 
 아래의 미실행 표기는 도입 시점의 기록이며 현재 승급·실행 상태는 HANDOFF와 관련 완료 이력을 따른다.
 
 성장은 level·requiredTotalExp·maxHpIncrease 세 필드의 정적 표다. 새 Manager·상태 계층·런타임 로더 없이 기존 공유 경로에 추가했다. Unity는 빈 직렬화 구조에 서버 값을 가져오며 자체 성장 곡선을 만들지 않는다.
 
 100행의 초기 누적 EXP는 50×L×(L−1)/2, Lv2부터 HP 증가량500으로 채웠다. 공식은 초기 데이터 작성에만 사용했으며 실제 소비자는 행을 조회한다. 이는 초기 튜닝안이고 균형 평가는 하지 않았다. 데이터 공유 PR59와 구분되는 후속 브랜치에서 막타 EXP 지급을 승급·HP 증가·100레벨 상한에 연결했다. 기존 상태 전파와 정상 저장 경로를 재사용하며, 집중2검사와 CoreLib빌드는 통과했다. 실서버 적용·사냥·저장 재접속은 미실행이다. 기존 스킬·몬스터 값과 GUID를 보존했다.
+
+</details>

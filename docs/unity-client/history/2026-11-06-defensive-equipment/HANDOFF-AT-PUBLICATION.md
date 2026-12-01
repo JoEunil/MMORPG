@@ -7,7 +7,7 @@
 
 ## 승인·구현
 - 현 채팅 call_5a9849c6fd6f4578b970b993a9e0085b ‘추천안: 합계5% 감소로 구현’을 적용했다. 방패2%·갑옷3%, 보유품 각1칸·수량 유지·장착ID 모든 스택 판매 보호·타격 시점 판정·영속 장착·새 저장 형식과 구 서버 직접 복귀 제한을 승인했다.
-- 3슬롯 저장/선적재/판정/패킷/ClientCore/가방 연결, inventory376 IEQ2·WAL3, JSON5/기존GUID 유지, GET24/SET29/RES46 구현 완료. [계약](history/2026-11-06-defensive-equipment/CONTRACT.md), [결과·복구](history/2026-11-06-defensive-equipment/RESULTS.md).
+- 3슬롯 저장/선적재/판정/패킷/ClientCore/가방 연결, inventory376 IEQ2·WAL3, JSON5/기존GUID 유지, GET24/SET29/RES46 구현 완료. [계약](CONTRACT.md), [결과·복구](RESULTS.md).
 - 구현 storage/core/client 후속각1과 독립 리뷰3범위 중요결함0. Astra 최종 게시검수 통과·필수수정0. 갑옷 실전/전투 수치/구역 왕복/구형 변환 미검증을 명시한 후보로 게시 가능 판정이다.
 
 ## 실제 검증

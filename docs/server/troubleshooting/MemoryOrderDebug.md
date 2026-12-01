@@ -64,9 +64,9 @@ m_workingCnt.fetch_sub(1, seq_cst);
 if (!m_connected.load(seq_cst) && m_workingCnt.load(seq_cst) == 0)
 ```
 1차 해결에서 잘못 판단한 지점은, acquire/release 시멘틱이 해당 atomic 변수 앞뒤의 모든 메모리 접근에 대해 happens-before를 형성한다고 생각한 것이다.  
-하지만 acquire/release가 형성하는 happens-before는 "그 atomic이 보호하는 임계영역(주로 비원자적 데이터)"에 한정되며, m_connected와 m_workingCnt처럼 독립적으로 동작하는 두 atomic 사이에는 적용되지 않는다.  
+하지만 이 코드에서는 acquire가 상대 스레드의 release 또는 그 release sequence가 기록한 값을 읽는다는 보장이 없다. 두 atomic을 사용한다는 이유만으로 필요한 synchronizes-with와 happens-before 관계가 만들어지지는 않는다. happens-before의 효과가 비원자적 임계영역에만 한정되는 것은 아니다.
 
-즉 이 구조는 서로 다른 두 atomic을 교차로 store-then-load 하는 고전적인 SB 리트머스 테스트 패턴이며, 이런 패턴에서 StoreLoad 재배치를 완전히 막으려면 acquire/release가 아니라 seq_cst가 필요하다.  
+즉 이 구조는 서로 다른 두 atomic을 교차로 store-then-load 하는 SB 리트머스 테스트와 같은 관측 문제를 가진다. 이때 선택한 해결책은 관련 연산을 seq_cst로 바꾸어 단일 순서 제약을 두는 것이었다. mutex나 단일 atomic 상태로 조건을 묶는 다른 설계까지 불가능하다는 뜻은 아니다.
 x86에서 relaxed와 acquire/release는 같은 명령으로 컴파일된다. store는 일반 `mov`, load도 일반 `mov`이고, `fetch_sub`은 memory order와 관계없이 `lock xadd`다.  
 ReleaseBuffer 쪽은 `lock xadd`가 풀 펜스 역할을 해 뒤따르는 load가 앞당겨지지 않지만, Disconnect 쪽 store는 store buffer에 머무는 동안 뒤의 load가 먼저 실행될 수 있다. 한쪽만 재배치되어도 두 스레드가 모두 상대의 변경을 놓치는 실행이 가능하다.  
 따라서 1차 해결이 테스트를 통과한 것은 명령 수준의 차이가 아니라 타이밍에 따른 우연이며, 원래 코드와 같은 결함이 남아 있었다.  
@@ -85,12 +85,14 @@ ReleaseBuffer 쪽은 `lock xadd`가 풀 펜스 역할을 해 뒤따르는 load�
 - 반면 m_connected + m_workingCnt처럼 독립적인 두 atomic을 교차로 확인해 조건을 판단하는 구조는,   
   하나의 atomic이 다른 데이터를 보호하는 관계가 아니라 고전적인 SB 리트머스 테스트 패턴 그 자체다.
   - acquire/release는 서로 다른 두 변수에 걸친 StoreLoad 재배치까지는
-    막아주지 않으며, 완전한 방지에는 seq_cst가 필요하다.
+    막아주지 않으며, 이 수정에서는 관련 연산에 seq_cst를 적용했다.
   - x86에서 1차 해결(acquire-release)은 relaxed 버전과 같은 명령으로 컴파일된다.
     테스트 통과는 타이밍에 따른 우연이며, seq_cst store가 `XCHG`로 바뀐 것이 실제 수정이다.
  
 - Windows(MSVC/x86-64) 빌드 기준, seq_cst 전환의 실제 비용 차이는 store 연산에서만 발생한다. 
 
 ## 7. 참고
+- [C++ 표준 초안: atomic 연산의 순서](https://eel.is/c++draft/atomics.order)
+- [C++ 표준 초안: happens-before와 데이터 경쟁](https://eel.is/c++draft/intro.races)
 - [ClientContext.h](../../../NetLibrary/ClientContext.h)  
 - [ClientContextPool.h](../../../NetLibrary/ClientContextPool.h)  
