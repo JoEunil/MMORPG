@@ -428,3 +428,7 @@ wal/
 
 # macOS directory metadata.
 .DS_Store
+
+# Local Claude and Codex configuration.
+/.claude/
+/.codex/
