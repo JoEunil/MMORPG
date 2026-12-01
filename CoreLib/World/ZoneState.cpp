@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "ZoneState.h"
 #include "../Packet/PacketTypes.h"
 #include "Interface/ICheatReporter.h"
@@ -33,7 +33,7 @@ namespace Core {
             break;
         case TickSnapshot::None:
             break;
-        }
+        }  
     }
 
     ZoneState::RespawnResult ZoneState::Respawn(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch,
