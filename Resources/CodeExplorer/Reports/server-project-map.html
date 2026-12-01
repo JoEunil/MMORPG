@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' http://127.0.0.1:*; img-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' http://127.0.0.1:*; img-src blob:; frame-src blob:; base-uri 'none'; form-action 'none'">
 <title>코드 구조 탐색기</title>
 <style>
   :root { color-scheme: light; --ink: #15283a; --muted: #516477; --line: #d6e0ea;
@@ -242,7 +242,8 @@
   .pop-panel { position: absolute; z-index: 4; top: calc(100% + 5px); left: 0; width: max-content; min-width: 230px; max-width: 320px;
     max-height: 62vh; overflow: auto; padding: 10px 12px; background: var(--paper); border: 1px solid #b8c9d8; border-radius: 8px;
     box-shadow: 0 6px 20px #14223233; font-size: 13px; }
-  #target-tool .pop-panel, #save-tool .pop-panel, #saved-maps-tool .pop-panel, #inspection-export-tool .pop-panel { left: auto; right: 0; }
+  #target-tool .pop-panel, #save-tool .pop-panel, #saved-maps-tool .pop-panel, #inspection-export-tool .pop-panel,
+  #ai-send-tool .pop-panel, #draft-tool .pop-panel { left: auto; right: 0; }
   #save-panel { width: 340px; }
   #saved-maps-panel { width: 320px; }
   .save-label { display: block; margin: 8px 0 4px; font-size: 12px; font-weight: 650; color: var(--muted); }
@@ -270,6 +271,54 @@
   .notice.error { background: #7a2e25; }
   .notice button { flex: none; border: 0; background: none; color: inherit; padding: 0 2px; font-size: 16px; line-height: 1.2; cursor: pointer; opacity: .75; }
   .notice button:hover { opacity: 1; }
+  .node.draft-new .box { fill: #e4f6e8; stroke: #2e9e4f; stroke-width: 2.2; stroke-dasharray: 5 3; }
+  .node.draft-modify .box { stroke: #e08a00; stroke-width: 2.6; }
+  .node.draft-delete { opacity: .55; }
+  .node.draft-delete .box { stroke: #c62828; stroke-width: 2.2; stroke-dasharray: 3 3; }
+  .node.draft-delete text { text-decoration: line-through; }
+  .node.draft-note .box { filter: drop-shadow(0 0 2px #7a5cc6); }
+  .link.draft-new { stroke: #2e9e4f !important; stroke-dasharray: 6 4; }
+  .link.draft-delete { stroke: #c62828 !important; stroke-dasharray: 3 4; opacity: .85; }
+  .link.draft-cut-some { stroke-dasharray: 8 3 2 3; }
+  .draft-toggle { color: #50606e; }
+  #draft-tool.has-draft .draft-toggle { color: #1f6b35; border-color: #5fb27a; background: #eaf7ee; font-weight: 650; }
+  .draft-actions { display: grid; gap: 6px; }
+  .draft-list { list-style: none; margin: 6px 0; padding: 0; max-height: 240px; overflow: auto; }
+  .draft-item { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 3px 4px; font-size: 12.5px; cursor: pointer; }
+  .draft-item:hover { background: #eef5fb; }
+  .draft-item.draft-new { color: #1f7a3c; } .draft-item.draft-modify { color: #a86500; } .draft-item.draft-delete { color: #a3321f; }
+  .draft-legend { margin-left: 10px; }
+  .draft-mark { display: inline-block; width: 14px; height: 9px; margin: 0 3px 0 6px; border: 2px solid; border-radius: 3px; vertical-align: -1px; }
+  .draft-mark.draft-new { border-color: #2e9e4f; border-style: dashed; background: #e4f6e8; }
+  .draft-mark.draft-modify { border-color: #e08a00; }
+  .draft-mark.draft-delete { border-color: #c62828; border-style: dashed; opacity: .6; }
+  .draft-field { display: grid; gap: 3px; margin: 8px 0; font-size: 13px; }
+  .draft-field input, .draft-field select { padding: 5px 7px; font-size: 13px; }
+  .ai-actions { display: grid; gap: 6px; }
+  .ai-group { margin-left: 6px; }
+  #explorer.panel-only > #diagram-panel, #explorer.panel-only > #inspector { display: none; }
+  #explorer.panel-only > .panel:not([hidden]) { flex: 1 1 auto; min-width: 0; }
+  .compare-panes { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; height: calc(100vh - 170px); min-height: 420px; }
+  .compare-pane { display: flex; flex-direction: column; min-width: 0; }
+  .compare-head { display: flex; align-items: center; gap: 10px; padding: 4px 2px 8px; height: 34px; box-sizing: content-box; }
+  .compare-bridge { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding-top: 42px; }
+  .compare-bridge button { width: 46px; height: 46px; font-size: 20px; border: 1px solid #b9cbdb; border-radius: 8px; background: var(--paper); cursor: pointer; }
+  .compare-bridge button:hover:not(:disabled) { background: #edf5fc; border-color: #88a7be; }
+  .compare-head label { font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  .compare-pane iframe { flex: 1; min-height: 62vh; width: 100%; border: 1px solid #c8d5e1; border-radius: 8px; background: var(--paper); }
+  .compare-empty { flex: 1; border: 1px dashed #c8d5e1; border-radius: 8px; padding: 18px; margin: 0; }
+  body.compare-frame > header, body.compare-frame #view-nav, body.compare-frame #switch-tool, body.compare-frame #ai-send-tool,
+  body.compare-frame #saved-maps-tool, body.compare-frame #target-tool, body.compare-frame .tool-checks, body.compare-frame #locate,
+  body.compare-frame .find-search, body.compare-frame #map-back { display: none !important; }
+  body.compare-frame #app { padding-top: 0; }
+  @media (max-width: 1100px) { .compare-panes { grid-template-columns: 1fr; height: auto; } .compare-pane iframe { min-height: 75vh; } .compare-bridge { flex-direction: row; padding-top: 0; } }
+  .ai-import { border: 1px solid #c8d5e1; border-radius: 6px; background: var(--paper); padding: 4px 9px; }
+  .ai-actions button { text-align: left; }
+  .map-text-dialog { width: min(720px, 92vw); }
+  .map-text-dialog textarea { width: 100%; min-height: 220px; box-sizing: border-box; font: 12px/1.45 Consolas, "Cascadia Mono", monospace; margin: 8px 0; }
+  .map-text-result { max-height: 160px; overflow: auto; font-size: 13px; }
+  .map-text-result p { margin: 3px 0; }
+  .map-text-result .issue { color: #a3321f; }
   .notice .notice-action { opacity: 1; font-size: 13px; font-weight: 600; text-decoration: underline; }
   .notice.leaving { opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
   @keyframes notice-in { from { opacity: 0; transform: translateY(8px); } }
@@ -478,6 +527,18 @@
           <li>로컬 서버 주소로 연 보고서는 소스 폴더별로 서버에 저장해 재분석한 보고서에서도 열린다. 그 밖의 페이지는 이 브라우저에 저장한다.</li>
         </ul>
       </section>
+      <section data-topic="map-text" data-group="지도 다루기" data-title="AI와 지도 주고받기 (지도 JSON)">
+        <h3>AI와 지도 주고받기 (지도 JSON)</h3>
+        <ul>
+          <li>지도 JSON은 지도를 담은 JSON이다. 클래스 지도는 클래스와 관계(상속·멤버 타입·호출), 메서드 지도는 메서드와 그 사이 호출(소속 클래스 포함), 내부 멤버 지도는 메서드·멤버 변수·접근을 담고, 맨 앞에 분석 대상(폴더 이름)·지도 종류·배치 종류를 적는다. AI는 탐색기를 실행하지 않고 이 JSON을 읽고 같은 형식으로 답한다.</li>
+          <li>처음 한 번 <strong>AI로 보내기 ▾ → 에이전트 스킬 설치 명령 복사</strong>로 받은 명령을 PowerShell에서 실행한다. 사용자 폴더에 Claude Code·Codex 스킬이 설치되어, 모든 저장소에서 AI가 지도 JSON 형식을 안다. 같은 이름의 다른 스킬이 있으면 덮어쓰지 않고 다른 이름으로 설치한다.</li>
+          <li>복사: <strong>AI로 보내기 ▾ → 지금 지도 복사</strong>는 보이는 지도를, 선택 막대·우클릭의 <strong>JSON 복사</strong>는 선택한 노드와 그 사이 연결을 복사한다. 주변까지 넘기려면 먼저 <strong>노드 확장</strong>으로 선택을 넓힌다. 지도 아래에서 끈 연결 종류는 빠진다.</li>
+          <li><strong>변경안 비교</strong> 탭의 <strong>AI에서 가져오기…</strong>에 AI 답을 통째로 붙여 넣으면 블록을 찾아 바로 검사하고, <strong>변경안 비교에 그리기</strong>로 오른쪽에 변경안을, 왼쪽에 원안(변경안에 나온 기존 항목과 실제 관계)을 그린다. 왼쪽은 <strong>보여 줄 지도</strong>에서 지도 목록의 저장 지도로 바꿀 수 있다(비교할 범위를 일반 지도에서 미리 저장해 둔다). 일반 지도에는 변경안을 겹쳐 그리지 않는다. 분석에 있는 이름은 실제 항목, 없는 것은 추가(＋), <code>"change": "modify"</code>는 수정(✎), <code>"delete"</code>는 삭제(−)로 그린다. 문제가 있으면 <strong>오류 복사</strong>로 AI에 돌려준다. 메서드·내부 멤버 지도 없이 분석한 보고서에서는 그 단계 항목을 확인 불가로 표시한다.</li>
+          <li>오른쪽(변경안) 화면의 <strong>변경안 ▾</strong>: 변경 목록(누르면 그 노드로 이동), <strong>AI에 보낼 텍스트로 복사</strong>, <strong>변경안 지우기</strong>. 노드를 고르면 선택 막대의 <strong>변경안 ▾</strong>에서 수정·삭제 표시, 메모, 그리고 두 노드를 골랐을 때 연결 추가(먼저 고른 쪽에서 나중 쪽으로)를 한다. 선 우클릭은 연결 끊기, 빈 곳 우클릭은 새 클래스 추가다. 추가한 노드에도 똑같이 된다.</li>
+          <li>두 화면은 따로 확대·이동·선택·저장한다. 오른쪽 화면에서 HTML 파일로 저장하면 변경안도 함께 담긴다.</li>
+          <li>명령줄: <code>CodeExplorerCli.exe --map-text &lt;보고서&gt; --classes A,B --depth 1</code>(메서드는 <code>--methods</code>)로 만들고, <code>--check-map-text &lt;파일&gt; --report &lt;보고서&gt;</code>로 검사한다. <code>--install-skill</code>로 스킬을 설치한다.</li>
+        </ul>
+      </section>
       <section data-topic="map-file" data-group="지도 다루기" data-title="지도 파일">
         <h3>지도 파일</h3>
         <ul>
@@ -536,11 +597,11 @@
         <h3>지도 종류</h3>
         <dl class="help-keys">
           <dt>전체 클래스</dt><dd>클래스 사이의 상속·멤버 타입·호출. 연결 중심·계층 배치, 프로젝트 묶음</dd>
-          <dt>namespace별</dt><dd>한 namespace 안의 관계. <strong>외부 연결</strong>을 켜면 다른 namespace와 직접 연결된 타입도 표시</dd>
-          <dt>필터 지도</dt><dd>Visual Studio 필터별로 묶은 관계. 선의 숫자는 연결된 클래스 쌍 수</dd>
           <dt>프로젝트</dt><dd>프로젝트 참조와 외부 라이브러리 사용. 선을 누르면 참조 항목이나 헤더 위치</dd>
           <dt>메서드 지도</dt><dd>메서드 호출. 클래스별 카드 묶음, 호출자 → 호출 대상 순 정렬. 묶음 제목을 끌면 함께 이동하고, 우클릭으로 그 클래스의 메서드를 모두 숨긴다</dd>
           <dt>내부 멤버 지도</dt><dd>한 클래스의 메서드 호출과 필드 사용. 필드는 점선 카드, 테두리 색은 접근 지정자(멤버 변수·public·private·protected)</dd>
+          <dt>변경안 비교</dt><dd>AI가 쓴 변경안(오른쪽)과 원안(왼쪽: 변경안에 나온 기존 항목, 또는 지도 목록의 저장 지도)을 나란히 본다</dd>
+          <dt>namespace 하나만</dt><dd>전체 클래스 지도의 표시 ▾ namespace 목록, 또는 노드 우클릭의 <strong>같은 namespace만 남기기</strong>(예전 namespace별·필터 지도 탭 대신)</dd>
         </dl>
         <p class="muted">메서드·내부 멤버 지도의 배치 기준은 지도 위 <strong>정렬 기준</strong>에서 볼 수 있다.</p>
       </section>
@@ -617,7 +678,7 @@
     <div class="nav-group" role="group" aria-label="구조 지도">
       <h3>구조 지도</h3>
       <button type="button" data-tab="class" aria-pressed="true">전체 클래스</button>
-      <button type="button" data-tab="namespace" aria-pressed="false">namespace별</button>
+      <button type="button" data-tab="namespace" aria-pressed="false" hidden>namespace별</button>
       <button type="button" data-tab="group" aria-pressed="false" hidden>필터 지도</button>
       <button type="button" data-tab="project" aria-pressed="false">프로젝트</button>
     </div>
@@ -625,6 +686,10 @@
       <h3>상세 지도</h3>
       <button type="button" data-tab="method" aria-pressed="false">메서드 지도</button>
       <button type="button" data-tab="members" aria-pressed="false">내부 멤버 지도</button>
+    </div>
+    <div class="nav-group" role="group" aria-label="변경안">
+      <h3>변경안</h3>
+      <button type="button" data-tab="compare" aria-pressed="false" aria-controls="compare">변경안 비교</button>
     </div>
     <div class="nav-group" role="group" aria-label="후보 검사">
       <h3>후보 검사</h3>
@@ -740,6 +805,14 @@
               <div id="inheritance-controls" class="pop-row"><label class="check"><input id="fold-inheritance" type="checkbox">상속 묶기</label> <button type="button" id="collapse-inheritance" hidden>묶음 다시 접기</button></div>
             </div>
           </div>
+          <div class="tool-pop" id="switch-tool">
+            <button type="button" class="pop-toggle" aria-expanded="false" aria-controls="switch-panel" title="지금 보이는 지도 전체를 다른 지도로 옮깁니다.">지도 전환 ▾</button>
+            <div id="switch-panel" class="pop-panel">
+              <div class="pop-head"><strong>지금 지도를 다른 지도로</strong><button type="button" class="help-link" data-help="navigate" aria-label="지도 전환 도움말">?</button></div>
+              <div class="buttons ai-actions" id="switch-actions"></div>
+              <p class="muted side-note">지금 보이는 노드 전체를 옮깁니다. 노드 하나만 옮기려면 그 노드를 우클릭합니다. ← 이전 지도로 돌아옵니다.</p>
+            </div>
+          </div>
           <div class="tool-pop" id="display-tool">
             <button type="button" class="pop-toggle" aria-expanded="false" aria-controls="display-settings"><span id="display-summary">표시</span> ▾</button>
             <div id="display-settings" class="pop-panel">
@@ -817,6 +890,33 @@
               </div>
             </div>
           </span>
+          <span class="tool-group ai-group" aria-label="AI와 주고받기">
+            <div class="tool-pop" id="ai-send-tool">
+              <button type="button" class="pop-toggle" aria-expanded="false" aria-controls="ai-send-panel" title="지도를 지도 JSON으로 복사해 AI에 넘깁니다.">AI로 보내기 ▾</button>
+              <div id="ai-send-panel" class="pop-panel">
+                <div class="pop-head"><strong>AI로 보내기</strong><button type="button" class="help-link" data-help="map-text" aria-label="지도 JSON 도움말">?</button></div>
+                <p class="muted side-note">지도를 지도 JSON으로 복사해 AI 채팅·에이전트에 붙여 넣습니다. 선택한 노드만 보내려면 선택 막대의 <strong>JSON 복사</strong>를 씁니다.</p>
+                <div class="buttons ai-actions">
+                  <button type="button" id="map-text-copy" title="지금 보이는 지도의 클래스·메서드와 연결을 지도 JSON으로 복사합니다.">지금 지도 복사</button>
+                  <button type="button" id="map-text-skill" title="지도 JSON 형식을 Claude Code·Codex에 알려 주는 스킬을 설치하는 PowerShell 명령을 복사합니다. 한 번 설치하면 모든 저장소에서 씁니다.">에이전트 스킬 설치 명령 복사</button>
+                </div>
+                <p class="muted side-note">스킬은 처음 한 번만 설치합니다. 설치하면 AI가 지도 JSON 형식을 알고 같은 형식으로 답합니다.</p>
+              </div>
+            </div>
+            <div class="tool-pop" id="draft-tool">
+              <button type="button" class="pop-toggle draft-toggle" aria-expanded="false" aria-controls="draft-panel" title="지도 위에 그린 변경안(추가·수정·삭제 표시와 메모)">변경안 ▾</button>
+              <div id="draft-panel" class="pop-panel">
+                <div class="pop-head"><strong>변경안</strong><button type="button" class="help-link" data-help="map-text" aria-label="변경안 도움말">?</button></div>
+                <p id="draft-summary" class="muted side-note"></p>
+                <ul id="draft-list" class="draft-list" aria-label="변경 목록 (누르면 그 노드로 이동)"></ul>
+                <div class="buttons pop-row draft-actions">
+                  <button type="button" id="draft-copy" title="변경안을 지도 JSON으로 복사합니다. AI에 붙여 넣어 이어서 고치거나 보관합니다.">AI에 보낼 텍스트로 복사</button>
+                  <button type="button" id="draft-clear" title="지도 위의 변경 표시와 메모를 모두 없앱니다.">변경안 지우기</button>
+                </div>
+                <p class="muted side-note">노드를 고르면 선택 막대의 <strong>변경안 ▾</strong>에서 수정·삭제 표시와 메모, 두 개를 고르면 연결 추가(먼저 고른 쪽에서 나중 쪽으로), 선 우클릭은 연결 끊기, 빈 곳 우클릭은 새 클래스 추가입니다. <strong>처음 지도로</strong>를 누르면 변경안도 지워지고, <strong>다시 정렬</strong>은 남깁니다.</p>
+              </div>
+            </div>
+          </span>
         </div>
       </div>
       <details id="layout-help" class="field" hidden>
@@ -851,6 +951,25 @@
         </select>
       </div>
       <div id="details"></div>
+    </section>
+    <section class="panel" id="compare" hidden aria-label="변경안 비교">
+      <div class="compare-panes">
+        <div class="compare-pane">
+          <div class="compare-head"><strong>원안</strong><label>보여 줄 지도 <select id="compare-left-source"></select></label></div>
+          <iframe id="compare-left" title="원안 지도" allow="clipboard-write" hidden></iframe>
+          <p id="compare-left-empty" class="muted compare-empty"></p>
+        </div>
+        <div class="compare-bridge" aria-label="지도 형식 맞추기">
+          <button type="button" id="compare-to-left" title="왼쪽(기존) 지도를 오른쪽(AI에서 가져온) 지도의 형식으로 맞춥니다: 지도 종류(클래스·메서드), 배치, 표시 설정." disabled>←</button>
+          <button type="button" id="compare-to-right" title="오른쪽(AI에서 가져온) 지도를 왼쪽(기존) 지도의 형식으로 맞춥니다: 지도 종류(클래스·메서드), 배치, 표시 설정." disabled>→</button>
+        </div>
+        <div class="compare-pane">
+          <div class="compare-head"><strong>변경안</strong><button type="button" id="map-text-paste" title="AI가 쓴 지도 JSON(답변 전체도 됨)을 붙여 넣어 검사하고 이 화면에 그립니다.">AI에서 가져오기…</button></div>
+          <iframe id="compare-right" title="변경안 지도" allow="clipboard-write" hidden></iframe>
+          <p id="compare-right-empty" class="muted compare-empty"></p>
+        </div>
+      </div>
+      <p class="muted side-note">두 화면은 따로 확대·이동·선택·저장합니다. 가운데 <strong>←</strong>는 왼쪽을 AI에서 가져온 지도의 형식(지도 종류·배치·표시 설정)으로, <strong>→</strong>는 오른쪽을 기존 지도의 형식으로 맞춥니다. 변경안 쪽은 노드를 고른 뒤 선택 막대의 <strong>변경안 ▾</strong>(수정·삭제 표시, 메모, 두 노드 사이 연결 추가)와 도구 줄의 <strong>변경안 ▾</strong>(변경 목록·AI에 보낼 텍스트로 복사)로 고칩니다. 왼쪽에 다른 범위를 두려면 일반 지도에서 원하는 모습을 <strong>지도 목록</strong>에 저장한 뒤 여기서 고릅니다.</p>
     </section>
     <section class="panel" id="diagnostics" hidden>
       <h2>분석 진단</h2>
@@ -1956,6 +2075,7 @@ function collectScope() {
       }
     }
   }
+  addDraftToScope(scope);
   return scope;
 }
 
@@ -1971,7 +2091,7 @@ function narrowScope(scope) {
     edges = keepEdgesBetween(nodes, edges);
   }
   if (state.hideAbstract && !detailMapView() && state.view !== "project") {
-    nodes = nodes.filter(node => !node.isAbstract);
+    nodes = nodes.filter(node => !node.isAbstract || draftIndex.status.has(node.id));
     edges = keepEdgesBetween(nodes, edges);
   }
   const searchableNodes = ["class", "method", "members"].includes(state.view) ? nodes : [];
@@ -1983,9 +2103,13 @@ function narrowScope(scope) {
   cache.inheritanceProjection = new Map();
   cache.inheritanceInternal = new Map();
   if (inheritanceActive()) {
-    const grouped = foldInheritance(nodes, edges);
+    const drafted = edges.filter(edge => edge.draft);
+    const grouped = foldInheritance(nodes, edges.filter(edge => !edge.draft));
     nodes = grouped.nodes;
-    edges = grouped.edges;
+    const ids = new Set(nodes.map(node => node.id));
+    edges = [...grouped.edges, ...drafted
+      .map(edge => ({ ...edge, from: cache.inheritanceProjection.get(edge.from) ?? edge.from, to: cache.inheritanceProjection.get(edge.to) ?? edge.to }))
+      .filter(edge => edge.from !== edge.to && ids.has(edge.from) && ids.has(edge.to))];
     state.selected = cache.inheritanceProjection.get(state.selected) ?? state.selected;
     state.focusRoot = cache.inheritanceProjection.get(state.focusRoot) ?? state.focusRoot;
     state.expandedNodes = new Set([...state.expandedNodes].map(id => cache.inheritanceProjection.get(id) ?? id));
@@ -2017,7 +2141,7 @@ function mergesClassRelations() {
 function mergeClassRelations(edges) {
   const pairs = new Map(), ordered = [];
   for (const edge of edges) {
-    if (!(edge.kind in relationStrength)) { ordered.push(edge); continue; }
+    if (!(edge.kind in relationStrength) || edge.draft) { ordered.push(edge); continue; }
     const key = edge.from + "\u0000" + edge.to;
     if (pairs.has(key)) { pairs.get(key).push(edge); continue; }
     const group = [edge];
@@ -2362,7 +2486,7 @@ function drawGraph(panels) {
       : (order % 2 ? -1 : 1) * Math.ceil(order / 2) * 5;
     const boundary = interfaceBoundary(edge);
     const style = boundary ? "boundary" : edge.kind;
-    const path = svg("path", { class: "link " + edge.kind + (boundary ? " interface-boundary" : ""),
+    const path = svg("path", { class: "link " + edge.kind + (boundary ? " interface-boundary" : "") + draftEdgeClass(edge),
       "data-from": edge.from, "data-to": edge.to, stroke: types[style].color,
       "marker-end": "url(#arrow-" + style + ")" });
     path.style.setProperty("--w", lineWidth(edge).toFixed(2) + "px");
@@ -2370,7 +2494,7 @@ function drawGraph(panels) {
     const pairs = linePairCount(edge);
     const description = aggregate ? edge.pairCount + " 클래스 쌍" : boundary ? "Interface 상속" : relationName(edge)
       + (pairs > 1 ? " · 클래스 쌍 " + pairs + "개" : "") + (edge.evidence?.length ? " · 코드 위치 " + edge.evidence.length + "곳" : "");
-    hit.append(svg("title", {}, byId.get(edge.from).name + " → " + byId.get(edge.to).name + " · " + description));
+    hit.append(svg("title", {}, byId.get(edge.from).name + " → " + byId.get(edge.to).name + " · " + description + (draftEdgeNote(edge) ? " · " + draftEdgeNote(edge) : "")));
     const label = pairs > 1 ? svg("text", { class: "edge-count", "text-anchor": "middle" }, String(pairs)) : null;
     if (label) labels.append(label);
     const route = { edge, path, hit, offset, label };
@@ -2390,7 +2514,7 @@ function drawGraph(panels) {
       + (state.view === "high-level" && cache.highLevelCandidates.has(node.id) ? " high-level-candidate" : "")
       + (pos.hub ? " hub" : "") + (projectClassView() ? " project-member" : "")
       + (node.kind === "group" ? " filter-node" : "") + (node.kind === "library" ? " external-library" : "")
-      + (node.kind === "project" ? " project-node" : "");
+      + (node.kind === "project" ? " project-node" : "") + draftNodeClass(node);
     const group = svg("g", { class: appearance, role: "button", tabindex: 0,
       "data-node-id": node.id, "aria-label": node.kind === "library" ? node.name + " 외부 라이브러리" : node.name,
       transform: nodeTransform(pos) });
@@ -2403,7 +2527,7 @@ function drawGraph(panels) {
     }
     const prefix = namespaceOf(node) + "::";
     const label = (node.kind === "member" ? "필드 · " : "") + (node.name.startsWith(prefix) ? node.name.slice(prefix.length) : node.name);
-    group.append(svg("title", {}, node.name));
+    group.append(svg("title", {}, node.name + (draftNodeNote(node) ? " · " + draftNodeNote(node) : "")));
     if (state.view === "members") group.querySelector("title").textContent += " · " + memberRoles[memberRole(node)].name;
     if (node.color || projectClassView())
       group.style.setProperty("--node-color", node.color ?? projectColors.get(projectOf(node)));
@@ -2412,13 +2536,13 @@ function drawGraph(panels) {
       group.style.setProperty("--node-color", node.color ?? (node.kind === "class" ? namespaceColors.get(namespaceOf(node)) : types.reference.color));
       group.append(svg("circle", { class: "box", cx: radius, cy: radius, r: radius }),
         svg("text", { class: "node-label", x: radius, y: pos.height + 16, "text-anchor": "middle" },
-          shorten(node.filterName ?? label, 25)));
+          shorten(draftMark(node) + (node.filterName ?? label), 25)));
       if (node.kind === "group")
         group.append(svg("text", { class: "filter-project", x: radius, y: pos.height + 29, "text-anchor": "middle" },
           shorten(node.projectLabel, 25)));
     } else {
       group.append(svg("rect", { class: "box", width: pos.width, height: pos.height, rx: 6 }),
-        svg("text", { x: 10, y: state.focused ? 21 : 24 }, shorten(node.filterName ?? label, state.focused ? 28 : 26)));
+        svg("text", { x: 10, y: state.focused ? 21 : 24 }, shorten(draftMark(node) + (node.filterName ?? label), state.focused ? 28 : 26)));
       if (state.focused && node.kind === "class")
         group.append(svg("text", { class: "subtitle", x: 10, y: 40 }, shorten(namespaceTitle(namespaceOf(node)), 32)));
     }
@@ -2948,6 +3072,11 @@ function clearActionSelection() {
   updateHighlights();
 }
 
+function draftPair(nodes) {
+  const order = [...state.multiSelection].filter(id => nodes.some(node => node.id === id));
+  return order.length === nodes.length ? order.map(id => nodes.find(node => node.id === id)) : nodes;
+}
+
 const countLabel = (nodes, many, one) => nodes.length > 1 ? "선택한 " + nodes.length + "개" + many : one;
 
 const mapActions = [
@@ -2969,6 +3098,12 @@ const mapActions = [
   { id: "keep-connected", scope: "node", label: () => "연결된 노드까지 남기기",
     available: nodes => nodes.length > 0 && cache.visibleNodes.length > connectedNodeIds(nodes).size,
     run: nodes => keepNodeIds(connectedNodeIds(nodes)) },
+  { id: "map-text", scope: "node", label: nodes => countLabel(nodes, "를 지도 JSON으로 복사", "지도 JSON으로 복사"),
+    barLabel: () => "JSON 복사", available: mapTextAvailable, run: nodes => copyMapText(nodes, "선택한 노드") },
+  { id: "same-namespace", scope: "node", menuOnly: true, label: () => "같은 namespace만 남기기",
+    available: nodes => state.view === "class" && !state.mapContext && nodes.length > 0 && nodes.every(node => node.kind === "class")
+      && cache.visibleNodes.some(node => !nodes.some(picked => namespaceOf(picked) === namespaceOf(node))),
+    run: nodes => { const names = new Set(nodes.map(namespaceOf)); keepNodeIds(new Set(cache.visibleNodes.filter(node => names.has(namespaceOf(node))).map(node => node.id))); } },
   { id: "hide-class", scope: "node",
     label: () => "이 클래스의 메서드 모두 숨기기", barLabel: () => "클래스 메서드 숨기기",
     available: nodes => state.view === "method" && nodes.length === 1 && !!nodes[0].classId,
@@ -2985,13 +3120,31 @@ const mapActions = [
   { id: "to-class", scope: "node", group: "go", label: () => "클래스 지도에서 보기",
     available: nodes => nodes.length > 0 && nodes.every(node => node.kind !== "class" && !!ownerClass(node)),
     run: nodes => showInClassMap([...new Set(nodes.map(ownerClass))]) },
+  { id: "draft-modify", scope: "node", group: "draft", label: () => "변경안: 수정으로 표시",
+    available: nodes => draftEditable(nodes) && nodes.some(node => draftIndex.nodes.get(node.id)?.draft !== "new"), run: nodes => markDraft(nodes, "modify") },
+  { id: "draft-delete", scope: "node", group: "draft", label: () => "변경안: 삭제로 표시", available: draftEditable, run: nodes => markDraft(nodes, "delete") },
+  { id: "draft-unmark", scope: "node", group: "draft", label: () => "변경안: 표시 지우기",
+    available: nodes => nodes.some(node => ["modify", "delete"].includes(draftIndex.status.get(node.id))), run: nodes => markDraft(nodes, "existing") },
+  { id: "draft-note", scope: "node", group: "draft", label: () => "변경안: 메모…", available: nodes => nodes.length === 1 && draftEditable(nodes), run: nodes => noteDraft(nodes[0]) },
+  ...[["inherit", "상속"], ["member", "멤버 타입"], ["call", "호출"]].map(([type, name]) => ({ id: "draft-link-" + type, scope: "node", group: "draft",
+    label: nodes => "변경안: " + name + " 연결 추가 · " + draftPair(nodes).map(node => shorten(mapTextShortName(node.name), 18)).join(" → "),
+    available: nodes => nodes.length === 2 && draftEditable(nodes) && nodes.every(node => node.kind === (type === "call" && nodes[0].kind === "method" ? "method" : "class"))
+      && (nodes[0].kind === "class" || type === "call"),
+    run: nodes => addDraftLink(draftPair(nodes), type) })),
   { id: "edge-calls", scope: "edge", label: () => "호출 메서드 보기",
     available: edges => edges.length === 1 && !callMapProblem(edges[0]), run: edges => openCallsBetween(edges[0]) },
+  { id: "draft-cut", scope: "edge", menuOnly: true, label: edges => edges[0]?.draft ? "변경안: 추가한 이 연결 빼기" : "변경안: 이 연결 끊기로 표시",
+    available: edges => edges.length === 1 && draftFrame() && !state.mapContext && ["class", "namespace", "method"].includes(state.view) && draftEdgeClass(edges[0]) !== " draft-delete",
+    run: edges => cutDraftLine(edges[0]) },
+  { id: "draft-new-class", scope: "map", menuOnly: true, label: () => "변경안: 새 클래스 추가…",
+    available: () => draftFrame() && ["class", "namespace"].includes(state.view) && !state.mapContext, run: newDraftClass },
   { id: "fit", scope: "map", label: () => "화면 맞춤", available: () => !!cache.visibleNodes.length, run: () => fit() },
   { id: "reset-layout", scope: "map", label: () => "다시 정렬",
     available: () => !get("reset-layout").disabled, run: () => get("reset-layout").click() },
   { id: "show-hidden", scope: "map", label: () => "숨긴 항목 " + (state.hiddenNodes.get(cache.layoutKey)?.size ?? 0) + "개 복원",
     available: () => !!state.hiddenNodes.get(cache.layoutKey)?.size, run: showHiddenNodes },
+  { id: "map-text-map", scope: "map", label: () => "지도 전체를 지도 JSON으로 복사",
+    available: () => mapTextAvailable(cache.visibleNodes), run: () => copyMapText(cache.visibleNodes, "지금 지도") },
   { id: "reset-map", scope: "map", label: () => "처음 지도로", available: canResetMap, run: resetToOriginalMap },
   { id: "focus-off", scope: "map", label: () => "연결 탐색 해제", available: () => state.focused, run: () => toggleFocus() },
   { id: "clear-map-selection", scope: "map", label: () => "선택 해제",
@@ -3036,9 +3189,10 @@ function updateSelectionBar() {
   for (const action of available) {
     if (action.group === "expand") {
       if (!buttons.some(button => button.id === "selection-expand")) buttons.push(groupButton("expand", "selection-expand", "노드 확장 ▾"));
+    } else if (action.group === "draft") {
+      if (!buttons.some(button => button.id === "selection-draft")) buttons.push(groupButton("draft", "selection-draft", "변경안 ▾"));
     } else if (action.group !== "go") buttons.push(actionButton(action, nodes, "selection-", null, true));
   }
-  if (available.some(action => action.group === "go")) buttons.splice(buttons.length - 1, 0, groupButton("go", "selection-go", "다른 지도로 ▾"));
   if (state.focused) buttons.push(actionButton(mapActions.find(action => action.id === "focus-off"), [], "selection-"));
   get("selection-actions").replaceChildren(...buttons);
 }
@@ -3095,7 +3249,7 @@ function bindMapActions() {
     cache.nodeElements.get(node)?.focus();
   }, true);
   document.addEventListener("keydown", event => {
-    if ((event.key !== "Delete" && event.key !== "Backspace") || typingInField(event) || get("explorer").hidden) return;
+    if ((event.key !== "Delete" && event.key !== "Backspace") || typingInField(event) || get("explorer").classList.contains("panel-only")) return;
     const nodes = actionNodes();
     if (!nodes.length) return;
     event.preventDefault();
@@ -3139,6 +3293,50 @@ function openClassMembers(classId) {
     updateMemberClasses();
     changeView("members");
   });
+}
+
+function mapSwitchChoices() {
+  if (data.viewer || state.view === "project" || state.view === "diagnostics") return [];
+  const choices = [];
+  if (state.view === "method" || state.view === "members") {
+    const owners = [...new Set(cache.visibleNodes.map(ownerClass).filter(Boolean))];
+    if (owners.length) choices.push({ label: "클래스 지도로 · 클래스 " + owners.length + "개", run: () => showInClassMap(owners) });
+    if (state.view === "members" && classHasMethods(state.memberClassId))
+      choices.push({ label: "메서드 지도로 · " + shorten(byId.get(state.memberClassId)?.name ?? "", 30), run: () => openClassMethods([state.memberClassId]) });
+  } else {
+    const shown = mapTextClassNodes(cache.visibleNodes).filter(node => !node.id.startsWith("draft:"));
+    const withMethods = shown.filter(node => classHasMethods(node.id)).map(node => node.id);
+    if (withMethods.length) choices.push({ label: "메서드 지도로 · 클래스 " + withMethods.length + "개의 메서드", run: () => openClassMethods(withMethods) });
+    const single = shown.length === 1 ? shown[0] : actionNodes().length === 1 && actionNodes()[0].kind === "class" ? actionNodes()[0] : null;
+    if (single && classHasMembers(single.id))
+      choices.push({ label: "내부 멤버 지도로 · " + shorten(single.name, 30), run: () => openClassMembers(single.id) });
+  }
+  return choices;
+}
+
+function updateMapSwitch() {
+  const choices = mapSwitchChoices();
+  const buttons = choices.map(choice => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = choice.label;
+    button.addEventListener("click", () => { setToolPanel(get("switch-tool"), false); choice.run(); });
+    return button;
+  });
+  if (!buttons.length) {
+    const none = document.createElement("p");
+    none.className = "muted side-note";
+    none.textContent = state.view === "method" && !cache.visibleNodes.length ? "메서드를 하나 이상 연 뒤 옮길 수 있습니다."
+      : "이 지도에서 옮길 수 있는 다른 지도가 없습니다(메서드·내부 멤버 지도는 분석할 때 켠 경우에만).";
+    buttons.push(none);
+  }
+  get("switch-actions").replaceChildren(...buttons);
+}
+
+function bindMapSwitch() {
+  const tool = get("switch-tool");
+  tool?.querySelector(".pop-toggle").addEventListener("click", () => { if (tool.classList.contains("open")) updateMapSwitch(); });
+  if (tool) tool.hidden = !!data.viewer;
 }
 
 function showInClassMap(classIds) {
@@ -3470,6 +3668,7 @@ function showEvidence() {
   get("location").replaceChildren(node?.kind === "group" ? "클래스 " + filterGroupCount(node) + "개"
     : node?.kind === "library" ? "외부 라이브러리 · " + node.location.file
     : node?.location ? sourceLocation(node.location) : "");
+  if (draftNodeNote(node)) get("location").append(document.createElement("br"), draftNodeNote(node));
   const candidate = state.view === "high-level" ? cache.highLevelCandidates.get(state.selected) : null;
   if (candidate)
     get("location").append(document.createElement("br"), "직접 " + candidate.direct + "개 · 간접만 " + candidate.indirect + "개");
@@ -4205,7 +4404,9 @@ function stateFromLink(link) {
     if (typeof link.ic === "string") next.inspectionCases[link.i] = link.ic;
     next.mapContext = emptyInspectionMap(link.i);
   }
-  if (!next.inspectionView && tabShown(link.w) && !inspectionGroups[link.w]) next.view = link.w;
+  const retired = link.w === "namespace" || link.w === "group";
+  if (!next.inspectionView && retired) next.view = "class";
+  else if (!next.inspectionView && tabShown(link.w) && !inspectionGroups[link.w]) next.view = link.w;
   else if (link.w && link.w !== next.view && !link.c) dropped++;
   const context = link.c;
   if (context && !context.e) {
@@ -4238,6 +4439,7 @@ function stateFromLink(link) {
   next.direction = ["incoming", "outgoing"].includes(link.d) ? link.d : "";
   next.shownNodes = list(link.o, isNode);
   next.hidden = list(link.h, name => groups.has(name));
+  if (link.w === "namespace" && groups.has(link.n)) next.hidden = new Set([...groups.keys()].filter(name => name !== link.n));
   next.hiddenKinds = list(link.hk, kind => !!types[kind]);
   next.hiddenProjects = list(link.hp, any);
   next.hiddenFilters = list(link.hf, any);
@@ -4844,7 +5046,7 @@ function savedMapState() {
   }
   return { v: savedMapVersion, link: linkState(true), layout,
     camera: { x: round(state.camera.x), y: round(state.camera.y), scale: Math.round(state.camera.scale * 1e4) / 1e4 },
-    summary: { title: exportTitle(), nodes: cache.visibleNodes.length, links: cache.visibleEdges.length } };
+    summary: { title: exportTitle(), nodes: cache.visibleNodes.length, links: cache.visibleEdges.length }, draft: savedDraft() };
 }
 
 function openSavedMap(saved) {
@@ -4856,6 +5058,7 @@ function openSavedMap(saved) {
   const camera = form.camera;
   const cameraValid = camera && Number.isFinite(camera.x) && Number.isFinite(camera.y) && camera.scale > 0 && Number.isFinite(camera.scale);
   flushHistory();
+  loadDraft(form.draft);
   const { next, hiddenNodes, dropped } = stateFromLink(form.link);
   next.movedNodes = new Map(state.movedNodes);
   next.filteredLayouts = new Map(state.filteredLayouts);
@@ -5214,6 +5417,18 @@ function startViewer() {
   get("coverage").textContent = "지도 파일 · 저장한 지도에 담긴 범위만 탐색합니다."
     + (noSource ? " 원래 보고서 설정이 없어 VS에서 열기는 쓸 수 없고 코드 위치만 보입니다." : "");
   get("coverage").classList.remove("issue");
+  if (viewer.frame) {
+    document.body.classList.add("compare-frame");
+    get("inspector").hidden = true;
+    get("toggle-inspector").setAttribute("aria-pressed", "false");
+    resizeViewport();
+  }
+  if (viewer.compare) {
+    loadDraft(null);
+    applyDraftMap(viewer.draft);
+    if (viewer.compare === "original") get("draft-tool").hidden = true;
+    return;
+  }
   try {
     openSavedMap({ state: viewer.map });
   } catch (error) {
@@ -5296,6 +5511,938 @@ function bindSavePanel() {
 
 "use strict";
 
+const mapTextFormat = "codeexplorer-map";
+const mapTextVersion = 1;
+const mapTextTypes = { inherits: "inherit", field: "member", call: "call" };
+const mapTextKinds = { inherit: "inherits", member: "field", call: "call" };
+const mapTextTypeWords = { inherit: "inherit", inherits: "inherit", inheritance: "inherit", extends: "inherit", base: "inherit",
+  "상속": "inherit", member: "member", field: "member", has: "member", composition: "member", aggregation: "member",
+  owns: "member", "멤버": "member", call: "call", calls: "call", uses: "call", use: "call", dependency: "call", depends: "call", "호출": "call" };
+const mapTextChangeWords = { "": "keep", keep: "keep", same: "keep", "유지": "keep", new: "new", add: "new", added: "new",
+  create: "new", "신규": "new", "추가": "new", modify: "modify", modified: "modify", change: "modify", changed: "modify",
+  update: "modify", "수정": "modify", delete: "delete", deleted: "delete", remove: "delete", removed: "delete", "삭제": "delete" };
+const mapTextKindWords = { class: "class", struct: "struct", interface: "interface", abstract: "interface" };
+
+const mapTextSections = {
+  classes: { title: "클래스", items: () => classes },
+  methods: { title: "메서드", items: () => methods },
+  members: { title: "멤버 변수", items: () => memberMap.nodes.filter(node => node.kind === "member") }
+};
+const mapTextLinks = {
+  relations: { title: "관계", from: "classes", to: "classes", typed: true, edges: () => classEdges },
+  calls: { title: "호출", from: "methods", to: "methods", kind: "call", edges: () => [...new Map([...memberMap.edges.filter(edge => edge.kind === "call"), ...methodCalls]
+    .map(edge => [edge.from + "\u0000" + edge.to, edge])).values()] },
+  accesses: { title: "멤버 접근", from: "methods", to: "members", kind: "member-access", edges: () => memberMap.edges.filter(edge => edge.kind === "member-access") }
+};
+
+function mapTextItems(nodes) {
+  const found = { classes: new Map(), methods: new Map(), members: new Map() };
+  const add = node => {
+    if (node?.kind === "class") found.classes.set(node.id, node);
+    else if (node?.kind === "method") found.methods.set(node.id, node);
+    else if (node?.kind === "member") found.members.set(node.id, node);
+  };
+  for (const node of nodes) {
+    if (node.kind === "group") { for (const member of classes) if (filterGraph.memberToGroup.get(member.id) === node.id) add(member); }
+    else if (cache.inheritanceMembers.has(node.id)) cache.inheritanceMembers.get(node.id).forEach(add);
+    else add(byId.get(node.id));
+  }
+  for (const node of [...found.methods.values(), ...found.members.values()]) add(byId.get(ownerClass(node)));
+  return found;
+}
+
+function mapTextClassNodes(nodes) { return [...mapTextItems(nodes).classes.values()]; }
+function mapTextAvailable(nodes) { const items = mapTextItems(nodes); return items.classes.size + items.methods.size + items.members.size > 0; }
+
+const mapTextKind = node => node.isStruct ? "struct" : node.isAbstract ? "interface" : "class";
+const mapTextFolder = () => String(data.directory ?? "").split(/[\\/]/).filter(Boolean).pop() ?? "";
+const mapTextPlace = node => node.location ? { file: node.location.file, line: node.location.line } : {};
+const byName = (a, b) => a.name.localeCompare(b.name);
+
+function mapTextObject(nodes, title = "") {
+  const items = mapTextItems(nodes);
+  const detail = state.view === "method" || state.view === "members";
+  const linked = (link, list) => {
+    const ids = { from: items[mapTextLinks[link].from], to: items[mapTextLinks[link].to] }, found = new Map();
+    for (const edge of mapTextLinks[link].edges()) {
+      if (!ids.from.has(edge.from) || !ids.to.has(edge.to) || state.hiddenKinds.has(edge.kind)) continue;
+      const type = mapTextLinks[link].typed ? mapTextTypes[edge.kind] : null;
+      const key = edge.from + "\u0000" + edge.to + "\u0000" + (type ?? ""), count = edge.evidence?.length ?? 1;
+      if (found.has(key)) found.get(key).count += count;
+      else found.set(key, { from: byId.get(edge.from).name, to: byId.get(edge.to).name, ...(type ? { type } : {}), count });
+    }
+    list.push(...[...found.values()].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to) || (a.type ?? "").localeCompare(b.type ?? "")));
+  };
+  const relations = [], calls = [], accesses = [];
+  if (!detail) linked("relations", relations);
+  linked("calls", calls);
+  linked("accesses", accesses);
+  const view = state.mapContext ? "candidate" : state.view;
+  const object = {
+    format: mapTextFormat, version: mapTextVersion, title,
+    source: { folder: mapTextFolder(), configuration: data.configuration ?? "" },
+    map: { view, viewName: document.querySelector('[data-tab="' + state.view + '"]')?.textContent ?? view,
+      layout: detail ? "hierarchy" : relationshipView() ? "relationship" : "hierarchy",
+      layoutName: detail || !relationshipView() ? "계층 배치" : "연결 중심 배치",
+      ...(state.view === "namespace" ? { namespace: state.namespace } : {}),
+      ...(state.view === "members" && state.memberClassId ? { class: byId.get(state.memberClassId)?.name } : {}) },
+    classes: [...items.classes.values()].sort(byName).map(node => ({ name: node.name, kind: mapTextKind(node), namespace: namespaceOf(node), ...mapTextPlace(node) }))
+  };
+  if (!detail) object.relations = relations;
+  if (items.methods.size) object.methods = [...items.methods.values()].sort(byName).map(node => ({ name: node.name, ...mapTextPlace(node) }));
+  if (items.methods.size) object.calls = calls;
+  if (items.members.size) object.members = [...items.members.values()].sort(byName).map(node => ({ name: node.name, ...(node.access ? { access: node.access } : {}), ...mapTextPlace(node) }));
+  if (items.members.size) object.accesses = accesses;
+  return object;
+}
+
+function mapTextString(object) {
+  const lines = [];
+  for (const [key, value] of Object.entries(object)) {
+    if (Array.isArray(value)) lines.push("  " + JSON.stringify(key) + ": [" + (value.length ? "\n" + value.map(item => "    " + JSON.stringify(item)).join(",\n") + "\n  " : "") + "]");
+    else lines.push("  " + JSON.stringify(key) + ": " + JSON.stringify(value));
+  }
+  return "```" + mapTextFormat + "\n{\n" + lines.join(",\n") + "\n}\n```\n";
+}
+
+const mapTextPreface = "CodeExplorer 지도 JSON(codeexplorer-map v1)입니다. 바꾼 안은 같은 형식의 블록 하나로 답하세요.\n\n";
+
+function mapTextCounts(object) {
+  return Object.keys({ ...mapTextSections, ...mapTextLinks }).filter(key => object[key]?.length)
+    .map(key => (mapTextSections[key] ?? mapTextLinks[key]).title + " " + object[key].length + "개").join(", ");
+}
+
+async function copyMapText(nodes, what) {
+  if (!mapTextAvailable(nodes)) { notify("추출할 클래스·메서드·멤버 변수가 없습니다.", "error"); return; }
+  const object = mapTextObject(nodes);
+  const done = await copyText(mapTextPreface + mapTextString(object));
+  notify(done ? what + "를 지도 JSON으로 복사했습니다 · " + mapTextCounts(object) : "복사하지 못했습니다. 브라우저의 클립보드 권한을 확인하세요.", done ? "done" : "error");
+}
+
+async function copyMapTextSkillCommand() {
+  const cli = data.localService?.cli;
+  const command = (cli ? '& "' + cli + '"' : "CodeExplorerCli.exe") + " --install-skill";
+  const done = await copyText(command);
+  notify(!done ? "복사하지 못했습니다. 브라우저의 클립보드 권한을 확인하세요."
+    : cli ? "스킬 설치 명령을 복사했습니다. PowerShell에 붙여 넣어 한 번 실행하면 Claude Code와 Codex가 모든 저장소에서 지도 JSON 형식을 압니다."
+    : "스킬 설치 명령을 복사했습니다. 이 보고서에는 실행 파일 위치가 없어, 탐색기 폴더에서 실행하거나 CodeExplorerCli.exe 앞에 그 경로를 붙이세요.", done ? "done" : "error");
+}
+
+function mapTextBlock(text) {
+  const blocks = [...text.matchAll(/```[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)```/g)];
+  const tagged = blocks.find(block => block[1] === mapTextFormat)
+    ?? blocks.find(block => /"(classes|relations|methods|calls)"\s*:/.test(block[2]));
+  if (tagged) return tagged[2];
+  const start = text.indexOf("{"), end = text.lastIndexOf("}");
+  return start >= 0 && end > start ? text.slice(start, end + 1) : text;
+}
+
+function looseJson(text) {
+  let out = "", inString = false;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index], next = text[index + 1];
+    if (inString) {
+      out += char;
+      if (char === "\\") out += text[++index] ?? "";
+      else if (char === '"') inString = false;
+    } else if (char === '"') { inString = true; out += char; }
+    else if (char === "/" && next === "/") { while (index < text.length && text[index] !== "\n") index++; out += "\n"; }
+    else if (char === "/" && next === "*") { const close = text.indexOf("*/", index + 2); index = close < 0 ? text.length : close + 1; }
+    else out += char;
+  }
+  return out.replace(/,(\s*[}\]])/g, "$1");
+}
+
+function mapTextBare(name) {
+  let depth = 0;
+  for (let index = 0; index < name.length; index++) {
+    if (name[index] === "<") depth++;
+    else if (name[index] === ">") depth--;
+    else if (name[index] === "(" && depth === 0) return name.slice(0, index).trim();
+  }
+  return name.trim();
+}
+
+function mapTextOwner(name) {
+  const bare = mapTextBare(name);
+  let depth = 0;
+  for (let index = bare.length - 1; index > 0; index--) {
+    if (bare[index] === ">") depth++;
+    else if (bare[index] === "<") depth--;
+    else if (depth === 0 && bare[index] === ":" && bare[index - 1] === ":") return bare.slice(0, index - 1);
+  }
+  return "";
+}
+
+function mapTextShortName(name) { return mapTextBare(name).split("::").pop(); }
+
+function mapTextDistance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i++) {
+    let previous = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const kept = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+      previous = kept;
+    }
+  }
+  return row[b.length];
+}
+
+const mapTextIndexes = new Map();
+function mapTextIndex(section) {
+  if (mapTextIndexes.has(section)) return mapTextIndexes.get(section);
+  const index = { exact: new Map(), lower: new Map(), bare: new Map(), short: new Map(), all: mapTextSections[section].items() };
+  const push = (map, key, node) => map.set(key, [...(map.get(key) ?? []), node]);
+  for (const node of index.all) {
+    push(index.exact, node.name, node);
+    push(index.lower, node.name.toLowerCase(), node);
+    push(index.bare, mapTextBare(node.name).toLowerCase(), node);
+    push(index.short, mapTextShortName(node.name).toLowerCase(), node);
+  }
+  mapTextIndexes.set(section, index);
+  return index;
+}
+
+function mapTextResolve(section, name, file = "") {
+  const index = mapTextIndex(section);
+  const pick = list => {
+    if (list.length < 2 || !file) return list[0];
+    const wanted = file.replace(/\\/g, "/").toLowerCase();
+    return list.find(node => node.location && wanted.endsWith(node.location.file.replace(/\\/g, "/").toLowerCase())) ?? list[0];
+  };
+  const exact = index.exact.get(name);
+  if (exact) return { node: pick(exact), note: exact.length > 1 && !file ? "같은 이름이 여럿이라 첫 번째와 맞췄습니다(file로 구분)." : "" };
+  const lower = index.lower.get(name.toLowerCase());
+  if (lower) { const node = pick(lower); return { node, note: "대소문자가 달라 " + node.name + "와 맞췄습니다." }; }
+  const bare = index.bare.get(mapTextBare(name).toLowerCase()) ?? [];
+  if (section === "methods" && bare.length === 1) return { node: bare[0], note: bare[0].name + "와 맞췄습니다(매개변수 목록이 달랐거나 없음)." };
+  if (section === "methods" && bare.length > 1 && !name.includes("("))
+    return { node: null, note: "", ambiguous: "같은 이름의 오버로드가 " + bare.length + "개라 정할 수 없습니다. 매개변수 목록까지 쓰세요: " + bare.slice(0, 3).map(node => node.name).join(", ") };
+  const short = index.short.get(mapTextShortName(name).toLowerCase()) ?? [];
+  if (section === "classes" && short.length === 1 && !name.includes("::")) return { node: short[0], note: short[0].name + "와 맞췄습니다(namespace 생략)." };
+  return { node: null, note: "" };
+}
+
+function mapTextSuggestions(section, name) {
+  const wanted = mapTextShortName(name).toLowerCase(), owner = mapTextOwner(name).toLowerCase();
+  return mapTextIndex(section).all
+    .map(node => [node.name, mapTextDistance(wanted, mapTextShortName(node.name).toLowerCase()) + (owner && mapTextOwner(node.name).toLowerCase() !== owner ? 1 : 0)])
+    .filter(([, distance]) => distance <= Math.max(2, Math.floor(wanted.length / 4)))
+    .sort((a, b) => a[1] - b[1]).slice(0, 3).map(([candidate]) => candidate);
+}
+
+function readMapText(text) {
+  const errors = [], warnings = [];
+  const fail = message => ({ ok: false, errors: [message], warnings, map: null });
+  if (!String(text ?? "").trim()) return fail("붙여 넣은 텍스트가 없습니다.");
+  const source = looseJson(mapTextBlock(text));
+  let parsed;
+  try { parsed = JSON.parse(source); }
+  catch (error) {
+    const at = Number(/position (\d+)/.exec(error.message)?.[1]);
+    const where = Number.isFinite(at) ? " (" + (source.slice(0, at).split("\n").length) + "행 근처)" : "";
+    return fail("JSON 형식 오류" + where + ": " + error.message);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return fail("맨 바깥은 { }로 된 객체여야 합니다.");
+  if (parsed.format && parsed.format !== mapTextFormat) warnings.push("format이 " + mapTextFormat + "가 아닙니다(" + parsed.format + "). 같은 형식으로 읽습니다.");
+  if (parsed.version && parsed.version !== mapTextVersion) warnings.push("version " + parsed.version + "은 모르는 버전입니다. 1로 읽습니다.");
+  for (const key of Object.keys({ ...mapTextSections, ...mapTextLinks }))
+    if (parsed[key] != null && !Array.isArray(parsed[key])) errors.push(key + "는 배열이어야 합니다.");
+  if (errors.length) return { ok: false, errors, warnings, map: null };
+
+  const word = (table, value) => table[String(value ?? "").trim().toLowerCase()];
+  const result = { classes: [], methods: [], members: [], relations: [], calls: [], accesses: [] };
+  const declared = { classes: new Map(), methods: new Map(), members: new Map() };
+  const remember = (section, names, entry) => { for (const name of names) declared[section].set(name, entry); result[section].push(entry); return entry; };
+  const checkable = { classes: true, methods: !!data.methodMapEnabled && methods.length > 0, members: !!memberMap.enabled };
+  const unchecked = { methods: 0, members: 0, crossAccesses: 0 };
+
+  const ensureOwner = (name, path) => {
+    const owner = mapTextOwner(name);
+    if (!owner || declared.classes.has(owner)) return;
+    const { node } = mapTextResolve("classes", owner);
+    if (!node) warnings.push(path + ": 소속 클래스 " + owner + "이 분석 결과에 없어 신규 클래스로 추가합니다.");
+    remember("classes", [owner, node?.name ?? owner], { name: node?.name ?? owner, kind: node ? mapTextKind(node) : "class", note: "",
+      change: node ? "keep" : "new", status: node ? "existing" : "new", id: node?.id ?? "", file: node?.location?.file ?? "" });
+  };
+
+  for (const section of Object.keys(mapTextSections)) {
+    (parsed[section] ?? []).forEach((item, index) => {
+      const path = section + "[" + index + "]";
+      const name = typeof item?.name === "string" ? item.name.trim() : "";
+      if (!name) { errors.push(path + ".name이 없습니다."); return; }
+      if (declared[section].has(name)) { warnings.push(path + ": " + name + "이 두 번 있어 앞의 것만 씁니다."); return; }
+      const change = word(mapTextChangeWords, item.change);
+      if (!change) errors.push(path + ".change '" + item.change + "'는 new·modify·delete·keep 중 하나여야 합니다.");
+      let kind = "";
+      if (section === "classes") {
+        kind = item.kind == null ? "class" : word(mapTextKindWords, item.kind);
+        if (!kind) { warnings.push(path + ".kind '" + item.kind + "'는 class·struct·interface가 아니라 class로 봅니다."); kind = "class"; }
+      }
+      if (!checkable[section]) {
+        unchecked[section]++;
+        if (section !== "classes") ensureOwner(name, path);
+        remember(section, [name], { name, kind, note: String(item.note ?? ""), change: change ?? "keep", status: "unchecked", id: "",
+          file: String(item.file ?? ""), ...(section === "members" ? { type: String(item.type ?? ""), access: String(item.access ?? "") } : {}) });
+        return;
+      }
+      const { node, note, ambiguous } = mapTextResolve(section, name, item.file ?? "");
+      if (ambiguous) { errors.push(path + ": " + ambiguous); return; }
+      if (note) warnings.push(path + ": " + note);
+      if (!node && change === "delete") { warnings.push(path + ": 삭제할 " + name + "이 분석 결과에 없어 뺍니다."); return; }
+      if (!node && change !== "new") {
+        const near = mapTextSuggestions(section, name);
+        warnings.push(path + ": " + name + "은 분석 결과에 없어 신규로 봅니다." + (near.length ? " 비슷한 이름: " + near.join(", ") : ""));
+      }
+      if (node && change === "new") warnings.push(path + ": " + name + "은 이미 있어 신규가 아니라 기존으로 봅니다.");
+      if (section !== "classes") ensureOwner(node?.name ?? name, path);
+      remember(section, [name, node?.name ?? name], { name: node?.name ?? name, kind, note: String(item.note ?? ""),
+        change: change ?? "keep", status: node ? (change === "delete" ? "delete" : change === "modify" ? "modify" : "existing") : "new",
+        id: node?.id ?? "", file: node?.location?.file ?? String(item.file ?? ""),
+        ...(section === "members" ? { type: String(item.type ?? ""), access: String(item.access ?? node?.access ?? "") } : {}) });
+    });
+  }
+
+  const endpoint = (section, name, path) => {
+    if (declared[section].has(name)) return declared[section].get(name);
+    if (!checkable[section]) {
+      unchecked[section]++;
+      if (section !== "classes") ensureOwner(name, path);
+      return remember(section, [name], { name, kind: "", note: "", change: "keep", status: "unchecked", id: "", file: "" });
+    }
+    const { node, note, ambiguous } = mapTextResolve(section, name);
+    if (ambiguous) { errors.push(path + ": " + ambiguous); return null; }
+    if (node) {
+      if (note) warnings.push(path + ": " + note);
+      if (section !== "classes") ensureOwner(node.name, path);
+      return remember(section, [name, node.name], { name: node.name, kind: section === "classes" ? mapTextKind(node) : "", note: "",
+        change: "keep", status: "existing", id: node.id, file: node.location?.file ?? "" });
+    }
+    const near = mapTextSuggestions(section, name);
+    warnings.push(path + ": " + name + "이 " + section + "에도 분석 결과에도 없어 신규 " + mapTextSections[section].title + "(으)로 추가합니다."
+      + (near.length ? " 비슷한 이름: " + near.join(", ") : ""));
+    if (section !== "classes") ensureOwner(name, path);
+    return remember(section, [name], { name, kind: section === "classes" ? "class" : "", note: "", change: "new", status: "new", id: "", file: "" });
+  };
+  for (const [link, spec] of Object.entries(mapTextLinks)) {
+    const existing = new Set(spec.edges().map(edge => edge.from + "\u0000" + edge.to + "\u0000" + edge.kind)), seen = new Set();
+    (parsed[link] ?? []).forEach((item, index) => {
+      const path = link + "[" + index + "]";
+      const fromName = typeof item?.from === "string" ? item.from.trim() : "", toName = typeof item?.to === "string" ? item.to.trim() : "";
+      if (!fromName || !toName) { errors.push(path + "에 from과 to가 모두 있어야 합니다."); return; }
+      const type = spec.typed ? word(mapTextTypeWords, item.type) : null;
+      if (spec.typed && !type) { errors.push(path + ".type '" + (item.type ?? "") + "'는 inherit·member·call 중 하나여야 합니다."); return; }
+      const change = word(mapTextChangeWords, item.change);
+      if (!change || change === "modify") { errors.push(path + ".change '" + item.change + "'는 new·delete·keep 중 하나여야 합니다."); return; }
+      const from = endpoint(spec.from, fromName, path + ".from"), to = endpoint(spec.to, toName, path + ".to");
+      if (!from || !to) return;
+      if (from === to) { warnings.push(path + ": 자기 자신으로 가는 연결이라 뺍니다."); return; }
+      const key = from.name + "\u0000" + to.name + "\u0000" + (type ?? "");
+      if (seen.has(key)) { warnings.push(path + ": 같은 연결이 이미 있어 뺍니다."); return; }
+      seen.add(key);
+      const kind = spec.typed ? mapTextKinds[type] : spec.kind;
+      const inAnalysis = from.id && to.id && existing.has(from.id + "\u0000" + to.id + "\u0000" + kind);
+      const crossClass = link === "accesses" && from.id && to.id && byId.get(from.id)?.classId !== byId.get(to.id)?.classId;
+      if (crossClass) unchecked.crossAccesses++;
+      const checked = from.status !== "unchecked" && to.status !== "unchecked" && !crossClass;
+      if (checked && change === "delete" && !inAnalysis) { warnings.push(path + ": 끊을 연결이 분석 결과에 없어 뺍니다."); return; }
+      result[link].push({ from: from.name, to: to.name, ...(type ? { type } : {}), note: String(item.note ?? ""), change,
+        status: change === "delete" ? "delete" : !checked ? "unchecked" : inAnalysis ? "existing" : "new", fromId: from.id, toId: to.id });
+    });
+  }
+  if (unchecked.methods) warnings.unshift("이 보고서는 메서드 지도 없이 분석해 메서드 " + unchecked.methods + "개를 실제 코드와 맞춰 볼 수 없습니다(확인 불가로 표시). 탐색기에서 '메서드 지도'를 켜고 분석한 보고서에 붙여 넣으면 기존·신규를 가립니다.");
+  if (unchecked.members) warnings.unshift("이 보고서는 내부 멤버 지도 없이 분석해 멤버 변수 " + unchecked.members + "개를 맞춰 볼 수 없습니다(확인 불가로 표시). '클래스 내부 멤버 지도'를 켜고 분석하세요.");
+  if (unchecked.crossAccesses) warnings.push("다른 클래스의 멤버 변수에 대한 접근 " + unchecked.crossAccesses + "개는 분석이 기록하지 않아(같은 클래스 안의 접근만 기록) 확인 불가로 표시합니다.");
+  if (!result.classes.length && !result.methods.length && !result.members.length) errors.push("클래스·메서드·멤버 변수가 하나도 없습니다.");
+  const map = { title: String(parsed.title ?? ""), view: ["namespace", "method", "members"].includes(parsed.map?.view) ? parsed.map.view : "class",
+    layout: parsed.map?.layout === "hierarchy" ? "hierarchy" : "relationship", namespace: String(parsed.map?.namespace ?? ""), ...result };
+  return { ok: errors.length === 0, errors, warnings, map };
+}
+
+function mapTextSummary(map) {
+  const count = (list, status) => list.filter(item => item.status === status).length;
+  const part = (key, words) => mapTextSections[key] || mapTextLinks[key]
+    ? (mapTextSections[key] ?? mapTextLinks[key]).title + " " + map[key].length + "개(" + words.filter(([status]) => status !== "unchecked" || count(map[key], status))
+      .map(([status, name]) => name + " " + count(map[key], status)).join(" · ") + ")" : "";
+  const items = [["existing", "기존"], ["modify", "수정"], ["new", "신규"], ["delete", "삭제"], ["unchecked", "확인 불가"]], links = [["existing", "기존"], ["new", "신규"], ["delete", "끊기"], ["unchecked", "확인 불가"]];
+  return Object.keys({ ...mapTextSections, ...mapTextLinks }).filter(key => map[key]?.length || key === "classes")
+    .map(key => part(key, mapTextSections[key] ? items : links)).join(", ");
+}
+
+function openMapTextDialog() {
+  let dialog = get("map-text-dialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "map-text-dialog";
+    dialog.className = "confirm-dialog map-text-dialog";
+    dialog.innerHTML = '<strong>AI 답 붙여넣기</strong>'
+      + '<p class="muted">AI 답변 전체를 붙여 넣어도 됩니다. ```codeexplorer-map 블록을 찾아 읽습니다.</p>'
+      + '<textarea id="map-text-input" spellcheck="false" placeholder="여기에 붙여 넣으세요"></textarea>'
+      + '<div id="map-text-result" class="map-text-result" role="status"></div>'
+      + '<div class="confirm-row"><button type="button" id="map-text-errors" class="confirm-cancel">오류 복사</button>'
+      + '<button type="button" id="map-text-close" class="confirm-cancel">닫기</button>'
+      + '<button type="button" id="map-text-draw" class="confirm-ok">변경안 비교에 그리기</button></div>';
+    document.body.append(dialog);
+    let last = null;
+    const show = () => {
+      last = readMapText(get("map-text-input").value);
+      const lines = [];
+      if (last.map) lines.push(mapTextSummary(last.map));
+      for (const error of last.errors) lines.push("오류 · " + error);
+      for (const warning of last.warnings) lines.push("확인 · " + warning);
+      get("map-text-result").replaceChildren(...lines.map(line => Object.assign(document.createElement("p"), {
+        textContent: line, className: line.startsWith("오류") ? "issue" : line.startsWith("확인") ? "muted" : "" })));
+      get("map-text-draw").disabled = !last.ok;
+      get("map-text-errors").disabled = !last.errors.length && !last.warnings.length;
+    };
+    get("map-text-input").addEventListener("input", show);
+    get("map-text-close").addEventListener("click", () => dialog.close());
+    get("map-text-errors").addEventListener("click", async () => {
+      const text = "CodeExplorer가 지도 JSON을 읽다가 아래 문제를 찾았습니다. 고친 지도 JSON 블록 전체를 다시 보내 주세요.\n\n"
+        + [...last.errors.map(item => "- 오류: " + item), ...last.warnings.map(item => "- 확인: " + item)].join("\n") + "\n";
+      notify(await copyText(text) ? "문제 목록을 복사했습니다. AI에 붙여 넣으세요." : "복사하지 못했습니다.", "done");
+    });
+    get("map-text-draw").addEventListener("click", () => { if (!last?.ok) return; dialog.close(); showDraftComparison(last.map); });
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+    show();
+  }
+  dialog.showModal();
+  get("map-text-input").focus();
+}
+
+function bindMapText() {
+  get("map-text-copy")?.addEventListener("click", () => copyMapText(cache.visibleNodes, "지금 지도"));
+  get("map-text-paste")?.addEventListener("click", openMapTextDialog);
+  get("map-text-skill")?.addEventListener("click", copyMapTextSkillCommand);
+}
+
+"use strict";
+
+let draftState = null;
+const draftIndex = { nodes: new Map(), status: new Map(), notes: new Map(), classEdges: [], callEdges: [], cuts: new Set() };
+const draftLists = ["classes", "relations", "methods", "calls", "members", "accesses"];
+const draftStatusNames = { new: "추가", modify: "수정", delete: "삭제", existing: "기존", unchecked: "확인 불가" };
+
+function draftActive() { return !!draftState; }
+
+function emptyDraft() { return { title: "", classes: [], relations: [], methods: [], calls: [], members: [], accesses: [] }; }
+
+function indexDraft() {
+  for (const id of draftIndex.nodes.keys()) byId.delete(id);
+  Object.assign(draftIndex, { nodes: new Map(), status: new Map(), notes: new Map(), classEdges: [], callEdges: [], cuts: new Set() });
+  if (!draftState) return;
+  const idOf = new Map();
+  const place = (entry, prefix, extra) => {
+    let id = entry.id && byId.has(entry.id) ? entry.id : "";
+    if (!id) {
+      id = prefix + entry.name;
+      const owner = mapTextOwner(entry.name);
+      draftIndex.nodes.set(id, { id, name: entry.name, namespace: prefix === "draft:c:" ? owner : owner, draft: entry.status, ...extra(owner) });
+      byId.set(id, draftIndex.nodes.get(id));
+    }
+    idOf.set(entry.name, id);
+    draftIndex.status.set(id, entry.status);
+    if (entry.note) draftIndex.notes.set(id, entry.note);
+  };
+  for (const entry of draftState.classes ?? [])
+    place(entry, "draft:c:", () => ({ kind: "class", isStruct: entry.kind === "struct", isAbstract: entry.kind === "interface" }));
+  for (const entry of draftState.methods ?? []) {
+    if (entry.status === "unchecked") continue;
+    place(entry, "draft:m:", owner => ({ kind: "method", classId: idOf.get(owner) ?? "" }));
+  }
+  const link = (entry, kind, list) => {
+    const from = idOf.get(entry.from) ?? entry.fromId, to = idOf.get(entry.to) ?? entry.toId;
+    if (!from || !to || !byId.has(from) || !byId.has(to)) return;
+    if (entry.status === "delete") draftIndex.cuts.add(from + "\u0000" + to + "\u0000" + kind);
+    else if (entry.status === "new") list.push({ from, to, kind, draft: "new", note: entry.note ?? "", evidence: [] });
+  };
+  for (const entry of draftState.relations ?? []) link(entry, mapTextKinds[entry.type], draftIndex.classEdges);
+  for (const entry of draftState.calls ?? []) link(entry, "call", draftIndex.callEdges);
+}
+
+function addDraftToScope(scope) {
+  if (!draftState || state.mapContext) return;
+  const ids = new Set(scope.nodes.map(node => node.id));
+  const addNodes = nodes => { for (const node of nodes) if (!ids.has(node.id)) { scope.nodes = [...scope.nodes, node]; ids.add(node.id); } };
+  if (state.view === "class" || state.view === "namespace") {
+    const own = [...draftIndex.nodes.values()].filter(node => node.kind === "class");
+    const linked = id => draftIndex.classEdges.some(edge => (edge.from === id && ids.has(edge.to)) || (edge.to === id && ids.has(edge.from)));
+    const named = [...draftIndex.status.keys()].map(id => byId.get(id)).filter(node => node?.kind === "class" && !draftIndex.nodes.has(node.id));
+    addNodes(state.view === "class" ? [...named, ...own] : [...named, ...own].filter(node => namespaceOf(node) === state.namespace || linked(node.id)));
+    const have = new Set(scope.edges.map(edge => edge.from + "\u0000" + edge.to + "\u0000" + edge.kind));
+    const context = classEdges.filter(edge => ids.has(edge.from) && ids.has(edge.to) && !have.has(edge.from + "\u0000" + edge.to + "\u0000" + edge.kind)
+      && (draftIndex.status.has(edge.from) || draftIndex.status.has(edge.to)));
+    scope.edges = [...scope.edges, ...context, ...draftIndex.classEdges].filter(edge => ids.has(edge.from) && ids.has(edge.to) && !state.hiddenKinds.has(edge.kind));
+  } else if (state.view === "method") {
+    addNodes([...draftIndex.nodes.values()].filter(node => node.kind === "method"));
+    scope.edges = [...scope.edges, ...draftIndex.callEdges.filter(edge => ids.has(edge.from) && ids.has(edge.to))];
+  }
+}
+
+function draftNodeClass(node) {
+  const status = draftIndex.status.get(node.id);
+  return (status && status !== "existing" ? " draft-" + status : "") + (draftIndex.notes.has(node.id) ? " draft-note" : "");
+}
+
+function draftCuts(edge) {
+  const relations = edge.relations ?? [edge];
+  return { relations, cut: relations.filter(item => draftIndex.cuts.has(item.from + "\u0000" + item.to + "\u0000" + item.kind)) };
+}
+
+function draftEdgeClass(edge) {
+  if (edge.draft) return " draft-new";
+  const { relations, cut } = draftCuts(edge);
+  return !cut.length ? "" : cut.length === relations.length ? " draft-delete" : " draft-cut-some";
+}
+
+function draftMark(node) { return { new: "＋ ", modify: "✎ ", delete: "− " }[draftIndex.status.get(node.id)] ?? ""; }
+
+function draftNodeNote(node) {
+  if (!node) return "";
+  const status = draftIndex.status.get(node.id), note = draftIndex.notes.get(node.id);
+  return (status && status !== "existing") || note ? "변경안 · " + (draftStatusNames[status] ?? "") + (note ? " · " + note : "") : "";
+}
+
+function draftEdgeNote(edge) {
+  if (edge.draft) return "변경안 · 추가한 관계" + (edge.note ? " · " + edge.note : "");
+  const { relations, cut } = draftCuts(edge);
+  return !cut.length ? "" : cut.length === relations.length ? "변경안 · 끊을 관계"
+    : "변경안 · 일부 끊기: " + [...new Set(cut.map(item => types[item.kind].name))].join(", ");
+}
+
+function applyDraftMap(map) {
+  draftState = JSON.parse(JSON.stringify({ ...emptyDraft(), ...map }));
+  indexDraft();
+  const methodIds = (draftState.methods ?? []).filter(entry => entry.status !== "unchecked").map(entry => draftIndex.nodes.has("draft:m:" + entry.name) ? "draft:m:" + entry.name : entry.id).filter(id => id && byId.has(id));
+  if (methodIds.length && data.methodMapEnabled && (!data.viewer || data.viewer.compare)) {
+    navigateTo(() => {
+      state.onlyTargetMethods = false;
+      changeView("method");
+      state.selected = state.focusRoot = methodIds[0];
+      state.focused = true;
+      state.expandedNodes = new Set(methodIds);
+      renderMap(true);
+    });
+    keepDraftNodes(new Set(methodIds));
+  } else {
+    if (!data.viewer && (!["class", "namespace"].includes(state.view) || state.mapContext)) changeView("class");
+    const classIds = new Set([...draftIndex.status.keys()].filter(id => byId.get(id)?.kind === "class"));
+    const hidden = state.hiddenNodes.get(cache.layoutKey);
+    if (hidden) for (const id of classIds) hidden.delete(id);
+    renderMap(false);
+    keepDraftNodes(classIds);
+  }
+  updateDraftPanel();
+  if (!data.viewer?.compare) notify("변경안을 지도에 그렸습니다 · " + mapTextSummary(draftState) + ". 지도 도구 줄의 '변경안 ▾'에서 목록을 봅니다.");
+}
+
+function keepDraftNodes(ids) {
+  const onMap = new Set(cache.visibleNodes.filter(node => ids.has(node.id)).map(node => node.id));
+  if (onMap.size) keepNodeIds(onMap);
+  fit();
+}
+
+function clearDraft(render = true) {
+  if (draftState && !render) notify("처음 지도로 돌아가며 변경안을 지웠습니다.");
+  draftState = null;
+  indexDraft();
+  updateDraftPanel();
+  if (render) renderMap(false);
+}
+
+function loadDraft(saved) {
+  draftState = saved && typeof saved === "object" ? { ...emptyDraft(), ...JSON.parse(JSON.stringify(saved)) } : null;
+  indexDraft();
+  updateDraftPanel();
+}
+
+function savedDraft() { return draftState ? JSON.parse(JSON.stringify(draftState)) : undefined; }
+
+function draftObject() {
+  const change = entry => entry.status === "new" || entry.status === "modify" || entry.status === "delete" ? { change: entry.status } : {};
+  const note = entry => entry.note ? { note: entry.note } : {};
+  const object = { format: mapTextFormat, version: mapTextVersion, title: draftState.title ?? "",
+    source: { folder: mapTextFolder(), configuration: data.configuration ?? "" },
+    map: { view: state.view === "method" ? "method" : "class", layout: relationshipView() ? "relationship" : "hierarchy" } };
+  object.classes = draftState.classes.map(entry => ({ name: entry.name, ...(entry.kind && entry.kind !== "class" ? { kind: entry.kind } : {}), ...change(entry), ...note(entry) }));
+  if (draftState.relations.length) object.relations = draftState.relations.map(entry => ({ from: entry.from, to: entry.to, type: entry.type, ...change(entry), ...note(entry) }));
+  if (draftState.methods.length) object.methods = draftState.methods.map(entry => ({ name: entry.name, ...change(entry), ...note(entry) }));
+  if (draftState.calls.length) object.calls = draftState.calls.map(entry => ({ from: entry.from, to: entry.to, ...change(entry), ...note(entry) }));
+  if (draftState.members.length) object.members = draftState.members.map(entry => ({ name: entry.name, ...(entry.type ? { type: entry.type } : {}), ...change(entry), ...note(entry) }));
+  if (draftState.accesses.length) object.accesses = draftState.accesses.map(entry => ({ from: entry.from, to: entry.to, ...change(entry), ...note(entry) }));
+  return object;
+}
+
+function updateDraftPanel() {
+  const tool = get("draft-tool");
+  if (!tool) return;
+  tool.hidden = !draftFrame();
+  tool.classList.toggle("has-draft", !!draftState);
+  get("draft-copy").disabled = get("draft-clear").disabled = !draftState;
+  if (!draftState) {
+    get("draft-summary").textContent = "아직 변경안이 없습니다. 'AI 답 가져오기'로 AI가 쓴 안을 그리거나, 노드를 고른 뒤 선택 막대의 '변경안 ▾'(수정·삭제 표시, 메모, 두 노드 사이 연결 추가)과 빈 곳 우클릭의 '새 클래스 추가'로 직접 만듭니다.";
+    get("draft-list").replaceChildren();
+    return;
+  }
+  get("draft-summary").textContent = (draftState.title ? draftState.title + " · " : "") + mapTextSummary(draftState);
+  const items = [];
+  const add = (text, status, id) => {
+    const item = document.createElement("li"), button = document.createElement("button");
+    button.type = "button";
+    button.className = "draft-item draft-" + status;
+    button.textContent = draftStatusNames[status] + " · " + text;
+    if (id) button.addEventListener("click", () => {
+      if (!cache.visibleNodes.some(node => node.id === id)) { notify("지금 지도에 보이지 않습니다. 해당 지도(클래스·메서드)로 가거나 노드 확장·처음 지도로를 쓰세요.", "error"); return; }
+      state.multiSelection.clear();
+      state.selected = id;
+      updateSearch();
+      updateHighlights();
+      showEvidence();
+      locate();
+    });
+    item.append(button);
+    items.push(item);
+  };
+  const idFor = (entry, prefix) => draftIndex.nodes.has(prefix + entry.name) ? prefix + entry.name : entry.id;
+  for (const entry of draftState.classes) if (["new", "modify", "delete"].includes(entry.status)) add(entry.name + (entry.note ? " — " + entry.note : ""), entry.status, idFor(entry, "draft:c:"));
+  for (const entry of draftState.methods) if (["new", "modify", "delete"].includes(entry.status)) add(entry.name + (entry.note ? " — " + entry.note : ""), entry.status, idFor(entry, "draft:m:"));
+  for (const entry of [...draftState.relations, ...draftState.calls]) if (["new", "delete"].includes(entry.status))
+    add(entry.from + " → " + entry.to + (entry.type ? " (" + entry.type + ")" : "") + (entry.note ? " — " + entry.note : ""), entry.status, "");
+  get("draft-list").replaceChildren(...items);
+}
+
+function draftDialog(title, fields) {
+  let dialog = get("draft-dialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "draft-dialog";
+    dialog.className = "confirm-dialog";
+    document.body.append(dialog);
+  }
+  const heading = document.createElement("strong"), form = document.createElement("form"), row = document.createElement("div");
+  heading.textContent = title;
+  form.method = "dialog";
+  const inputs = fields.map(field => {
+    const label = document.createElement("label");
+    label.className = "draft-field";
+    const input = field.options ? document.createElement("select") : document.createElement("input");
+    if (field.options) for (const [value, text] of field.options) input.append(new Option(text, value, false, value === field.value));
+    else { input.type = "text"; input.value = field.value ?? ""; input.placeholder = field.placeholder ?? ""; }
+    label.append(field.label, input);
+    form.append(label);
+    return input;
+  });
+  const ok = document.createElement("button"), no = document.createElement("button");
+  ok.type = "submit";
+  ok.className = "confirm-ok";
+  ok.textContent = "확인";
+  no.type = "button";
+  no.className = "confirm-cancel";
+  no.textContent = "취소";
+  row.className = "confirm-row";
+  row.append(no, ok);
+  form.append(row);
+  dialog.replaceChildren(heading, form);
+  return new Promise(resolve => {
+    const finish = value => { dialog.onclose = null; if (dialog.open) dialog.close(); resolve(value); };
+    form.onsubmit = event => { event.preventDefault(); finish(inputs.map(input => input.value.trim())); };
+    no.onclick = () => finish(null);
+    dialog.onclose = () => resolve(null);
+    dialog.showModal();
+    inputs[0]?.focus();
+  });
+}
+
+function draftEntryFor(node) {
+  const list = node.kind === "method" ? draftState.methods : draftState.classes;
+  return list.find(entry => (entry.id && entry.id === node.id) || entry.name === node.name);
+}
+
+function redrawDraft(added = []) {
+  indexDraft();
+  keepPositionsWhileHiding();
+  if (added.length) cache.restoredNodes = new Set(added);
+  renderMap(false);
+  updateDraftPanel();
+}
+
+function draftFrame() { return data.viewer?.compare === "draft"; }
+
+function draftEditable(nodes) { return draftFrame() && nodes.length > 0 && nodes.every(node => node.kind === "class" || node.kind === "method") && !state.mapContext; }
+
+function markDraft(nodes, status) {
+  draftState ??= emptyDraft();
+  for (const node of nodes) {
+    const list = node.kind === "method" ? draftState.methods : draftState.classes;
+    const entry = draftEntryFor(node);
+    if (draftIndex.nodes.get(node.id)?.draft === "new") {
+      if (status !== "delete") continue;
+      list.splice(list.indexOf(entry), 1);
+      for (const links of [draftState.relations, draftState.calls]) for (let index = links.length - 1; index >= 0; index--)
+        if (links[index].from === node.name || links[index].to === node.name) links.splice(index, 1);
+      continue;
+    }
+    if (entry) { entry.status = status; entry.change = status === "existing" ? "keep" : status; }
+    else list.push({ name: node.name, kind: node.kind === "class" ? mapTextKind(node) : "", note: "", change: status, status, id: node.id, file: node.location?.file ?? "" });
+  }
+  redrawDraft();
+}
+
+async function noteDraft(node) {
+  const values = await draftDialog("메모 · " + node.name, [{ label: "메모", value: draftIndex.notes.get(node.id) ?? "", placeholder: "바꾸는 이유나 할 일" }]);
+  if (!values) return;
+  draftState ??= emptyDraft();
+  let entry = draftEntryFor(node);
+  if (!entry) {
+    entry = { name: node.name, kind: node.kind === "class" ? mapTextKind(node) : "", note: "", change: "keep", status: "existing", id: node.id, file: node.location?.file ?? "" };
+    (node.kind === "method" ? draftState.methods : draftState.classes).push(entry);
+  }
+  entry.note = values[0];
+  redrawDraft();
+}
+
+async function newDraftClass() {
+  const values = await draftDialog("새 클래스 추가 (변경안)", [
+    { label: "이름", placeholder: "Namespace::ClassName", value: state.view === "namespace" && state.namespace ? state.namespace + "::" : "" },
+    { label: "종류", value: "class", options: [["class", "class"], ["struct", "struct"], ["interface", "interface"]] },
+    { label: "메모", placeholder: "맡을 책임" }]);
+  if (!values || !values[0]) return;
+  const name = values[0];
+  if (mapTextResolve("classes", name).node?.name === name) { notify(name + "은 이미 있는 클래스입니다.", "error"); return; }
+  draftState ??= emptyDraft();
+  if (draftState.classes.some(entry => entry.name === name)) { notify(name + "은 이미 변경안에 있습니다.", "error"); return; }
+  draftState.classes.push({ name, kind: values[1], note: values[2], change: "new", status: "new", id: "", file: "" });
+  redrawDraft(["draft:c:" + name]);
+}
+
+function addDraftLink(nodes, type) {
+  const [from, to] = nodes;
+  draftState ??= emptyDraft();
+  const methodLink = from.kind === "method";
+  const kind = methodLink ? "call" : mapTextKinds[type];
+  const edges = methodLink ? [...methodCalls, ...draftIndex.callEdges] : [...classEdges, ...draftIndex.classEdges];
+  if (edges.some(edge => edge.from === from.id && edge.to === to.id && edge.kind === kind)) { notify("이미 있는 관계입니다.", "error"); return; }
+  const entry = { from: from.name, to: to.name, ...(methodLink ? {} : { type }), note: "", change: "new", status: "new", fromId: from.id, toId: to.id };
+  for (const node of [from, to]) if (!draftEntryFor(node))
+    (methodLink ? draftState.methods : draftState.classes).push({ name: node.name, kind: methodLink ? "" : mapTextKind(node), note: "", change: "keep",
+      status: draftIndex.nodes.get(node.id)?.draft ?? "existing", id: draftIndex.nodes.has(node.id) ? "" : node.id, file: "" });
+  (methodLink ? draftState.calls : draftState.relations).push(entry);
+  redrawDraft();
+}
+
+function cutDraftLine(edge) {
+  draftState ??= emptyDraft();
+  const methodLink = byId.get(edge.from)?.kind === "method";
+  if (edge.draft) {
+    const list = methodLink ? draftState.calls : draftState.relations, from = byId.get(edge.from).name, to = byId.get(edge.to).name;
+    const index = list.findIndex(entry => entry.from === from && entry.to === to && (methodLink || mapTextKinds[entry.type] === edge.kind));
+    if (index >= 0) list.splice(index, 1);
+  } else {
+    for (const relation of edge.relations ?? [edge]) {
+      const from = byId.get(relation.from), to = byId.get(relation.to);
+      const list = methodLink ? draftState.calls : draftState.relations;
+      const type = methodLink ? null : mapTextTypes[relation.kind];
+      if (list.some(entry => entry.from === from.name && entry.to === to.name && (methodLink || entry.type === type))) continue;
+      list.push({ from: from.name, to: to.name, ...(type ? { type } : {}), note: "", change: "delete", status: "delete", fromId: from.id, toId: to.id });
+    }
+  }
+  redrawDraft();
+}
+
+function bindDraft() {
+  get("draft-copy")?.addEventListener("click", async () => {
+    if (!draftState) return;
+    notify(await copyText(mapTextPreface + mapTextString(draftObject())) ? "변경안을 지도 JSON으로 복사했습니다. AI에 붙여 넣으면 같은 형식으로 이어서 고칠 수 있습니다." : "복사하지 못했습니다.", "done");
+  });
+  get("draft-clear")?.addEventListener("click", async () => {
+    if (!draftState || !await confirmDialog({ title: "변경안을 지울까요?", message: "지도 위의 추가·수정·삭제 표시와 메모가 모두 없어집니다. 지우기 전에 'AI에 보낼 텍스트로 복사'로 남겨 둘 수 있습니다.", confirm: "지우기" })) return;
+    clearDraft();
+    notify("변경안을 지웠습니다.");
+  });
+  updateDraftPanel();
+}
+
+"use strict";
+
+let compareDraft = null;
+const compareUrls = { left: "", right: "" };
+
+function compareData(ids) {
+  const keep = new Set();
+  const add = node => {
+    if (!node) return;
+    keep.add(node.id);
+    if (node.classId) keep.add(node.classId);
+  };
+  for (const id of ids) add(byId.get(id));
+  for (const node of [...methods, ...memberMap.nodes]) if (keep.has(node.classId)) keep.add(node.id);
+  for (const id of [...keep]) {
+    const node = byId.get(id), project = node?.visualStudioFilter?.project ?? node?.project;
+    if (project) keep.add(project);
+  }
+  const both = edge => keep.has(edge.from) && keep.has(edge.to);
+  return {
+    directory: data.directory, configuration: data.configuration, sources: data.sources, parsed: data.parsed,
+    parsedWithErrors: data.parsedWithErrors, methodMapEnabled: data.methodMapEnabled,
+    nodes: data.nodes.filter(node => keep.has(node.id)), edges: data.edges.filter(both),
+    methods: methods.filter(node => keep.has(node.id)), methodCalls: methodCalls.filter(both),
+    memberMap: { enabled: memberMap.enabled, nodes: memberMap.nodes.filter(node => keep.has(node.id)), edges: memberMap.edges.filter(both) },
+    inspections: { checks: [] }, notes: [], failures: [], excludedTests: []
+  };
+}
+
+function compareFrameUrl(side, frameData) {
+  const json = JSON.stringify(frameData).replace(/</g, "\\u003c");
+  const html = "<!doctype html>\n<html lang=\"ko\">\n" + pageSource.head + "\n<body>\n" + pageSource.body
+    + "\n<script id=\"data\" type=\"application/json\">" + json + "<\/script>\n<script>" + pageSource.script + "<\/script>\n<\/body>\n<\/html>\n";
+  if (compareUrls[side]) URL.revokeObjectURL(compareUrls[side]);
+  compareUrls[side] = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+  return compareUrls[side];
+}
+
+const draftIds = draft => [...(draft.classes ?? []), ...(draft.methods ?? []), ...(draft.members ?? [])].map(entry => entry.id).filter(Boolean);
+
+function originalDraft(draft) {
+  const existing = entry => entry.id && entry.status !== "new" && entry.status !== "unchecked";
+  const plain = entry => ({ ...entry, status: "existing", change: "keep", note: "" });
+  return { title: draft.title ?? "", classes: (draft.classes ?? []).filter(existing).map(plain), methods: (draft.methods ?? []).filter(existing).map(plain),
+    members: [], relations: [], calls: [], accesses: [] };
+}
+
+function viewerHeader(name, compare, extra) {
+  return { v: mapFileVersion, name, savedAt: new Date().toISOString(), frame: true, ...(compare ? { compare } : {}), ...extra };
+}
+
+function setCompareFrame(side, url, note) {
+  const frame = get("compare-" + side), empty = get("compare-" + side + "-empty");
+  frame.hidden = !url;
+  empty.hidden = !!url;
+  if (note) empty.textContent = note;
+  if (url) frame.src = url;
+  else frame.removeAttribute("src");
+  get("compare-to-left").disabled = get("compare-to-right").disabled = get("compare-left").hidden || get("compare-right").hidden;
+}
+
+function copyCompareFormat(from, to) {
+  const source = get("compare-" + from).contentWindow, target = get("compare-" + to).contentWindow;
+  if (!source || !target) return;
+  const receive = event => {
+    if (event.source !== source || event.data?.type !== "codeexplorer-format") return;
+    window.removeEventListener("message", receive);
+    target.postMessage({ type: "codeexplorer-apply-format", format: event.data.format }, "*");
+  };
+  window.addEventListener("message", receive);
+  source.postMessage({ type: "codeexplorer-get-format" }, "*");
+}
+
+function mapFormat() {
+  return { view: state.view === "method" || state.view === "members" ? "method" : "class", relationships: relationshipView(), arrangement: state.arrangement,
+    showStructs: state.showStructs, hideAbstract: state.hideAbstract, hideLambdas: state.hideLambdas, hiddenKinds: [...state.hiddenKinds] };
+}
+
+function applyMapFormat(format) {
+  const current = state.view === "method" || state.view === "members" ? "method" : "class";
+  if (format.view !== current) switchFrameKind(format.view);
+  const setCheck = (id, value) => { const box = get(id); if (box && !box.closest("[hidden]") && box.checked !== value) { box.checked = value; box.dispatchEvent(new Event("change")); } };
+  setCheck("show-structs", !!format.showStructs);
+  setCheck("hide-abstract", !!format.hideAbstract);
+  setCheck("hide-lambdas", !!format.hideLambdas);
+  if (format.view === "class") {
+    if (state.arrangement !== format.arrangement && get("layout-mode")) { get("layout-mode").value = format.arrangement; get("layout-mode").dispatchEvent(new Event("change")); }
+    if (relationshipView() !== format.relationships) document.querySelector('[data-presentation="' + (format.relationships ? "relationships" : "cards") + '"]')?.click();
+  }
+  const kinds = new Set(format.hiddenKinds ?? []);
+  if ([...kinds].sort().join() !== [...state.hiddenKinds].sort().join()) {
+    state.hiddenKinds = kinds;
+    renderMap(false);
+  }
+  fit();
+}
+
+function switchFrameKind(kind) {
+  if (kind === "method") {
+    const owners = new Set(mapTextClassNodes(cache.visibleNodes).map(node => node.id));
+    const ids = [...methods, ...draftIndex.nodes.values()].filter(node => node.kind === "method" && owners.has(node.classId)).map(node => node.id);
+    if (!ids.length) { notify("이 지도의 클래스에 메서드가 없습니다(메서드 지도 없이 분석했거나 메서드가 없는 클래스).", "error"); return; }
+    state.onlyTargetMethods = false;
+    changeView("method");
+    state.selected = state.focusRoot = ids[0];
+    state.focused = true;
+    state.expandedNodes = new Set(ids);
+    renderMap(true);
+    keepNodeIds(new Set(cache.visibleNodes.filter(node => ids.includes(node.id)).map(node => node.id)));
+  } else {
+    const owners = new Set(cache.visibleNodes.map(node => node.kind === "class" ? node.id : node.classId).filter(id => id && byId.get(id)?.kind === "class"));
+    changeView("class");
+    const hidden = state.hiddenNodes.get(cache.layoutKey);
+    if (hidden) for (const id of owners) hidden.delete(id);
+    renderMap(false);
+    keepNodeIds(new Set(cache.visibleNodes.filter(node => owners.has(node.id)).map(node => node.id)));
+  }
+}
+
+function bindFrameMessages() {
+  if (!data.viewer?.frame) return;
+  window.addEventListener("message", event => {
+    if (event.source !== window.parent) return;
+    if (event.data?.type === "codeexplorer-get-format") window.parent.postMessage({ type: "codeexplorer-format", format: mapFormat() }, "*");
+    else if (event.data?.type === "codeexplorer-apply-format" && event.data.format) applyMapFormat(event.data.format);
+  });
+}
+
+function loadCompareLeft() {
+  const source = get("compare-left-source").value;
+  if (source.startsWith("saved:")) {
+    const saved = savedMaps.list.find(map => "saved:" + map.id === source);
+    const ids = (saved?.state?.layout ?? []).map(item => item[0]);
+    if (!saved || !ids.length) { setCompareFrame("left", "", "이 저장 지도를 열 수 없습니다."); return; }
+    setCompareFrame("left", compareFrameUrl("left", { ...compareData(ids), viewer: viewerHeader(saved.name, "", { map: saved.state }) }));
+    return;
+  }
+  if (!compareDraft) { setCompareFrame("left", "", "오른쪽에 변경안을 가져오면, 그 변경안에 나온 기존 클래스·메서드와 실제 관계를 여기에 보여 줍니다. 위에서 저장한 지도를 고를 수도 있습니다."); return; }
+  const original = originalDraft(compareDraft);
+  if (!original.classes.length && !original.methods.length) { setCompareFrame("left", "", "변경안에 분석 결과의 기존 항목이 없습니다(전부 새로 만드는 안). 위에서 저장한 지도를 골라 비교하세요."); return; }
+  setCompareFrame("left", compareFrameUrl("left", { ...compareData(draftIds(original)), viewer: viewerHeader("원안", "original", { draft: original }) }));
+}
+
+function loadCompareRight() {
+  if (!compareDraft) { setCompareFrame("right", "", "'AI에서 가져오기'로 AI가 쓴 지도 JSON을 붙여 넣으면 여기에 변경안을 그립니다."); return; }
+  setCompareFrame("right", compareFrameUrl("right", { ...compareData(draftIds(compareDraft)), viewer: viewerHeader(compareDraft.title || "변경안", "draft", { draft: compareDraft }) }));
+}
+
+function renderCompareSources() {
+  const select = get("compare-left-source"), current = select.value || "original";
+  const options = [["original", "변경안에 나온 기존 항목 (자동)"], ...savedMaps.list.map(map => ["saved:" + map.id, "저장한 지도 · " + map.name])];
+  select.replaceChildren(...options.map(([value, text]) => new Option(text, value, false, value === current)));
+  if (!options.some(([value]) => value === current)) select.value = "original";
+}
+
+function showDraftComparison(map) {
+  compareDraft = JSON.parse(JSON.stringify(map));
+  if (state.view !== "compare") changeView("compare");
+  renderCompareSources();
+  loadCompareRight();
+  loadCompareLeft();
+  notify("변경안을 오른쪽에 그렸습니다 · " + mapTextSummary(compareDraft));
+}
+
+function enterCompare() {
+  renderCompareSources();
+  if (!get("compare-right").src) loadCompareRight();
+  if (!get("compare-left").src) loadCompareLeft();
+}
+
+function bindCompare() {
+  get("compare-left-source")?.addEventListener("change", loadCompareLeft);
+  get("compare-to-left")?.addEventListener("click", () => copyCompareFormat("right", "left"));
+  get("compare-to-right")?.addEventListener("click", () => copyCompareFormat("left", "right"));
+  bindFrameMessages();
+}
+
+"use strict";
+
 function init() {
   get("explorer").prepend(get("inspections"));
   if (localServiceAvailable()) {
@@ -5337,7 +6484,7 @@ function init() {
     .map(name => [name, namespaceTitle(name)]);
   setOptions(get("namespace-select"), namespaceChoices);
   get("namespace-select").value = state.namespace;
-  document.querySelector('[data-tab="group"]').hidden = !hasStudioFilters;
+  document.querySelector('[data-tab="group"]').hidden = true;
   document.querySelector('[data-tab="high-level"]').hidden = !classes.length;
   updateMemberClasses();
   for (const kind of classKinds) {
@@ -5515,6 +6662,10 @@ function bindControls() {
   bindToolPanels();
   bindInspectionExport();
   bindSavedMaps();
+  bindMapText();
+  bindDraft();
+  bindMapSwitch();
+  bindCompare();
   get("direction").addEventListener("change", event => {
     state.direction = event.target.value;
     state.pickedEdge = null;
@@ -5589,7 +6740,7 @@ function syncToolbar() {
 
 function canResetMap() {
   if (state.view === "method" || state.view === "diagnostics") return false;
-  return !!state.hiddenNodes.get(cache.layoutKey)?.size || onlyTargetsActive() || state.focused || state.shownNodes.size > 0
+  return draftActive() || !!state.hiddenNodes.get(cache.layoutKey)?.size || onlyTargetsActive() || state.focused || state.shownNodes.size > 0
     || state.filteredLayouts.has(filterLayoutId());
 }
 
@@ -5604,6 +6755,7 @@ function resetToOriginalMap() {
   get("direction").value = "";
   state.hiddenNodes.delete(currentMapKey(projectClassView()));
   state.filteredLayouts.delete(filterLayoutId());
+  clearDraft(false);
   renderMap(true);
 }
 
@@ -5708,21 +6860,23 @@ function syncFilterControls() {
 
 function syncWorkspace() {
   const inspectionGroup = inspectionGroups[state.inspectionView];
-  const isMap = state.view !== "diagnostics" && !inspectionGroup;
+  const isMap = state.view !== "diagnostics" && state.view !== "compare" && !inspectionGroup;
   get("direction").value = state.direction;
   get("search").value = state.query;
   for (const tab of document.querySelectorAll("nav button"))
     tab.setAttribute("aria-pressed", tab.dataset.tab === (state.inspectionView ?? state.view));
-  get("explorer").hidden = !isMap && !inspectionGroup;
+  get("explorer").classList.toggle("panel-only", !isMap && !inspectionGroup);
   get("explorer").classList.toggle("inspection-workspace", !!inspectionGroup);
   get("diagnostics").hidden = state.view !== "diagnostics";
+  get("compare").hidden = state.view !== "compare";
+  if (state.view === "compare") enterCompare();
   get("inspections").hidden = !inspectionGroup;
   updateCandidateGuide();
 }
 
 function syncMapPanel() {
   const { view, mapContext: context, inspectionView } = state;
-  if (view === "diagnostics" && !inspectionGroups[inspectionView]) return false;
+  if ((view === "diagnostics" || view === "compare") && !inspectionGroups[inspectionView]) return false;
   get("namespace-controls").hidden = view !== "namespace";
   get("namespace-select").value = state.namespace;
   get("namespace-select").disabled = groups.size === 0;
@@ -5818,6 +6972,17 @@ function renderLegend() {
     : grouped ? "숫자는 연결된 클래스 쌍 수 · 선을 눌러 근거 보기"
     : "화살표는 의존 대상 방향 · 선을 눌러 근거 보기"
       + " · 노드를 우클릭하면 동작 메뉴"));
+  if (draftActive() && data.viewer?.compare !== "original" && !state.mapContext && ["class", "namespace", "method"].includes(state.view)) {
+    const item = document.createElement("span");
+    item.className = "draft-legend";
+    for (const [status, name] of [["new", "＋ 추가"], ["modify", "✎ 수정"], ["delete", "− 삭제"]]) {
+      const mark = document.createElement("i");
+      mark.className = "draft-mark draft-" + status;
+      item.append(mark, name);
+    }
+    item.prepend("변경안: ");
+    get("legend").append(item);
+  }
   if (state.view === "members") {
     const present = new Set((state.mapContext ? mapContextData().nodes : memberMap.nodes).map(memberRole));
     for (const [role, style] of Object.entries(memberRoles)) {
