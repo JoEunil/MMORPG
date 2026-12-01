@@ -36,58 +36,50 @@ WSASend는 데이터를 직접 전송하는 것이 아니라 커널 TCP 송신 �
 
 ## 3. 구현
 ### 3.1 Chunk 단위 일괄 처리
-Cell 단위 패킷 chunk를 하나의 Overlapped 구조체에 묶어 WSASend를 단일 호출로 처리한다.
-```cpp
-void IOCP::SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet, std::vector<std::shared_ptr<Core::IPacket>>& packetChunks)
-{
-    ~~~
-    for (auto& chunk : packetChunks)
-    {
-        pOverlappedEx->wsaBuf.emplace_back(chunk->GetLength(), reinterpret_cast<char*>(chunk->GetBuffer()));
-    }
-    EnqueueSendResult status = sessionManager->EnqueueSend(clientSocket, pOverlappedEx);
-    if  (status == EnqueueSendResult::Ready) {
-        DoWSASend(pOverlappedEx);
-    }
-    ~~~
-}
-```
+`SendDataChunks`는 헤더 패킷과 Cell 패킷 chunk의 버퍼를 하나의 Overlapped에 보관한 뒤 `PostSend`로 전달한다. 최초 송신은 이 버퍼들을 한 번의 WSASend에 묶는다.
+
 ### 3.2 Send Queue와 WSASend 중복 방지
-Send 완료 시 큐에 다음 항목이 있으면 이어서 WSASend를 호출하는 Completion 체인 구조로 동작한다.
+`GetSendQueue(socket, sessionID)`는 현재 세션인지 검증하고, 접근 객체가 살아있는 범위 동안 세션 락을 유지한다. 큐 접수와 다음 항목 선택은 이 범위 안에서 수행하고, 실제 송신은 락을 놓은 뒤 시작한다. 아래는 [IOCP_Send.cpp](../../../NetLibrary/IOCP_Send.cpp)의 핵심 경로다.
+
 ```cpp
-case IOOperation::SEND: {
-    pOverlappedEx->sentBytes += bytesTransferred;
-    if (pOverlappedEx->sentBytes < pOverlappedEx->totalBytes) {
-        ResumeSend(pOverlappedEx);
-    } else {
-        auto next = sessionManager->DequeueSend(clientSocket);
-        if (next)
-            DoWSASend(next);
+void IOCP::PostSend(STOverlappedEx* work, uint64_t sessionID) {
+    EnqueueSendResult status = EnqueueSendResult::Failed;
+    {
+        SendQueueAccess target = sessionManager->GetSendQueue(work->clientSocket, sessionID);
+        if (target.queue)
+            status = target.queue->Enqueue(work);
     }
-    break;
+    if (status == EnqueueSendResult::Ready) {
+        BeginSend(work);
+    } else if (status == EnqueueSendResult::Failed) {
+        overlappedExPool->Return(work);
+    } else if (status == EnqueueSendResult::QueueFull) {
+        Core::errorLogger->LogWarn("iocp", "send queue full, packet dropped", {{"session", sessionID}});
+        overlappedExPool->Return(work);
+    }
+}
+
+void IOCP::HandleSendCompletion(STOverlappedEx* work, DWORD bytesTransferred) {
+    work->sentBytes += bytesTransferred;
+    if (work->sentBytes < work->totalBytes) {
+        ContinueSend(work);
+        return;
+    }
+    STOverlappedEx* next = nullptr;
+    {
+        SendQueueAccess target = sessionManager->GetSendQueue(work->clientSocket, work->sessionID);
+        if (target.queue)
+            next = target.queue->Dequeue();
+    }
+    if (next)
+        BeginSend(next);
+    overlappedExPool->Return(work);
 }
 ```
+
 ### 3.3 Partial Send 재전송
-Completion에서 sentBytes와 totalBytes를 비교하여 미전송 데이터가 있으면 이어서 전송한다.
-```cpp
+`BeginSend`는 최초 송신에서만 `sentBytes`를 0으로 초기화하고 전체 버퍼를 `originalBufs`에 보관하여 `totalBytes`를 계산한다. Completion에서 아직 미전송 바이트가 있으면 다음 큐 항목을 꺼내지 않고 `ContinueSend`를 호출한다. `ContinueSend`는 누적 `sentBytes`만큼 원본 버퍼를 건너뛰어 남은 구간을 다시 WSASend에 넘긴다.
 
-case IOOperation::SEND: {
-~~~
-    pOverlappedEx->sentBytes += bytesTransferred;
-    if (pOverlappedEx->sentBytes < pOverlappedEx->totalBytes) {
-        ResumeSend(pOverlappedEx);
-    }
-~~~
-}
-
-void IOCP::DoWSASend(STOverlappedEx* pOverlappedEx) {
-    // 최초의 Send에서만 호출
-~~~
-    pOverlappedEx->totalBytes = 0;
-    pOverlappedEx->sentBytes = 0;
-~~~
-}
-```
 ## 4. 참고
 커밋
 - [partial send 처리](https://github.com/JoEunil/MMORPG/commit/8a2caf6204181bf8e88b869c94e3610f21a9b309)

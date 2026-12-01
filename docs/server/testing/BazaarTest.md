@@ -55,6 +55,7 @@ set TEST_BAZAAR=1
 set CRASH_POINT=DELIVER   (또는 CLAIM) 후 실행 → abort
 
 # 2단계: 복구 검증 (cleanup 없이 크래시 당시 DB 상태에서 재시작)  
+set CRASH_POINT=
 set CRASH_VERIFY=1        후 재실행
 ```
 

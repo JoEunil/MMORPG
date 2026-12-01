@@ -24,6 +24,7 @@ set TEST_CACHE_DURABLE=1
 set CRASH_POINT=WAL_DIRTY   후 실행 → 캐시+WAL 반영 직후, DB flush 전 abort
 
 # 2단계: 복구 검증 (cleanup 없이 크래시 당시 상태에서 재실행)
+set CRASH_POINT=
 set CRASH_VERIFY=1          후 재실행
 ```
 

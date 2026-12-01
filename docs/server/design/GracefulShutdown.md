@@ -32,6 +32,7 @@
 > - cache → core (응답): consumer(core)가 producer(cache)보다 먼저 정리되지만, core 큐의 `m_running` 체크로 방어. 종료 중 도착하는 응답은 버려도 되므로(나가는 클라이언트 대상) 무해.
 
 ```cpp
+// try 범위 내부: Shutdown::Run()의 호출 순서
 net.StopProducers();   // 수신·Ping·네트워크 성능 집계 정지
 auth.Stop();          // 인증 이벤트 루프 정지
 core.StopProducers(); // NonSimulation drain → Zone 정지 → Broadcast·Chat·성능 집계 정지
@@ -39,7 +40,8 @@ core.FinishShutdown(); // Core 응답 큐 정지 → SessionManager의 남은 �
 net.FinishShutdown();  // IOCP 정리
 cache.Shutdown();     // 요청 큐 → DB 워커 → 최종 dirty flush → WAL 정리
 
-// 로거는 스레드풀이 살아있을 때 먼저 파괴하고, 그 다음 spdlog 정지
+// 위 종료 호출과 Initializer 등 지역 객체의 소멸은 try 범위 안에서 완료된다.
+// 범위를 빠져나온 뒤 로거를 파괴하고, 그 다음 spdlog를 정지한다.
 Core::sysLogger.reset();
 Core::gameLogger.reset();
 Core::errorLogger.reset();
@@ -66,7 +68,7 @@ spdlog::shutdown();
 [3. 내부 상태 저장]  sessionManager.CleanUp()          (core.FinishShutdown)
                        → cache recvMQ.EnqueueMessage()  (이 시점 cache 살아있음)
 [4. DB 반영]         cache recvMQ.Stop() → drain        (cache.Shutdown)
-                       → handler->Process()
+                       → MessageDispatcher::Process() → CharacterHandler::SaveState()
                          → dbWorkerGame.Enqueue()       (DB write 작업)
                      dbWorkerGame.Stop() → drain         → 실제 DB write 후 종료
 ```
@@ -78,8 +80,8 @@ spdlog::shutdown();
 
 필드의 Disconnect는 `SessionManager`가 소유 Zone의 이벤트 큐에 등록한다. Zone 워커는 세션과 `ownershipEpoch`를 확인하고 캐릭터를 이탈시킨 뒤 `CacheCommandSender`로 저장을 요청한다. 이동 중인 세션은 `ZoneTransfer`에 보관한 캐릭터 상태를 저장한다.
 
-로비 접속 종료와 서버 종료 시 남은 캐릭터도 `SessionManager → CacheCommandSender → Cache InMemoryQueue → Handler::CharacterStateUpdate → DBWorker` 경로로 저장을 요청한다.
-현재 [CharacterStateUpdate](../../../CacheLib/Message/CharacterHandler.cpp)는 DB 작업 등록 결과를 처리하지 않고 실패 콜백도 지정하지 않는다. 등록 거절이나 DB 쓰기 실패 시 로그는 남지만 자동 재시도는 없다.  
+로비 접속 종료와 서버 종료 시 남은 캐릭터도 `SessionManager → CacheCommandSender → Cache InMemoryQueue → MessageDispatcher → CharacterHandler::SaveState → DBWorker` 경로로 저장을 요청한다.
+현재 [CharacterHandler::SaveState](../../../CacheLib/Message/CharacterHandler.cpp)는 DB 작업의 접수 결과를 검사해 거절 시 오류 로그를 남긴다. DB 갱신이 실패 결과를 반환하면 작업 내부에서 로그를 남기지만 실패 콜백은 지정하지 않으며, 자동 재시도는 없다.
 인벤토리·골드 캐시의 dirty 복원과 flush 재시도는 별도 경로이므로 캐릭터 상태 저장에 적용되지 않는다.
 
 Cache InMemoryQueue의 중요 메시지는 기본 큐와 defer 큐가 모두 가득 차면 [DurableLogger](../../../CoreLib/Cache/DurableLogger.cpp)에 기록한다.  
@@ -103,15 +105,14 @@ ASan 부하 테스트를 돌리며 발견한 종료 관련 문제들. 아래 사
 두 번째 호출은 `spdlog::shutdown()`·`sysLogger.reset()` 이후(스코프 종료 시 소멸자)라 이미 파괴된 전역 로거를 역참조 → access-violation.  
 
 - 증상: `ZoneEventRouter::Stop`/`CorePerfCollector::Stop`에서 `ILogger::LogInfo` 널 역참조  
-- 조치: 각 Stop을 idempotent + 로거 null-safe로 변경  
+- 조치: Stop의 중복 호출을 막고 종료 순서를 정리했다. 현재 main은 정상 종료와 예외 해제 모두 `Shutdown`으로 같은 정지 순서를 적용하고, Initializer 등 지역 객체가 소멸한 뒤 전역 로거를 해제한다.
 
 ```cpp
 void Stop() {
     if (!m_running.exchange(false, std::memory_order_relaxed))
         return;                 // 이미 정지됨 → 재호출 무시
     // ... join ...
-    if (sysLogger)              // 로거 파괴 이후 소멸자 경로 방어
-        sysLogger->LogInfo(...);
+    sysLogger->LogInfo(...);    // 지역 객체 정리가 끝날 때까지 로거를 유지
 }
 ```
 
@@ -157,12 +158,12 @@ while (true) {
 running=false 이후엔 producer(recvMQ, dispatcher)가 먼저 멈춰 새 작업이 안 들어오므로
 큐는 단조 감소 → 반드시 비게 되어 종료가 보장된다.
 
-> 참고: `DBWorker::Enqueue`는 `m_running`을 검사하지 않는다. 따라서 dbWorker.Stop() 이후 enqueue되는 작업이 있는지 주의해야 한다.
+> 현재 `DBWorker::Enqueue`는 락 안에서 `m_running`과 큐 접수 성공 여부를 검사한다. 정지 상태이거나 큐가 가득 차면 로그를 남기고 `DBEnqueueResult::Rejected`를 반환한다.
 
 ## 5. 종료 처리에서 지킨 것
 
-- Stop/CleanUp은 idempotent하게 만들었다. `running.exchange(false)`로 재호출을 무시해서 명시적 호출 경로와 소멸자가 겹쳐도 안전하다.
-- 소멸자 경로에서는 전역 로거가 이미 reset됐을 수 있다. `if (logger)` 가드를 둔다.
+- Stop/CleanUp은 `running.exchange(false)`나 `joinable()` 검사로 반복 정지를 안전하게 처리한다.
+- 정상·예외 종료 모두 지역 객체의 정지·소멸을 먼저 완료하고 전역 로거를 reset한다. 소멸자에서 로그를 남길 때도 로거가 살아있도록 수명을 정한다.
 - 로거는 spdlog 스레드풀보다 먼저 파괴한다. async 로거가 살아있는 풀로 flush해야 하기 때문이다.
 - 자원을 제공하는 풀을 먼저 선언하고, 그 자원을 보유하는 쪽(소비자)을 나중에 선언한다. 멤버는 선언 역순으로 소멸하므로 소비자가 먼저 소멸해 살아있는 풀에 자원을 반납할 수 있다. 순서를 바꿀 때는 이 의존 관계를 주석으로 남긴다.
 - 종료 순서는 producer-consumer 관계로 결정된다. drain 대상으로 정한 파이프라인(net → core → cache, 그리고 내부의 recvMQ → dbWorker)에서는 상류를 먼저 멈춰 새 입력을 끊고, 하류가 남은 것을 drain한 뒤 종료한다. 뒤집히면 유실이나 무한 대기가 된다.

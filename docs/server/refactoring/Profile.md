@@ -49,15 +49,20 @@ __클라이언트 조회__
 버전을 올리는 주체는 캐시 레이어인데, 버전을 다른 클라이언트에게 **전파하는** 주체는 Zone 상태다. 캐시에서 버전을 올려도 Zone은 그 사실을 모르므로, 이름이 바뀐 게 같은 구역의 다른 클라이언트에게 영원히 전파되지 않는다.
 그래서 이름 변경이 DB에 확정된 뒤, 그 결과를 다시 게임 코어 쪽으로 돌려보내 Zone의 캐릭터 상태에 반영하고 dirty 표시를 하는 왕복 경로를 뒀다.  
 
-__Zone 갱신에 기존 락을 쓴 이유 (한계)__  
+__당시 Zone 갱신에 기존 락을 쓴 이유 (한계)__
+
 원래는 Zone에 이벤트 큐를 붙여서 이런 외부 요청과 Zone 간 이동을 함께 처리하려 했다. 그런데 Zone이 다른 Zone을 어떻게 참조할지 구상이 서지 않아(Zone 이동은 출발/도착 Zone 두 곳을 건드려야 한다), 일단 Zone에 이미 있는 락 구조를 그대로 썼다.
 당장은 문제가 없다고 판단한 근거는, 이름 변경 빈도가 극단적으로 낮아 Zone 틱에 주는 영향이 사실상 없고, 캐릭터 입장/퇴장 처리가 이미 같은 락을 잡고 있어 새로운 경합 지점이 생기는 것도 아니라는 점이다.
 추후 과제로, Zone에 이벤트 큐를 도입하면 Zone 간 이동과 외부 상태 갱신을 모두 큐로 직렬화할 수 있다. 이때 Zone 상호 참조 방식을 먼저 정해야 한다.
 
-## 5. 검증
+후속 구현에서는 `ZoneProfileVersionEvent`를 deferred 이벤트 큐로 전달하여 Zone 워커에서 버전을 반영한다. 현재 경로는 [ZoneEventRouter](../../../CoreLib/World/Runtime/ZoneEventRouter.cpp)와 [ZoneEventHandler](../../../CoreLib/World/Runtime/ZoneEventHandler.cpp)를 따른다.
+
+## 5. 당시 검증
 - Unity와 공유 ClientCore는 이번 Profile 변경을 반영하지 않는다. 기존 Full Snapshot·채팅의 와이어 레이아웃과 다르므로 과거 Unity 실행 파일은 최신 서버와 호환되지 않는다.
 - DummyClients의 독립 패킷 정의는 현재 profile ID/version 구조에 맞췄다. 더미는 상태 방송을 소비 후 건너뛰므로 Profile 조회·이름 표시를 수행하지 않는다. 이번 호환성 수정 이후 5,000명 부하 시험은 재실행하지 않았다.
 - 검증은 캐시 레이어를 통한 통합테스트로 수행한다. (Google Test를 사용하기 위해서 UnitTests 프로젝트에 생성) 새로운 연결이 생겼을 때 로컬 캐시가 어떻게 반응하는지를 기준으로 확인한다.
+
+후속 변경으로 공유 ClientCore에도 Profile 패킷 처리와 버전별 이름 캐시·조회가 반영됐다([Handler](../../../ClientCore/Network/Handler.cs), [ViewModel](../../../ClientCore/ViewModel.cs)). 위 미반영·검증 범위는 당시 기록이다.
 
 ## 6. 참고
 - [ProfileCache](../../../CacheLib/Storage/ProfileCache.h)

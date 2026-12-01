@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory=$true)][string]$MessageFile,
     [ValidateSet('C0C9VFZMV43','C0CA7BSKN3B')][string]$ChannelId = 'C0C9VFZMV43',
     [ValidatePattern('^\d+\.\d{6}$')][string]$ThreadTs,
-    [ValidatePattern('^\d+\.\d{6}$')][string]$UpdateTs
+    [ValidatePattern('^\d+\.\d{6}$')][string]$UpdateTs,
+    [switch]$NewThread
 )
 $ErrorActionPreference = 'Stop'
 $taskBstr = [IntPtr]::Zero
@@ -11,6 +12,9 @@ $taskHeaders = $null
 $taskStage = 'load'
 $taskSafeError = ''
 try {
+    if ($NewThread -and ($ThreadTs -or $UpdateTs -or $ChannelId -ne 'C0C9VFZMV43')) {
+        throw 'NewThread requires a new work-channel parent.'
+    }
     if ($ThreadTs -and $ThreadTs -notmatch '^\d+\.\d+$') { throw 'Invalid thread timestamp.' }
     if ($UpdateTs -and ($UpdateTs -notmatch '^\d+\.\d+$' -or $ThreadTs)) { throw 'Invalid update timestamp.' }
     $taskText = [IO.File]::ReadAllText([IO.Path]::GetFullPath($MessageFile), [Text.Encoding]::UTF8)
@@ -47,9 +51,36 @@ try {
     if ($ThreadTs -and $taskPosted.message.thread_ts -ne $ThreadTs) {
         throw 'Slack returned a different thread; inspect the posted message before retrying.'
     }
+    # Work-channel parents are registered automatically; never depend on a manual second step.
+    if ($ChannelId -eq 'C0C9VFZMV43' -and !$ThreadTs -and !$UpdateTs) {
+        $taskStage = 'register-thread'
+        if ([string]$taskPosted.ts -notmatch '^\d+\.\d{6}$') { throw 'Invalid posted parent timestamp.' }
+        $taskThreadPath = Join-Path $PSScriptRoot 'SlackReceiver/threads.txt'
+        $taskRegistrationMutex = [Threading.Mutex]::new($false, 'Local\UnityCoordinatorSlackThreads')
+        $taskRegistrationOwned = $false
+        try {
+            try { $taskRegistrationOwned = $taskRegistrationMutex.WaitOne(10000) }
+            catch [Threading.AbandonedMutexException] { $taskRegistrationOwned = $true }
+            if (!$taskRegistrationOwned) { throw 'Thread registry is busy.' }
+            $taskThreads = @([IO.File]::ReadAllLines($taskThreadPath) | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+            if (@($taskThreads | Where-Object { $_ -notmatch '^\d+\.\d{6}$' }).Count) { throw 'Invalid thread registry.' }
+            if ($taskThreads -notcontains [string]$taskPosted.ts) {
+                $taskTempPath = $taskThreadPath + '.tmp'
+                [IO.File]::WriteAllText($taskTempPath, (($taskThreads + [string]$taskPosted.ts) -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
+                [IO.File]::Replace($taskTempPath, $taskThreadPath, [System.Management.Automation.Language.NullString]::Value)
+            }
+        } finally {
+            if ($taskRegistrationOwned) { $taskRegistrationMutex.ReleaseMutex() }
+            $taskRegistrationMutex.Dispose()
+        }
+    }
     [pscustomobject]@{ SenderUserID=$taskAuth.user_id; Channel=$taskPosted.channel; Ts=$taskPosted.ts;
         Link=('https://aiagent-vqu1541.slack.com/archives/' + $taskPosted.channel + '/p' + $taskPosted.ts.Replace('.','')) }
 } catch {
+    if ($taskStage -eq 'register-thread') {
+        Write-Error ('Slack parent was posted at ' + $taskPosted.ts + ' but receiver registration failed. Register this exact parent; do not post a duplicate.') -ErrorAction Continue
+        exit 1
+    }
     # Do not print HTTP exceptions, response bodies, headers, or credentials.
     Write-Error ('Coordinator bot send failed or outcome unknown. Stage=' + $taskStage + '; API code=' + $taskSafeError + '. Read the channel before retrying; no tokens were logged.') -ErrorAction Continue
     exit 1

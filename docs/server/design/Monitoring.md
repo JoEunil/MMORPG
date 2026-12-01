@@ -48,7 +48,7 @@ broadcast queue - broadcast는 lock-free 작업큐를 사용하기 때문에 작
 broadcast work drop count - lock-free 작업큐에서 queue가 가득차 push에 실패하는 횟수를 추적한다. (broadcast queue에서 실제로 drop이 발생했는지 추적하기 위해 추가한 지표)
 
 zone 내부 지표
-- actionFieldCount: action(스킬 이펙트) 전송대상 수 
+- actionFieldCount: Cell에 기록된 `ActionResult` 필드 수 (`cell.actionResults.size()` 합계). 수신자 수나 실제 송신 성공 수가 아니다.
 - deltaFieldCount: delta 업데이트 필드 수 
 - character count: zone 내부 캐릭터 수 
 - monster delta field count: 몬스터 delta 업데이트 필드 수 

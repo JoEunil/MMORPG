@@ -31,7 +31,7 @@ export function acceptReply(state, event, config, persist, ack, deliver) {
   // Keep legacy prefix stripping and trimming. Short approvals match the whole raw
   // single line without trimming, so quotes, surrounding whitespace and suffixes fail.
   const text = event.text.startsWith('!coord ') ? event.text.slice(7).trim() :
-    (!/[\r\n]/.test(event.text) && /^승인 [A-Z][A-Z0-9_-]{0,23}$/.test(event.text) ? event.text : '');
+    (!/[\r\n]/.test(event.text) && (event.text === '수신확인' || /^승인 [A-Z][A-Z0-9_-]{0,23}$/.test(event.text)) ? event.text : '');
   if (!text || text.length > 4000) { ack(); return 'ignored'; }
   if (state.deliveries[event.ts]) {
     ack();

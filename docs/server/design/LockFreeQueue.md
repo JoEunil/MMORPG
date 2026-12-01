@@ -172,7 +172,7 @@ push / pop 가능 여부를 판단한다.
 
 ## 7. 주의사항
 - 큐 크기는 모듈러 연산 최적화를 위해 2의 거듭제곱으로 사용한다.
-- std::array를 사용하며, 큐 크기는 컴파일 타임에 결정되도록 템플릿 인자로 전달한다.
+- 큐 크기는 템플릿 인자로 컴파일 타임에 고정하며, 슬롯 저장소는 `std::unique_ptr<Cell[]>`로 소유한다. 생성 시 `std::make_unique<Cell[]>(QSize)`로 힙에 한 번 할당한다.
 - push는 큐가 가득 찬 경우 false를 반환하므로, 중요한 데이터의 경우 back-off 정책이 필요하다.
 - 이 bounded MPMC queue는 empty(), size() 메서드를 제공하지 않는다.
 	- size 계산 자체가 race condition을 유발할 수 있으며,

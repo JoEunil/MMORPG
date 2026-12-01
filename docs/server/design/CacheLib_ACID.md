@@ -88,7 +88,7 @@ DB read 작업의 중복 처리를 줄이기 위함.
 
 __도입 전__: durability는 전적으로 주기적 DB flush(`FlushDispatcher`, 마지막 변경 후 30초)에 의존했다. 이 30초 창 안에 서버가 죽으면 그 구간의 변경은 그대로 유실됐다.
 
-__도입 후__: 인벤토리 변경을 같은 shard 임계구역 안에서 WAL에 append하여, DB write-back 이전 장애의 복구 범위를 넓혔다. 현재 보호 대상은 인벤토리뿐이며 Gold는 WAL에 기록하지 않는다. 기본 fflush/fsync 대기 값은 20ms이고, 응답 전에 완료를 기다리지 않으므로 최근 tail과 I/O 장애 구간의 유실 가능성은 남는다.
+__도입 후__: 인벤토리 변경을 같은 shard 임계구역 안에서 WAL에 append하여, DB write-back 이전 장애의 복구 범위를 넓혔다. 현재 보호 대상은 인벤토리뿐이며 Gold는 WAL에 기록하지 않는다. 매 append는 `fwrite`와 동기 `fflush` 성공 후 정상 LSN을 반환한다. 디스크 `fsync`만 기본 목표 20ms 주기로 비동기 수행하며, 응답 전에 fsync 완료를 기다리지 않으므로 OS 캐시의 미동기 tail과 I/O 장애 구간의 유실 가능성은 남는다.
 
 서버 장애 발생 시 WAL Replay를 통해 Flush되지 않은 데이터를 캐시에 복원한 후 백그라운드 Write-Back으로 DB와 다시 동기화한다.  
 
@@ -119,12 +119,12 @@ __Isolation (격리성)__
 - 다만 이 재시도에는 상한이 없다. DB 장애가 길어지면 dirty entry가 계속 쌓이는데, evict하려면 DB write가 먼저 성공해야 하므로 그동안은 `MAX_CACHE_SIZE` 상한도 실질적으로 강제되지 않는다. WAL이 기록 실패에 degraded mode를 두는 것처럼 flush 경로에도 같은 장치가 필요하다.
 
 __Durability (지속성)__
-- 인벤토리 변경은 같은 shard 임계구역 안에서 WAL에 append한다. 재기동 시 파일에 남아 CRC 검증을 통과한 레코드까지 복구하며, 아직 fflush/fsync되지 않은 tail은 유실될 수 있다.
+- 인벤토리 변경은 같은 shard 임계구역 안에서 WAL에 append한다. 재기동 시 파일에 남아 CRC 검증을 통과한 레코드까지 복구하며, 정상 LSN을 반환한 레코드는 CRT 버퍼에서 OS 캐시로 내려간 상태지만, fsync 전 OS 캐시의 tail은 시스템 장애 시 유실될 수 있다. append 실패 시 CRT 버퍼에 남거나 불완전하게 기록된 tail은 정상 기록으로 인정하지 않는다.
 - Gold는 WAL 보호 대상이 아니며, 마지막 변경 후 30초 write-back 또는 정상 종료 시 DB 반영에 의존한다. 계속 변경되는 키에 대해 30초는 최대 유실 시간의 상한이 아니다.
 - 서버 크래시 시 재기동 과정에서 WAL Replay로 flush되지 않은 Dirty 데이터를 캐시에 복원한다. 복원 판정은 `레코드 LSN > blob의 lastLsn` 비교이며, 몇 번을 재실행해도 같은 결과가 나오는 멱등한 절차다.
 - 복원된 데이터는 이후 백그라운드 Write-Back을 통해 다시 DB와 동기화된다.
 - 정상 종료는 입력 큐와 DB 작업 워커를 먼저 drain하여 마지막 rollback까지 반영한 뒤, dirty 데이터를 여러 batch로 DB에 저장하고 WAL을 최종 fsync한다. DB 저장이 성공한 경우 다음 부팅에서 해당 WAL 이미지는 `lastLsn` 비교로 skip한다. 종료 중에도 DB 저장이 실패하면 인벤토리는 남은 WAL 복구에 의존하고, WAL이 없는 Gold는 복구를 보장하지 않는다.
-- WAL 기록(`fwrite`) 자체가 실패하면 즉시 서비스를 막지 않고 WAL 보호만 일시적으로 내려놓는다(degraded mode). 이 구간의 변경은 기존 30초 write-back 창으로만 보호되며, 일정 시간 후 자동으로 WAL 기록을 재개한다. 재개 후 첫 기록이 그 시점의 전체 상태를 다시 실어 보내므로 별도 보정 없이 자동으로 수렴한다. 상세는 [WAL.md](WAL.md) 참고.
+- WAL 기록(`fwrite`·`fflush`) 또는 비동기 `fsync`가 실패하면 즉시 서비스를 막지 않고 WAL 보호만 일시적으로 내려놓는다(degraded mode). 이 구간의 변경은 기존 30초 write-back 창으로만 보호되며, 일정 시간 후 자동으로 WAL 기록을 재개한다. 재개 후 첫 기록이 그 시점의 전체 상태를 다시 실어 보내므로 별도 보정 없이 자동으로 수렴한다. 상세는 [WAL.md](WAL.md) 참고.
 
 ## 5. 참고
 - [WAL 설계 문서](WAL.md)
