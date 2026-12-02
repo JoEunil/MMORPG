@@ -22,20 +22,20 @@ namespace Cache {
         RegistrationSelection ValidateSelection(
             const BazaarRegistrationRequest& request, const InventoryCacheItem& inventory) {
             if (request.inventorySlot >= MAX_INVENTORY || inventory.status != CACHE_STATUS::AVAILABLE)
-                return {BazaarRegistrationStatus::Failed};
+                return RegistrationSelection{.failure = BazaarRegistrationStatus::Failed};
 
             const auto& selected = inventory.data.items[request.inventorySlot];
             if (selected.itemID == 0 || selected.slot != request.inventorySlot || request.quantity == 0 || request.price == 0)
-                return {BazaarRegistrationStatus::InvalidRequest};
+                return RegistrationSelection{.failure = BazaarRegistrationStatus::InvalidRequest};
             if (selected.quantity < request.quantity)
-                return {BazaarRegistrationStatus::InventoryRejected};
+                return RegistrationSelection{.failure = BazaarRegistrationStatus::InventoryRejected};
 
             // Removal uses item ID, so duplicate stacks make slot selection ambiguous.
             for (uint16_t slot = 0; slot < MAX_INVENTORY; ++slot) {
                 if (slot != request.inventorySlot && inventory.data.items[slot].itemID == selected.itemID)
-                    return {BazaarRegistrationStatus::InvalidRequest};
+                    return RegistrationSelection{.failure = BazaarRegistrationStatus::InvalidRequest};
             }
-            return {BazaarRegistrationStatus::Failed, selected.itemID};
+            return RegistrationSelection{.failure = BazaarRegistrationStatus::Failed, .itemID = selected.itemID};
         }
 
         class BazaarRegistrationOperation : public std::enable_shared_from_this<BazaarRegistrationOperation> {

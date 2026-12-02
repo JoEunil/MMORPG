@@ -17,7 +17,7 @@ namespace Core {
     }
 
     void ChatSessionManager::AddSession(uint64_t sessionID, uint64_t chatID, uint32_t profileId) {
-        const bool inserted = m_sessionChatIdMap.try_emplace(sessionID, ChatUserInfo{chatID, profileId}).second;
+        const bool inserted = m_sessionChatIdMap.try_emplace(sessionID, ChatUserInfo{.chatID = chatID, .profileId = profileId}).second;
         if (!inserted) {
             errorLogger->LogInfo("ChatSessionManager", "chatID already exist", {{"func", __func__}, {"chatID", chatID}, {"session", sessionID}});
             return;

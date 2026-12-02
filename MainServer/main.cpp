@@ -124,7 +124,12 @@ int main(int argc, char* argv[]) {
                 stopped = true;
             }
             ~Shutdown() { Run(); }
-        } shutdown{auth, core, net, cache};
+        } shutdown{
+            .auth = auth,
+            .core = core,
+            .net = net,
+            .cache = cache
+        };
 
         cache.Initialize(&clock);
         core.Initialize();

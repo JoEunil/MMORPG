@@ -45,7 +45,7 @@ namespace Data {
                 const auto skillID = csv.GetUnsigned<uint16_t>("skillID");
                 if (skillID >= monsterSkillList.size())
                     csv.Fail("skillID", "unknown monster skill ID");
-                phase.steps[phase.stepCnt++] = {skillID, csv.GetUnsigned<uint32_t>("delayTicks")};
+                phase.steps[phase.stepCnt++] = SkillStep{.skillID = skillID, .delayTicks = csv.GetUnsigned<uint32_t>("delayTicks")};
             }
         }
     }
@@ -95,7 +95,7 @@ namespace Data {
             const float chase = csv.GetFloat("chaseDistance");
             if (chase <= 0) csv.Fail("chaseDistance", "distance must be positive");
             MonsterData monster{id, hp, csv.GetUnsigned<uint32_t>("attack"), respawn, speed, found->second,
-                {csv.GetUnsigned<uint32_t>("rewardExp"), csv.GetUnsigned<uint64_t>("rewardGold")}};
+                Reward{.exp = csv.GetUnsigned<uint32_t>("rewardExp"), .gold = csv.GetUnsigned<uint64_t>("rewardGold")}};
             monster.aggroTimeOut = csv.GetUnsigned<uint32_t>("aggroTimeOut");
             monster.chaseDistance = chase;
             ValidateMonsterData(monster, directory / "MonsterPhases.csv");

@@ -108,16 +108,16 @@ namespace Core {
         if (work.bootstrap) {
             // Capture bootstrap on the owning Zone only after the ACK is submitted.
             const auto& request = *work.bootstrap;
-            if (!zoneRequests->TryEnqueueBootstrap({work.sessionID, request.zoneID, request.ownershipEpoch}, false))
+            if (!zoneRequests->TryEnqueueBootstrap(ZoneSessionContext{.sessionID = work.sessionID, .zoneID = request.zoneID, .ownershipEpoch = request.ownershipEpoch}, false))
                 errorLogger->LogWarn("ServerResponseWorker", "bootstrap request rejected", {{"func", __func__}, {"sessionID", work.sessionID}, {"zoneID", request.zoneID}});
         }
     }
 
     bool ServerResponseWorker::Enqueue(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) {
-        return EnqueueWork(std::make_unique<Work>(Work{sessionID, std::move(packet), std::nullopt}));
+        return EnqueueWork(std::make_unique<Work>(Work{.sessionID = sessionID, .packet = std::move(packet), .bootstrap = std::nullopt}));
     }
 
     bool ServerResponseWorker::EnqueueZoneChange(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet, uint16_t zoneID, uint64_t ownershipEpoch) {
-        return EnqueueWork(std::make_unique<Work>(Work{sessionID, std::move(packet), Work::BootstrapRequest{zoneID, ownershipEpoch}}));
+        return EnqueueWork(std::make_unique<Work>(Work{.sessionID = sessionID, .packet = std::move(packet), .bootstrap = Work::BootstrapRequest{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch}}));
     }
 }

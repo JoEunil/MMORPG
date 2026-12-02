@@ -21,7 +21,7 @@ namespace Core {
 
     void ZoneEventHandler::ProcessRespawn(ZoneState& zone, const ZoneRespawnEvent& request) {
         const auto sessionID = request.sessionID;
-        const auto respawn = sessionManager->CheckRespawnRequest({sessionID, zone.GetZoneID(), request.ownershipEpoch});
+        const auto respawn = sessionManager->CheckRespawnRequest(ZoneSessionContext{.sessionID = sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = request.ownershipEpoch});
         if (respawn.status == RespawnRequest::Status::Ignored)
             return;
         if (respawn.status == RespawnRequest::Status::Rejected) {
@@ -92,7 +92,7 @@ namespace Core {
     void ZoneEventHandler::ProcessDisconnect(ZoneState& zone, const ZoneDisconnectEvent& request) {
         const auto zoneID = zone.GetZoneID();
         std::shared_ptr<ZoneTransfer> pending;
-        if (!sessionManager->CompleteZoneDisconnect({request.sessionID, zoneID, request.ownershipEpoch}, pending))
+        if (!sessionManager->CompleteZoneDisconnect(ZoneSessionContext{.sessionID = request.sessionID, .zoneID = zoneID, .ownershipEpoch = request.ownershipEpoch}, pending))
             return;
 
         if (pending) {
@@ -107,7 +107,7 @@ namespace Core {
     }
 
     void ZoneEventHandler::ProcessBootstrap(ZoneState& zone, const ZoneBootstrapEvent& request) {
-        const auto info = sessionManager->PrepareZoneBootstrap({request.sessionID, zone.GetZoneID(), request.ownershipEpoch}, request.resendZoneChange);
+        const auto info = sessionManager->PrepareZoneBootstrap(ZoneSessionContext{.sessionID = request.sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = request.ownershipEpoch}, request.resendZoneChange);
         if (!info)
             return;
         if (request.resendZoneChange) {

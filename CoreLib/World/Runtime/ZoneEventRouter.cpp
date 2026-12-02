@@ -72,30 +72,30 @@ namespace Core {
     bool ZoneEventRouter::TryEnqueuePacket(uint16_t zoneID, std::unique_ptr<IPacketView, PacketViewDeleter> packet) {
         if (!packet)
             return false;
-        ZoneEvent event = ZonePacketEvent{std::move(packet)};
+        ZoneEvent event = ZonePacketEvent{.packet = std::move(packet)};
         return TryEnqueue(zoneID, event);
     }
 
     bool ZoneEventRouter::TryEnqueueLobbyEntry(const ZoneSessionContext& context) {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
-        ZoneEvent event = ZoneLobbyEntryEvent{sessionID, ownershipEpoch};
+        ZoneEvent event = ZoneLobbyEntryEvent{.sessionID = sessionID, .ownershipEpoch = ownershipEpoch};
         return TryEnqueue(zoneID, event);
     }
 
     bool ZoneEventRouter::TryEnqueueRespawn(const ZoneSessionContext& context) {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
-        ZoneEvent event = ZoneRespawnEvent{sessionID, ownershipEpoch};
+        ZoneEvent event = ZoneRespawnEvent{.sessionID = sessionID, .ownershipEpoch = ownershipEpoch};
         return TryEnqueue(zoneID, event);
     }
 
     bool ZoneEventRouter::TryEnqueueBootstrap(const ZoneSessionContext& context, bool resendZoneChange) {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
-        ZoneEvent event = ZoneBootstrapEvent{sessionID, ownershipEpoch, resendZoneChange};
+        ZoneEvent event = ZoneBootstrapEvent{.sessionID = sessionID, .ownershipEpoch = ownershipEpoch, .resendZoneChange = resendZoneChange};
         return TryEnqueue(zoneID, event);
     }
 
     bool ZoneEventRouter::TryEnqueueProfileVersion(uint16_t zoneID, const ProfileVersionUpdate& update) {
-        ZoneEvent event = ZoneProfileVersionEvent{update};
+        ZoneEvent event = ZoneProfileVersionEvent{.update = update};
         return TryEnqueueDeferred(zoneID, event);
     }
 
@@ -105,14 +105,14 @@ namespace Core {
 
     bool ZoneEventRouter::TryEnqueueDisconnect(const ZoneSessionContext& context) {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
-        ZoneEvent event = ZoneDisconnectEvent{sessionID, ownershipEpoch};
+        ZoneEvent event = ZoneDisconnectEvent{.sessionID = sessionID, .ownershipEpoch = ownershipEpoch};
         return TryEnqueueDeferred(zoneID, event);
     }
 
     bool ZoneEventRouter::TryEnqueueTransfer(uint16_t destinationID, const std::shared_ptr<ZoneTransfer>& transfer) {
         if (!transfer || !acceptingTransfers.load(std::memory_order_acquire))
             return false;
-        ZoneEvent event = ZoneTransferEvent{transfer};
+        ZoneEvent event = ZoneTransferEvent{.transfer = transfer};
         return TryEnqueue(destinationID, event);
     }
 
@@ -123,7 +123,7 @@ namespace Core {
     bool ZoneEventRouter::TryEnqueueTransferRejected(const std::shared_ptr<ZoneTransfer>& transfer) {
         if (!transfer || !acceptingTransfers.load(std::memory_order_acquire))
             return false;
-        ZoneEvent event = ZoneTransferRejectedEvent{transfer};
+        ZoneEvent event = ZoneTransferRejectedEvent{.transfer = transfer};
         return TryEnqueue(transfer->sourceZoneID, event);
     }
 }

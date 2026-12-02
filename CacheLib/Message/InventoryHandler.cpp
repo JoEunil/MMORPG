@@ -26,7 +26,7 @@ namespace Cache {
             }
             response.itemCount = n;
         }
-        responses->Send({ sessionID, Core::MSG_INVENTORY_RES }, response);
+        responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_INVENTORY_RES}, response);
     }
 
     void InventoryHandler::Update(uint64_t sessionID, Core::MsgInventoryUpdateBody request) {
@@ -40,6 +40,6 @@ namespace Cache {
             .itemQuantity = quantity,
             .slot = slot
         };
-        responses->Send({ sessionID, Core::MSG_INVENTORY_UPDATE_RES }, response);
+        responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_INVENTORY_UPDATE_RES}, response);
     }
 }

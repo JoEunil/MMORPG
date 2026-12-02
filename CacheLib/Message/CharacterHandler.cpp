@@ -38,7 +38,7 @@ namespace Cache {
             const auto response = ReadCharacterList(res.get());
             if (!response.resStatus)
                 Core::gameLogger->LogInfo("CharacterHandler", "character list read failed", {{"func", __func__}, {"sessionID", sessionID}, {"user_id", request.userID}, {"channel_id", request.channelID}});
-            responses->Send({ sessionID, Core::MSG_CHARACTER_LIST_RES }, response);
+            responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_LIST_RES}, response);
             });
     }
 
@@ -48,7 +48,7 @@ namespace Cache {
         const auto finish = [this, sessionID, completed](const Core::MsgCharacterStateResBody& response) {
             if (completed->exchange(true))
                 return;
-            if (const auto result = responses->Send({ sessionID, Core::MSG_CHARACTER_STATE_RES }, response);
+            if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_STATE_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("CharacterHandler", "character state response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
@@ -131,8 +131,8 @@ namespace Cache {
                 Core::gameLogger->LogInfo("CharacterHandler", "profile rename failed",
                     {{"func", __func__}, {"sessionID", sessionID}, {"profile_id", profileId}});
             }
-            const Core::MsgProfileRenameResBody response{ static_cast<uint8_t>(success), profileId, version };
-            const auto result = responses->Send({ sessionID, Core::MSG_PROFILE_RENAME_RES }, response);
+            const Core::MsgProfileRenameResBody response{.resStatus = static_cast<uint8_t>(success), .profileId = profileId, .version = version};
+            const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_PROFILE_RENAME_RES}, response);
             if (result == CacheResponseSender::Result::PoolExhausted) {
                 Core::errorLogger->LogError("CharacterHandler", "failed to acquire message for rename response",
                     {{"func", __func__}, {"sessionID", sessionID}, {"profile_id", profileId}, {"success", success}});

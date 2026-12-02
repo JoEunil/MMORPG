@@ -253,9 +253,18 @@ namespace Core {
         // Skill 0 is the untelegraphed basic attack; it neither blocks nor consumes parry.
         if (skill.skillId != 0 && damage > 0 && character.parryWindowTicks != 0) {
             character.parryWindowTicks = 0;
-            cells[character.cellY][character.cellX].actionResults.push_back({0, character.zoneInternalID, 0,
-                Data::parrySkillSlot, character.dir, character.x, character.y, Data::parrySkillID, 1,
-                character.dir == 0 ? 0.0f : character.dir == 1 ? 180.0f : character.dir == 2 ? 270.0f : 90.0f});
+            cells[character.cellY][character.cellX].actionResults.push_back(ActionResult{
+                .casterType = 0,
+                .zoneInternalId = character.zoneInternalID,
+                .monsterId = 0,
+                .skillSlot = Data::parrySkillSlot,
+                .dir = character.dir,
+                .x = character.x,
+                .y = character.y,
+                .skilIId = Data::parrySkillID,
+                .skillPhase = 1,
+                .aimAngle = character.dir == 0 ? 0.0f : character.dir == 1 ? 180.0f : character.dir == 2 ? 270.0f : 90.0f
+            });
             return CharacterHitResult::Parried;
         }
         damage = character.DamageAfterDefense(damage);

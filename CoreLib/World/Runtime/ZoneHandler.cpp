@@ -10,7 +10,7 @@
 
 namespace Core {
     size_t ZoneHandler::ProcessEvent(ZoneState& zone, ZoneEvent& event) {
-        return std::visit(EventVisitor{*this, zone}, event);
+        return std::visit(EventVisitor{.handler = *this, .zone = zone}, event);
     }
 
     size_t ZoneHandler::EventVisitor::operator()(const ZonePacketEvent& event) const {
@@ -57,9 +57,9 @@ namespace Core {
         if (!std::isfinite(action.aimAngle) || action.aimAngle < 0 || action.aimAngle >= 360)
             return;
         std::optional<ZoneRequestRoute> resync;
-        if (!sessionManager->CheckZoneAction({sessionID, zone.GetZoneID(), action.ownershipEpoch}, resync)) {
+        if (!sessionManager->CheckZoneAction(ZoneSessionContext{.sessionID = sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = action.ownershipEpoch}, resync)) {
             if (resync)
-                zoneRequests->TryEnqueueBootstrap({sessionID, resync->zoneID, resync->ownershipEpoch}, true);
+                zoneRequests->TryEnqueueBootstrap(ZoneSessionContext{.sessionID = sessionID, .zoneID = resync->zoneID, .ownershipEpoch = resync->ownershipEpoch}, true);
             return;
         }
         zone.ApplyAction(sessionID, action, *zoneTransfer);
@@ -67,14 +67,26 @@ namespace Core {
 
     ParryResponseBody ZoneHandler::ProcessParry(ZoneState& zone, uint64_t sessionID, const ParryRequestBody& request) {
         if (const auto rejection = sessionManager->GetParryRejection(sessionID, zone.GetZoneID(), request))
-            return {request.requestID, request.ownershipEpoch, static_cast<uint8_t>(*rejection), 0, 0};
+            return ParryResponseBody{
+                .requestID = request.requestID,
+                .ownershipEpoch = request.ownershipEpoch,
+                .status = static_cast<uint8_t>(*rejection),
+                .windowRemainingTicks = 0,
+                .cooldownRemainingTicks = 0
+            };
         return zone.Parry(sessionID, request);
     }
 
     void ZoneHandler::ProcessItemUse(ZoneState& zone, IPacketView* p) {
         const auto request = *parseBody<ItemUseRequestBody>(p->GetPtr());
         const auto applied = zone.UseItem(p->GetSessionID(), request);
-        const auto result = applied.value_or(ItemUseResponseBody{request.requestID, request.itemID, 0, 0, 0});
+        const auto result = applied.value_or(ItemUseResponseBody{
+            .requestID = request.requestID,
+            .itemID = request.itemID,
+            .status = 0,
+            .remainingQuantity = 0,
+            .cooldownRemainingTicks = 0
+        });
         responses->Enqueue(p->GetSessionID(), writer->WriteItemUseResponse(result));
     }
 
@@ -95,7 +107,13 @@ namespace Core {
             requestID = request.requestID;
             epoch = request.ownershipEpoch;
         }
-        EquipmentResponseBody result{requestID, epoch, static_cast<uint8_t>(write ? 1 : 0), static_cast<uint8_t>(EquipmentStatus::Invalid), slot};
+        EquipmentResponseBody result{
+            .requestID = requestID,
+            .ownershipEpoch = epoch,
+            .operation = static_cast<uint8_t>(write ? 1 : 0),
+            .status = static_cast<uint8_t>(EquipmentStatus::Invalid),
+            .slot = slot
+        };
         const auto check = sessionManager->CheckEquipment(p->GetSessionID(), zoneID, requestID, epoch, write, slot, itemID, result);
         if (check == SessionRequestStatus::Ready) {
             if (const auto applied = zone.Equipment(p->GetSessionID(), requestID, epoch, write, slot, itemID)) {

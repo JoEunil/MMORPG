@@ -24,7 +24,7 @@ namespace Cache {
 
     void ProfileCache::Load(uint32_t profileId, uint32_t version, const std::string& name) {
         std::unique_lock lock(m_mutex);
-        m_profiles[profileId] = ProfileData{ version, name };
+        m_profiles[profileId] = ProfileData{.version = version, .name = name};
     }
 
     void ProfileCache::Unload(uint32_t profileId) {

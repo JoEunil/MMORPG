@@ -22,7 +22,7 @@ namespace Core {
         const auto bootstrapID = session->zoneTransition.PrepareBootstrap(zoneID, ownershipEpoch, resendZoneChange);
         if (!bootstrapID)
             return std::nullopt;
-        return ZoneBootstrapInfo{session->chatID, *bootstrapID};
+        return ZoneBootstrapInfo{.chatID = session->chatID, .bootstrapID = *bootstrapID};
     }
 
     std::optional<ParryStatus> SessionManager::GetParryRejection(uint64_t sessionID, uint16_t zoneID, const ParryRequestBody& request) const {
@@ -63,7 +63,12 @@ namespace Core {
             return std::nullopt;
         if (!returning)
             lifecycleListener->OnSessionZoneChanged(sessionID, transfer->sourceZoneID, zoneID);
-        return ZoneTransferCommit{session->chatID, session->zoneTransition.GetOwnership().ownershipEpoch, transfer->character.profileId, transfer->character.profileVersion};
+        return ZoneTransferCommit{
+            .chatID = session->chatID,
+            .ownershipEpoch = session->zoneTransition.GetOwnership().ownershipEpoch,
+            .profileID = transfer->character.profileId,
+            .profileVersion = transfer->character.profileVersion
+        };
     }
 
     bool SessionManager::CompleteLobbyLoad(uint64_t sessionID, uint64_t characterID) {
@@ -108,8 +113,8 @@ namespace Core {
             return {};
         const auto status = session.zoneTransition.CheckRespawn(zoneID, ownershipEpoch);
         if (status == RespawnRequest::Status::Ready || status == RespawnRequest::Status::Replay)
-            return {status, session.characterID};
-        return {status};
+            return RespawnRequest{.status = status, .characterID = session.characterID};
+        return RespawnRequest{.status = status};
     }
 
     bool SessionManager::CompleteTownRespawn(uint64_t sessionID, uint64_t ownershipEpoch, ZoneChangeResult& result) {
@@ -270,7 +275,7 @@ namespace Core {
             return std::nullopt;
         session->disconnectQueued = true;
         const auto ownership = session->zoneTransition.GetOwnership();
-        return DisconnectRequest{ownership.zoneID, ownership.ownershipEpoch, session->chatID};
+        return DisconnectRequest{.zoneID = ownership.zoneID, .ownershipEpoch = ownership.ownershipEpoch, .chatID = session->chatID};
     }
 
     bool SessionManager::CompleteLobbyDisconnect(uint64_t sessionID, uint64_t ownershipEpoch) {

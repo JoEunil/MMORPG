@@ -70,15 +70,30 @@ namespace External {
         }
         void LogInfo(const std::string& event, const std::string& msg,
             std::initializer_list<Core::LogField> fields = {}) override {
-            WriteStructured({Core::LogLevel::Info, event, msg, {fields.begin(), fields.size()}});
+            WriteStructured(Core::LogRecord{
+                .level = Core::LogLevel::Info,
+                .event = event,
+                .message = msg,
+                .fields = {fields.begin(), fields.size()}
+            });
         }
         void LogError(const std::string& event, const std::string& msg,
             std::initializer_list<Core::LogField> fields = {}) override {
-            WriteStructured({Core::LogLevel::Error, event, msg, {fields.begin(), fields.size()}});
+            WriteStructured(Core::LogRecord{
+                .level = Core::LogLevel::Error,
+                .event = event,
+                .message = msg,
+                .fields = {fields.begin(), fields.size()}
+            });
         }
         void LogWarn(const std::string& event, const std::string& msg,
             std::initializer_list<Core::LogField> fields = {}) override {
-            WriteStructured({Core::LogLevel::Warning, event, msg, {fields.begin(), fields.size()}});
+            WriteStructured(Core::LogRecord{
+                .level = Core::LogLevel::Warning,
+                .event = event,
+                .message = msg,
+                .fields = {fields.begin(), fields.size()}
+            });
         }
         void Flush() override {
             if (m_running.load(std::memory_order_relaxed))  {

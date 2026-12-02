@@ -154,7 +154,12 @@ namespace Cache {
                 for (const uint64_t recent : inventory.data.recentEventIds)
                     if (recent == eventID) { applied = true; break; }
                 if (applied) ++snapshot.processingCount;
-                else snapshot.rows[snapshot.count++] = { eventID, listingID, static_cast<uint32_t>(itemID), static_cast<uint32_t>(quantity) };
+                else snapshot.rows[snapshot.count++] = Core::MsgBazaarOutboxItem{
+                    .eventID = eventID,
+                    .listingID = listingID,
+                    .itemID = static_cast<uint32_t>(itemID),
+                    .quantity = static_cast<uint32_t>(quantity)
+                };
             }
             snapshot.resStatus = 1;
             body = snapshot;

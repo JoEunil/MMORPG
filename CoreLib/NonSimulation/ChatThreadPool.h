@@ -85,13 +85,13 @@ namespace Core {
                 m_currentZoneSequence.insert_or_assign(session, 1);
             }
 
-            ChatEvent e = ChatSessionAddEvent{session, chatID, profileId};
+            ChatEvent e = ChatSessionAddEvent{.senderSessionID = session, .senderChatID = chatID, .senderProfileId = profileId};
             EnqueueChat(e);
             return chatID;
         }
 
         void DeleteChatSession(uint64_t session) {
-            ChatEvent e = ChatSessionDeleteEvent{session};
+            ChatEvent e = ChatSessionDeleteEvent{.senderSessionID = session};
             EnqueueChat(e);
         }
 
@@ -129,12 +129,12 @@ namespace Core {
 
         // EnqueueChat으로 같이 처리하면 코드가 복잡해짐
         void EnqueueZoneJoin(uint64_t session, uint16_t dest) {
-            ChatZoneJoinEvent e{session, dest};
+            ChatZoneJoinEvent e{.senderSessionID = session, .zoneID = dest};
             EnqueueZoneTransition(e);
         }
 
         void EnqueueZoneLeave(uint64_t session, uint16_t zoneID) {
-            ChatZoneLeaveEvent e{session, zoneID};
+            ChatZoneLeaveEvent e{.senderSessionID = session, .zoneID = zoneID};
             EnqueueZoneTransition(e);
         }
     };

@@ -22,7 +22,7 @@ namespace Cache {
             .requestID = requestID,
             .characterID = characterID
         };
-        responses->Send({ sessionID, Core::MSG_CURRENCY_RES }, response);
+        responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CURRENCY_RES}, response);
     }
 
     void CurrencyHandler::Deposit(uint64_t sessionID, Core::MsgCurrencyDepositBody request) {
@@ -37,7 +37,7 @@ namespace Cache {
                 };
                 if (status != CACHE_STATUS::AVAILABLE)
                     Core::errorLogger->LogWarn("CurrencyHandler", "currency deposit failed", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});
-                if (const auto result = responses->Send({ sessionID, Core::MSG_CURRENCY_DEPOSIT_RES }, response);
+                if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CURRENCY_DEPOSIT_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                     Core::errorLogger->LogError("CurrencyHandler", "currency deposit response rejected", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});
             });

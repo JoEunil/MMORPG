@@ -98,7 +98,14 @@ namespace Core {
         if (ImmigrateChar(sessionID, incoming) == INVALID_ZONE_INTERNAL_ID)
             return false;
         const auto& entered = characters.Last();
-        result = {zoneID, 0, entered.zoneInternalID, entered.x, entered.y, generation};
+        result = ZoneChangeResult{
+            .zoneID = zoneID,
+            .chatID = 0,
+            .internalID = entered.zoneInternalID,
+            .x = entered.x,
+            .y = entered.y,
+            .generation = generation
+        };
         return true;
     }
 
@@ -145,7 +152,14 @@ namespace Core {
                 characters.AddToCell(character, x, y);
             destination.dirtyChar.push_back(character.zoneInternalID);
         }
-        result = {zoneID, 0, character.zoneInternalID, character.x, character.y, generation};
+        result = ZoneChangeResult{
+            .zoneID = zoneID,
+            .chatID = 0,
+            .internalID = character.zoneInternalID,
+            .x = character.x,
+            .y = character.y,
+            .generation = generation
+        };
         return true;
     }
 
@@ -195,7 +209,14 @@ namespace Core {
         }
 
         const auto& entered = characters.Last();
-        result = {zoneID, 0, entered.zoneInternalID, entered.x, entered.y, generation};
+        result = ZoneChangeResult{
+            .zoneID = zoneID,
+            .chatID = 0,
+            .internalID = entered.zoneInternalID,
+            .x = entered.x,
+            .y = entered.y,
+            .generation = generation
+        };
         return true;
     }
 
@@ -248,7 +269,15 @@ namespace Core {
         if (!member)
             return false;
         const auto& character = *member;
-        result = {zoneID, chatID, character.zoneInternalID, character.x, character.y, generation, ownershipEpoch};
+        result = ZoneChangeResult{
+            .zoneID = zoneID,
+            .chatID = chatID,
+            .internalID = character.zoneInternalID,
+            .x = character.x,
+            .y = character.y,
+            .generation = generation,
+            .ownershipEpoch = ownershipEpoch
+        };
         return true;
     }
     void CharacterLifecycle::UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version) {

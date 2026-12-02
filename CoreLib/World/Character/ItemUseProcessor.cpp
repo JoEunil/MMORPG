@@ -17,23 +17,29 @@ namespace Core {
     }
 
     ItemUseOutcome ItemUseProcessor::Apply(CharacterState& character, const ItemUseRequestBody& request) {
-        ItemUseResponseBody result{request.requestID, request.itemID, 0, 0, 0};
+        ItemUseResponseBody result{
+            .requestID = request.requestID,
+            .itemID = request.itemID,
+            .status = 0,
+            .remainingQuantity = 0,
+            .cooldownRemainingTicks = 0
+        };
         if (request.requestID == 0 || request.itemID == 0)
-            return {result};
+            return ItemUseOutcome{.response = result};
         auto& state = character.itemUse;
         const auto& previous = state.lastResponse;
         if (request.requestID == previous.requestID) {
             if (request.itemID == previous.itemID)
-                return {previous};
-            return {result};
+                return ItemUseOutcome{.response = previous};
+            return ItemUseOutcome{.response = result};
         }
         if (request.requestID < previous.requestID) {
             result.status = 7;
-            return {result};
+            return ItemUseOutcome{.response = result};
         }
         const auto* item = Data::FindItem(request.itemID);
         const auto* potion = item == nullptr ? nullptr : std::get_if<Data::ItemDataPotion>(&item->details);
-        ItemUseOutcome outcome{result};
+        ItemUseOutcome outcome{.response = result};
         outcome.response.status = 9;
         if (potion != nullptr) {
             switch (potion->type) {
@@ -69,7 +75,13 @@ namespace Core {
 
     ItemUseOutcome ItemUseProcessor::ConsumePotion(CharacterState& character,
         const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, bool resourceFull) {
-        ItemUseResponseBody result{request.requestID, request.itemID, 0, 0, 0};
+        ItemUseResponseBody result{
+            .requestID = request.requestID,
+            .itemID = request.itemID,
+            .status = 0,
+            .remainingQuantity = 0,
+            .cooldownRemainingTicks = 0
+        };
         bool changed = false;
         auto& cooldown = character.itemUse.cooldownTicks[static_cast<std::size_t>(potion.type)];
         result.cooldownRemainingTicks = cooldown;
@@ -103,6 +115,6 @@ namespace Core {
                 break;
             }
         }
-        return {result, changed};
+        return ItemUseOutcome{.response = result, .changed = changed};
     }
 }

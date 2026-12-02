@@ -26,12 +26,23 @@ namespace Data {
                 "regularAttack", "strongAttack", "bossAttack", "regularExp", "strongExp", "bossExp", "regularGold", "strongGold"});
             std::vector<HuntingZoneData> result;
             while (csv.ReadRow()) {
-                HuntingZoneData zone{csv.GetUnsigned<uint16_t>("zoneID"), std::string(csv.Get("label")),
-                    csv.GetUnsigned<uint16_t>("minLevel"), csv.GetUnsigned<uint16_t>("maxLevel"),
-                    csv.GetUnsigned<uint32_t>("regularHp"), csv.GetUnsigned<uint32_t>("strongHp"), csv.GetUnsigned<uint32_t>("bossHp"),
-                    csv.GetUnsigned<uint32_t>("regularAttack"), csv.GetUnsigned<uint32_t>("strongAttack"), csv.GetUnsigned<uint32_t>("bossAttack"),
-                    csv.GetUnsigned<uint32_t>("regularExp"), csv.GetUnsigned<uint32_t>("strongExp"), csv.GetUnsigned<uint32_t>("bossExp"),
-                    csv.GetUnsigned<uint64_t>("regularGold"), csv.GetUnsigned<uint64_t>("strongGold")};
+                HuntingZoneData zone{
+                    .zoneID = csv.GetUnsigned<uint16_t>("zoneID"),
+                    .label = std::string(csv.Get("label")),
+                    .minLevel = csv.GetUnsigned<uint16_t>("minLevel"),
+                    .maxLevel = csv.GetUnsigned<uint16_t>("maxLevel"),
+                    .regularHp = csv.GetUnsigned<uint32_t>("regularHp"),
+                    .strongHp = csv.GetUnsigned<uint32_t>("strongHp"),
+                    .bossHp = csv.GetUnsigned<uint32_t>("bossHp"),
+                    .regularAttack = csv.GetUnsigned<uint32_t>("regularAttack"),
+                    .strongAttack = csv.GetUnsigned<uint32_t>("strongAttack"),
+                    .bossAttack = csv.GetUnsigned<uint32_t>("bossAttack"),
+                    .regularExp = csv.GetUnsigned<uint32_t>("regularExp"),
+                    .strongExp = csv.GetUnsigned<uint32_t>("strongExp"),
+                    .bossExp = csv.GetUnsigned<uint32_t>("bossExp"),
+                    .regularGold = csv.GetUnsigned<uint64_t>("regularGold"),
+                    .strongGold = csv.GetUnsigned<uint64_t>("strongGold")
+                };
                 if (zone.zoneID != result.size() + 1 || zone.zoneID > Core::ZONE_COUNT)
                     csv.Fail("zoneID", "zone IDs must be consecutive from 1 and match the world layout");
                 if (zone.label.empty() || zone.label.find('\0') != std::string::npos)
@@ -63,8 +74,7 @@ namespace Data {
         void ApplyHuntingStats(MonsterData& monster, const HuntingZoneData& source, std::size_t type) {
             monster.maxHp = type == 0 ? source.regularHp : type == 1 ? source.strongHp : source.bossHp;
             monster.attack = type == 0 ? source.regularAttack : type == 1 ? source.strongAttack : source.bossAttack;
-            monster.reward = {type == 0 ? source.regularExp : type == 1 ? source.strongExp : source.bossExp,
-                type == 0 ? source.regularGold : type == 1 ? source.strongGold : 0};
+            monster.reward = Reward{.exp = type == 0 ? source.regularExp : type == 1 ? source.strongExp : source.bossExp, .gold = type == 0 ? source.regularGold : type == 1 ? source.strongGold : 0};
             for (std::size_t phase = 0; phase < monster.phasesCnt; ++phase)
                 monster.phases[phase].ComputeThreshold(monster.maxHp);
         }
@@ -106,7 +116,7 @@ namespace Data {
                 const auto skill = csv.GetUnsigned<uint16_t>("skillID");
                 if (skill >= monsterSkillList.size())
                     csv.Fail("skillID", "unknown monster skill ID");
-                monster.phases[phase].steps[step] = {skill, csv.GetUnsigned<uint32_t>("delayTicks")};
+                monster.phases[phase].steps[step] = SkillStep{.skillID = skill, .delayTicks = csv.GetUnsigned<uint32_t>("delayTicks")};
             }
         }
 
@@ -117,8 +127,12 @@ namespace Data {
             std::vector<std::array<bool, 3>> seen(definitions.size() + 1);
             ids.assign(definitions.size() + 1, {0, 1, 2});
             while (csv.ReadRow()) {
-                HuntingSpecies entry{csv.GetUnsigned<uint16_t>("speciesID"), csv.GetUnsigned<uint16_t>("zoneID"),
-                    csv.GetUnsigned<uint16_t>("monsterType"), std::string(csv.Get("name"))};
+                HuntingSpecies entry{
+                    .id = csv.GetUnsigned<uint16_t>("speciesID"),
+                    .zone = csv.GetUnsigned<uint16_t>("zoneID"),
+                    .monsterType = csv.GetUnsigned<uint16_t>("monsterType"),
+                    .name = std::string(csv.Get("name"))
+                };
                 if (!HasHuntingMonster(definitions, entry.zone, entry.monsterType))
                     csv.Fail("zoneID/monsterType", "unknown or unavailable hunting monster");
                 if (entry.name.empty() || entry.name.find('\0') != std::string::npos)

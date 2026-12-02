@@ -13,7 +13,7 @@ namespace Core {
         if (!request)
             return;
         if (request->zoneID != 0) {
-            if (!zoneRequests->TryEnqueueDisconnect({sessionID, request->zoneID, request->ownershipEpoch}))
+            if (!zoneRequests->TryEnqueueDisconnect(ZoneSessionContext{.sessionID = sessionID, .zoneID = request->zoneID, .ownershipEpoch = request->ownershipEpoch}))
                 errorLogger->LogError("SessionLifecycleHandler", "could not queue zone disconnect", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", request->zoneID}});
             return;
         }

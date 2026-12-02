@@ -5,7 +5,13 @@
 
 namespace Core {
     ParryResponseBody CharacterParryProcessor::Process(uint64_t sessionID, const ParryRequestBody& request) {
-        ParryResponseBody result{request.requestID, request.ownershipEpoch, static_cast<uint8_t>(ParryStatus::Unavailable), 0, 0};
+        ParryResponseBody result{
+            .requestID = request.requestID,
+            .ownershipEpoch = request.ownershipEpoch,
+            .status = static_cast<uint8_t>(ParryStatus::Unavailable),
+            .windowRemainingTicks = 0,
+            .cooldownRemainingTicks = 0
+        };
         auto* member = characters.Find(sessionID);
         if (!member)
             return result;

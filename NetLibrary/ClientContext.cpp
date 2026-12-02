@@ -11,7 +11,7 @@
 namespace Net {
     void ClientContext::BuildPacketViewLocked(PacketView* packet, uint32_t packetLen, uint8_t opcode) {
         packet->Clear();
-        packet->SetBufferInfo({ m_seq++, m_accBuf.GetFront(), static_cast<uint16_t>((m_accBuf.GetFront() + packetLen - 1) & RING_BUFFER_SIZE_MASK) }, m_accBuf.GetStartPtr());
+        packet->SetBufferInfo(PacketBufferInfo{.seq = m_seq++, .front = m_accBuf.GetFront(), .rear = static_cast<uint16_t>((m_accBuf.GetFront() + packetLen - 1) & RING_BUFFER_SIZE_MASK)}, m_accBuf.GetStartPtr());
         packet->SetSessionId(m_sessionID);
         packet->SetOpcode(opcode);
         packet->SetOwner(this);

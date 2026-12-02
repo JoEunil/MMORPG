@@ -23,7 +23,13 @@ namespace Data {
             const auto flags = skills.GetUnsigned<uint8_t>("flags");
             if ((flags & ~(SkillFlags::Critical | SkillFlags::AreaOfEffect)) != 0)
                 skills.Fail("flags", "unknown skill flag bits");
-            result.push_back({id, flags, skills.GetUnsigned<uint32_t>("mana"), skills.GetUnsigned<uint32_t>("coolDown"), {}});
+            result.push_back(SkillData{
+                .skillID = id,
+                .flags = flags,
+                .mana = skills.GetUnsigned<uint32_t>("mana"),
+                .coolDown = skills.GetUnsigned<uint32_t>("coolDown"),
+                .phases = {}
+            });
         }
         if (result.empty())
             skills.Fail("skillID", "skill catalog cannot be empty");
@@ -43,9 +49,14 @@ namespace Data {
             const auto range = phases.GetUnsigned<uint8_t>("rangeType");
             if (range > static_cast<uint8_t>(SkillRangeType::SquareRing))
                 phases.Fail("rangeType", "unknown skill range type");
-            SkillRange shape{static_cast<SkillRangeType>(range), phases.GetFloat("radius"),
-                phases.GetFloat("length"), phases.GetFloat("width"), phases.GetFloat("outerSideLength"),
-                phases.GetFloat("innerSideLength")};
+            SkillRange shape{
+                .type = static_cast<SkillRangeType>(range),
+                .radius = phases.GetFloat("radius"),
+                .length = phases.GetFloat("length"),
+                .width = phases.GetFloat("width"),
+                .outerSideLength = phases.GetFloat("outerSideLength"),
+                .innerSideLength = phases.GetFloat("innerSideLength")
+            };
             for (const auto column : {"radius", "length", "width", "outerSideLength", "innerSideLength"})
                 if (phases.GetFloat(column) < 0)
                     phases.Fail(column, "range dimensions must be nonnegative");
@@ -83,8 +94,12 @@ namespace Data {
                 if (shape.outerSideLength != 0) phases.Fail("outerSideLength", "unused dimensions must be zero");
                 if (shape.innerSideLength != 0) phases.Fail("innerSideLength", "unused dimensions must be zero");
             }
-            skill.phases.push_back({phases.GetUnsigned<uint32_t>("tick"), static_cast<SkillActionType>(action),
-                shape, phases.GetUnsigned<uint32_t>("attack")});
+            skill.phases.push_back(SkillPhase{
+                .tick = phases.GetUnsigned<uint32_t>("tick"),
+                .actionID = static_cast<SkillActionType>(action),
+                .range = shape,
+                .attack = phases.GetUnsigned<uint32_t>("attack")
+            });
         }
         for (const auto& skill : result)
             if (skill.phases.empty())

@@ -181,7 +181,7 @@ namespace Cache {
         DBEnqueueResult Enqueue(Work work, std::function<void(FailureReason)> onFailure = {}) {
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
-                if (m_running.load(std::memory_order_relaxed) && m_queue->push(QueuedWork{ std::move(work), std::move(onFailure) })) {
+                if (m_running.load(std::memory_order_relaxed) && m_queue->push(QueuedWork{.work = std::move(work), .onFailure = std::move(onFailure)})) {
                     m_cv.notify_one();
                     return DBEnqueueResult::Queued;
                 }

@@ -72,7 +72,7 @@ namespace Cache {
             if (characterID != 0 && gold != 0) {
                 auto found = shard.cache_data.find(Key{characterID});
                 if (found == shard.cache_data.end() || found->second.status == CACHE_STATUS::DB_READING) {
-                    pendingDeposits[index][characterID].push_back({gold, std::move(completed)});
+                    pendingDeposits[index][characterID].push_back(PendingDeposit{.gold = gold, .completed = std::move(completed)});
                     load = found == shard.cache_data.end();
                     if (!load) return;
                     // Claim the read under the same lock as the pending deposit; no completion can miss it.

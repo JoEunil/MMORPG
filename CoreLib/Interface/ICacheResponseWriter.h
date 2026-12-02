@@ -16,7 +16,7 @@ namespace Core {
             static_assert(sizeof(MsgStruct<Body>) <= MESSAGE_LEN);
             static_assert(std::is_trivially_copyable_v<MsgStruct<Body>>);
             // Preserve the complete existing message layout, including body alignment.
-            const MsgStruct<Body> encoded{ header, body };
+            const MsgStruct<Body> encoded{.header = header, .body = body};
             return WriteEncoded(message, { reinterpret_cast<const std::byte*>(&encoded), sizeof(encoded) });
         }
 

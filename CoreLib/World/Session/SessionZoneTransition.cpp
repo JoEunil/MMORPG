@@ -48,7 +48,7 @@ namespace Core {
     std::optional<LobbyEntryRequest> SessionZoneTransition::GetLobbyEntry(uint64_t characterID) const {
         if (zoneID != 0 || ownershipEpoch == (std::numeric_limits<uint64_t>::max)())
             return std::nullopt;
-        return LobbyEntryRequest{characterID, ownershipEpoch};
+        return LobbyEntryRequest{.characterID = characterID, .ownershipEpoch = ownershipEpoch};
     }
 
     RespawnRequest::Status SessionZoneTransition::CheckRespawn(uint16_t expectedZoneID, uint64_t expectedEpoch) const {
@@ -82,7 +82,7 @@ namespace Core {
         if (zoneID == 0 || ownershipEpoch == 0 || pendingTransfer)
             return false;
         if (!MatchesOwnership(expectedZoneID, expectedEpoch)) {
-            resync = ZoneRequestRoute{zoneID, ownershipEpoch};
+            resync = ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch};
             return false;
         }
         lastRespawnRequestEpoch = 0;
@@ -126,17 +126,17 @@ namespace Core {
         if (pendingTransfer) {
             if (!pendingTransfer->IsRespawn() || expectedEpoch != ownershipEpoch)
                 return std::nullopt;
-            return ZoneRequestRoute{zoneID, expectedEpoch, true};
+            return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch, .alreadyPending = true};
         }
         const bool replay = zoneID == TOWN_ZONE_ID && lastRespawnRequestEpoch == expectedEpoch && ownershipEpoch == expectedEpoch + 1;
         if (ownershipEpoch != expectedEpoch && !replay)
             return std::nullopt;
-        return ZoneRequestRoute{zoneID, expectedEpoch};
+        return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch};
     }
 
     std::optional<ZoneRequestRoute> SessionZoneTransition::GetBootstrapRoute(uint64_t expectedEpoch) const {
         if (zoneID == 0 || ownershipEpoch == 0 || pendingTransfer || ownershipEpoch != expectedEpoch)
             return std::nullopt;
-        return ZoneRequestRoute{zoneID, ownershipEpoch};
+        return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch};
     }
 }

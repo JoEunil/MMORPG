@@ -49,7 +49,7 @@ namespace Data {
                 const auto id = csv.GetUnsigned<uint32_t>("itemID");
                 if (id == 0 || result.contains(id))
                     csv.Fail("itemID", "item ID must be nonzero and unique across all item files");
-                ItemData item{std::string(csv.Get("name")), csv.GetUnsigned<uint32_t>("weight"), readDetails(csv)};
+                ItemData item{.name = std::string(csv.Get("name")), .weight = csv.GetUnsigned<uint32_t>("weight"), .details = readDetails(csv)};
                 if (item.name.empty() || item.name.find('\0') != std::string::npos)
                     csv.Fail("name", "item name must be nonempty and cannot contain a null character");
                 if (item.weight == 0)
@@ -74,23 +74,23 @@ namespace Data {
                 const auto cooldown = csv.GetUnsigned<uint32_t>("cooldownTicks");
                 if (cooldown == 0)
                     csv.Fail("cooldownTicks", "cooldown must be positive");
-                return ItemDataPotion{static_cast<PotionType>(type), recovery, cooldown};
+                return ItemDataPotion{.type = static_cast<PotionType>(type), .recovery = recovery, .cooldownTicks = cooldown};
             });
         ReadItems(result, directory / "Weapons.csv", {"itemID", "name", "weight", "attackBonus"},
-            [](const CsvReader& csv) { return ItemDataWeapon{csv.GetUnsigned<uint16_t>("attackBonus")}; });
+            [](const CsvReader& csv) { return ItemDataWeapon{.attackBonus = csv.GetUnsigned<uint16_t>("attackBonus")}; });
         ReadItems(result, directory / "Shields.csv", {"itemID", "name", "weight", "defensePercent"},
             [](const CsvReader& csv) {
                 const auto defense = csv.GetUnsigned<uint8_t>("defensePercent");
                 if (defense > 99)
                     csv.Fail("defensePercent", "defense must not exceed 99 percent");
-                return ItemDataShield{defense};
+                return ItemDataShield{.defensePercent = defense};
             });
         ReadItems(result, directory / "Armors.csv", {"itemID", "name", "weight", "defensePercent"},
             [](const CsvReader& csv) {
                 const auto defense = csv.GetUnsigned<uint8_t>("defensePercent");
                 if (defense > 99)
                     csv.Fail("defensePercent", "defense must not exceed 99 percent");
-                return ItemDataArmor{defense};
+                return ItemDataArmor{.defensePercent = defense};
             });
         uint8_t maxShieldDefense = 0;
         uint8_t maxBodyDefense = 0;

@@ -6,8 +6,20 @@
 
 namespace Core {
     std::optional<EquipmentResponseBody> CharacterEquipmentProcessor::Process(uint64_t sessionID, uint64_t requestID, uint64_t ownershipEpoch, bool write, uint8_t slot, uint32_t itemID) {
-        EquipmentResponseBody result{requestID, ownershipEpoch, static_cast<uint8_t>(write ? 1 : 0), static_cast<uint8_t>(EquipmentStatus::Invalid), slot, 0, 0,
-            0, 0, 0, 0, 0};
+        EquipmentResponseBody result{
+            .requestID = requestID,
+            .ownershipEpoch = ownershipEpoch,
+            .operation = static_cast<uint8_t>(write ? 1 : 0),
+            .status = static_cast<uint8_t>(EquipmentStatus::Invalid),
+            .slot = slot,
+            .weaponID = 0,
+            .shieldID = 0,
+            .bodyID = 0,
+            .baseAttack = 0,
+            .bonusAttack = 0,
+            .effectiveAttack = 0,
+            .defensePercent = 0
+        };
         auto* member = characters.Find(sessionID);
         if (!member)
             return std::nullopt;

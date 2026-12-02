@@ -159,7 +159,7 @@ namespace Core {
             errorLogger->LogError("CacheResponseHandler", "sessionManager not initialized", {{"func", __func__}, {"sessionID", sessionID}});
             return;
         }
-        const ProfileVersionUpdate update{sessionID, body->profileId, body->version};
+        const ProfileVersionUpdate update{.sessionID = sessionID, .profileID = body->profileId, .version = body->version};
         const auto route = lobbyZone->ApplyProfileVersion(update);
         if (route && !zoneRequests->TryEnqueueProfileVersion(*route, update))
             errorLogger->LogWarn("CacheResponseHandler", "could not route profile version", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", *route}});

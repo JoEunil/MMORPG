@@ -51,7 +51,7 @@ namespace Core {
                 if (!committed)
                     sessionIndex.erase(entry);
             }
-        } rollback{m_sessionToIndex, sessionEntry};
+        } rollback{.sessionIndex = m_sessionToIndex, .entry = sessionEntry};
 
         if (!m_InternalIDToIndex.emplace(id, index).second)
             return false;

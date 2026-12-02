@@ -133,18 +133,18 @@ namespace Cache {
         auto& shard = m_shards[shardIndex];
         auto found = shard.cache_data.find(key);
         if (found == shard.cache_data.end() || found->second.status != CACHE_STATUS::AVAILABLE)
-            return {Core::ItemOperationStatus::Busy};
+            return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Busy};
         auto& result = found->second;
         if (quantity < 0 && IsEquipped(result.data, itemID))
-            return {Core::ItemOperationStatus::Missing};
+            return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Missing};
         auto image = result.data;
         const int slot = FindStackOrEmptySlot(image, itemID);
-        if (slot < 0) return {quantity < 0 ? Core::ItemOperationStatus::Missing : Core::ItemOperationStatus::Full};
+        if (slot < 0) return Core::ItemOperationResult{.status = quantity < 0 ? Core::ItemOperationStatus::Missing : Core::ItemOperationStatus::Full};
         auto& item = image.items[slot];
         const int current = item.itemID == itemID ? item.quantity : 0;
         const int next = current + quantity;
-        if (next < 0) return {Core::ItemOperationStatus::Missing, static_cast<uint16_t>(current)};
-        if (next > (std::numeric_limits<uint16_t>::max)()) return {Core::ItemOperationStatus::Full, static_cast<uint16_t>(current)};
+        if (next < 0) return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Missing, .remainingQuantity = static_cast<uint16_t>(current)};
+        if (next > (std::numeric_limits<uint16_t>::max)()) return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Full, .remainingQuantity = static_cast<uint16_t>(current)};
         if (next == 0) {
             if (item.itemID != 0) { item = EMPTY_SLOT; --image.count; }
         } else {
@@ -152,29 +152,39 @@ namespace Cache {
             item.quantity = static_cast<uint16_t>(next);
         }
         CommitInventoryLocked(shard, key, result, image);
-        return {Core::ItemOperationStatus::Success, static_cast<uint16_t>(next)};
+        return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Success, .remainingQuantity = static_cast<uint16_t>(next)};
     }
 
     Core::EquipmentStateResult CacheStorageInventory::GetEquipmentState(uint64_t characterID) {
-        if (characterID == 0) return {Core::EquipmentOperationStatus::Unsupported};
+        if (characterID == 0) return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Unsupported};
         const auto result = Getter(characterID);
         if (result.status == CACHE_STATUS::AVAILABLE)
-            return {Core::EquipmentOperationStatus::Success, result.data.equippedWeaponItemID, result.data.equippedShieldItemID, result.data.equippedBodyItemID};
-        return {result.status == CACHE_STATUS::EMPTY ? Core::EquipmentOperationStatus::StorageFailure : Core::EquipmentOperationStatus::Busy};
+            return Core::EquipmentStateResult{
+                .status = Core::EquipmentOperationStatus::Success,
+                .weaponID = result.data.equippedWeaponItemID,
+                .shieldID = result.data.equippedShieldItemID,
+                .bodyID = result.data.equippedBodyItemID
+            };
+        return Core::EquipmentStateResult{.status = result.status == CACHE_STATUS::EMPTY ? Core::EquipmentOperationStatus::StorageFailure : Core::EquipmentOperationStatus::Busy};
     }
 
     void CacheStorageInventory::LoadEquipmentState(uint64_t characterID, std::function<void(Core::EquipmentStateResult)> completed) {
         if (!completed) return;
-        if (characterID == 0) { completed({Core::EquipmentOperationStatus::Unsupported}); return; }
+        if (characterID == 0) { completed(Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Unsupported}); return; }
         const uint16_t index = characterID & SHARD_SIZE_MASK;
         auto& shard = m_shards[index];
         bool load = false;
-        Core::EquipmentStateResult result{Core::EquipmentOperationStatus::Busy};
+        Core::EquipmentStateResult result{.status = Core::EquipmentOperationStatus::Busy};
         {
             std::lock_guard lock(shard.mutex);
             const auto found = shard.cache_data.find(Key{characterID});
             if (found != shard.cache_data.end() && found->second.status == CACHE_STATUS::AVAILABLE)
-                result = {Core::EquipmentOperationStatus::Success, found->second.data.equippedWeaponItemID, found->second.data.equippedShieldItemID, found->second.data.equippedBodyItemID};
+                result = Core::EquipmentStateResult{
+                    .status = Core::EquipmentOperationStatus::Success,
+                    .weaponID = found->second.data.equippedWeaponItemID,
+                    .shieldID = found->second.data.equippedShieldItemID,
+                    .bodyID = found->second.data.equippedBodyItemID
+                };
             else if (found == shard.cache_data.end() || found->second.status == CACHE_STATUS::DB_READING) {
                 pendingEquipmentLoads[index][characterID].push_back(std::move(completed));
                 load = found == shard.cache_data.end();
@@ -188,12 +198,17 @@ namespace Cache {
         // A concurrent loader normally drained the waiters already. Handle a directly available
         // insertion or synchronous enqueue rejection without retaining a caller indefinitely.
         std::vector<std::function<void(Core::EquipmentStateResult)>> callbacks;
-        result = {Core::EquipmentOperationStatus::StorageFailure};
+        result = Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::StorageFailure};
         {
             std::lock_guard lock(shard.mutex);
             const auto found = shard.cache_data.find(key);
             if (found != shard.cache_data.end() && found->second.status == CACHE_STATUS::AVAILABLE)
-                result = {Core::EquipmentOperationStatus::Success, found->second.data.equippedWeaponItemID, found->second.data.equippedShieldItemID, found->second.data.equippedBodyItemID};
+                result = Core::EquipmentStateResult{
+                    .status = Core::EquipmentOperationStatus::Success,
+                    .weaponID = found->second.data.equippedWeaponItemID,
+                    .shieldID = found->second.data.equippedShieldItemID,
+                    .bodyID = found->second.data.equippedBodyItemID
+                };
             if (auto waiting = pendingEquipmentLoads[index].extract(characterID); waiting) {
                 callbacks = std::move(waiting.mapped());
             }
@@ -203,7 +218,7 @@ namespace Cache {
 
     Core::EquipmentStateResult CacheStorageInventory::EquipItem(uint64_t characterID, uint8_t slot, uint32_t itemID) {
         if (!CanEquipItem(slot, itemID))
-            return {Core::EquipmentOperationStatus::Unsupported};
+            return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Unsupported};
         const auto ready = GetEquipmentState(characterID);
         if (ready.status != Core::EquipmentOperationStatus::Success) return ready;
         const uint16_t index = characterID & SHARD_SIZE_MASK;
@@ -211,21 +226,31 @@ namespace Cache {
         std::lock_guard lock(shard.mutex);
         const auto found = shard.cache_data.find(Key{characterID});
         if (found == shard.cache_data.end() || found->second.status != CACHE_STATUS::AVAILABLE)
-            return {Core::EquipmentOperationStatus::Busy};
+            return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Busy};
         auto& result = found->second;
         if (itemID != 0) {
             bool owned = false;
             for (const auto& item : result.data.items)
                 if (item.itemID == itemID && item.quantity > 0) { owned = true; break; }
-            if (!owned) return {Core::EquipmentOperationStatus::Missing};
+            if (!owned) return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Missing};
         }
         auto image = result.data;
         uint32_t& equipped = slot == 0 ? image.equippedWeaponItemID : slot == 1 ? image.equippedShieldItemID : image.equippedBodyItemID;
         if (equipped == itemID)
-            return {Core::EquipmentOperationStatus::Success, image.equippedWeaponItemID, image.equippedShieldItemID, image.equippedBodyItemID};
+            return Core::EquipmentStateResult{
+                .status = Core::EquipmentOperationStatus::Success,
+                .weaponID = image.equippedWeaponItemID,
+                .shieldID = image.equippedShieldItemID,
+                .bodyID = image.equippedBodyItemID
+            };
         equipped = itemID;
         CommitInventoryLocked(shard, found->first, result, image);
-        return {Core::EquipmentOperationStatus::Success, image.equippedWeaponItemID, image.equippedShieldItemID, image.equippedBodyItemID};
+        return Core::EquipmentStateResult{
+            .status = Core::EquipmentOperationStatus::Success,
+            .weaponID = image.equippedWeaponItemID,
+            .shieldID = image.equippedShieldItemID,
+            .bodyID = image.equippedBodyItemID
+        };
     }
 
     Core::ItemOperationResult CacheStorageInventory::ConsumeItem(uint64_t characterID, uint32_t itemID) {
@@ -239,14 +264,14 @@ namespace Cache {
         const uint16_t index = characterID & SHARD_SIZE_MASK;
         auto& shard = m_shards[index];
         bool load = false;
-        Core::ItemOperationResult result{Core::ItemOperationStatus::StorageFailure};
+        Core::ItemOperationResult result{.status = Core::ItemOperationStatus::StorageFailure};
         {
             std::lock_guard lock(shard.mutex);
             if (characterID == 0 || itemID == 0 || quantity == 0) { }
             else {
                 auto found = shard.cache_data.find(Key{characterID});
                 if (found == shard.cache_data.end() || found->second.status == CACHE_STATUS::DB_READING) {
-                    pendingRewards[index][characterID].push_back({itemID, quantity, std::move(completed)});
+                    pendingRewards[index][characterID].push_back(PendingReward{.itemID = itemID, .quantity = quantity, .completed = std::move(completed)});
                     load = found == shard.cache_data.end();
                     if (!load) return;
                 } else {
@@ -268,14 +293,19 @@ namespace Cache {
         std::vector<PendingReward> rewards;
         std::vector<Core::ItemOperationResult> results;
         std::vector<std::function<void(Core::EquipmentStateResult)>> equipmentLoads;
-        Core::EquipmentStateResult equipmentState{Core::EquipmentOperationStatus::StorageFailure};
+        Core::EquipmentStateResult equipmentState{.status = Core::EquipmentOperationStatus::StorageFailure};
         auto& shard = m_shards[index];
         {
             std::lock_guard lock(shard.mutex);
             ApplyLoadResultLocked(shard, key, loaded);
             const auto current = shard.cache_data.find(key);
             if (loaded && current != shard.cache_data.end() && current->second.status == CACHE_STATUS::AVAILABLE)
-                equipmentState = {Core::EquipmentOperationStatus::Success, current->second.data.equippedWeaponItemID, current->second.data.equippedShieldItemID, current->second.data.equippedBodyItemID};
+                equipmentState = Core::EquipmentStateResult{
+                    .status = Core::EquipmentOperationStatus::Success,
+                    .weaponID = current->second.data.equippedWeaponItemID,
+                    .shieldID = current->second.data.equippedShieldItemID,
+                    .bodyID = current->second.data.equippedBodyItemID
+                };
             if (auto equipment = pendingEquipmentLoads[index].extract(key.characterID); equipment) {
                 equipmentLoads = std::move(equipment.mapped());
             }
@@ -284,7 +314,7 @@ namespace Cache {
                 results.reserve(rewards.size());
                 for (const auto& reward : rewards)
                     results.push_back(loaded ? ChangeItemLocked(index, key, reward.itemID, reward.quantity)
-                        : Core::ItemOperationResult{Core::ItemOperationStatus::StorageFailure});
+                        : Core::ItemOperationResult{.status = Core::ItemOperationStatus::StorageFailure});
             }
         }
         for (size_t i = 0; i < rewards.size(); ++i)

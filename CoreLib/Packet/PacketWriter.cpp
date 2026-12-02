@@ -66,7 +66,7 @@ namespace Core {
     }
 
     std::unique_ptr<IPacket, PacketDeleter>  PacketWriter::WriteAuthResponse(uint8_t resStatus) {
-        return WriteFixedPacket(OP::AUTH_RESPONSE, 0, AuthResponseBody{ resStatus });
+        return WriteFixedPacket(OP::AUTH_RESPONSE, 0, AuthResponseBody{.resStatus = resStatus});
     }
 
     std::unique_ptr<IPacket, PacketDeleter>  PacketWriter::WriteCharacterListResponse(const MsgCharacterListResBody* body) {
@@ -133,7 +133,12 @@ namespace Core {
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteInventoryUpdateResponse(const MsgInventoryUpdateResBody* body) {
         return WriteFixedPacket(OP::INVENTORY_UPDATE_RES, 0,
-            InventoryUpdateResBody{ body->resStatus, body->itemID, body->itemQuantity, body->slot });
+            InventoryUpdateResBody{
+                .resStatus = body->resStatus,
+                .itemID = body->itemID,
+                .itemQuantity = body->itemQuantity,
+                .slot = body->slot
+            });
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::GetChatWhisperPacket(uint64_t sender, uint32_t senderProfileId, const std::string& message) {
@@ -461,10 +466,13 @@ namespace Core {
             return nullptr;
 
         return WriteFixedPacket(OP::BAZAAR_BUY_RES, 0, BazaarBuyResponseBody{
-            body->requestID, body->listingID, body->resStatus,
-            body->resStatus == 1 ? body->itemID : 0,
-            body->resStatus == 1 ? body->quantity : 0,
-            body->resStatus == 1 ? body->diamondSpent : 0 });
+            .requestID = body->requestID,
+            .listingID = body->listingID,
+            .resStatus = body->resStatus,
+            .itemID = body->resStatus == 1 ? body->itemID : 0,
+            .quantity = body->resStatus == 1 ? body->quantity : 0,
+            .diamondSpent = body->resStatus == 1 ? body->diamondSpent : 0
+        });
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteBazaarOutboxListResponse(const MsgBazaarOutboxListResBody* body) {
@@ -489,7 +497,12 @@ namespace Core {
             return nullptr;
 
         return WriteFixedPacket(OP::BAZAAR_CHECK_OUTBOX_RES, 0, BazaarCheckOutboxResponseBody{
-            body->requestID, body->resStatus, body->deliveredCount, body->duplicatedCount, body->blockedCount });
+            .requestID = body->requestID,
+            .resStatus = body->resStatus,
+            .deliveredCount = body->deliveredCount,
+            .duplicatedCount = body->duplicatedCount,
+            .blockedCount = body->blockedCount
+        });
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteBazaarCancelListingResponse(const MsgBazaarCancelListingResBody* body) {
@@ -497,7 +510,7 @@ namespace Core {
             return nullptr;
 
         return WriteFixedPacket(OP::BAZAAR_CANCEL_LISTING_RES, 0,
-            BazaarCancelListingResponseBody{ body->requestID, body->listingID, body->resStatus });
+            BazaarCancelListingResponseBody{.requestID = body->requestID, .listingID = body->listingID, .resStatus = body->resStatus});
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteBazaarClaimResponse(const MsgBazaarClaimResBody* body) {
@@ -505,7 +518,11 @@ namespace Core {
             return nullptr;
 
         return WriteFixedPacket(OP::BAZAAR_CLAIM_RES, 0, BazaarClaimResponseBody{
-            body->requestID, body->listingID, body->resStatus, body->resStatus == 1 ? body->diamondClaimed : 0 });
+            .requestID = body->requestID,
+            .listingID = body->listingID,
+            .resStatus = body->resStatus,
+            .diamondClaimed = body->resStatus == 1 ? body->diamondClaimed : 0
+        });
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteBazaarMyListResponse(const MsgBazaarMyListResBody* body) {
@@ -555,7 +572,7 @@ namespace Core {
             return nullptr;
 
         return WriteFixedPacket(OP::BAZAAR_REGISTER_RES, 0,
-            BazaarRegisterResponseBody{ body->requestID, body->resStatus });
+            BazaarRegisterResponseBody{.requestID = body->requestID, .resStatus = body->resStatus});
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteWalletGoldResponse(const MsgCurrencyResBody* body) {
@@ -563,7 +580,7 @@ namespace Core {
             return nullptr;
 
         return WriteFixedPacket(OP::WALLET_GOLD_RES, 0,
-            WalletGoldResponseBody{ body->requestID, body->resStatus, body->resStatus == 1 ? body->gold : 0 });
+            WalletGoldResponseBody{.requestID = body->requestID, .resStatus = body->resStatus, .gold = body->resStatus == 1 ? body->gold : 0});
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteWalletDiamondResponse(const MsgDiamondResBody* body) {
@@ -571,7 +588,7 @@ namespace Core {
             return nullptr;
 
         return WriteFixedPacket(OP::WALLET_DIAMOND_RES, 0,
-            WalletDiamondResponseBody{ body->requestID, body->resStatus, body->resStatus == 1 ? body->diamond : 0 });
+            WalletDiamondResponseBody{.requestID = body->requestID, .resStatus = body->resStatus, .diamond = body->resStatus == 1 ? body->diamond : 0});
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteProfileBatchRes(const ProfileEntry* entries, uint16_t count) {

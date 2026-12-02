@@ -290,7 +290,7 @@ namespace Test {
                 if (rs->next()) return std::stoull(rs->getString("Value").c_str());
                 return 0;
                 };
-            return { query("Com_commit"), query("Com_rollback"), query("Innodb_row_lock_waits") };
+            return StatusSnapshot{.commit = query("Com_commit"), .rollback = query("Com_rollback"), .lockWaits = query("Innodb_row_lock_waits")};
         }
         void PrintDiff(const StatusSnapshot& before, const StatusSnapshot& after) {
             std::cout << std::format("  [DB stat] commit+={} rollback+={} lock_waits+={}\n",

@@ -36,7 +36,7 @@ namespace Core {
         const uint64_t characterID = sessionManager->GetFieldCharacterID(p->GetSessionID());
         if (characterID == 0)
             return;
-        if (cacheCommands->EnqueueBazaarBuy({p->GetSessionID(), characterID, request->requestID}, request->listingID) != Base::EnqueueResult::Rejected)
+        if (cacheCommands->EnqueueBazaarBuy(CharacterRequestContext{.sessionID = p->GetSessionID(), .characterID = characterID, .requestID = request->requestID}, request->listingID) != Base::EnqueueResult::Rejected)
             return;
         MsgBazaarBuyResBody failed{};
         failed.requestID = request->requestID;
@@ -55,7 +55,7 @@ namespace Core {
         const uint64_t characterID = sessionManager->GetFieldCharacterID(p->GetSessionID());
         if (characterID == 0) return;
 
-        if (cacheCommands->EnqueueBazaarRegister({p->GetSessionID(), characterID, request->requestID}, request->quantity,
+        if (cacheCommands->EnqueueBazaarRegister(CharacterRequestContext{.sessionID = p->GetSessionID(), .characterID = characterID, .requestID = request->requestID}, request->quantity,
                 request->totalDiamondPrice, request->inventorySlot) != Base::EnqueueResult::Rejected)
             return;
 
@@ -73,7 +73,7 @@ namespace Core {
             return;
         const uint64_t characterID = sessionManager->GetFieldCharacterID(p->GetSessionID());
         if (characterID == 0) return;
-        if (cacheCommands->EnqueueBazaarOutboxList({p->GetSessionID(), characterID, request->requestID}) != Base::EnqueueResult::Rejected)
+        if (cacheCommands->EnqueueBazaarOutboxList(CharacterRequestContext{.sessionID = p->GetSessionID(), .characterID = characterID, .requestID = request->requestID}) != Base::EnqueueResult::Rejected)
             return;
         MsgBazaarOutboxListResBody failed{};
         failed.requestID = request->requestID;
@@ -89,7 +89,7 @@ namespace Core {
         const uint64_t characterID = sessionManager->GetFieldCharacterID(p->GetSessionID());
         if (characterID == 0)
             return;
-        if (cacheCommands->EnqueueBazaarCheckOutbox({p->GetSessionID(), characterID, request->requestID}) != Base::EnqueueResult::Rejected)
+        if (cacheCommands->EnqueueBazaarCheckOutbox(CharacterRequestContext{.sessionID = p->GetSessionID(), .characterID = characterID, .requestID = request->requestID}) != Base::EnqueueResult::Rejected)
             return;
         MsgBazaarCheckOutboxResBody failed{};
         failed.requestID = request->requestID;
@@ -104,7 +104,7 @@ namespace Core {
             return;
         const uint64_t characterID = sessionManager->GetFieldCharacterID(p->GetSessionID());
         if (characterID == 0) return;
-        if (cacheCommands->EnqueueBazaarCancelListing({p->GetSessionID(), characterID, request->requestID}, request->listingID) != Base::EnqueueResult::Rejected)
+        if (cacheCommands->EnqueueBazaarCancelListing(CharacterRequestContext{.sessionID = p->GetSessionID(), .characterID = characterID, .requestID = request->requestID}, request->listingID) != Base::EnqueueResult::Rejected)
             return;
         MsgBazaarCancelListingResBody failed{};
         failed.requestID = request->requestID;
@@ -122,7 +122,7 @@ namespace Core {
         const uint64_t characterID = sessionManager->GetFieldCharacterID(p->GetSessionID());
         if (characterID == 0)
             return;
-        if (cacheCommands->EnqueueBazaarClaim({p->GetSessionID(), characterID, request->requestID}, request->listingID) != Base::EnqueueResult::Rejected)
+        if (cacheCommands->EnqueueBazaarClaim(CharacterRequestContext{.sessionID = p->GetSessionID(), .characterID = characterID, .requestID = request->requestID}, request->listingID) != Base::EnqueueResult::Rejected)
             return;
         MsgBazaarClaimResBody failed{};
         failed.requestID = request->requestID;
@@ -139,7 +139,7 @@ namespace Core {
         const uint64_t characterID = sessionManager->GetFieldCharacterID(p->GetSessionID());
         if (characterID == 0)
             return;
-        if (cacheCommands->EnqueueBazaarMyList({p->GetSessionID(), characterID, request->requestID}) != Base::EnqueueResult::Rejected)
+        if (cacheCommands->EnqueueBazaarMyList(CharacterRequestContext{.sessionID = p->GetSessionID(), .characterID = characterID, .requestID = request->requestID}) != Base::EnqueueResult::Rejected)
             return;
         MsgBazaarMyListResBody failed{};
         failed.requestID = request->requestID;

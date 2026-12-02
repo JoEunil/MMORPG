@@ -42,7 +42,7 @@ namespace Core {
         }
 
       public:
-        ZoneRequestRoute GetOwnership() const { return {zoneID, ownershipEpoch}; }
+        ZoneRequestRoute GetOwnership() const { return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch}; }
         void ResetForAuth() {
             zoneID = 0;
             lastRespawnRequestEpoch = 0;
