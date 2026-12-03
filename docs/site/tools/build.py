@@ -233,72 +233,6 @@ def render_blocks(blocks, source, heading_prefix=None):
     return "\n".join(out)
 
 
-def diagram_items(section):
-    groups = {"": []}
-    current = groups[""]
-    for block in section["blocks"]:
-        if isinstance(block, tuple):
-            current = groups.setdefault(block[1], [])
-        elif isinstance(block, str) and block.startswith("- "):
-            current.append(block[2:])
-    return groups
-
-
-def diagram_node(item):
-    label, _, detail = item.partition(" — ")
-    return f'<strong>{escape(label)}</strong>' + (f'<span>{escape(detail)}</span>' if detail else "")
-
-
-def render_workflow(section):
-    desktop = BASE + "media/diagrams/agent-workflow-desktop.svg"
-    mobile = BASE + "media/diagrams/agent-workflow-mobile.svg"
-    # Validate both responsive sources, including their intrinsic aspect ratios.
-    desktop_size = image_size_attributes(desktop)
-    mobile_size = image_size_attributes(mobile)
-    intro = next(b for b in section["blocks"] if isinstance(b, str) and b and not b.startswith("- "))
-    return f'''<section class="workflow" id="workflow"><div class="section-wrap"><div class="section-title"><h2>Agent 워크플로우</h2><p>{inline(intro)}</p></div><picture class="workflow-picture"><source media="(max-width: 760px)" srcset="{mobile}" {mobile_size}><img src="{desktop}" {desktop_size} alt="사용자와 총괄 Agent, 필요한 전문 역할의 배정·검수·재작업·기록 흐름" loading="lazy"></picture></div></section>'''
-
-
-def render_agent_usage(section, case=""):
-    # Publish the reconciled role totals, including explicitly unassigned historical activations.
-    ledger = (ROOT / "docs/unity-client/AGENT_USAGE.md").read_text(encoding="utf-8")
-    summary = ledger.split("## 공개 집계\n", 1)[1].split("\n## ", 1)[0]
-    date = re.search(r"^기준일: (.+)$", summary, re.M).group(1)
-    scope = re.search(r"^상세 범위: (.+)$", summary, re.M).group(1)
-    new = int(re.search(r"^누적 신규: (\d+)$", summary, re.M).group(1))
-    resumed = int(re.search(r"^누적 재활성화: (\d+)$", summary, re.M).group(1))
-    agents = []
-    for line in summary.splitlines():
-        match = re.fullmatch(r"\| ([^|]+) \| ([^|]+) \| (\d+) \| (\d+) \|", line)
-        if match:
-            agents.append((match[2].strip(), int(match[3]), int(match[4])))
-    if not agents or sum(a[1] for a in agents) != new or sum(a[2] for a in agents) != resumed:
-        raise ValueError("Public role counts must equal the recorded cumulative totals")
-    role_new = sum(a[1] for a in agents)
-    role_resumed = sum(a[2] for a in agents)
-    peak = max(a[1] + a[2] for a in agents)
-    rows = ''.join(f'<tr><th scope="row">{escape(name)}<span class="usage-bar" style="--fill:{(created + restarted) / peak * 100:.1f}%" aria-hidden="true"></span></th><td>{created}</td><td>{restarted}</td><td>{created + restarted}</td></tr>' for name, created, restarted in agents)
-    copy = render_blocks(section["blocks"], HOME_SOURCE)
-    return f'''<section class="section-wrap agent-usage" id="agent-usage"><div class="section-title"><h2>활용 기록</h2></div>{case}
-<div class="usage-copy">{copy}</div><dl class="usage-totals"><div><dt>전체 실행</dt><dd>{new + resumed}<span>회</span></dd></div><div><dt>새 Agent 실행</dt><dd>{new}<span>회</span></dd></div><div><dt>후속 작업 실행</dt><dd>{resumed}<span>회</span></dd></div></dl>
-<h3>역할별 실행 횟수</h3><p class="usage-scope">{escape(scope)} · {escape(date)} 기준</p>
-<div class="usage-table-wrap"><table class="usage-table"><caption class="sr-only">기록 시작 이후 역할별 새 Agent 실행·후속 작업 실행·전체 실행 횟수</caption><thead><tr><th scope="col">역할</th><th scope="col">새 Agent 실행</th><th scope="col">후속 작업 실행</th><th scope="col">전체 실행</th></tr></thead><tbody>{rows}</tbody><tfoot><tr><th scope="row">전체 합계</th><td>{role_new}</td><td>{role_resumed}</td><td>{role_new + role_resumed}</td></tr></tfoot></table></div></section>'''
-
-
-def render_decisions(section):
-    entries = []
-    for item in diagram_items(section)[""]:
-        label, _, detail = item.partition(" — ")
-        before, separator, after = label.partition("에서 ")
-        if separator:
-            after = after.removesuffix("으로") if after.endswith("으로") else after.removesuffix("로")
-            heading = f'<h3 class="decision-shift"><span class="before">{escape(before)}</span><span class="change-arrow" aria-hidden="true">→</span><span class="after">{escape(after)}</span></h3>'
-        else:
-            heading = f'<h3 class="decision-shift">{escape(label)}</h3>'
-        entries.append(f'<li>{heading}<span>{escape(detail)}</span></li>')
-    return f'<section class="section-wrap decisions" id="decisions"><div class="section-title"><h2>지침 변경</h2></div><ol class="decision-track">{"".join(entries)}</ol></section>'
-
-
 def render_comparison_case(section):
     opening, closing, examples = [], [], []
     for block in section["blocks"]:
@@ -532,17 +466,20 @@ def main(require_tour_media=False, preserve_code_explorer=False):
         cards[key] = f'<article class="featured-work" id="featured-{key}"><a class="feature-entry" href="{detail}">{media}<div class="work-copy"><h3>{escape(work["title"])}</h3><p>{escape(work["summary"])}</p><span class="feature-cta">결과 보기</span></div></a></article>'
 
     sections_by_title = {section["title"]: section for section in home_sections}
-    process_html = render_workflow(sections_by_title["AI Agent 워크플로우"])
-    decisions_html = render_decisions(sections_by_title["지침 변경 이력"])
     comparison = render_home_comparison(sections_by_title["기존 구현과 달라진 점"])
     case = render_comparison_case(sections_by_title["선택한 방향을 결과로"])
-    usage_html = render_agent_usage(sections_by_title["Agent 활용 지표"], case)
+    process_sections = ("직접 만든 기반과 Agent에 맡긴 범위", "실제 플레이로 확인하고 수정한 점")
+    process_html = "".join(
+        f'<section class="content-section" id="{slug(name)}"><h2>{escape(name)}</h2>{render_blocks(sections_by_title[name]["blocks"], HOME_SOURCE)}</section>'
+        for name in process_sections
+    )
+    case_html = f'<section class="section-wrap"><div class="section-title"><h2>선택한 방향을 결과로</h2></div>{case}</section>'
     work_groups = render_home_work_groups(sections_by_title["작업과 결과"], cards)
     hero_image = BASE + "media/releases/2026-11-14/monster-inspection.jpg"
     hero = f'''<header class="agent-masthead"><span class="agent-wordmark">AI-AGENT</span><span>Unity 클라이언트 구현 작업</span></header>
 <main id="top" tabindex="-1">
 <section class="agent-intro">
-<div class="intro-copy"><h1>AI Agent와 만든<br><span>3D MMORPG</span><br>클라이언트.</h1><p class="design-credit">디자인 개선에 Taste Skill과 Hallmark를 활용했습니다.</p><div class="intro-actions"><a class="primary-action" href="{BASE}play/">콘텐츠 둘러보기</a><a class="secondary-action" href="{BASE}process/">Agent 작업 방식</a></div></div>
+<div class="intro-copy"><h1>AI Agent와 만든<br><span>3D MMORPG</span><br>클라이언트.</h1><div class="intro-actions"><a class="primary-action" href="{BASE}play/">콘텐츠 둘러보기</a><a class="secondary-action" href="{BASE}process/">Agent 작업 방식</a></div></div>
 <figure class="intro-capture"><img src="{hero_image}" alt="현재 3D 클라이언트의 전투와 몬스터 정보창" {image_size_attributes(hero_image)} fetchpriority="high"><figcaption>실제 게임 화면: 전투와 몬스터 정보창</figcaption></figure>
 </section>
 <section class="origin-overview" id="legacy"><div class="section-wrap"><div class="section-title"><h2>직접 만든 2D에서,<br>3D 쿼터뷰로.</h2><p>기존 기능을 이어가며 조작과 화면을 바꾸고,<br>인벤토리와 거래소 등의 기능을 추가했습니다.</p></div><div class="implementation-comparison">{comparison}</div></div></section>
@@ -551,10 +488,10 @@ def main(require_tour_media=False, preserve_code_explorer=False):
     (SITE / "index.html").write_text(
         document(title, "AI Agent와 함께한 3D MMORPG 클라이언트 구현 결과", hero, references, title, show_navigation=False, home=True), encoding="utf-8", newline="\n"
     )
-    process_content = f'''<main class="process-page" id="top" tabindex="-1"><header class="page narrow"><h1>Agent 작업 방식과 기록</h1><p class="lead">사람의 판단, 역할별 실행, 검토와 피드백을 기록했습니다.</p></header>{process_html}{usage_html}{decisions_html}</main>'''
+    process_content = f'''<main class="process-page" id="top" tabindex="-1"><div class="page narrow"><header><h1>AI 활용과 직접 확인한 결과</h1><p class="lead">직접 만든 기반, Agent에 맡긴 작업, 플레이 피드백을 정리했습니다.</p></header>{process_html}</div>{case_html}</main>'''
     process_folder = SITE / "process"
     process_folder.mkdir(exist_ok=True)
-    (process_folder / "index.html").write_text(document("Agent 작업 방식과 기록", "사람의 판단, Agent 역할과 작업 과정", process_content, references, title), encoding="utf-8", newline="\n")
+    (process_folder / "index.html").write_text(document("AI 활용과 직접 확인한 결과", "직접 만든 기반과 Agent 활용, 플레이 검증", process_content, references, title), encoding="utf-8", newline="\n")
     # Remove the previously generated page when rebuilding an existing site folder.
     (SITE / "experience" / "index.html").unlink(missing_ok=True)
     for old_key in legacy_market_pages:

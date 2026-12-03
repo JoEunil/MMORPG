@@ -14,7 +14,7 @@
 - **문제.** FIN 없이 응답이 끊기면 Core의 StateManager(현재 `SessionManager`·`ZoneEventRouter`로 분리)는 게임 세션만 정리할 수 있었다.
 - **변경.** 네트워크 계층이 Ping/Pong과 타임아웃을 처리하고, IOCP에 소켓 종료를 요청한다.
 
-→ [Ping 처리 이관](PingRefactor.md) · [Ping과 연결 종료](../design/PingLoop.md)
+→ [Ping 처리 이관](../design/PingLoop.md#5-네트워크-계층으로-옮긴-이유) · [Ping과 연결 종료](../design/PingLoop.md)
 
 ### ClientContext와 세션 관리
 
@@ -67,40 +67,7 @@
 
 분리 범위는 조회 결과 읽기다. 연결·쿼리·바인딩과 SQL 예외 처리의 MySQL 의존성은 남아 있다.
 
-<details>
-<summary>코드 보기</summary>
-
-```cpp
-class IResultReader {
-public:
-    virtual ~IResultReader() = default;
-
-    virtual bool next() = 0;
-    virtual uint64_t getUInt64(std::string_view column) const = 0;
-    // 나머지 읽기 메서드 생략
-};
-
-class MySQLResultAdapter final : public IResultReader {
-    std::unique_ptr<sql::ResultSet> result_;
-
-public:
-    explicit MySQLResultAdapter(std::unique_ptr<sql::ResultSet> result);
-    ~MySQLResultAdapter() override;
-
-    bool next() override;
-    uint64_t getUInt64(std::string_view column) const override;
-    // 나머지 읽기 메서드 생략
-};
-
-uint64_t MySQLResultAdapter::getUInt64(std::string_view column) const {
-    const sql::SQLString label(column.empty() ? "" : column.data(), column.size());
-    return result_->getUInt64(label);
-}
-```
-
 [IResultReader.h](../../../CacheLib/DB/IResultReader.h) · [MySQLResultAdapter.cpp](../../../CacheLib/DB/MySQLResultAdapter.cpp)
-
-</details>
 
 ### Modern C++ Visitor — 워커 큐 이벤트 처리
 
@@ -109,49 +76,11 @@ uint64_t MySQLResultAdapter::getUInt64(std::string_view column) const {
 - **적용.** Chat·Zone·NonSimulation 이벤트를 개별 구조체와 `std::variant`로 표현한다. 기존 처리 진입점에서 타입별 Visitor로 처리 메서드에 연결한다. 람다나 이벤트별 Handler 클래스는 추가하지 않는다.
 - **효과.** 이벤트 종류와 데이터가 타입으로 연결된다. 새 이벤트를 추가하면 variant 목록과 처리 오버로드를 함께 갱신하며, 처리 누락을 컴파일 단계에서 확인한다. 큐의 우선순위·종료 정책과 상태 소유권은 유지한다.
 
-고전적인 Visitor의 가상 함수 기반 이중 디스패치 대신 `std::variant`와 `std::visit`을 사용한다. 이벤트 타입 집합은 컴파일 시 정해지고, 실제 저장된 타입에 맞는 처리는 실행 시 선택된다.
+이벤트 타입 집합이 컴파일 시 정해지는 이 경로에서는 `std::variant`와 `std::visit`으로 처리 진입점을 연결했다.
 
 **선택하지 않은 구조.** 이벤트 전달 구조를 정리할 당시에는 공통 이벤트 인터페이스 상속, 이벤트 풀, 이벤트별 Handler와 Facade를 고려했다. 하지만 Zone의 진입·이전·거절 등은 같은 상태 전이 흐름에 연결되어 있어 이벤트마다 독립 Handler로 나누기 애매했다. 기존 처리 진입점이 있어 별도 Facade의 필요도 작았고, 이 방향은 할당·풀 수명 관리와 호출 경로만 늘린다고 판단했다. variant는 이벤트 저장을 위한 별도 힙 할당 없이 큐 슬롯에 값을 보관한다. 내부 문자열·포인터 대상의 할당은 별개이며, 슬롯 크기는 가장 큰 이벤트와 타입 구분·정렬 공간에 따라 정해진다.
 
-<details>
-<summary>코드 보기</summary>
-
-```cpp
-using NonSimulationEvent = std::variant<NonSimulationWorkEvent,
-    NonSimulationDisconnectEvent, NonSimulationLobbyReturnEvent>;
-
-// NonSimulationDispatcher 내부
-struct EventVisitor {
-    NonSimulationDispatcher& dispatcher;
-
-    void operator()(NonSimulationWorkEvent& event) const;
-    void operator()(NonSimulationDisconnectEvent& event) const;
-    void operator()(NonSimulationLobbyReturnEvent& event) const;
-};
-
-// NonSimulationDispatcher.cpp
-void NonSimulationDispatcher::Process(NonSimulationEvent& event) {
-    std::visit(EventVisitor{*this}, event);
-}
-
-void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationWorkEvent& event) const {
-    dispatcher.ProcessPacket(std::move(event.work));
-    event.work.reset();
-}
-
-void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationDisconnectEvent& event) const {
-    dispatcher.lifecycle->Disconnect(event.sessionID);
-}
-
-void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationLobbyReturnEvent& event) const {
-    dispatcher.lifecycle->ReturnToLobby(event.transfer);
-    event.transfer.reset();
-}
-```
-
 [NonSimulationEvent.h](../../../CoreLib/NonSimulation/NonSimulationEvent.h) · [NonSimulationDispatcher.cpp](../../../CoreLib/NonSimulation/NonSimulationDispatcher.cpp)
-
-</details>
 
 ### Facade 패턴 — Zone 상태 처리
 
@@ -160,54 +89,19 @@ void NonSimulationDispatcher::EventVisitor::operator()(NonSimulationLobbyReturnE
 - **적용.** ZoneState가 공유 데이터와 독립 처리 객체를 값 멤버로 소유한다. 외부에는 `ApplyAction`, `Respawn`, `BeginTick`·`EndTick`·`Publish`처럼 기능 단위 API를 제공하고, 내부에서 필요한 객체를 호출한다.
 - **효과.** 리스폰의 마을/이동 분기와 틱 세부 순서가 ZoneState 안으로 모였다. 세션 검증·확정·응답은 Handler에 유지하고, 하위 객체는 필요한 데이터만 참조한다.
 
-![이미지 로드 실패](../../../images/Architecture_ZoneState.png)
+![ZoneState가 소유한 데이터와 하위 처리 객체의 관계](../../../images/Architecture_ZoneState.png)
 
-Facade는 하위 객체들의 사용 절차를 단순하게 제공한다. 이 사례에서는 상속이나 공통 가상 인터페이스를 추가하지 않고, 객체 소유와 호출 조합으로 구현했다. 개별 판정과 상태 갱신은 하위 객체에 두고 ZoneState에는 조율을 남겼다.
+이 경로에서는 상속이나 공통 가상 인터페이스를 추가하지 않고, 객체 소유와 호출 조합으로 구현했다. 개별 판정과 상태 갱신은 하위 객체에 두고 ZoneState에는 조율을 남겼다.
 
-<details>
-<summary>코드 보기</summary>
-
-```cpp
-void ZoneState::EndTick() {
-    m_skills.ApplySkill();
-    m_monsterController.UpdateMonster();
-    FlushCheat();
-}
-
-ZoneState::RespawnResult ZoneState::Respawn(uint64_t sessionID, uint64_t characterID,
-    uint64_t ownershipEpoch, bool replay, IZoneTransfer& zoneTransfer, ZoneChangeResult& result) {
-    if (m_zoneID != TOWN_ZONE_ID)
-        return m_lifecycle.StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer)
-            ? RespawnResult::TransferStarted : RespawnResult::Failed;
-    return m_lifecycle.DescribeOrRespawnInTown(sessionID, characterID, replay, result)
-        ? RespawnResult::RespawnedInTown : RespawnResult::Failed;
-}
-```
-
-`TransferStarted`는 이동 접수 성공이다. `RespawnedInTown`도 월드 상태 복원 또는 재확인 결과이며, 이후의 세션 확정과 응답은 Handler가 수행한다.
+`TransferStarted`는 이동 접수이며, 월드 상태 복원 뒤 세션 확정과 응답은 Handler가 수행한다.
 
 [ZoneState.h](../../../CoreLib/World/ZoneState.h) · [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) · [ZoneTickRunner.h](../../../CoreLib/World/Runtime/ZoneTickRunner.h)
-
-</details>
 
 ## 3. 리팩터링 기준
 
 책임과 상태 소유권, 실행 흐름을 명확하게 하고 필요한 만큼만 추상화하는 것을 기준으로 삼았다. 기법을 적용할 수 있는지보다 변경 이유와 유지할 동작을 설명할 수 있는지 확인했다.
 
 ### 3.1 기법 선택
-
-#### 기법을 고르는 기준
-
-- **책임과 실행 흐름.** 각 클래스의 역할과 호출을 따라가기 쉬워지는가?
-- **실행 비용.** 객체 생성·메모리 할당·호출 빈도를 고려했을 때 해당 경로에 적합한가? 측정 결과와 예상 비용은 구분한다.
-- **수정 범위와 복잡성.** 함께 바뀌는 코드를 한곳에 모을 수 있는가? 추가하는 추상화·상속·간접 호출이 문제 해결에 필요한가?
-- **검증.** 변경 전후의 동작을 비교할 수 있는가? 기존 테스트와 데이터 비교 등으로 직접 영향을 확인하고, 빌드·테스트 통과와 실서버 실행 확인은 구분한다.
-
-#### 디자인 패턴을 고르는 기준
-
-- 해결할 문제와 함께 바뀌는 코드를 먼저 확인한다.
-- 값이나 타입 차이를 구조체·함수 템플릿으로 표현할 수 있다면 먼저 그 방법을 검토한다. 상속과 동적 다형성은 실행 중 교체할 동작이나 독립된 책임이 필요한지 확인한 뒤 선택한다.
-- 게임 서버에서는 클래스와 함수 이름에 도메인에서 맡는 역할을 드러내는 편이 자연스럽다고 생각한다.
 
 #### 대안을 적용하고 되돌리는 기준
 
@@ -282,4 +176,4 @@ ZoneState::RespawnResult ZoneState::Respawn(uint64_t sessionID, uint64_t charact
 당시 구현을 기준으로 무엇을 왜 바꿨는지 남긴다. 현재 동작은 각 문서 첫머리의 현재 상태에서 연결한 설계 문서를 따른다.
 
 - [코드 구조 탐색기를 활용한 리팩터링](CodeExplorerRefactoring.md) · [CodeExplorer 사용 안내](../../../Resources/CodeExplorer/README.md)
-- [AOI 적용](AOI.md) · [Zone 스레드에서 채팅 분리](ChatRefactor.md) · [ClientContext와 세션 관리 분리](ClientContextRefactor.md) · [Ping 기반 연결 종료를 네트워크 계층으로 이관](PingRefactor.md) · [DB 작업 전용 워커 분리](DBWorkerRefactor.md) · [ObjectPool 리팩터링](ObjectPool.md) · [유저 이름 처리(Profile 분리)](Profile.md)
+- [AOI 적용](AOI.md) · [Zone 스레드에서 채팅 분리](ChatRefactor.md) · [ClientContext와 세션 관리 분리](ClientContextRefactor.md) · [Ping 기반 연결 종료를 네트워크 계층으로 이관](../design/PingLoop.md#5-네트워크-계층으로-옮긴-이유) · [DB 작업 전용 워커 분리](DBWorkerRefactor.md) · [ObjectPool 리팩터링](ObjectPool.md) · [유저 이름 처리(Profile 분리)](Profile.md)

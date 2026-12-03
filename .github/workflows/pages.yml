@@ -5,9 +5,7 @@ on:
     branches: [master]
     paths:
       - docs/unity-client/SHOWCASE.md
-      - docs/unity-client/EXPERIENCE.md
       - docs/unity-client/CONTENT_TOUR.md
-      - docs/unity-client/AGENT_USAGE.md
       - docs/unity-client/portfolio/**
       - docs/site/**
       - Resources/CodeExplorer/Reports/server-project-map.html
@@ -15,9 +13,7 @@ on:
   pull_request:
     paths:
       - docs/unity-client/SHOWCASE.md
-      - docs/unity-client/EXPERIENCE.md
       - docs/unity-client/CONTENT_TOUR.md
-      - docs/unity-client/AGENT_USAGE.md
       - docs/unity-client/portfolio/**
       - docs/site/**
       - Resources/CodeExplorer/Reports/server-project-map.html

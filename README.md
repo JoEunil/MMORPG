@@ -10,8 +10,6 @@ C++20과 Windows IOCP로 만든 개인 프로젝트다. 이동, 스킬, 몬스�
 
 ## 주요 설계
 
-여러 세션이 공유하는 월드 상태와 저장 데이터의 처리 방식이다.
-
 ### Cell 단위 상태 전파
 
 관심 영역(AOI)은 주변 3×3 Cell이다. Cell별로 한 번 만든 패킷 Chunk를 그 Cell을 보는 세션들이 공유하고, 변경 필드만 Delta Snapshot으로 보낸다. 누락된 상태는 5초 주기 Full Snapshot으로 맞춘다.
@@ -32,11 +30,11 @@ C++20과 Windows IOCP로 만든 개인 프로젝트다. 이동, 스킬, 몬스�
 
 ## 테스트
 
-자료구조의 경계 조건과 동시 접근, DB 연동, 서버를 강제 종료한 뒤의 복구를 나눠 테스트했다. 검증 방식별 기록과 이전 부하 시험, 트러블슈팅 사례는 [테스트·트러블슈팅 기록](docs/server/testing/README.md)에 모았다.
+자료구조의 경계 조건과 동시 접근, DB 연동, 서버를 강제 종료한 뒤의 복구를 나눠 테스트했다. 검증 방식별 기록과 트러블슈팅 사례는 [테스트·트러블슈팅 기록](docs/server/testing/README.md)에 모았다.
 
 - **단위 테스트·벤치마크**: 큐·버퍼·객체풀의 경계 조건과 동시 접근, WAL 손상 복구를 Google Test로 확인하고, 작업 큐·Triple Buffer·WAL의 정책을 Google Benchmark로 비교했다. [단위 테스트 코드](UnitTests)
 - **크래시 주입**: 지정한 지점에서 프로세스를 강제 종료하고, 재기동 후 아이템 수량과 중복 지급 여부를 검사했다. → [DB 저장 전 WAL 복구](docs/server/testing/CacheDurabilityTest.md) · [거래소 배송 복구](docs/server/testing/BazaarTest.md#42-crash-상황-테스트-test-6--exactly-once-배송-검증)
-- **5,000명 부하**: i5-14400F, 게임 Zone 4개. 서버·DB·더미·모니터링을 같은 PC에서 실행한 loopback 시험이다. 접속·동작은 확인했지만 더미의 목표 액션 20Hz는 완전히 유지하지 못했다. CPU 비용은 월드 스냅샷 전파의 `WSASend` 경로에 집중됐다. → [부하 테스트와 CPU 프로파일링](docs/server/testing/DummyTest3.md)
+- **5,000명 부하**: i5-14400F, 게임 Zone 4개. 서버·DB·더미·모니터링을 같은 PC에서 실행한 loopback 시험이다. 접속·동작은 확인했지만 더미의 목표 액션 20Hz는 완전히 유지하지 못했다. CPU 비용은 월드 스냅샷 전파의 `WSASend` 경로에 집중됐다. → [1,000명 접속 실패 분석부터 5,000명 재측정까지](docs/server/testing/DummyTest.md)
 - **Zone 틱**: 2,000명, 분산/밀집과 이동량을 바꾼 8조건에서 각각 1,200틱을 측정했고 50ms 초과는 없었다. 입력 대기·실제 네트워크 전송·여러 Zone 동시 실행은 제외했다. [Zone 틱 측정 조건과 결과](docs/server/testing/Benchmark_ZoneTick.md)
 
 ## 구조
@@ -51,19 +49,19 @@ GameServer는 단일 프로세스로 실행한다. NetLibrary는 네트워크와
 
 IOCP가 받은 데이터를 세션별 `ClientContext`에서 누적하고, `NetPacketFilter`를 거쳐 Core로 전달한다. Core의 송신 요청은 `INetworkSender`로 받고, 세션별 송신 순서와 버퍼 수명을 관리한다.
 
-![이미지 로드 실패](images/Architecture_NetLib.png)
+![IOCP 워커와 세션별 ClientContext를 연결하는 NetLibrary 구조](images/Architecture_NetLib.png)
 
 ### CoreLib — 게임 상태와 요청 처리
 
 `PacketDispatcher`가 요청을 Zone과 NonSimulation 경로로 나눈다. Zone은 전용 워커에서 이벤트와 게임 상태를 처리하고, 비시뮬레이션 요청은 `NonSimulationDispatcher`가 기능별 Handler로 연결한다. `SessionManager`와 `SessionZoneTransition`이 세션·Zone 소속을 관리하며, 채팅·응답·스냅샷 송신은 별도 워커가 맡는다.
 
-![이미지 로드 실패](images/Architecture_CoreLib.png)
+![패킷을 Zone 워커와 비시뮬레이션 처리로 나누는 CoreLib 구조](images/Architecture_CoreLib.png)
 
 #### Zone 상태 — ZoneState Facade
 
 CoreLib 내 `ZoneState`는 공유 월드 상태와 처리 객체를 소유하고, 외부에는 요청·틱 단위 API를 제공한다. 개별 판정은 하위 객체가 맡고, ZoneState는 여러 처리를 조율한다.
 
-![이미지 로드 실패](images/Architecture_ZoneState.png)
+![Zone 틱 처리와 월드 상태 갱신을 조율하는 ZoneState 구조](images/Architecture_ZoneState.png)
 
 - **실행:** ZoneThread가 ZoneTickRunner를 호출하고, Runner는 틱 시작 → 이벤트 처리 → 틱 마무리 → 상태 발행 순서로 실행한다.
 - **경계:** 세션 검증·확정과 응답은 Handler에, 입퇴장·게임 상태 갱신·스냅샷 전파의 내부 절차는 ZoneState와 하위 객체에 둔다.
@@ -72,7 +70,7 @@ CoreLib 내 `ZoneState`는 공유 월드 상태와 처리 객체를 소유하고
 
 `MessageDispatcher`가 요청을 기능별 Handler로 나누고, Handler와 저장소가 조회·변경을 처리한다. DB 작업은 `DBWorker`에 넘긴다. 인벤토리·골드의 변경 항목은 `CacheFlush`가 별도 워커에서 모아 저장한다. 인벤토리는 WAL로 DB 저장 전 장애에 대비한다.
 
-![이미지 로드 실패](images/Architecture_CacheLib.png)
+![캐시 변경과 DB 작업을 분리하는 CacheLib 구조](images/Architecture_CacheLib.png)
 
 ## 서버 리팩터링
 
@@ -105,18 +103,11 @@ CoreLib 내 `ZoneState`는 공유 월드 상태와 처리 객체를 소유하고
 
 ## AI 활용과 클라이언트 개발
 
-실제 게임 화면과 개발 과정은 [AI AGENT 클라이언트 개발 작업](https://joeunil.github.io/MMORPG/)에 정리했다.
+직접 만든 2D 클라이언트를 바탕으로 3D 쿼터뷰 전환과 가방·거래소 UI 구현을 AI 에이전트에 맡겼다. 기능 범위와 화면 방향은 직접 정하고, 실제 플레이로 지도 방향과 조작감을 확인했다. [Unity 플레이 화면과 기능별 결과](https://joeunil.github.io/MMORPG/)
 
 <a href="https://joeunil.github.io/MMORPG/">
   <img src="docs/site/public/media/ai-agent-preview.png" alt="AI Agent Unity 클라이언트 실제 사냥 화면 — 클릭하면 작업 사이트로 이동" width="640">
 </a>
-
-- 서버의 설계 검토·코드 리뷰·일부 테스트 작성·리팩터링에 AI를 활용한다.
-- 인벤토리·거래소 UI를 포함한 Unity 개발에 멀티 에이전트를 활용한다.
-- 『핸즈온 LLM』을 읽고 모델의 구조와 활용법을 정리했다.
-- 문서는 [Technical Documentation](https://github.com/wondelai/skills/tree/main/technical-documentation) 지침을 활용해 읽는 순서, 중복 설명, 상세 문서 연결을 정리했다.
-
-활용 방식과 배운 점, 멀티 에이전트 구성, LLM 학습 내용은 [AI 활용](docs/ai/AI-REFLECTION.md)에 정리했다.
 
 ## 실행 및 문서
 
@@ -124,4 +115,4 @@ CoreLib 내 `ZoneState`는 공유 월드 상태와 처리 객체를 소유하고
 - [서버 설계 결정](docs/server/design/DesignDecisions.md): 현재 구조의 선택 근거와 보장 범위, 설계 문서 전체 목록
 - [서버 리팩터링](docs/server/refactoring/ServerRefactoring.md): 변경 전후와 판단 기준, 리팩터링 기록 전체 목록
 - [테스트·트러블슈팅 기록](docs/server/testing/README.md): 테스트·벤치마크·트러블슈팅 문서 전체 목록
-- [AI 활용](docs/ai/AI-REFLECTION.md): AI·멀티 에이전트 활용과 LLM 학습 정리
+- [AI 활용 회고](docs/ai/AI-REFLECTION.md): 직접 설계한 범위, 에이전트에 맡긴 구현, 플레이와 코드 리뷰에서 내린 판단

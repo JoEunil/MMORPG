@@ -27,6 +27,16 @@
 
 Ping 종료 요청에는 스냅샷의 session ID도 전달한다. 점검 이후 같은 소켓 핸들이 새 연결에 재사용되어도 이전 세션의 종료 요청이 새 연결을 종료하지 않도록 `Disconnect`가 ID를 재확인한다. Context의 재사용 조건은 [ClientContext](ClientContext.md#수신-검증과-재사용-조건)를 따른다.
 
-## 5. 참고
+## 5. 네트워크 계층으로 옮긴 이유
+
+초기에는 CoreLib의 StateManager가 세션 매핑을 바탕으로 Ping과 세션 종료를 처리했다. FIN 없이 연결이 끊기면 게임 세션은 정리해도 소켓 종료를 직접 요청할 수 없는 문제가 있었다.
+
+PingManager를 NetLibrary에 두고 Ping/Pong과 미응답 판단을 맡겼다. IAbortSocket을 통해 IOCP에 소켓 종료를 요청하고, 종료 시 Context의 잠금과 버퍼 참조가 남아 있지 않은지 확인한다. 게임 세션 관리와 소켓 생존 판단의 책임을 연결 계층의 인터페이스로 나눴다.
+
+이 변경으로 네트워크 계층에 Pong 분류와 Ping 생성 경로가 추가됐다. 현재 종료 요청 위치와 session ID 재확인은 위 표의 수명 조건을 따른다.
+
+[초기 책임 이관 PR](https://github.com/JoEunil/MMORPG/pull/1) · [RTT 처리와 Ping 전용 경로 PR](https://github.com/JoEunil/MMORPG/pull/9)
+
+## 6. 참고
 - [PingManager.h](../../../NetLibrary/PingManager.h)
 - [PingManager.cpp](../../../NetLibrary/PingManager.cpp)
