@@ -372,30 +372,30 @@ wal/
 
 # Unity client: keep source assets, package locks and project settings.
 # Override the Visual Studio *.meta rule for Unity asset GUIDs.
-!/UnityClient/Assets/**/*.meta
-!/UnityClient/Packages/
-!/UnityClient/Packages/**
-!/UnityClient/Assets/**/*.dll
+!/Resources/UnityClientProject/Assets/**/*.meta
+!/Resources/UnityClientProject/Packages/
+!/Resources/UnityClientProject/Packages/**
+!/Resources/UnityClientProject/Assets/**/*.dll
 
 # Generated Unity state and local editor preferences.
-/UnityClient/[Ll]ibrary/
-/UnityClient/[Tt]emp/
-/UnityClient/[Oo]bj/
-/UnityClient/[Ll]ogs/
-/UnityClient/[Uu]ser[Ss]ettings/
-/UnityClient/[Bb]uild/
-/UnityClient/[Bb]uilds/
-/UnityClient/[Mm]emoryCaptures/
-/UnityClient/[Rr]ecordings/
-/UnityClient/.vs/
-/UnityClient/*.csproj
-/UnityClient/*.sln
-/UnityClient/*.slnx
+/Resources/UnityClientProject/[Ll]ibrary/
+/Resources/UnityClientProject/[Tt]emp/
+/Resources/UnityClientProject/[Oo]bj/
+/Resources/UnityClientProject/[Ll]ogs/
+/Resources/UnityClientProject/[Uu]ser[Ss]ettings/
+/Resources/UnityClientProject/[Bb]uild/
+/Resources/UnityClientProject/[Bb]uilds/
+/Resources/UnityClientProject/[Mm]emoryCaptures/
+/Resources/UnityClientProject/[Rr]ecordings/
+/Resources/UnityClientProject/.vs/
+/Resources/UnityClientProject/*.csproj
+/Resources/UnityClientProject/*.sln
+/Resources/UnityClientProject/*.slnx
 
-# Raw test recordings/screenshots; publish selected copies under site/media.
-/UnityClient/[Cc]aptures/
-/UnityClient/Assets/[Cc]aptures/
-/UnityClient/Assets/[Cc]aptures.meta
+# Raw test recordings/screenshots; publish selected copies under docs/site/public/media.
+/Resources/UnityClientProject/[Cc]aptures/
+/Resources/UnityClientProject/Assets/[Cc]aptures/
+/Resources/UnityClientProject/Assets/[Cc]aptures.meta
 
 # Local Unity agent and Slack receiver scripts.
 /scripts/unity-client/
@@ -421,10 +421,10 @@ wal/
 !/Resources/CodeExplorer/Reports/server-project-map.html
 
 # Generated GitHub Pages preview output.
-/site/**/*.html
+/docs/site/public/**/*.html
 /site-preview.zip
-!/site/media/releases/
-!/site/media/releases/**
+!/docs/site/public/media/releases/
+!/docs/site/public/media/releases/**
 
 # macOS directory metadata.
 .DS_Store

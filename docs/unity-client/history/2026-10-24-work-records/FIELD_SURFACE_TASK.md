@@ -9,6 +9,7 @@ Coordinator가 입력 테스트 종료 후 1024px·sRGB·Repeat·Trilinear·mipm
 ## 산출물과 출처
 
 - 파일: `ArtSource/field-surface/meadow-soil-albedo-v1.png`
+- 현재 보존 위치: `Resources/ArtSource/field-surface/meadow-soil-albedo-v1.png` (2026-12-04 폴더 이동, 내용 동일).
 - 크기/형식: 1254×1254 RGB PNG, 4,240,247 bytes. 원본 무편집 복사.
 - SHA256: `05856C1EE89B6A39A557A111A33E8508366FB3F75EC16EAE3551A139DC3FFA31`
 - 생성: OpenAI 내장 `image_gen.imagegen`, 2026-10-20. 외부 게임 이미지·구매 자산·참조 이미지를 사용하지 않았다.

@@ -4,13 +4,13 @@
 
 ## 산출물·실제 기능 대응
 
-실제 후보 루트: `UnityClient/Builds/C10-Delivery/source/`. 아래 파일은 모두 후보 루트 안에 있다.
+실제 후보 루트: `Resources/UnityClientProject/Builds/C10-Delivery/source/`. 아래 파일은 모두 후보 루트 안에 있다.
 
 | 서버 스킬 | 실제 기능(Coordinator 배정 기준) | 원본 파일 | 규격 |
 | --- | --- | --- | --- |
-| 0 Strike | 근접 원형 2범위 기본 공격 | UnityClient/ArtSource/Skills/skill-000-strike-v1.png | 1254×1254 PNG, 24bpp RGB, 2,193,256 bytes |
-| 1 Ring | 주변 원형 8범위 공격 | UnityClient/ArtSource/Skills/skill-001-ring-v1.png | 1254×1254 PNG, 24bpp RGB, 2,609,715 bytes |
-| 2 Line | 전방 12×3 직선 공격 | UnityClient/ArtSource/Skills/skill-002-line-v1.png | 1254×1254 PNG, 24bpp RGB, 2,291,638 bytes |
+| 0 Strike | 근접 원형 2범위 기본 공격 | Resources/UnityClientProject/ArtSource/Skills/skill-000-strike-v1.png | 1254×1254 PNG, 24bpp RGB, 2,193,256 bytes |
+| 1 Ring | 주변 원형 8범위 공격 | Resources/UnityClientProject/ArtSource/Skills/skill-001-ring-v1.png | 1254×1254 PNG, 24bpp RGB, 2,609,715 bytes |
+| 2 Line | 전방 12×3 직선 공격 | Resources/UnityClientProject/ArtSource/Skills/skill-002-line-v1.png | 1254×1254 PNG, 24bpp RGB, 2,291,638 bytes |
 
 | 파일 | SHA256 |
 | --- | --- |

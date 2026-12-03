@@ -63,6 +63,6 @@ MP0에도 Q로 계속 사냥할 수 있다. MP포션500은 E5회 또는 R3회분
 
 사용자는 추천 묶음 전체 적용을 선택했다. 한 기능 묶음으로 구현·리뷰하고 변경 직접 영향만 최소 검증한다. 작은 수치마다 다시 묻지 않는다.
 
-근거: CoreLib/Monsters.inc, Skills.inc, Growth.inc, ItemData.h, SkillData.h, ZoneState_Skills.cpp 및 UnityClient/Exports/ServerData/MonsterSpawns.inc. 서버 정본→클라이언트 공유와 Unity 맵/스폰→서버 경로를 유지한다.
+근거: CoreLib/Monsters.inc, Skills.inc, Growth.inc, ItemData.h, SkillData.h, ZoneState_Skills.cpp 및 Resources/UnityClientProject/Exports/ServerData/MonsterSpawns.inc. 서버 정본→클라이언트 공유와 Unity 맵/스폰→서버 경로를 유지한다.
 
 선택안 종합 검수: 통과·필수 수정0. 사용자 전체 적용 승인 후 구현했다. 실제 검증 결과는 HANDOFF를 따른다.

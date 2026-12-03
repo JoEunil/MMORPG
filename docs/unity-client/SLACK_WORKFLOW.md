@@ -4,7 +4,7 @@
 
 ## 발신
 
-작업 채널 C0C9VFZMV43, 완료 채널 C0CA7BSKN3B를 사용한다. 현재 실행 도구는 HANDOFF의 ROOT/UnityClient/Tools 경로다. Git 정본의 도구와 버전이 다를 수 있으므로 임의로 교체하지 않는다. 이 경로의 Send-CoordinatorSlack.ps1의 기존 DPAPI BotToken·auth.test로 workspace T0C9ECC3GS3와 bot U0C9ZRTQ6F8을 확인한다. 사용자 계정 커넥터로 발신하지 않는다.
+작업 채널 C0C9VFZMV43, 완료 채널 C0CA7BSKN3B를 사용한다. 현재 실행 도구는 HANDOFF의 ROOT/Resources/UnityClientProject/Tools 경로다. Git 정본의 도구와 버전이 다를 수 있으므로 임의로 교체하지 않는다. 이 경로의 Send-CoordinatorSlack.ps1의 기존 DPAPI BotToken·auth.test로 workspace T0C9ECC3GS3와 bot U0C9ZRTQ6F8을 확인한다. 사용자 계정 커넥터로 발신하지 않는다.
 
 새 묶음은 -NewThread -MessageFile로 부모를 만들고 반환 ts·링크와 SlackReceiver/threads.txt 자동 등록을 확인한다. 같은 묶음은 -ThreadTs에 정확한 문자열 ts를 지정한다. 게시 후 등록 실패는 반환된 ts를 복구하며 중복 부모를 만들지 않는다. 결과 불명확 시 읽기로 확인한다.
 

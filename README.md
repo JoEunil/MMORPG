@@ -108,7 +108,7 @@ CoreLib 내 `ZoneState`는 공유 월드 상태와 처리 객체를 소유하고
 실제 게임 화면과 개발 과정은 [AI AGENT 클라이언트 개발 작업](https://joeunil.github.io/MMORPG/)에 정리했다.
 
 <a href="https://joeunil.github.io/MMORPG/">
-  <img src="site/media/ai-agent-preview.png" alt="AI Agent Unity 클라이언트 실제 사냥 화면 — 클릭하면 작업 사이트로 이동" width="640">
+  <img src="docs/site/public/media/ai-agent-preview.png" alt="AI Agent Unity 클라이언트 실제 사냥 화면 — 클릭하면 작업 사이트로 이동" width="640">
 </a>
 
 - 서버의 설계 검토·코드 리뷰·일부 테스트 작성·리팩터링에 AI를 활용한다.

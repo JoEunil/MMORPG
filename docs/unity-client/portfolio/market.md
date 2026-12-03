@@ -5,7 +5,7 @@
 
 ## 대표 화면
 
-![철방패1개를200다이아에 구매한 뒤 짧은 결과와 수령 안내가 분리된 실제 거래소](../../../site/media/releases/2026-11-06/shield-purchased.jpg)
+![철방패1개를200다이아에 구매한 뒤 짧은 결과와 수령 안내가 분리된 실제 거래소](../../site/public/media/releases/2026-11-06/shield-purchased.jpg)
 
 구매 결과 · 수령 안내 · 갱신된 잔액.
 
@@ -39,126 +39,126 @@
 
 ### 2026-11-06 — 방패 판매 보호
 
-![장착한 방패를 선택하면 해제 전 판매할 수 없다고 안내하는 실제 거래소](../../../site/media/releases/2026-11-06/shield-sale-blocked.jpg)
+![장착한 방패를 선택하면 해제 전 판매할 수 없다고 안내하는 실제 거래소](../../site/public/media/releases/2026-11-06/shield-sale-blocked.jpg)
 
 장착품 판매 차단, 구매 결과와 수령 행동 분리.
 
 
 ### 2026-11-06 — 구매한 철검 수령
 
-![구매한 철검1개가 수령 준비로 표시된 실제 거래 수령함](../../../site/media/releases/2026-11-06/receipt-ready.jpg)
+![구매한 철검1개가 수령 준비로 표시된 실제 거래 수령함](../../site/public/media/releases/2026-11-06/receipt-ready.jpg)
 
 다이아100으로 구매, 전체 수령 후 가방에 철검1개 반영.
 
 ### 2026-11-06 — 장착한 무기 판매 보호
 
-![철검 선택 시 해제 전 판매할 수 없다는 안내를 표시한 실제 거래소](../../../site/media/releases/2026-11-06/equipment-sale-blocked.jpg)
+![철검 선택 시 해제 전 판매할 수 없다는 안내를 표시한 실제 거래소](../../site/public/media/releases/2026-11-06/equipment-sale-blocked.jpg)
 
 장착 중에는 같은 철검의 판매를 차단.
 
 
 ### 2026-11-04 — 거래 결과 유지
 
-![거래소를 다시 열어도 판매 성공 안내가 유지되는 화면](../../../site/media/releases/2026-11-04/market-result-preserved.png)
+![거래소를 다시 열어도 판매 성공 안내가 유지되는 화면](../../site/public/media/releases/2026-11-04/market-result-preserved.png)
 
 판매 결과 재열기 유지, 직접 새로고침으로 내 매물 확인.
 
 ### 2026-10-27 — 실제 거래와 아이템 수령
 
-![구매 뒤 실제 서버에서 받은 포션 1개가 가방에 표시된 화면](../../../site/media/releases/2026-10-27/live-purchased-inventory.png)
+![구매 뒤 실제 서버에서 받은 포션 1개가 가방에 표시된 화면](../../site/public/media/releases/2026-10-27/live-purchased-inventory.png)
 
 전용 테스트 캐릭터 간 실제 거래에서 10다이아 차감, 포션 수령, 판매 대금 수령을 확인했습니다.
 
 ### 2026-10-27 — 현재 거래소의 실제 매물 조회
 
-![실제 서버의 포션 매물과 조회 결과 30건을 보여주는 현재 거래소](../../../site/media/releases/2026-10-27/live-market.png)
+![실제 서버의 포션 매물과 조회 결과 30건을 보여주는 현재 거래소](../../site/public/media/releases/2026-10-27/live-market.png)
 
 Unity 입력 시스템을 통한 B 키 자동 조작으로 거래소를 열었습니다.
 
 ### 2026-10-26 — 선택 매물과 판매 확인을 구분한 화면
 
-![선택한 판매 아이템과 수수료·확인 버튼을 구분한 거래소 에디터 예시](../../../site/media/releases/2026-10-26/market-b.png)
+![선택한 판매 아이템과 수수료·확인 버튼을 구분한 거래소 에디터 예시](../../site/public/media/releases/2026-10-26/market-b.png)
 
 목록·상세·확인 버튼을 같은 청록색 계열로 정리하고 선택한 행을 강조했습니다. 수량 2개·총액 95다이아·수수료 10골드는 현 클라이언트 표시 규칙에 맞춘 촬영용 샘플이며 실제 판매·차감 결과가 아닙니다.
 
 ### 2026-10-25 — 가방에서 거래소로 전환
 
-![B 키 입력으로 전환해 실제 매물을 표시한 거래소](../../../site/media/releases/2026-10-25/market-keyboard-live.png)
+![B 키 입력으로 전환해 실제 매물을 표시한 거래소](../../site/public/media/releases/2026-10-25/market-keyboard-live.png)
 
 가방을 연 상태에서 B로 거래소에 전환하고 실제 매물을 조회한 뒤 Esc로 닫았습니다.
 
 ### 2026-10-25 — 판매 비용 확인 간소화
 
-![판매 수량과 다이아 가격 입력 아래에 골드 수수료만 남긴 거래소](../../../site/media/releases/2026-10-25/market-simple-fee.png)
+![판매 수량과 다이아 가격 입력 아래에 골드 수수료만 남긴 거래소](../../site/public/media/releases/2026-10-25/market-simple-fee.png)
 
 판매 전 골드 수수료만 보여주고 예상 잔액과 중복 합계는 뺐습니다. 이 화면은 예시 아이템·잔액을 넣은 에디터 미리보기이며 실거래 완료 장면은 아닙니다.
 
 ### 2026-10-24 — 아이템 카드와 판매 금액 표시
 
-![아이템 카드와 다이아 가격·골드 수수료·판매 후 잔액을 분리한 거래소](../../../site/media/releases/2026-10-24/market-controls-preview.png)
+![아이템 카드와 다이아 가격·골드 수수료·판매 후 잔액을 분리한 거래소](../../site/public/media/releases/2026-10-24/market-controls-preview.png)
 
 아이템 그림·수량과 가격·수수료·예상 잔액을 각각 배치했습니다. 에디터 배치 미리보기이며 수치는 예시입니다.
 
 ### 2026-10-24 — 판매할 아이템과 수수료 확인
 
-![판매 목록과 수량·묶음 가격·골드 수수료를 보여주는 에디터 화면 예시](../../../site/media/releases/2026-10-24/market-sale-preview.png)
+![판매 목록과 수량·묶음 가격·골드 수수료를 보여주는 에디터 화면 예시](../../site/public/media/releases/2026-10-24/market-sale-preview.png)
 
 가방의 아이템을 고르고 수량과 묶음 전체 가격을 입력하는 화면을 추가했습니다. 아이템과 재화 수치는 배치 확인용 예시이며, 실제 판매 완료 화면은 아닙니다.
 
 ### 2026-10-21 — 매물 그림과 가격 표시 개선
 
-![크게 표시한 포션 그림과 가격, 선택한 매물의 상세 정보를 보여주는 실제 거래소](../../../site/media/releases/2026-10-21/market-item-visuals.png)
+![크게 표시한 포션 그림과 가격, 선택한 매물의 상세 정보를 보여주는 실제 거래소](../../site/public/media/releases/2026-10-21/market-item-visuals.png)
 
 실제 서버의 포션 매물을 조회하고 선택했습니다.
 
 ### 2026-10-20 — 아이콘이 있는 매물 목록
 
-![실제 거래소 매물에 아이템 그림을 표시한 화면](../../../site/media/releases/2026-10-20/classic-market-icons.png)
+![실제 거래소 매물에 아이템 그림을 표시한 화면](../../site/public/media/releases/2026-10-20/classic-market-icons.png)
 
 실제 매물 응답에 아이템 그림을 연결한 화면입니다.
 
 ### 2026-10-20 — 구매 전 가격 확인
 
-![구매 요청 전에 선택한 매물과 가격을 확인하는 실제 화면](../../../site/media/releases/2026-10-20/market-purchase-confirm.png)
+![구매 요청 전에 선택한 매물과 가격을 확인하는 실제 화면](../../site/public/media/releases/2026-10-20/market-purchase-confirm.png)
 
 구매 전 확인 단계입니다. 이어진 구매 요청은 재화 부족으로 거절되어 구매 완료 화면이 아닙니다.
 
 ### 2026-10-20 — 구매품 수령 뒤 가방 재조회
 
-![수령 요청 뒤 서버의 빈 가방 결과를 표시한 화면](../../../site/media/releases/2026-10-20/market-purchase-bag.png)
+![수령 요청 뒤 서버의 빈 가방 결과를 표시한 화면](../../site/public/media/releases/2026-10-20/market-purchase-bag.png)
 
 수령 응답은 0건이었고 가방을 다시 조회해 빈 결과를 확인했습니다. 구매품을 실제로 받은 장면은 아닙니다.
 
 ### 2026-10-20 — 본인 매물이 없을 때 취소·수령
 
-![본인 매물이 없어 판매 취소 버튼이 비활성화된 화면](../../../site/media/releases/2026-10-20/market-cancel-empty.png)
+![본인 매물이 없어 판매 취소 버튼이 비활성화된 화면](../../site/public/media/releases/2026-10-20/market-cancel-empty.png)
 
 이 계정에는 본인 매물이 없어 취소 성공이나 아이템 반환 장면은 확인하지 못했습니다.
 
-![내 매물이 없어 판매 대금 수령 버튼이 비활성화된 화면](../../../site/media/releases/2026-10-20/market-proceeds-empty.png)
+![내 매물이 없어 판매 대금 수령 버튼이 비활성화된 화면](../../site/public/media/releases/2026-10-20/market-proceeds-empty.png)
 
 서버가 빈 내 매물 결과를 반환해 수령 버튼이 비활성화됐습니다. 지급 성공 장면은 아닙니다.
 
 ### 2026-10-19 — 매물 선택과 상세
 
-![실제 서버 매물에서 항목을 선택하고 상세 정보를 확인한 화면](../../../site/media/releases/2026-10-19/item-market-selected.png)
+![실제 서버 매물에서 항목을 선택하고 상세 정보를 확인한 화면](../../site/public/media/releases/2026-10-19/item-market-selected.png)
 
 목록에서 매물을 골라 상세 정보를 확인했습니다.
 
 ### 2026-10-19 — 첫 조회와 내 매물 전환
 
-![실제 서버가 반환한 거래소 매물 목록](../../../site/media/releases/2026-10-19/bazaar.png)
+![실제 서버가 반환한 거래소 매물 목록](../../site/public/media/releases/2026-10-19/bazaar.png)
 
 실제 서버 매물 조회를 처음 연결한 화면입니다.
 
-![검색 결과가 없는 거래소 화면](../../../site/media/releases/2026-10-19/bazaar-empty.png)
+![검색 결과가 없는 거래소 화면](../../site/public/media/releases/2026-10-19/bazaar-empty.png)
 
 검색 결과가 없을 때의 실제 화면입니다.
 
-![내 매물 탭에서 현재 캐릭터의 빈 매물 결과를 표시한 화면](../../../site/media/releases/2026-10-19/bazaar-my-listings.png)
+![내 매물 탭에서 현재 캐릭터의 빈 매물 결과를 표시한 화면](../../site/public/media/releases/2026-10-19/bazaar-my-listings.png)
 
 현재 캐릭터의 내 매물 결과를 확인한 화면입니다.
 
-![판매 검색으로 돌아와 서버 매물을 다시 표시한 화면](../../../site/media/releases/2026-10-19/bazaar-sales-return.png)
+![판매 검색으로 돌아와 서버 매물을 다시 표시한 화면](../../site/public/media/releases/2026-10-19/bazaar-sales-return.png)
 
 내 매물에서 판매 검색으로 돌아온 뒤 목록을 다시 조회했습니다.

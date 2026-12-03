@@ -14,13 +14,13 @@ HANDOFF의 정본과 실제 branch/status/diff를 대조하고 필요한 파일�
 
 실제 Game View·HUD 포함을 확인한다. 에디터 예시·샘플값·촬영용 조명은 캡션에 밝히며 실입력/실거래 근거로 쓰지 않는다. 필요한 짧은 GIF/영상 또는 배치 PNG만 만든다. 설치된 Recorder를 먼저 검토하고 새 녹화 체계를 만들지 않는다. 성능 측정과 녹화를 분리한다.
 
-원본은 Assets 밖 Captures/Builds에 두고 선별 공개본만 site/media/releases/<날짜>/에 추가한다. 이전 캡처를 덮어쓰거나 사용자 보존 지시 없이 자동 삭제하지 않는다. 기능 결과와 캡처 생성 결과를 구분한다.
+원본은 Assets 밖 Captures/Builds에 두고 선별 공개본만 docs/site/public/media/releases/<날짜>/에 추가한다. 이전 캡처를 덮어쓰거나 사용자 보존 지시 없이 자동 삭제하지 않는다. 기능 결과와 캡처 생성 결과를 구분한다.
 
 ## README 대표 이미지 갱신
 
 작업 묶음의 결과를 정리할 때 현재 상태를 가장 잘 보여주는 검증된 PNG 한 장을 고른다. 최신 파일이라는 이유만으로 고르지 않고 현재 화면·주요 기능·가독성·실제 검증 범위가 맞는지 확인한다. 시각 변화가 없거나 새 캡처가 덜 대표적이면 기존 선택을 유지한다.
 
-SHOWCASE.md의 'README 대표 이미지'에 버전별 원본 PNG를 지정하고 tools/site/build.py를 실행한다. 빌더가 원본을 site/media/ai-agent-preview.png에 복사해 덮어쓰며 README는 이 고정 경로 하나만 표시한다. 선택 구간은 홈페이지에 렌더하지 않는다. 버전별 원본과 화면 이력은 보존하고 고정 경로의 최신 복사본만 교체한다.
+SHOWCASE.md의 'README 대표 이미지'에 버전별 원본 PNG를 지정하고 docs/site/tools/build.py를 실행한다. 빌더가 원본을 docs/site/public/media/ai-agent-preview.png에 복사해 덮어쓰며 README는 이 고정 경로 하나만 표시한다. 선택 구간은 홈페이지에 렌더하지 않는다. 버전별 원본과 화면 이력은 보존하고 고정 경로의 최신 복사본만 교체한다.
 
 README의 설명/alt는 실제 게임·에디터 예시 여부를 선택 이미지와 맞춘다. 복사본·선택 원본·README를 같은 전달 묶음에 포함한다. 원격 README 이미지는 해당 변경이 GitHub에 반영되면 갱신되며 브라우저/GitHub 이미지 캐시로 잠시 늦게 보일 수 있다.
 
@@ -31,8 +31,8 @@ README의 설명/alt는 실제 게임·에디터 예시 여부를 선택 이미�
 | 홈·워크플로우 도식 | SHOWCASE.md | 지정 기록 담당 |
 | 기능 상세·화면 이력 | portfolio/*.md | 지정 원본 편집자 |
 | Agent 지표 | AGENT_USAGE.md | 실제 실행을 확인한 담당 |
-| 선별 미디어 | site/media/releases/ | 지정 아트/캡처 담당 |
-| HTML·링크 | tools/site/build.py | 웹 통합 담당 |
+| 선별 미디어 | docs/site/public/media/releases/ | 지정 아트/캡처 담당 |
+| HTML·링크 | docs/site/tools/build.py | 웹 통합 담당 |
 | 게시·배포 확인 | GitHub/Actions·HANDOFF | Coordinator |
 
 공개 기준은 PORTFOLIO_GUIDE.md다. 본문 원본은 각 한 곳이며 생성 HTML을 따로 고치지 않는다. 원본·미디어 변경 후 build.py로 생성/링크를 확인하고 필요한 화면만 브라우저에서 확인한다. 사이트 갱신 때문에 게임 검증을 반복하지 않는다.

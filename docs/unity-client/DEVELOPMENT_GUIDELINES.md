@@ -42,7 +42,7 @@
 
 ## 현재 Unity 코드 찾기
 
-단계 번호 대신 실제 책임을 기준으로 `UnityClient/Assets/Client`에서 코드를 찾는다. 같은 기능에 새 Manager·서비스·인터페이스를 추가하기 전에 아래 구현을 확인한다.
+단계 번호 대신 실제 책임을 기준으로 `Resources/UnityClientProject/Assets/Client`에서 코드를 찾는다. 같은 기능에 새 Manager·서비스·인터페이스를 추가하기 전에 아래 구현을 확인한다.
 
 | 위치 | 담당 코드 |
 | --- | --- |

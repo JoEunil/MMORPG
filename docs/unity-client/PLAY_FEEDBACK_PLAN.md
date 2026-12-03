@@ -33,7 +33,7 @@ PR73 후보(`d98141f`)에는 기본 포션 ID1/2, 장비 ID3~5, 등급 포션 ID
 
 ## 확인한 기준
 
-Git 정본은 `UnityClient/Builds/C10-Delivery/source`다. 코드 읽기로 확인한 사항이며 현재 실행 중인 서버나 사용자 플레이 세션의 수신 상태를 측정한 결과는 아니다. 기존 성장·HP 포션은 PR60 병합 범위이고, 실행 BAT는 별도의 미게시 로컬 변경이다. 성장 상한100은 유지한다.
+Git 정본은 `Resources/UnityClientProject/Builds/C10-Delivery/source`다. 코드 읽기로 확인한 사항이며 현재 실행 중인 서버나 사용자 플레이 세션의 수신 상태를 측정한 결과는 아니다. 기존 성장·HP 포션은 PR60 병합 범위이고, 실행 BAT는 별도의 미게시 로컬 변경이다. 성장 상한100은 유지한다.
 
 | 사용자 피드백 | 현재 코드에서 확인한 사실 | 후속 작업과 규모 |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ Git 정본은 `UnityClient/Builds/C10-Delivery/source`다. 코드 읽기로 확�
 
 - 이동·보간: `CoreLib/Config.h:58`, `ZoneState_Snapshots.cpp:218`, `Cell.h:80`, Unity `Runtime/World/ObservedWorld.cs:13,49`, `Runtime/Presentation/ActorMotion.cs` 및 `WorldScreen.cs:39,522`. 실제 파일 위치는 기능 폴더 검색으로 확인한다.
 - 방향: `CoreLib/PacketTypes.h:322,333,369,402`, `ZoneState_Actions.cpp:32`, `SkillData_Range.cpp`, `Resources/DB/init.sql:47`, ClientCore/DummyClients의 `PacketHelper/Packet.cs`.
-- 스폰·보상: `CoreLib/MonsterData.h:25`, `ZoneState_Monsters.cpp:116,133`, `ZoneState_Skills.cpp:125`, `UnityClient/Exports/ServerData/MonsterSpawns.inc`.
+- 스폰·보상: `CoreLib/MonsterData.h:25`, `ZoneState_Monsters.cpp:116,133`, `ZoneState_Skills.cpp:125`, `Resources/UnityClientProject/Exports/ServerData/MonsterSpawns.inc`.
 - 아이템: `CoreLib/ItemData.h`, `StateManager.cpp:16`, `IInventoryOperations.h`, `CacheLib/CacheStorageInventory.cpp`, Unity `InventoryScreen.cs`와 `ItemPresentation.cs`.
 - 거래: `CacheLib/Handler_Bazaar.cpp:198,288`, `CoreLib/MessageQueueHandler.cpp:120`, ClientCore `ViewModel.cs:699`, Unity `MarketScreen.cs:585,604`, `Resources/DB/procedure.sql:68` 및 `init.sql:126`.
 
@@ -233,4 +233,4 @@ Zone1 마을 유지는 기존 결정으로 고정한다. 레벨 상한100은 시
 
 주의: READY라도 캐시에 이미 지급되고 DB flush/CLAIMED 전일 수 있다. 새 목록에서 이를 무조건 미수령으로 표시하지 말고 기존 applied-event 상태와 조정해야 한다. 현재 ACK를 영속 저장 완료로 강화해 설명하지 않는다. 실DB 적용·장애 복구는 이번 읽기 분석에서 검증하지 않았다. 새 테이블·일반 메일·만료·장비·자동 지급 정책 변경은 승인하지 않았다.
 
-복귀 후 결정할 점은 일괄/개별 수령, 구매품만/반환품 포함 두 가지다. 반환품도 명시 수령으로 통일한다면 현재 취소의 즉시 배송 동작 변경까지 별도로 확인한다. 근거: [거래소 UI](../../UnityClient/Assets/Client/Runtime/UI/MarketScreen.cs), [서버 거래/배송](../../CacheLib/Message/BazaarHandler.cpp), [기존 SQL 트랜잭션](../../Resources/DB/procedure.sql), [배송 중복 방지](../../CacheLib/Storage/CacheStorageInventory.cpp), [저장 후 outbox 처리](../../CacheLib/Persistence/CacheFlush.cpp).
+복귀 후 결정할 점은 일괄/개별 수령, 구매품만/반환품 포함 두 가지다. 반환품도 명시 수령으로 통일한다면 현재 취소의 즉시 배송 동작 변경까지 별도로 확인한다. 근거: [거래소 UI](../../Resources/UnityClientProject/Assets/Client/Runtime/UI/MarketScreen.cs), [서버 거래/배송](../../CacheLib/Message/BazaarHandler.cpp), [기존 SQL 트랜잭션](../../Resources/DB/procedure.sql), [배송 중복 방지](../../CacheLib/Storage/CacheStorageInventory.cpp), [저장 후 outbox 처리](../../CacheLib/Persistence/CacheFlush.cpp).

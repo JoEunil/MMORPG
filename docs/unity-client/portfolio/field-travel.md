@@ -5,7 +5,7 @@
 
 ## 대표 화면
 
-![석환 제단길을 선택해 권장 레벨과 대표 몬스터를 확인하는 실제 월드 지도](../../../site/media/releases/2026-11-14/hunting-map-destination.jpg)
+![석환 제단길을 선택해 권장 레벨과 대표 몬스터를 확인하는 실제 월드 지도](../../site/public/media/releases/2026-11-14/hunting-map-destination.jpg)
 
 석환 제단길 · 권장 Lv. 21–25 · 석환 순례자
 
@@ -32,7 +32,7 @@
 
 ## 현재 확인한 범위
 
-![외곽 초지까지 남은 거리와 바닥 화살표가 표시된 실제 게임 화면](../../../site/media/releases/2026-11-09/live-hunting-route.jpg)
+![외곽 초지까지 남은 거리와 바닥 화살표가 표시된 실제 게임 화면](../../site/public/media/releases/2026-11-09/live-hunting-route.jpg)
 
 실제 서버에 접속해 성문 밖에서 외곽 초지로 이동했습니다. 구역이 바뀐 뒤에도 화살표와 남은 거리가 이어졌고, 목적지에서 안내가 자동으로 종료됐습니다.
 
@@ -42,67 +42,67 @@
 
 ### 2026-11-09 — 월드 지도 목적지 배치
 
-![사냥터 다섯 곳을 표시한 기존 지도](../../../site/media/releases/2026-11-09/world-map-destinations.png)
+![사냥터 다섯 곳을 표시한 기존 지도](../../site/public/media/releases/2026-11-09/world-map-destinations.png)
 
 마을과 사냥터 목적지의 Unity 에디터 화면.
 
 ### 2026-11-09 — 사냥터 통로에 석재 표주 배치
 
-![바위 능선 사이 통로 옆에 세운 석재 표주](../../../site/media/releases/2026-11-09/hunting-passage-waystone.png)
+![바위 능선 사이 통로 옆에 세운 석재 표주](../../site/public/media/releases/2026-11-09/hunting-passage-waystone.png)
 
 구역 경계와 사냥터 내부 통로를 알아보기 쉽게 표시한 에디터 화면입니다.
 
 ### 2026-11-08 — 미니맵 방향 정렬·성벽과 잔디 연결
 
-![게임 카메라 방향에 맞춘 미니맵 — 에디터 예시이며 개체 점은 샘플](../../../site/media/releases/2026-11-08/camera-aligned-minimap-preview.png)
+![게임 카메라 방향에 맞춘 미니맵 — 에디터 예시이며 개체 점은 샘플](../../site/public/media/releases/2026-11-08/camera-aligned-minimap-preview.png)
 
 배경·개체 점·북쪽을 같은 방향으로 정렬하고 자기 중앙 고정·거리 눈금을 유지했습니다. 예시 위치를 넣은 에디터 화면이며, 새 빌드의 실서버 이동 검증은 아닙니다.
 
-![외곽 성벽의 모서리와 벽 주변 잔디를 보완한 에디터 화면](../../../site/media/releases/2026-11-08/connected-town-walls-preview.png)
+![외곽 성벽의 모서리와 벽 주변 잔디를 보완한 에디터 화면](../../site/public/media/releases/2026-11-08/connected-town-walls-preview.png)
 
 ### 2026-10-27 — 여섯 구역 순회와 마을 복귀
 
-![여섯 구역 순회 뒤 마을 길에 돌아온 실제 게임 화면](../../../site/media/releases/2026-10-27/live-zone-1.png)
+![여섯 구역 순회 뒤 마을 길에 돌아온 실제 게임 화면](../../site/public/media/releases/2026-10-27/live-zone-1.png)
 
 실제 서버에서 자동 방향키 입력으로 여섯 구역을 순회하고 마을로 돌아왔습니다.
 
-![순회 도중 여섯 번째 구역에서 촬영한 실제 게임 화면](../../../site/media/releases/2026-10-27/live-zone-6.png)
+![순회 도중 여섯 번째 구역에서 촬영한 실제 게임 화면](../../site/public/media/releases/2026-10-27/live-zone-6.png)
 
 같은 세션의 사냥터 화면이며, 몬스터 처치나 보상은 이 기록에서 확인하지 않았습니다.
 
 ### 2026-10-27 — 차분한 로그인 배경
 
-![금빛 석양을 회청색 낮 풍경으로 바꾼 로그인 화면 에디터 미리보기](../../../site/media/releases/2026-10-27/login-overcast.png)
+![금빛 석양을 회청색 낮 풍경으로 바꾼 로그인 화면 에디터 미리보기](../../site/public/media/releases/2026-10-27/login-overcast.png)
 
 기사와 성곽 구도, 오른쪽 로그인 폼은 유지하고 석양·금빛 반사·불빛을 덜어냈습니다. 생성 일러스트를 실제 로그인 UI에 연결한 에디터 미리보기이며, 게임 안의 3D 에셋이나 새 로그인 성공을 보여주는 화면은 아닙니다.
 
 ### 2026-10-26 — 바닥과 기사 재질 정돈
 
-![기존 기사의 금속과 천, 석재 길과 잔디 재질을 확인하는 근접 화면](../../../site/media/releases/2026-10-26/reference-knight-material.png)
+![기존 기사의 금속과 천, 석재 길과 잔디 재질을 확인하는 근접 화면](../../site/public/media/releases/2026-10-26/reference-knight-material.png)
 
 기존 텍스처로 잔디 반복 주기와 세부 강도를 조정하고, 갑옷·모서리·천·가죽의 명암과 거칠기를 구분했습니다. 같은 모델을 촬영한 에디터 재질 확인 화면으로 촬영용 조명을 사용했습니다.
 
 ### 2026-10-26 — 장식을 줄인 로그인 화면
 
-![장식 테두리 대신 단색 입력창과 간결한 버튼을 사용한 로그인 화면](../../../site/media/releases/2026-10-26/login-restrained.png)
+![장식 테두리 대신 단색 입력창과 간결한 버튼을 사용한 로그인 화면](../../site/public/media/releases/2026-10-26/login-restrained.png)
 
 배경과 오른쪽 폼 배치를 유지하고 반복되는 금색 프레임·가죽 질감을 덜어냈습니다. 입력창·버튼과 간격을 단순하게 정리한 에디터 미리보기이며 새 로그인 성공 검증 화면은 아닙니다.
 
 ### 2026-10-25 — 길 가장자리와 사냥터 진입
 
-![길 끝의 낮은 돌무더기와 열린 통로](../../../site/media/releases/2026-10-25/selected-field-entry-after.png)
+![길 끝의 낮은 돌무더기와 열린 통로](../../site/public/media/releases/2026-10-25/selected-field-entry-after.png)
 
 포장길 가장자리와 첫 사냥터 외곽에 낮은 돌·수풀을 배치하고 진입부에 작은 랜드마크를 두었습니다. 기존 장면과 카메라로 촬영한 에디터 예시이며, HUD 값은 샘플입니다.
 
 ### 2026-10-25 — 연장 길을 따라 마을과 사냥터 왕복
 
-![연장한 포장길을 따라 이동한 실제 서버 접속 화면](../../../site/media/releases/2026-10-25/road-roundtrip-live.png)
+![연장한 포장길을 따라 이동한 실제 서버 접속 화면](../../site/public/media/releases/2026-10-25/road-roundtrip-live.png)
 
 마을에서 연장 길과 사냥터 경계를 지나 기존 사냥 구간까지 이동한 뒤 같은 길로 돌아왔습니다. 실제 서버 세션에서 Unity 입력 시스템에 방향키 상태를 넣어 확인한 자동 조작이며, 물리 키를 누른 왕복 기록은 아닙니다.
 
 ### 2026-10-25 — 마을에서 사냥터로 이어지는 길
 
-![사냥터 진입 방향으로 이어진 포장길 위의 기사 에디터 예시](../../../site/media/releases/2026-10-25/fieldbound-road-editor.png)
+![사냥터 진입 방향으로 이어진 포장길 위의 기사 에디터 예시](../../site/public/media/releases/2026-10-25/fieldbound-road-editor.png)
 
 마을 포장길을 인접 사냥터 진입 경계까지 연결하고, 길과 식생의 재질을 조금 밝게 조정했습니다.
 
@@ -110,90 +110,90 @@
 
 ### 2026-10-25 — 마을 포장길과 가장자리 정돈
 
-![기존 포장길을 이어 낮은 경계석과 식생으로 정돈한 마을 길](../../../site/media/releases/2026-10-25/town-road-approach.png)
+![기존 포장길을 이어 낮은 경계석과 식생으로 정돈한 마을 길](../../site/public/media/releases/2026-10-25/town-road-approach.png)
 
 선택한 성곽길 방향에 맞춰 기존 포장 재질을 이어 놓고 길가에는 낮은 돌과 식생을 배치했습니다. 실제 맵의 에디터 미리보기이며, 월드 바깥 장식 성문으로 새 통로를 만든 것은 아닙니다.
 
 ### 2026-10-23 — 성벽과 필드 재질
 
-![석재 성벽과 성문·수목을 배치한 실제 필드 에디터 렌더](../../../site/media/releases/2026-10-23/citadel-walls-preview.png)
+![석재 성벽과 성문·수목을 배치한 실제 필드 에디터 렌더](../../site/public/media/releases/2026-10-23/citadel-walls-preview.png)
 
 진입 삽화의 석재·금속·차분한 조명을 방향으로 삼아 실제 필드에 성벽, 닫힌 철문, 깃발과 나무를 배치했습니다.
 
-![기존 장애물 자리에 석재와 철문으로 구성한 벽](../../../site/media/releases/2026-10-23/citadel-obstacle-preview.png)
+![기존 장애물 자리에 석재와 철문으로 구성한 벽](../../site/public/media/releases/2026-10-23/citadel-obstacle-preview.png)
 
 기존 장애물의 통행 범위 안에 벽을 다듬고, 월드 바깥에는 성벽 실루엣을 추가했습니다.
 
 ### 2026-10-23 — 진입 화면 아트
 
-![성채 배경과 금속 프레임을 적용한 실제 Unity 로그인 화면](../../../site/media/releases/2026-10-23/knight-login.png)
+![성채 배경과 금속 프레임을 적용한 실제 Unity 로그인 화면](../../site/public/media/releases/2026-10-23/knight-login.png)
 
 성채와 기사의 배경 삽화, 가죽 바탕과 금속 프레임으로 진입 화면을 바꿨습니다.
 
 ### 2026-10-22 — 이동과 공격 모션 보완
 
-![방향키 이동을 확인한 현재 필드 화면](../../../site/media/releases/2026-10-22/field-movement-refined.png)
+![방향키 이동을 확인한 현재 필드 화면](../../site/public/media/releases/2026-10-22/field-movement-refined.png)
 
 방향키를 누르면 이동하며, 방향을 바꾸면 입력한 방향을 바라봅니다.
 
-![서버 시전에 맞춰 검을 휘두르는 캐릭터](../../../site/media/releases/2026-10-22/strike-motion-refined.png)
+![서버 시전에 맞춰 검을 휘두르는 캐릭터](../../site/public/media/releases/2026-10-22/strike-motion-refined.png)
 
 공격 입력 후 준비·베기·회수 모션을 재생하고, 스킬 아이콘에 재사용 대기 시간을 표시합니다.
 
 ### 2026-10-22 — 맵 장애물과 이동 입력
 
-![방향키로 접근한 캐릭터가 내보낸 석축 벽 앞에서 멈춘 실제 Unity 화면](../../../site/media/releases/2026-10-22/field-wall-input.png)
+![방향키로 접근한 캐릭터가 내보낸 석축 벽 앞에서 멈춘 실제 Unity 화면](../../site/public/media/releases/2026-10-22/field-wall-input.png)
 
 Unity에서 만든 벽의 통행 정보를 서버와 공유합니다.
 
 ### 2026-10-22 — 사냥터에서 마을로 귀환
 
-![사냥터에서 쓰러진 캐릭터에게 마을 귀환 버튼이 나타난 실제 화면](../../../site/media/releases/2026-10-22/town-before-return.png)
+![사냥터에서 쓰러진 캐릭터에게 마을 귀환 버튼이 나타난 실제 화면](../../site/public/media/releases/2026-10-22/town-before-return.png)
 
 쓰러진 상태로 사냥터에 접속한 뒤 마을 귀환 버튼을 눌렀습니다.
 
-![마을 귀환 후 안전 지역 표시와 가득 회복된 체력·마나가 보이는 실제 화면](../../../site/media/releases/2026-10-22/town-after-return.png)
+![마을 귀환 후 안전 지역 표시와 가득 회복된 체력·마나가 보이는 실제 화면](../../site/public/media/releases/2026-10-22/town-after-return.png)
 
 서버가 마을 이동을 확정한 뒤 체력과 마나가 모두 회복됐고 경험치는 유지됐습니다. 새 마을 건물이나 NPC를 추가한 결과는 아닙니다.
 
 ### 2026-10-22 — 쓰러진 캐릭터의 필드 진입과 로그아웃
 
-![체력이 0인 캐릭터의 필드 진입 후 패배 안내와 로그아웃 버튼이 표시된 실제 화면](../../../site/media/releases/2026-10-22/map-hp0-field.png)
+![체력이 0인 캐릭터의 필드 진입 후 패배 안내와 로그아웃 버튼이 표시된 실제 화면](../../site/public/media/releases/2026-10-22/map-hp0-field.png)
 
 체력이 0인 상태로 접속하면 이동·스킬 입력을 막고 패배 안내를 표시합니다. 이 화면은 생존 이동이나 자동 구역 전환을 확인한 기록은 아닙니다.
 
 ### 2026-10-20 — 확장 필드로 이동
 
-![생존 상태로 확장 필드에 도착해 체력·마나와 구역 이동 버튼을 확인한 실제 화면](../../../site/media/releases/2026-10-20/expanded-field-alive.png)
+![생존 상태로 확장 필드에 도착해 체력·마나와 구역 이동 버튼을 확인한 실제 화면](../../site/public/media/releases/2026-10-20/expanded-field-alive.png)
 
 방향키로 두 구역 경계를 이동한 뒤의 실제 화면입니다.
 
 ### 2026-10-20 — 방향키·스킬 HUD와 사냥 상태
 
-![필드에서 HP0 상태와 하단의 세 스킬 아이콘을 표시한 실제 게임 화면](../../../site/media/releases/2026-10-20/classic-field-hp0.png)
+![필드에서 HP0 상태와 하단의 세 스킬 아이콘을 표시한 실제 게임 화면](../../site/public/media/releases/2026-10-20/classic-field-hp0.png)
 
 실제 접속에서 이동과 스킬 사용 후 HP가 0이 된 화면입니다.
 
 ### 2026-10-20 — 장비 표면 개선 중
 
-![철 갑옷과 가죽 장비에 질감을 적용한 캐릭터 미리보기](../../../site/media/releases/2026-10-20/guard-material.png)
+![철 갑옷과 가죽 장비에 질감을 적용한 캐릭터 미리보기](../../site/public/media/releases/2026-10-20/guard-material.png)
 
 기존 캐릭터에 철과 가죽 질감을 적용했습니다. 에디터의 같은 카메라로 표면을 확인한 중간 결과이며, 새 모델이나 애니메이션을 제작한 화면은 아닙니다.
 
 ### 2026-10-20 — 로그인 화면 분리
 
-![캐릭터 미리보기 옆에 계정 로그인만 표시한 Unity 화면](../../../site/media/releases/2026-10-20/entry-login.png)
+![캐릭터 미리보기 옆에 계정 로그인만 표시한 Unity 화면](../../site/public/media/releases/2026-10-20/entry-login.png)
 
 로그인과 캐릭터 선택을 동시에 나열하던 구성을 나눴습니다.
 
 ### 2026-10-19 — 구역 이동을 확인한 필드 화면
 
-![쿼터뷰 필드에서 캐릭터의 구역 이동을 확인한 실제 화면](../../../site/media/releases/2026-10-19/field.png)
+![쿼터뷰 필드에서 캐릭터의 구역 이동을 확인한 실제 화면](../../site/public/media/releases/2026-10-19/field.png)
 
 인접 구역으로 이동한 뒤에도 캐릭터와 서버 위치가 이어지는지 확인한 화면입니다.
 
 ### 2026-10-19 — 인접 구역으로 이동한 화면
 
-![인접 구역으로 이동한 캐릭터의 실제 게임 화면](../../../site/media/releases/2026-10-19/field-zone2.png)
+![인접 구역으로 이동한 캐릭터의 실제 게임 화면](../../site/public/media/releases/2026-10-19/field-zone2.png)
 
 캐릭터가 인접 구역으로 이동한 직후의 화면입니다.

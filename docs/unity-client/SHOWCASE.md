@@ -51,7 +51,7 @@
 
 ### 기존 기능
 
-![직접 구현한 2D Unity 클라이언트](../../site/media/legacy/unity-client.png)
+![직접 구현한 2D Unity 클라이언트](../site/public/media/legacy/unity-client.png)
 
 - 월드 진입
 - 캐릭터 이동, 몬스터 전투, 스킬
@@ -59,7 +59,7 @@
 
 ### 추가·수정된 기능
 
-![현재 3D 클라이언트의 전투와 몬스터 정보창](../../site/media/releases/2026-11-14/monster-inspection.jpg)
+![현재 3D 클라이언트의 전투와 몬스터 정보창](../site/public/media/releases/2026-11-14/monster-inspection.jpg)
 
 추가된 기능
 
@@ -90,9 +90,9 @@
 
 기획·아트 비교 시안은 선택 기록입니다. 아래 이미지는 실제 게임 화면이 아닙니다.
 
-![전투 표현의 두 방향을 비교한 선택 화면](../../site/media/releases/2026-10-25/decision-support-combat.png)
+![전투 표현의 두 방향을 비교한 선택 화면](../site/public/media/releases/2026-10-25/decision-support-combat.png)
 
-![HUD의 미니맵·스킬·HP와 MP 표현을 비교한 시안](../../site/media/releases/2026-10-26/hud-options-comparison.png)
+![HUD의 미니맵·스킬·HP와 MP 표현을 비교한 시안](../site/public/media/releases/2026-10-26/hud-options-comparison.png)
 
 ## 참고 링크
 
@@ -102,4 +102,4 @@
 
 ## README 대표 이미지
 
-![전방 스킬로 몬스터와 교전하는 실제 게임 화면](../../site/media/releases/2026-11-04/free-aim-line-release.png)
+![전방 스킬로 몬스터와 교전하는 실제 게임 화면](../site/public/media/releases/2026-11-04/free-aim-line-release.png)

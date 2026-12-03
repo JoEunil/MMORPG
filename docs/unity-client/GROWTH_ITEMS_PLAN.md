@@ -36,7 +36,7 @@ HP·MP·골드 보상은 하나의 원자적 묶음이 아니라 개별 성공/�
 
 ## 현재 지원과 필요한 확장
 
-기준은 Git 정본 `UnityClient/Builds/C10-Delivery/source`다. 최신 사용자 서버의 실행 상태와 동일하다는 뜻은 아니다. 정확한 경로·행은 [서버 지원 분석](history/2026-10-28-growth-items-planning/server-support.txt), 최초 상세 초안은 [기획 근거](history/2026-10-28-growth-items-planning/growth-plan-draft.md)에 보존한다.
+기준은 Git 정본 `Resources/UnityClientProject/Builds/C10-Delivery/source`다. 최신 사용자 서버의 실행 상태와 동일하다는 뜻은 아니다. 정확한 경로·행은 [서버 지원 분석](history/2026-10-28-growth-items-planning/server-support.txt), 최초 상세 초안은 [기획 근거](history/2026-10-28-growth-items-planning/growth-plan-draft.md)에 보존한다.
 
 | 항목 | 현재 확인 | 필요한 확장 |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ HP·MP·골드 보상은 하나의 원자적 묶음이 아니라 개별 성공/�
 | 아이템 | HP포션·MP포션·철검·철방패·가죽갑옷의 ID/분류/이름/무게와 그림, 기존 가방·거래소 있음. | 회복량·사용·장착 효과·사냥 지급·바닥 드롭 없음. 그림만으로 효과를 약속하지 않음. |
 | 수량 처리 | 내부 인벤토리 수량 증감/WAL 있음. 가방10슬롯, 수량ushort. | 외부 INVENTORY_UPDATE18 미연결. 거래 Outbox는 범용 보상 API가 아님. 소비/회복 및 처치 지급 계약 필요. |
 
-직접 읽은 원본은 `CoreLib/ItemData.h`, `MonsterData.h`, `ZoneState_Skills.cpp::ApplyHit`, `CharacterState.h`, `UnityClient/Exports/ServerData/Monsters.inc`, `Skills.inc`, 클라이언트 `ItemPresentation.cs`·`CombatScreen.cs`다. 저장·인벤토리 전체 경로는 병행 분석 담당의 추적 결과다.
+직접 읽은 원본은 `CoreLib/ItemData.h`, `MonsterData.h`, `ZoneState_Skills.cpp::ApplyHit`, `CharacterState.h`, `Resources/UnityClientProject/Exports/ServerData/Monsters.inc`, `Skills.inc`, 클라이언트 `ItemPresentation.cs`·`CombatScreen.cs`다. 저장·인벤토리 전체 경로는 병행 분석 담당의 추적 결과다.
 
 ## 성장 규칙의 저작·저장 방식
 

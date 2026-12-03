@@ -5,7 +5,7 @@
 
 ## 대표 화면
 
-![2026-10-21 도구 출력 — Unity에서 내보낸 통행 격자와 장애물의 관계](../../../site/media/releases/2026-10-21/world-navigation-map.png)
+![2026-10-21 도구 출력 — Unity에서 내보낸 통행 격자와 장애물의 관계](../../site/public/media/releases/2026-10-21/world-navigation-map.png)
 
 실제 내보낸 맵 데이터를 그린 도구 출력입니다. 게임 실행 화면과 구분하며, 스킬·몬스터 설정 화면은 화면 이력에서 볼 수 있습니다.
 
@@ -38,24 +38,24 @@
 
 ### 2026-10-21 — Unity 맵의 통행 데이터
 
-![Unity에서 내보낸 통행 격자와 고정 장애물, AOI Cell의 관계](../../../site/media/releases/2026-10-21/world-navigation-map.png)
+![Unity에서 내보낸 통행 격자와 고정 장애물, AOI Cell의 관계](../../site/public/media/releases/2026-10-21/world-navigation-map.png)
 
 실제 내보낸 맵 데이터를 시각화한 그림입니다.
 
 ### 2026-10-19 — 기존 스킬·몬스터 전체로 편집 범위 확장
 
-![보스 공격 단계와 강한 몬스터·보스 능력치를 편집하는 Unity Inspector](../../../site/media/releases/2026-10-19/content-catalog-editor.jpg)
+![보스 공격 단계와 강한 몬스터·보스 능력치를 편집하는 Unity Inspector](../../site/public/media/releases/2026-10-19/content-catalog-editor.jpg)
 
 기존 수치를 유지하면서 보스 공격 패턴과 나머지 몬스터까지 편집 범위를 넓힌 화면입니다.
 
 ### 2026-10-19 — 몬스터 배치 편집과 미리보기
 
-![셀별 일반·강한 몬스터 수와 중앙 보스를 보여주는 Unity 배치 편집 화면](../../../site/media/releases/2026-10-19/monster-spawn-editor.jpg)
+![셀별 일반·강한 몬스터 수와 중앙 보스를 보여주는 Unity 배치 편집 화면](../../site/public/media/releases/2026-10-19/monster-spawn-editor.jpg)
 
 기본 배치 규칙과 구역 합계를 보여주는 편집 화면입니다.
 
 ### 2026-10-19 — Unity에서 스킬·몬스터 수치 편집
 
-![스킬의 마나와 재사용 대기, 몬스터의 체력과 공격력 등을 편집하는 Unity Inspector](../../../site/media/releases/2026-10-19/server-content-editor.jpg)
+![스킬의 마나와 재사용 대기, 몬스터의 체력과 공격력 등을 편집하는 Unity Inspector](../../site/public/media/releases/2026-10-19/server-content-editor.jpg)
 
 기본 게임 수치를 유지한 이전 편집 화면입니다.

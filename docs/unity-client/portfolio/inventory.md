@@ -5,7 +5,7 @@
 
 ## 대표 화면
 
-![철검과 방패를 함께 장착하고 서버 재시작 후 공격력13·방어2%를 확인한 실제 가방](../../../site/media/releases/2026-11-06/shield-after-server-restart.jpg)
+![철검과 방패를 함께 장착하고 서버 재시작 후 공격력13·방어2%를 확인한 실제 가방](../../site/public/media/releases/2026-11-06/shield-after-server-restart.jpg)
 
 철검·방패 동시 장착 · 서버 재시작 후 유지.
 
@@ -47,35 +47,35 @@
 
 ### 2026-11-07 — 등급 포션과 장착 상태 미리보기
 
-![9종 아이템의 이름·장착 배지·상급 MP포션 설명을 배치한 UI 미리보기](../../../site/media/releases/2026-11-07/inventory-tier-preview.png)
+![9종 아이템의 이름·장착 배지·상급 MP포션 설명을 배치한 UI 미리보기](../../site/public/media/releases/2026-11-07/inventory-tier-preview.png)
 
 샘플 UI 미리보기 · 실제 보유·거래·소비 화면 아님.
 
 
 ### 2026-11-06 — 방패 장착과 저장 복원
 
-![철방패1개를 장착해 방어2%가 표시된 실제 가방](../../../site/media/releases/2026-11-06/shield-equipped.jpg)
+![철방패1개를 장착해 방어2%가 표시된 실제 가방](../../site/public/media/releases/2026-11-06/shield-equipped.jpg)
 
 수량1 유지, 해제하면 방어0%로 복귀.
 
 
 ### 2026-11-06 — 철검 장착·재접속 유지
 
-![재접속 후에도 철검과 공격력13이 유지된 실제 가방](../../../site/media/releases/2026-11-06/equipment-reconnected.jpg)
+![재접속 후에도 철검과 공격력13이 유지된 실제 가방](../../site/public/media/releases/2026-11-06/equipment-reconnected.jpg)
 
 수량1 유지, 해제하면 기본 공격력11로 복귀.
 
 
 ### 2026-11-04 — 가방을 열지 않고 포션 수량 확인
 
-![실제 월드 진입 후 HP 포션 바로가기에 수량 9가 표시된 화면](../../../site/media/releases/2026-11-04/quick-potion-ready.png)
+![실제 월드 진입 후 HP 포션 바로가기에 수량 9가 표시된 화면](../../site/public/media/releases/2026-11-04/quick-potion-ready.png)
 
 초기 조회 실패 뒤 한 번 재조회해 확정 수량 표시.
 
 
 ### 2026-11-04 — 아이템 사용 안내
 
-![HP 포션의 용도와 사용 조건이 표시된 가방](../../../site/media/releases/2026-11-04/inventory-use-help.png)
+![HP 포션의 용도와 사용 조건이 표시된 가방](../../site/public/media/releases/2026-11-04/inventory-use-help.png)
 
 HP 포션 사용 안내, 미지원 아이템 구분.
 
@@ -83,66 +83,66 @@ HP 포션 사용 안내, 미지원 아이템 구분.
 
 당시 처치 포션 지급 테스트 · 현재는 처치 지급 없음.
 
-![포션을 사용한 뒤 HP가 회복되고 마지막 포션이 가방에서 사라진 실제 화면](../../../site/media/releases/2026-10-29/growth-potion-after-use.png)
+![포션을 사용한 뒤 HP가 회복되고 마지막 포션이 가방에서 사라진 실제 화면](../../site/public/media/releases/2026-10-29/growth-potion-after-use.png)
 
 일반 몬스터를 처치해 레벨 1에서 2로 성장하고 포션 1개를 얻었습니다.
 
 ### 2026-10-27 — 거래 뒤 실제 포션 수령
 
-![실제 거래 뒤 수령한 포션 1개를 표시한 가방](../../../site/media/releases/2026-10-27/live-purchased-inventory.png)
+![실제 거래 뒤 수령한 포션 1개를 표시한 가방](../../site/public/media/releases/2026-10-27/live-purchased-inventory.png)
 
 전용 테스트 캐릭터 간 거래로 포션 1개를 구매했습니다.
 
 ### 2026-10-27 — 실제 서버의 빈 가방 재조회
 
-![같은 날 앞선 접속에서 서버의 빈 가방을 표시한 화면](../../../site/media/releases/2026-10-27/live-inventory.png)
+![같은 날 앞선 접속에서 서버의 빈 가방을 표시한 화면](../../site/public/media/releases/2026-10-27/live-inventory.png)
 
 첫 조회가 실패한 뒤 다시 조회해 빈 목록을 받았습니다. 아래의 아이템이 든 디자인 예시와 달리 실제 계정의 응답을 그대로 표시한 화면입니다.
 
 ### 2026-10-26 — 청록 선택 면과 밝은 아이템
 
-![그리드와 오른쪽 상세를 유지하고 선택 아이템을 밝게 구분한 가방 에디터 예시](../../../site/media/releases/2026-10-26/bag-b.png)
+![그리드와 오른쪽 상세를 유지하고 선택 아이템을 밝게 구분한 가방 에디터 예시](../../site/public/media/releases/2026-10-26/bag-b.png)
 
 비교 후 고른 청록색 스타일을 적용했습니다. 아이템 그림·이름·수량은 현재 UI로 렌더한 샘플이며 실제 계정의 가방 조회 결과는 아닙니다.
 
 ### 2026-10-25 — 그림과 이름 중심 상세
 
-![아이템 그림과 이름을 크게 보여주는 가방 상세](../../../site/media/releases/2026-10-25/selected-inventory-after.png)
+![아이템 그림과 이름을 크게 보여주는 가방 상세](../../site/public/media/releases/2026-10-25/selected-inventory-after.png)
 
 그리드와 오른쪽 상세 배치를 유지하고 그림·이름을 먼저 읽도록 정리했습니다. 기존 아이템 5종을 넣은 에디터 예시이며 수량·재화는 샘플입니다.
 
 ### 2026-10-25 — 가방 열기와 거래소 전환
 
-![실제 서버의 빈 가방을 I 키 입력으로 연 화면](../../../site/media/releases/2026-10-25/bag-keyboard-live.png)
+![실제 서버의 빈 가방을 I 키 입력으로 연 화면](../../site/public/media/releases/2026-10-25/bag-keyboard-live.png)
 
 실제 서버 세션에서 I로 가방을 열고 B로 거래소에 전환한 뒤 Esc로 닫았습니다.
 
 ### 2026-10-25 — 그리드와 오른쪽 상세
 
-![아이템을 네 열로 보고 오른쪽에서 선택한 방패의 정보를 확인하는 가방](../../../site/media/releases/2026-10-25/bag-grid-right-details.png)
+![아이템을 네 열로 보고 오른쪽에서 선택한 방패의 정보를 확인하는 가방](../../site/public/media/releases/2026-10-25/bag-grid-right-details.png)
 
 일괄 비교에서 고른 배치입니다. 실제 Scene을 촬영한 에디터 미리보기이며 아이템은 예시입니다.
 
 ### 2026-10-21 — 가방 배치와 거래소 전환
 
-![배치를 다듬은 가방에서 실제 서버의 빈 목록을 표시한 화면](../../../site/media/releases/2026-10-21/bag-item-visuals-empty.png)
+![배치를 다듬은 가방에서 실제 서버의 빈 목록을 표시한 화면](../../site/public/media/releases/2026-10-21/bag-item-visuals-empty.png)
 
 I 키로 가방을 조회하고 B 키로 거래소에 전환해 두 창이 겹치지 않는지 확인했습니다.
 
 ### 2026-10-20 — I 키로 연 현재 가방
 
-![I 키로 연 가방에 실제 서버의 빈 목록을 표시한 현재 화면](../../../site/media/releases/2026-10-20/inventory-current-empty.png)
+![I 키로 연 가방에 실제 서버의 빈 목록을 표시한 현재 화면](../../site/public/media/releases/2026-10-20/inventory-current-empty.png)
 
 가방을 열어 첫 서버 응답으로 빈 목록을 확인했습니다. 조회 실패 후 한 번 다시 확인하는 동작은 자동 검증으로 확인했으며, 이 화면은 재조회가 발생한 장면은 아닙니다.
 
 ### 2026-10-19 — 서버가 반환한 빈 가방
 
-![실제 서버가 빈 인벤토리를 반환해 항목이 없다고 표시한 화면](../../../site/media/releases/2026-10-19/inventory-empty.png)
+![실제 서버가 빈 인벤토리를 반환해 항목이 없다고 표시한 화면](../../site/public/media/releases/2026-10-19/inventory-empty.png)
 
 새로고침 후 서버의 빈 결과를 표시했습니다. 아이템이 든 가방의 실제 화면은 아닙니다.
 
 ### 이전 화면 — 조회 실패 안내
 
-![인벤토리 조회 실패를 오류 상태로 표시한 화면](../../../site/media/releases/2026-10-19/item-market-bag.png)
+![인벤토리 조회 실패를 오류 상태로 표시한 화면](../../site/public/media/releases/2026-10-19/item-market-bag.png)
 
 빈 목록을 확인하기 전의 응답 상태입니다.

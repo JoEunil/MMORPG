@@ -4,14 +4,14 @@
 
 ## 저장 위치와 출처
 
-실제 후보 루트: `UnityClient/Builds/C10-Delivery/source/`. 아래 경로는 후보 루트 기준이다. 루트 프로젝트의 Assets/Scene/Prefab/Material/Resources/ProjectSettings, Editor, Git, Slack은 수정·실행하지 않았다.
+실제 후보 루트: `Resources/UnityClientProject/Builds/C10-Delivery/source/`. 아래 경로는 후보 루트 기준이다. 루트 프로젝트의 Assets/Scene/Prefab/Material/Resources/ProjectSettings, Editor, Git, Slack은 수정·실행하지 않았다.
 
 | 서버 ID | 원본 PNG | SHA256 |
 | --- | --- | --- |
-| 2 | UnityClient/ArtSource/Items/item-002-mp-potion-v1.png | 2FBF7A7CCF66E4D2B0CF3264FE696E74F0CB96C520D3557E4B6E1ADA4A7FA3B0 |
-| 3 | UnityClient/ArtSource/Items/item-003-iron-sword-v1.png | 15F82F45D35894DE912D825AD4699346BCC3AF46A6BB11E39552CE2E3DABAB6D |
-| 4 | UnityClient/ArtSource/Items/item-004-iron-shield-v1.png | BF1D1D748883AF775FD7E1EC3F947B4B4DFC149039602811CBCFAE2300A79A2A |
-| 5 | UnityClient/ArtSource/Items/item-005-leather-armor-v1.png | 9EC34F4A89EC982FF52C0172519796943806A29C3900726C0ADAFA35F39A8668 |
+| 2 | Resources/UnityClientProject/ArtSource/Items/item-002-mp-potion-v1.png | 2FBF7A7CCF66E4D2B0CF3264FE696E74F0CB96C520D3557E4B6E1ADA4A7FA3B0 |
+| 3 | Resources/UnityClientProject/ArtSource/Items/item-003-iron-sword-v1.png | 15F82F45D35894DE912D825AD4699346BCC3AF46A6BB11E39552CE2E3DABAB6D |
+| 4 | Resources/UnityClientProject/ArtSource/Items/item-004-iron-shield-v1.png | BF1D1D748883AF775FD7E1EC3F947B4B4DFC149039602811CBCFAE2300A79A2A |
+| 5 | Resources/UnityClientProject/ArtSource/Items/item-005-leather-armor-v1.png | 9EC34F4A89EC982FF52C0172519796943806A29C3900726C0ADAFA35F39A8668 |
 
 모든 생성 원본은 `C:/Users/joeun/.codex/generated_images/01a15870-00c3-7f43-bb66-8b3c8d21cbdb/`에 있으며, 다음 파일을 변경 없이 복사했다.
 
@@ -20,7 +20,7 @@
 - 철방패: `exec-d687f0bb-ce8e-4e7d-8c5b-f0031b5e1e02.png`
 - 가죽갑옷: `exec-68bbfff2-b6ba-406f-9c87-e0e37726b21f.png`
 
-출처는 내장 OpenAI 이미지 생성 도구의 출력이다. MP는 기존 자체 생성 HP 포션 `UnityClient/ArtSource/Items/item-001-hp-potion-v1.png`를 view_image로 확인 후 참조 편집했다. HP 출처는 ITEM_ART_DRAFT.md에 있다. 나머지 3종은 외부 참조 이미지 없이 독립 생성했다. 제3자 게임 이미지/상표/캐릭터를 입력하지 않았다.
+출처는 내장 OpenAI 이미지 생성 도구의 출력이다. MP는 기존 자체 생성 HP 포션 `Resources/UnityClientProject/ArtSource/Items/item-001-hp-potion-v1.png`를 view_image로 확인 후 참조 편집했다. HP 출처는 ITEM_ART_DRAFT.md에 있다. 나머지 3종은 외부 참조 이미지 없이 독립 생성했다. 제3자 게임 이미지/상표/캐릭터를 입력하지 않았다.
 
 사용 조건: OpenAI 서비스 생성 출력물이며 별도 제3자 에셋 라이선스 없음. 현 계정 약관의 상업 이용 세부 조건은 이번 작업에서 별도 검증하지 않았다. CC0/독점권 보장을 주장하지 않는다.
 

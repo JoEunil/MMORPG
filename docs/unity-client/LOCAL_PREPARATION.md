@@ -2,6 +2,10 @@
 
 현재 목표·입력·실행 후보는 HANDOFF, 권한은 AGENTS.md를 따른다. 아래는 2026-10-24 감사 관찰과 확인 절차이며 영구 실행 상태가 아니다.
 
+## 2026-12-04 저장소 경로 정리
+
+이번 대상은 `C:/Users/joeun/Desktop/workspace/Game`이며 Unity 소스는 `Resources/UnityClientProject`, ClientCore DLL은 해당 프로젝트의 `Assets/Plugins/ClientCore`에 있다. 아래 형제 체크아웃과 과거 BAT 경로는 당시 관찰을 보존한 것으로 이번에 이동하거나 실행하지 않았다. 현재 작업은 [HANDOFF](HANDOFF.md)를 따른다.
+
 ## 2026-10-24 감사 당시 위치
 
 - Editor: C:/Users/joeun/Desktop/workspace/Game-UnityClient/UnityClient
