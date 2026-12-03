@@ -92,7 +92,7 @@ CoreLib 내 `ZoneState`는 공유 월드 상태와 처리 객체를 소유하고
 
 서버 구조를 파악하고 리팩터링할 부분을 찾으려고 AI Agent를 활용해 만든 Clang 기반 C++ 코드 탐색 도구다. 관심 클래스·메서드만 골라 관계와 코드 위치를 확인할 수 있다.
 
-[CodeExplorer — 코드 구조 탐색기 열기](https://joeunil.github.io/MMORPG/reports/server-project-map.html) · [사용 안내](Resources/CodeExplorer/README.md) · [도구를 활용한 실제 리팩터링 사례](docs/server/refactoring/CodeExplorerRefactoring.md)
+[CodeExplorer — 코드 구조 탐색기 열기](https://joeunil.github.io/MMORPG/reports/server-project-map.html) · [사용 안내](Resources/CodeExplorer/README.md) · [도구를 활용한 실제 리팩터링 사례](docs/server/refactoring/CodeExplorerRefactoring.md) · [만들며 겪은 피드백 과정](docs/ai/AI-REFLECTION.md#작업-보조-도구--codeexplorer)
 
 <a href="https://joeunil.github.io/MMORPG/reports/server-project-map.html">
   <img src="Resources/CodeExplorer/Screenshots/selected-core-classes.png" alt="관심 클래스만 선택해 연결 관계를 확인한 CodeExplorer 예시 — 클릭하면 보고서로 이동" width="760">
