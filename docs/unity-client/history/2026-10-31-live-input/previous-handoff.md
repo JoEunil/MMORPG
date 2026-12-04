@@ -23,7 +23,7 @@ ClientCore Release 빌드, 새 Unity PlayMode fixture3개 통과. 실제 실행 
 
 게시 전 로컬 후보를 고정하고 Unity Coordinator 앱의 새 작업 스레드에서 PR 게시 승인만 요청한다. 아직 push/새 PR은 하지 않았다. 승인 대기는 요청 ID·정확한 후보·스레드·지정 사람·회신 ID·기소비를 확인한 뒤 처리한다. 수신확인은 게시 승인이 아니다.
 
-나머지 방향/스킬·MP·골드·레벨 구역·배송/장비 범위는 [후속안](../../PLAY_FEEDBACK_PLAN.md)을 따른다. 사용자 AI를 변경하거나 서버 경제/계약 작업을 자동 재개하지 않는다.
+나머지 방향/스킬·MP·골드·레벨 구역·배송/장비 범위는 [후속안](../2026-11-22-closed-plans/PLAY_FEEDBACK_PLAN.md)을 따른다. 사용자 AI를 변경하거나 서버 경제/계약 작업을 자동 재개하지 않는다.
 
 ## 과거 기록
 PR60은 병합 완료다. [이전 인계](../2026-10-30-client-motion-smoothing/previous-handoff.md)는 당시 기록이며 현재 명령이 아니다. 이전 승인 RECOVERY01은 이미 소비됐고 이번 후보에 재사용하지 않는다.

@@ -187,4 +187,4 @@ push / pop 가능 여부를 판단한다.
 
 ## 8. 단위 테스트
 
-[Lock-Free Queue 디버깅 기록](../troubleshooting/LockFreeQueueDebug.md)
+[Lock-Free Queue 디버깅 기록](../testing/LockFreeQueueDebug.md)

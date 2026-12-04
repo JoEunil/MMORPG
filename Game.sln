@@ -22,7 +22,6 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "솔루션 항목", "솔루션 항목", "{2A3A057F-5D22-31FD-628C-DF5EF75AEF1E}"
 	ProjectSection(SolutionItems) = preProject
 		AGENTS.md = AGENTS.md
-		docs\ai\AI-AGENT.md = docs\ai\AI-AGENT.md
 		BUILD.md = BUILD.md
 		README.md = README.md
 	EndProjectSection
@@ -31,11 +30,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Concept", "Concept", "{C8D5
 	ProjectSection(SolutionItems) = preProject
 		docs\ai\AI-REFLECTION.md = docs\ai\AI-REFLECTION.md
 		docs\server\design\DesignDecisions.md = docs\server\design\DesignDecisions.md
-		docs\server\concepts\IOCP&epoll.md = docs\server\concepts\IOCP&epoll.md
 		docs\ai\LLM.md = docs\ai\LLM.md
 		docs\server\design\LockFreeQueue.md = docs\server\design\LockFreeQueue.md
-		docs\server\concepts\memory_order.md = docs\server\concepts\memory_order.md
-		docs\server\design\StructuredLogging.md = docs\server\design\StructuredLogging.md
 		docs\server\design\TripleBuffer.md = docs\server\design\TripleBuffer.md
 	EndProjectSection
 EndProject
@@ -131,10 +127,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Gif", "Gif", "{1EAD1855-C4A
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Debug", "Debug", "{04961DE9-96A0-4081-AB5A-BAF900334FF2}"
 	ProjectSection(SolutionItems) = preProject
-		docs\server\troubleshooting\DummyTestDebug.md = docs\server\troubleshooting\DummyTestDebug.md
-		docs\server\troubleshooting\LockFreeQueueDebug.md = docs\server\troubleshooting\LockFreeQueueDebug.md
-		docs\server\troubleshooting\MemoryOrderDebug.md = docs\server\troubleshooting\MemoryOrderDebug.md
-		docs\server\troubleshooting\SessionManagerDeadLock.md = docs\server\troubleshooting\SessionManagerDeadLock.md
+		docs\server\testing\DummyTestDebug.md = docs\server\testing\DummyTestDebug.md
+		docs\server\testing\LockFreeQueueDebug.md = docs\server\testing\LockFreeQueueDebug.md
+		docs\server\testing\MemoryOrderDebug.md = docs\server\testing\MemoryOrderDebug.md
+		docs\server\testing\SessionManagerDeadLock.md = docs\server\testing\SessionManagerDeadLock.md
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DummyClients", "DummyClients\DummyClients.csproj", "{C6494044-85D7-486D-AAF6-D9B11C69CCE3}"
@@ -147,8 +143,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Test", "Test", "{C6CB27A9-D
 		docs\server\testing\Benchmark_WorkerQueue.md = docs\server\testing\Benchmark_WorkerQueue.md
 		docs\server\testing\Benchmark_ZoneTick.md = docs\server\testing\Benchmark_ZoneTick.md
 		docs\server\testing\DummyTest.md = docs\server\testing\DummyTest.md
-		docs\server\testing\DummyTest2.md = docs\server\testing\DummyTest2.md
-		docs\server\testing\DummyTest3.md = docs\server\testing\DummyTest3.md
 		docs\server\design\Monitoring.md = docs\server\design\Monitoring.md
 	EndProjectSection
 EndProject
@@ -160,7 +154,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Refactor", "Refactor", "{FB
 		docs\server\refactoring\CodeExplorerRefactoring.md = docs\server\refactoring\CodeExplorerRefactoring.md
 		docs\server\refactoring\DBWorkerRefactor.md = docs\server\refactoring\DBWorkerRefactor.md
 		docs\server\refactoring\ObjectPool.md = docs\server\refactoring\ObjectPool.md
-		docs\server\refactoring\PingRefactor.md = docs\server\refactoring\PingRefactor.md
 		docs\server\refactoring\Profile.md = docs\server\refactoring\Profile.md
 		docs\server\refactoring\ServerRefactoring.md = docs\server\refactoring\ServerRefactoring.md
 	EndProjectSection

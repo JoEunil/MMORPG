@@ -28,7 +28,7 @@
 2. 생산 스레드 → 큐·버퍼 → 소비·반납 경로를 따라 원인을 좁힌다. 근거가 부족하면 로그, 호출 스택, 스레드 상태를 확인한다.
 3. 수정 후 같은 조건에서 재현 여부와 관련 경계 조건을 확인한다.
 
-- [SessionManager 데드락](../troubleshooting/SessionManagerDeadLock.md): SpinLock을 잡은 상태에서 같은 락을 다시 잡는 호출이 있었다. Context를 조회한 뒤 내부 작업은 NetHandler에서 처리하도록 옮겼다.
-- [MPMC Queue 무한 대기](../troubleshooting/LockFreeQueueDebug.md): 스레드 상태와 호출 스택을 따라가며 pop 이후 슬롯 sequence를 잘못 갱신한 부분을 찾았다.
-- [메모리 가시성 오류](../troubleshooting/MemoryOrderDebug.md): 두 atomic을 교차 확인하는 코드에서 acquire/release만으로는 필요한 순서를 보장하지 못했다. seq_cst로 수정했다.
-- [더미 테스트 연결 끊김](../troubleshooting/DummyTestDebug.md): 부하 테스트 중 간헐적으로 발생한 TCP 연결 끊김의 원인을 분석했다.
+- [SessionManager 데드락](SessionManagerDeadLock.md): SpinLock을 잡은 상태에서 같은 락을 다시 잡는 호출이 있었다. Context를 조회한 뒤 내부 작업은 NetHandler에서 처리하도록 옮겼다.
+- [MPMC Queue 무한 대기](LockFreeQueueDebug.md): 스레드 상태와 호출 스택을 따라가며 pop 이후 슬롯 sequence를 잘못 갱신한 부분을 찾았다.
+- [메모리 가시성 오류](MemoryOrderDebug.md): 두 atomic을 교차 확인하는 코드에서 acquire/release만으로는 필요한 순서를 보장하지 못했다. seq_cst로 수정했다.
+- [더미 테스트 연결 끊김](DummyTestDebug.md): 부하 테스트 중 간헐적으로 발생한 TCP 연결 끊김의 원인을 분석했다.

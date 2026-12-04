@@ -2,7 +2,7 @@
 
 ## 현재 작업 범위 확정 — 2026-11-22
 
-최종 범위는 [현재 기획 기준](BRIEF.md#현재-작업-범위-확정--2026-11-22)을 따른다. 아래는 작성 당시 기록이며 현재 미완료 목록이 아니다. 검증·게시 상태는 [HANDOFF](HANDOFF.md)를 따른다.
+최종 범위는 [현재 기획 기준](../../BRIEF.md#현재-작업-범위-확정--2026-11-22)을 따른다. 아래는 작성 당시 기록이며 현재 미완료 목록이 아니다. 검증·게시 상태는 [HANDOFF](../../HANDOFF.md)를 따른다.
 
 
 ## 아이템 사용 계약 변경 — 2026-11-24
@@ -11,7 +11,7 @@
 
 ## 소비·보상 연결 당시 계약 — 2026-11-07
 
-아래 표는 11월 7일 후보의 계약 기록이다. 아이템 사용 패킷은 위의 11월 24일 변경을, 데이터 공유는 [현재 CSV 경로](CONTENT_PIPELINE.md)를 따른다. 실제 적용·검증·입력 허용 상태는 [HANDOFF](HANDOFF.md)를 따른다. 당시 범위에는 사용자 몬스터 AI·DB 스키마 변경이 없었다.
+아래 표는 11월 7일 후보의 계약 기록이다. 아이템 사용 패킷은 위의 11월 24일 변경을, 데이터 공유는 [현재 CSV 경로](../../CONTENT_PIPELINE.md)를 따른다. 실제 적용·검증·입력 허용 상태는 [HANDOFF](../../HANDOFF.md)를 따른다. 당시 범위에는 사용자 몬스터 AI·DB 스키마 변경이 없었다.
 
 | 경로 | 2026-11-07 당시 계약 |
 | --- | --- |
@@ -25,18 +25,18 @@
 
 HP·MP·골드 보상은 하나의 원자적 묶음이 아니라 개별 성공/실패다. 골드 캐시 확정은 DB flush 완료나 프로세스 장애 시 exactly-once 보장이 아니다. 최초 통화 행은 정상 보상 flush의 기존 PK 기반 UPSERT로 만들고, DB 조회 실패를 잔액0 성공으로 바꾸지 않는다. 사용·입금 변경을 응답 유실 때문에 자동 재실행하지 않는다.
 
-근거: [패킷](../../CoreLib/Packet/PacketTypes.h), [소비 처리](../../CoreLib/World/Character/ItemUseProcessor.cpp)·[보상 처리](../../CoreLib/World/Character/ZoneSkillProcessor.cpp), [서버 데이터](../../CoreLib/Data/ItemData.h), [데이터 공유](CONTENT_PIPELINE.md). 숫자 키1/2·가방 사용·공유 쿨 상태는 기존 InventoryScreen이 표시한다. 서버 실제 지급·MP 사용의 최종 실전 확인은 HANDOFF의 미확인 범위를 유지한다.
+근거: [패킷](../../../../CoreLib/Packet/PacketTypes.h), [소비 처리](../../../../CoreLib/World/Character/ItemUseProcessor.cpp)·[보상 처리](../../../../CoreLib/World/Character/ZoneSkillProcessor.cpp), [서버 데이터](../../../../CoreLib/Data/ItemData.h), [데이터 공유](../../CONTENT_PIPELINE.md). 숫자 키1/2·가방 사용·공유 쿨 상태는 기존 InventoryScreen이 표시한다. 서버 실제 지급·MP 사용의 최종 실전 확인은 HANDOFF의 미확인 범위를 유지한다.
 
 위 표와 실행 관찰은 PR73 후보 당시의 아이템 목록·소스 및 fixture 검증 범위다. 당시 Windows Player의 오프라인 빌드와 기본 런처 전환, 서버 단독 준비·연결·정상 종료를 확인했다. 해당 Player의 가방·거래소 효과 표시는 실제 확인했고, 등급 포션 소비는 미확인이었다. 아래 최초 기획 및 날짜가 붙은 내용도 당시 기록으로 보존하며 현재 실행·검증 상태는 HANDOFF를 따른다.
 
 
-> 아래는 최초 기획 시점 기록이다. 성장·HP 포션의 실행/재접속 검증과 PR60 병합은 완료했다. 현재 상태는 [HANDOFF](HANDOFF.md), 새 플레이 피드백과 미구현 후보는 [후속 작업안](PLAY_FEEDBACK_PLAN.md)을 따른다. 서버 리팩토링 동안 구현은 보류한다.
+> 아래는 최초 기획 시점 기록이다. 성장·HP 포션의 실행/재접속 검증과 PR60 병합은 완료했다. 현재 상태는 [HANDOFF](../../HANDOFF.md), 새 플레이 피드백과 미구현 후보는 [후속 작업안](PLAY_FEEDBACK_PLAN.md)을 따른다. 서버 리팩토링 동안 구현은 보류한다.
 
 **방향 선택 완료, 상세 정책은 검토안.** 사용자는 `레벨업 먼저 → 회복 아이템 (추천)`을 선택했다(답변 연결: `call_62d86c74fcae45d194fe1d1fb2251f3a`). 첫 묶음은 레벨업, 다음 방향은 회복 아이템이다. 사용자는 후속으로 레벨 상한100을 지정했다. 상한은100으로 반영하고, 레벨별 EXP 곡선·성장 수치는 초기 튜닝안이며 서버 로직은 후속 브랜치에서 로컬 구현·단위검증했다. 성장 데이터100행과 서버→Unity 공유는 구현했다. 후속 codex/progression-loop에서 실제 막타 보상→승급·HP 증가를 구현했고 집중2검사/CoreLib빌드까지 통과했다. 실서버 적용·사냥·저장 후 재접속은 아직 미실행이다. 별도로 승인된 스킬·몬스터 데이터 공유 방향 전환은 CONTENT_PIPELINE을 따른다. DB·몬스터 AI 변경은 없다.
 
 ## 현재 지원과 필요한 확장
 
-기준은 Git 정본 `Resources/UnityClientProject/Builds/C10-Delivery/source`다. 최신 사용자 서버의 실행 상태와 동일하다는 뜻은 아니다. 정확한 경로·행은 [서버 지원 분석](history/2026-10-28-growth-items-planning/server-support.txt), 최초 상세 초안은 [기획 근거](history/2026-10-28-growth-items-planning/growth-plan-draft.md)에 보존한다.
+기준은 Git 정본 `Resources/UnityClientProject/Builds/C10-Delivery/source`다. 최신 사용자 서버의 실행 상태와 동일하다는 뜻은 아니다. 정확한 경로·행은 [서버 지원 분석](../2026-10-28-growth-items-planning/server-support.txt), 최초 상세 초안은 [기획 근거](../2026-10-28-growth-items-planning/growth-plan-draft.md)에 보존한다.
 
 | 항목 | 현재 확인 | 필요한 확장 |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ HP·MP·골드 보상은 하나의 원자적 묶음이 아니라 개별 성공/�
 
 ## 성장 규칙의 저작·저장 방식
 
-사용자 후속 결정으로 성장 규칙도 서버 C++ Data를 정본으로 둔다. 레벨별 누적 필요 EXP·승급 효과를 데이터 테이블로 관리하고 판정 코드가 조회한다. Unity가 규칙을 작성해 서버를 덮어쓰는 방식은 사용하지 않는다. 서버/클라이언트 공유는 [현재 데이터 경로](CONTENT_PIPELINE.md)의 서버 exporter→JSON→기존 Unity asset importer 방향으로 이어간다. 스킬·몬스터·성장 모두 같은 exporter/JSON formatVersion2/importer를 사용한다. GrowthData.h/Growth.inc의100행과 Unity 성장 필드는 구현했고, 실제 레벨업 로직은 후속 브랜치에서 구현·단위검증했으며 실서버 적용은 후속이다.
+사용자 후속 결정으로 성장 규칙도 서버 C++ Data를 정본으로 둔다. 레벨별 누적 필요 EXP·승급 효과를 데이터 테이블로 관리하고 판정 코드가 조회한다. Unity가 규칙을 작성해 서버를 덮어쓰는 방식은 사용하지 않는다. 서버/클라이언트 공유는 [현재 데이터 경로](../../CONTENT_PIPELINE.md)의 서버 exporter→JSON→기존 Unity asset importer 방향으로 이어간다. 스킬·몬스터·성장 모두 같은 exporter/JSON formatVersion2/importer를 사용한다. GrowthData.h/Growth.inc의100행과 Unity 성장 필드는 구현했고, 실제 레벨업 로직은 후속 브랜치에서 구현·단위검증했으며 실서버 적용은 후속이다.
 
 Lv1~100 행·단조 증가 임계값·중복 레벨·수치 범위를 exporter/importer에서 검증한다. 초기 표는 누적 EXP=50×L×(L−1)/2, Lv1 증가량0/Lv2~100 최대 HP 증가량500이다. 초기 데이터 작성용 곡선이며 밸런스 확정이나 실제 승급 적용을 의미하지 않는다. 초기 EXP50/150·HP+500과 Lv4~100 곡선은 데이터 제안이며 수치별 분기를 코드에 하드코딩하지 않는다. DB는 캐릭터의 실제 level/누적EXP/현재·최대HP를 기존 필드에 저장한다. 새 DB 규칙 테이블·런타임 .dat 로더·핫리로드는 도입하지 않는다. 기존 저장 레벨/최대HP를 로그인 때 새 표로 재계산하지 않는 정책은 유지한다.
 

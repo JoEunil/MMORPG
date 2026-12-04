@@ -117,7 +117,7 @@ ZoneState 내부는 입퇴장·전환, 게임 상태 갱신, 스냅샷 전파로
 - **세션 조회.** `SessionManager`는 소켓별 상태·수신 Context와 송신·Pong에 필요한 세션 ID 역방향 조회를 제공한다. 등록·해제 시 두 샤드의 mutex를 함께 잠근다.
 - **버퍼 수명.** `ClientContext`는 TCP 수신 데이터를 누적해 패킷을 조립한다. 마지막 `PacketView` 반환, 미완료 I/O 정리, 종료 통지가 끝나면 Context를 재사용한다.
 
-[Ping 처리](PingLoop.md) · [ClientContext](ClientContext.md) · [세션 데드락 디버깅](../troubleshooting/SessionManagerDeadLock.md)
+[Ping 처리](PingLoop.md) · [ClientContext](ClientContext.md) · [세션 데드락 디버깅](../testing/SessionManagerDeadLock.md)
 
 ## 4. 고정 객체풀
 
@@ -153,4 +153,4 @@ ZoneState 내부는 입퇴장·전환, 게임 상태 갱신, 스냅샷 전파로
 - 네트워크와 세션: [ClientContext](ClientContext.md) · [Ping 처리](PingLoop.md) · [네트워크 Flood 탐지](FloodDetect.md) · [Graceful Shutdown](GracefulShutdown.md)
 - 캐시와 DB: [캐시 설계](CacheLib.md) · [캐시 ACID 설계](CacheLib_ACID.md) · [WAL](WAL.md) · [DB 설계](DB.md) · [거래소 시스템](Bazaar.md)
 - 콘텐츠: [Skill](Skill.md) · [Monster](Monster.md)
-- 운영: [모니터링](Monitoring.md) · [로그 구조화](StructuredLogging.md)
+- 운영: [구조화 로그와 모니터링](Monitoring.md)

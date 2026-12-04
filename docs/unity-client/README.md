@@ -7,7 +7,7 @@
 | 공통 실행 지침 | [AGENTS](../../AGENTS.md) · [개발 기준](DEVELOPMENT_GUIDELINES.md) |
 | 현재 상태·미확인·승인 | [HANDOFF](HANDOFF.md) |
 | 작업 절차·기획/아트 선택 | [WORKFLOW](WORKFLOW.md) · [역할 지침](roles/) |
-| 게임 방향·범위 | [BRIEF](BRIEF.md) · [개선 순서](MMORPG_REVISION_PLAN.md) · [플레이 피드백 후속안](PLAY_FEEDBACK_PLAN.md) |
+| 게임 방향·범위 | [BRIEF](BRIEF.md) |
 | 도구·로컬 환경 | [PIPELINE](PIPELINE_GUIDE.md) · [로컬 준비](LOCAL_PREPARATION.md) · [MCP 기능](MCP_CAPABILITIES.md) |
 | Slack·Git 전달 | [Slack](SLACK_WORKFLOW.md) · [전달 기준](DELIVERY.md) |
 | 공개 결과·지표 | [SHOWCASE](SHOWCASE.md) · [공개 기준](PORTFOLIO_GUIDE.md) · [Agent 집계](AGENT_USAGE.md) |
@@ -16,7 +16,7 @@
 
 ## 계약·저작 참고 문서
 
-루트의 `*_CONTRACT.md`, `C03_SPEC.md`, `ITEM_ART_SET.md`, `SKILL_ART_SET.md`는 구현·저작 참고용으로 유지한다. 작성 당시 계약과 현재 실행 버전이 같다고 가정하지 않고 실제 소스와 대조한다. 계약에 섞인 옛 승인·대기·테스트 상태는 현재 지시가 아니다. 계약 변경 작업이 생겼을 때 해당 범위만 갱신한다.
+[`reference/`](reference/)의 기능별 계약(`C02`~`C10`, `MARKET_*`, `NEXT_ITEM`, `C03_SPEC`)과 아트 원본 기록(`ITEM_ART_SET`, `SKILL_ART_SET`)은 구현·저작 참고용으로 유지한다. 작성 당시 계약과 현재 실행 버전이 같다고 가정하지 않고 실제 소스와 대조한다. 계약에 섞인 옛 승인·대기·테스트 상태는 현재 지시가 아니다. 계약 변경 작업이 생겼을 때 해당 범위만 갱신한다.
 
 ## 기록 정리 원칙
 

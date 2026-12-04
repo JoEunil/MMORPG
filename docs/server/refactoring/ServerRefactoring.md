@@ -22,7 +22,7 @@
 - **변경.** `SessionManager`는 세션과 연결 조회를, `ClientContext`는 수신 데이터 누적과 패킷 뷰 수명을 담당한다.
 - **재사용 조건.** 마지막 뷰 반환, 취소된 I/O 완료, 종료 통지까지 확인한다.
 
-→ [ClientContext와 세션 관리 분리](ClientContextRefactor.md) · [세션 종료 데드락 분석](../troubleshooting/SessionManagerDeadLock.md)
+→ [ClientContext와 세션 관리 분리](ClientContextRefactor.md) · [세션 종료 데드락 분석](../testing/SessionManagerDeadLock.md)
 
 ### 채팅 전용 워커
 

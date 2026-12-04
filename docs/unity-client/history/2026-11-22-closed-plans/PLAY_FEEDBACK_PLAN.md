@@ -2,12 +2,12 @@
 
 ## 현재 작업 범위 확정 — 2026-11-22
 
-최종 범위는 [현재 기획 기준](BRIEF.md#현재-작업-범위-확정--2026-11-22)을 따른다. 아래는 작성 당시 기록이며 현재 미완료 목록이 아니다. 검증·게시 상태는 [HANDOFF](HANDOFF.md)를 따른다.
+최종 범위는 [현재 기획 기준](../../BRIEF.md#현재-작업-범위-확정--2026-11-22)을 따른다. 아래는 작성 당시 기록이며 현재 미완료 목록이 아니다. 검증·게시 상태는 [HANDOFF](../../HANDOFF.md)를 따른다.
 
 
 ## 현재 상태 — 2026-11-07
 
-PR73 후보(`d98141f`)에는 기본 포션 ID1/2, 장비 ID3~5, 등급 포션 ID6~9의 9개 항목이 반영되어 있다. 기본 포션은 HP 1500·MP 500, 등급 포션은 HP 3000/4500·MP 1000/1500이며 공용 재사용 대기는 120틱(6초)이다. 등급 포션은 가방에서만 사용할 수 있고 숫자키 1/2는 기존 ID1/2에 유지된다. 상점·처치 지급·드롭·DB 시딩은 포함하지 않는다. 소스와 fixture 검증은 통과했으나 별도 정본 사본에서 새 Windows Player 빌드를 완료했다. 기본 런처는 RUNPAIR01 승인으로 최신 쌍에 전환했고, 서버 단독 준비·연결·정상 종료를 확인했다. 최신 Player의 가방·거래소 효과 표시는 실제 확인했고, 실전 등급 포션 사용은 미확인이다. 게시 상태와 대상 commit은 [현재 인계](HANDOFF.md)를 따른다.
+PR73 후보(`d98141f`)에는 기본 포션 ID1/2, 장비 ID3~5, 등급 포션 ID6~9의 9개 항목이 반영되어 있다. 기본 포션은 HP 1500·MP 500, 등급 포션은 HP 3000/4500·MP 1000/1500이며 공용 재사용 대기는 120틱(6초)이다. 등급 포션은 가방에서만 사용할 수 있고 숫자키 1/2는 기존 ID1/2에 유지된다. 상점·처치 지급·드롭·DB 시딩은 포함하지 않는다. 소스와 fixture 검증은 통과했으나 별도 정본 사본에서 새 Windows Player 빌드를 완료했다. 기본 런처는 RUNPAIR01 승인으로 최신 쌍에 전환했고, 서버 단독 준비·연결·정상 종료를 확인했다. 최신 Player의 가방·거래소 효과 표시는 실제 확인했고, 실전 등급 포션 사용은 미확인이다. 게시 상태와 대상 commit은 [현재 인계](../../HANDOFF.md)를 따른다.
 
 ---
 
@@ -210,8 +210,8 @@ Zone1 마을 유지는 기존 결정으로 고정한다. 레벨 상한100은 시
 
 | 선택 | 묶음 범위 | 구분·의존 |
 | --- | --- | --- |
-| A. 구역별 사냥 구성부터 | Zone1 마을 유지, Zone2~6 권장 레벨 Lv1~5 / 6~10 / 11~15 / 16~20 / 21~25 초안. 일반·강화·보스 구성과 보상 차이를 설계한다. | 권장 레벨 안내만 할지, 실제 몬스터 HP/공격/EXP·보상까지 조정할지 결정 필요. 현재 [몬스터 데이터](../../Data/Monsters/Monsters.csv)는 ID0 HP1500/공격5/EXP10, ID1 3000/8/30, ID2 10000/15/300이다. 현 레벨 데이터만으로 구역 적정성을 단정하지 않는다. |
-| B. 성장 연계까지 한 번에 | A에 더해 몬스터 레벨·능력/보상과 장비·캐릭터 성장 연계를 정리한다. | 현재 [성장 데이터](../../Data/Growth/Growth.csv)는 Lv2 누적 EXP50, Lv3 150, Lv4 300이며 [CharacterState.h](../../CoreLib/World/Character/CharacterState.h)의 AddExperience 성장 보너스는 최대 HP+500뿐이고 공격력 자동 성장은 없다. 서버 정본 데이터·능력치·보상·export/client 공유 경계를 함께 정해야 하는 더 큰 범위다. |
+| A. 구역별 사냥 구성부터 | Zone1 마을 유지, Zone2~6 권장 레벨 Lv1~5 / 6~10 / 11~15 / 16~20 / 21~25 초안. 일반·강화·보스 구성과 보상 차이를 설계한다. | 권장 레벨 안내만 할지, 실제 몬스터 HP/공격/EXP·보상까지 조정할지 결정 필요. 현재 [몬스터 데이터](../../../../Data/Monsters/Monsters.csv)는 ID0 HP1500/공격5/EXP10, ID1 3000/8/30, ID2 10000/15/300이다. 현 레벨 데이터만으로 구역 적정성을 단정하지 않는다. |
+| B. 성장 연계까지 한 번에 | A에 더해 몬스터 레벨·능력/보상과 장비·캐릭터 성장 연계를 정리한다. | 현재 [성장 데이터](../../../../Data/Growth/Growth.csv)는 Lv2 누적 EXP50, Lv3 150, Lv4 300이며 [CharacterState.h](../../../../CoreLib/World/Character/CharacterState.h)의 AddExperience 성장 보너스는 최대 HP+500뿐이고 공격력 자동 성장은 없다. 서버 정본 데이터·능력치·보상·export/client 공유 경계를 함께 정해야 하는 더 큰 범위다. |
 
 ### 포션 공급과 자원 밸런스 — 별도 결정
 
@@ -219,7 +219,7 @@ Zone1 마을 유지는 기존 결정으로 고정한다. 레벨 상한100은 시
 
 선택 대기: A 또는 B, 권장 레벨 표시에 그칠지 실 능력치·보상 변경까지 할지, 포션 공급·소비 밸런스 변경 여부. 수령함과 장비 장착은 목록/저장·장착 계약이 필요한 별도 후순위 묶음이다.
 
-근거: [현재 인계](HANDOFF.md), [성장·아이템 계획](GROWTH_ITEMS_PLAN.md), 서버 정본 [몬스터 데이터](../../Data/Monsters/Monsters.csv), [성장 데이터](../../Data/Growth/Growth.csv), [당시 Skills.inc](https://github.com/JoEunil/MMORPG/blob/fcd12f4070f9c9ddd10be8e8091ec3aaa0fbda7b/CoreLib/Skills.inc), [CharacterState.h](../../CoreLib/World/Character/CharacterState.h).
+근거: [현재 인계](../../HANDOFF.md), [성장·아이템 계획](GROWTH_ITEMS_PLAN.md), 서버 정본 [몬스터 데이터](../../../../Data/Monsters/Monsters.csv), [성장 데이터](../../../../Data/Growth/Growth.csv), [당시 Skills.inc](https://github.com/JoEunil/MMORPG/blob/fcd12f4070f9c9ddd10be8e8091ec3aaa0fbda7b/CoreLib/Skills.inc), [CharacterState.h](../../../../CoreLib/World/Character/CharacterState.h).
 ### 거래소 수령함 후속 계약 — 읽기 분석, 구현 미승인
 
 현재는 구매 확정 뒤 ‘Receive items’ 버튼으로 배송 복구를 요청한다. `MarketScreen.BuyReceived`는 구매 성공 후 직접 배송을 호출하지 않으며, 서버 구매 처리는 outbox READY 생성까지다. 취소 반환은 서버에서 즉시 배송을 시도한다. 따라서 아래 선택은 기존 구매 결제·판매자 다이아 정산과 구분한다.
@@ -233,4 +233,4 @@ Zone1 마을 유지는 기존 결정으로 고정한다. 레벨 상한100은 시
 
 주의: READY라도 캐시에 이미 지급되고 DB flush/CLAIMED 전일 수 있다. 새 목록에서 이를 무조건 미수령으로 표시하지 말고 기존 applied-event 상태와 조정해야 한다. 현재 ACK를 영속 저장 완료로 강화해 설명하지 않는다. 실DB 적용·장애 복구는 이번 읽기 분석에서 검증하지 않았다. 새 테이블·일반 메일·만료·장비·자동 지급 정책 변경은 승인하지 않았다.
 
-복귀 후 결정할 점은 일괄/개별 수령, 구매품만/반환품 포함 두 가지다. 반환품도 명시 수령으로 통일한다면 현재 취소의 즉시 배송 동작 변경까지 별도로 확인한다. 근거: [거래소 UI](../../Resources/UnityClientProject/Assets/Client/Runtime/UI/MarketScreen.cs), [서버 거래/배송](../../CacheLib/Message/BazaarHandler.cpp), [기존 SQL 트랜잭션](../../Resources/DB/procedure.sql), [배송 중복 방지](../../CacheLib/Storage/CacheStorageInventory.cpp), [저장 후 outbox 처리](../../CacheLib/Persistence/CacheFlush.cpp).
+복귀 후 결정할 점은 일괄/개별 수령, 구매품만/반환품 포함 두 가지다. 반환품도 명시 수령으로 통일한다면 현재 취소의 즉시 배송 동작 변경까지 별도로 확인한다. 근거: [거래소 UI](../../../../Resources/UnityClientProject/Assets/Client/Runtime/UI/MarketScreen.cs), [서버 거래/배송](../../../../CacheLib/Message/BazaarHandler.cpp), [기존 SQL 트랜잭션](../../../../Resources/DB/procedure.sql), [배송 중복 방지](../../../../CacheLib/Storage/CacheStorageInventory.cpp), [저장 후 outbox 처리](../../../../CacheLib/Persistence/CacheFlush.cpp).

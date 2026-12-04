@@ -8,7 +8,7 @@
 
 ## 출처와 사용 범위
 
-지도·레이아웃·CSS·SVG는 이번 작업에서 직접 작성했다. 외부 게임 자산·폰트·이미지·유료 리소스와 이미지 생성 도구는 사용하지 않았다. 아이콘은 기존 `Resources/UnityClientProject/Assets/Resources/Items/item-00{1..5}-*-v1.png` 5개를 변경 없이 `media/`에 복사했다. 서버는 이 프로토타입 폴더만 공개하면 되며 저장소 상위 경로에 의존하지 않는다. 출처 기록 `docs/unity-client/ITEM_ART_SET.md`와 이력 `ITEM_ART_DRAFT.md`를 확인했다. 내장 OpenAI 이미지 생성 출력이며 별도 제3자 에셋 라이선스는 없다. 상업 이용 세부 조건은 이번 작업에서 별도 재검증하지 않았으며 CC0·독점권을 주장하지 않는다.
+지도·레이아웃·CSS·SVG는 이번 작업에서 직접 작성했다. 외부 게임 자산·폰트·이미지·유료 리소스와 이미지 생성 도구는 사용하지 않았다. 아이콘은 기존 `Resources/UnityClientProject/Assets/Resources/Items/item-00{1..5}-*-v1.png` 5개를 변경 없이 `media/`에 복사했다. 서버는 이 프로토타입 폴더만 공개하면 되며 저장소 상위 경로에 의존하지 않는다. 출처 기록 `docs/unity-client/reference/ITEM_ART_SET.md`와 이력 `ITEM_ART_DRAFT.md`를 확인했다. 내장 OpenAI 이미지 생성 출력이며 별도 제3자 에셋 라이선스는 없다. 상업 이용 세부 조건은 이번 작업에서 별도 재검증하지 않았으며 CC0·독점권을 주장하지 않는다.
 
 실제 항목 이름은 `C11ItemPresentation.cs`, 가방 표시 범위는 `C07InventoryScreen.cs`, 판매 수수료 및 재화 역할은 `C09BazaarScreen.cs`를 확인했다. 예시 가격100의 등록 수수료는 `max(10, price/10)` 기준10골드이며, 예시 잔액1,000에서990으로 표시한다. 화면의 모든 데이터는 예시다.
 
