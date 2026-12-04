@@ -222,6 +222,7 @@
     <ClInclude Include="World\Session\SessionZoneTransition.h" />
     <ClInclude Include="World\Cell.h" />
     <ClInclude Include="World\WorldMap.h" />
+    <ClInclude Include="Data\Generated\MonsterSpawns.inc" />
     <ClInclude Include="Data\Generated\WorldMap.inc" />
     <ClInclude Include="World\Runtime\ZoneEventRouter.h" />
     <ClInclude Include="World\Runtime\ZoneHandler.h" />

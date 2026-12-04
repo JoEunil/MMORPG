@@ -6,7 +6,7 @@
 #include "../WorldConfig.h"
 #include "../WorldMap.h"
 #include "../../HuntingZoneData.h"
-#include "../../../UnityClient/Exports/ServerData/MonsterSpawns.inc"
+#include "../../Data/Generated/MonsterSpawns.inc"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
