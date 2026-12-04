@@ -176,23 +176,52 @@ namespace Core {
             ApplyMonsterHit(skill, skillData, idx);
     }
 
+    namespace {
+        float DistanceSq(const ActiveSkill& skill, float x, float y) {
+            const float dx = x - skill.x;
+            const float dy = y - skill.y;
+            return dx * dx + dy * dy;
+        }
+    }
+
     void ZoneSkillProcessor::ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
-        auto& phase = skillData.phases[skill.currentPhase];
-        bool AOE = skillData.flags & Data::SkillFlags::AreaOfEffect;
-        for (auto& cellIdx : AOI[idx]) {
-            auto& cell = cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
-            for (uint16_t mon : cell.monsterIndexes)
-            {
-                if (monsters.At(mon).hp == 0)
+        if (skillData.flags & Data::SkillFlags::AreaOfEffect) {
+            ApplyAreaHitToMonsters(caster, skill, skillData, idx);
+            return;
+        }
+        if (auto* target = FindNearestMonsterInRange(skill, skillData.phases[skill.currentPhase], idx))
+            ApplyHitToMonster(caster, *target, skill, skillData);
+    }
+
+    void ZoneSkillProcessor::ApplyAreaHitToMonsters(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
+        const auto& phase = skillData.phases[skill.currentPhase];
+        for (auto cellIdx : AOI[idx]) {
+            for (uint16_t mon : cells[cellIdx / CELLS_X][cellIdx % CELLS_X].monsterIndexes) {
+                auto& monster = monsters.At(mon);
+                if (monster.hp != 0 && phase.range.InRangeAngle(skill.aimAngle, skill.x, skill.y, monster.x, monster.y))
+                    ApplyHitToMonster(caster, monster, skill, skillData);
+            }
+        }
+    }
+
+    // Searches every AOI cell so a range crossing a Cell boundary still yields one target.
+    // Ties keep the first monster found.
+    MonsterState* ZoneSkillProcessor::FindNearestMonsterInRange(const ActiveSkill& skill, const Data::SkillPhase& phase, int idx) {
+        MonsterState* nearest = nullptr;
+        float nearestDistance = 0.0f;
+        for (auto cellIdx : AOI[idx]) {
+            for (uint16_t mon : cells[cellIdx / CELLS_X][cellIdx % CELLS_X].monsterIndexes) {
+                auto& monster = monsters.At(mon);
+                if (monster.hp == 0 || !phase.range.InRangeAngle(skill.aimAngle, skill.x, skill.y, monster.x, monster.y))
                     continue;
-                if (phase.range.InRangeAngle(skill.aimAngle, skill.x, skill.y, monsters.At(mon).x, monsters.At(mon).y))
-                {
-                    ApplyHitToMonster(caster, monsters.At(mon), skill, skillData);
-                    if (!AOE)
-                        break;
+                const float distance = DistanceSq(skill, monster.x, monster.y);
+                if (!nearest || distance < nearestDistance) {
+                    nearest = &monster;
+                    nearestDistance = distance;
                 }
             }
         }
+        return nearest;
     }
 
     void ZoneSkillProcessor::ApplyHitToMonster(CharacterState& caster, MonsterState& target,
@@ -217,29 +246,45 @@ namespace Core {
     }
 
     void ZoneSkillProcessor::ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
-        auto& phase = skillData.phases[skill.currentPhase];
-        bool AOE = skillData.flags & Data::SkillFlags::AreaOfEffect;
         auto& caster = monsters.At(skill.monsterId);
-        for (auto& cellIdx : AOI[idx]) {
-            auto& cell = cells[cellIdx / CELLS_X][cellIdx % CELLS_X];
-            for (auto session : cell.charSessions) {
-                auto* target = characters.Find(session);
-                if (!target)
-                    continue;
-                auto& character = *target;
+        if (skillData.flags & Data::SkillFlags::AreaOfEffect) {
+            ApplyAreaHitToCharacters(caster, skill, skillData, idx);
+            return;
+        }
+        // A parry by the chosen target consumes the whole single-target attack.
+        if (auto* target = FindNearestCharacterInRange(skill, skillData.phases[skill.currentPhase], idx))
+            ApplyHitToCharacter(caster, *target, skill, skillData);
+    }
 
-                if (character.hp > 0 && phase.range.InRange(skill.dir, skill.x, skill.y, character.x, character.y))
-                {
-                    const auto result = ApplyHitToCharacter(caster, character, skill, skillData);
-                    if (result == CharacterHitResult::Parried) {
-                        if (!AOE) return; // This attack was consumed, including across adjacent AOI cells.
-                        continue;
-                    }
-                    if (!AOE)
-                        break;
+    // Each target parries only its own hit; the area attack continues for the others.
+    void ZoneSkillProcessor::ApplyAreaHitToCharacters(MonsterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
+        const auto& phase = skillData.phases[skill.currentPhase];
+        for (auto cellIdx : AOI[idx]) {
+            for (auto session : cells[cellIdx / CELLS_X][cellIdx % CELLS_X].charSessions) {
+                auto* character = characters.Find(session);
+                if (character && character->hp > 0 && phase.range.InRange(skill.dir, skill.x, skill.y, character->x, character->y))
+                    ApplyHitToCharacter(caster, *character, skill, skillData);
+            }
+        }
+    }
+
+    // Same nearest-target rule as FindNearestMonsterInRange.
+    CharacterState* ZoneSkillProcessor::FindNearestCharacterInRange(const ActiveSkill& skill, const Data::SkillPhase& phase, int idx) {
+        CharacterState* nearest = nullptr;
+        float nearestDistance = 0.0f;
+        for (auto cellIdx : AOI[idx]) {
+            for (auto session : cells[cellIdx / CELLS_X][cellIdx % CELLS_X].charSessions) {
+                auto* character = characters.Find(session);
+                if (!character || character->hp <= 0 || !phase.range.InRange(skill.dir, skill.x, skill.y, character->x, character->y))
+                    continue;
+                const float distance = DistanceSq(skill, character->x, character->y);
+                if (!nearest || distance < nearestDistance) {
+                    nearest = character;
+                    nearestDistance = distance;
                 }
             }
         }
+        return nearest;
     }
 
     ZoneSkillProcessor::CharacterHitResult ZoneSkillProcessor::ApplyHitToCharacter(MonsterState& caster,

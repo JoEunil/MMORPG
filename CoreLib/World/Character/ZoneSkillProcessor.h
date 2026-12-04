@@ -8,7 +8,7 @@
 #include "../Storage/ZoneCharacterStorage.h"
 #include "../../LoggerGlobal.h"
 
-namespace Data { struct SkillData; }
+namespace Data { struct SkillData; struct SkillPhase; }
 
 namespace Core {
     class ZoneMonsterStorage;
@@ -41,7 +41,11 @@ namespace Core {
         CharacterHitResult ApplyHitToCharacter(MonsterState& caster, CharacterState& character, const ActiveSkill& skill, const Data::SkillData& skillData);
         bool TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster);
         void ApplyPlayerHit(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+        void ApplyAreaHitToMonsters(CharacterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+        MonsterState* FindNearestMonsterInRange(const ActiveSkill& skill, const Data::SkillPhase& phase, int idx);
         void ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+        void ApplyAreaHitToCharacters(MonsterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx);
+        CharacterState* FindNearestCharacterInRange(const ActiveSkill& skill, const Data::SkillPhase& phase, int idx);
         void GrantMonsterReward(const CharacterState& character, uint64_t gold);
 
         void PopSkill(int idx, std::vector<ActiveSkill>& list);
