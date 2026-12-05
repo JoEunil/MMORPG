@@ -12,7 +12,7 @@ namespace Core {
         uint16_t zoneID, uint64_t generation, Kind kind)
         : writer(packetWriter), broadcast(broadcastPool), m_zoneID(zoneID),
           m_chunks(CELLS_X * CELLS_Y), m_headers(CELLS_X * CELLS_Y) {
-        const bool useGiant = kind == Kind::CharacterDelta || kind == Kind::CharacterFull;
+        const bool useGiant = kind == Kind::CharacterFull;
         for (int y = 0; y < CELLS_Y; ++y) {
             for (int x = 0; x < CELLS_X; ++x) {
                 const int index = y * CELLS_X + x;
@@ -31,9 +31,7 @@ namespace Core {
 
     std::shared_ptr<IPacket> ZoneSnapshotBuilder::CreateHeader(Kind kind, uint64_t generation) {
         switch (kind) {
-        case Kind::CharacterDelta: return writer.GetDeltaHeader(m_zoneID, generation);
         case Kind::CharacterFull: return writer.GetFullHeader(m_zoneID, generation);
-        case Kind::MonsterDelta: return writer.GetMonsterDeltaHeader(m_zoneID, generation);
         case Kind::MonsterFull: return writer.GetMonsterFullHeader(m_zoneID, generation);
         case Kind::Action: return writer.GetActionHeader(m_zoneID, generation);
         }
@@ -44,16 +42,8 @@ namespace Core {
         return m_chunks[cellIndex] != nullptr && m_headers[cellIndex] != nullptr;
     }
 
-    int ZoneSnapshotBuilder::AppendCharacterDelta(int cellIndex, const CharacterState& character) {
-        return writer.WriteCharacterDeltaFields(m_chunks[cellIndex], character);
-    }
-
     bool ZoneSnapshotBuilder::AppendCharacterFull(int cellIndex, const CharacterState& character) {
         return writer.WriteFullField(m_chunks[cellIndex], character);
-    }
-
-    int ZoneSnapshotBuilder::AppendMonsterDelta(int cellIndex, const MonsterState& monster) {
-        return writer.WriteMonsterDeltaFields(m_chunks[cellIndex], monster);
     }
 
     bool ZoneSnapshotBuilder::AppendMonsterFull(int cellIndex, const MonsterState& monster) {

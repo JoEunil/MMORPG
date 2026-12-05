@@ -15,9 +15,7 @@ namespace Core {
     class ZoneSnapshotBuilder {
     public:
         enum class Kind {
-            CharacterDelta,
             CharacterFull,
-            MonsterDelta,
             MonsterFull,
             Action,
         };
@@ -27,9 +25,7 @@ namespace Core {
 
         bool HasCell(int cellIndex) const;
         bool AcquiredAllCells() const { return m_acquiredAllCells; }
-        int AppendCharacterDelta(int cellIndex, const CharacterState& character);
         bool AppendCharacterFull(int cellIndex, const CharacterState& character);
-        int AppendMonsterDelta(int cellIndex, const MonsterState& monster);
         bool AppendMonsterFull(int cellIndex, const MonsterState& monster);
         bool AppendAction(int cellIndex, const ActionResult& action);
         void DiscardCell(int cellIndex);
