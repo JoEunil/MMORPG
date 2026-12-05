@@ -14,14 +14,10 @@
 
 namespace Core {
     namespace {
-        template<typename Tracker>
-        size_t CountDeltaFields(const Tracker& tracker) {
+        size_t CountDeltaFields(const std::vector<std::shared_ptr<IPacket>>& chunks) {
             size_t count = 0;
-            for (size_t cell = 0; cell < tracker.CellChunks().size(); ++cell) {
-                if (const auto& chunk = tracker.CellChunks()[cell]) count += chunk->GetCount();
-                if (const auto& chunk = tracker.EntryChunks()[cell]) count += chunk->GetCount();
-                if (const auto& chunk = tracker.ExitChunks()[cell]) count += chunk->GetCount();
-            }
+            for (const auto& chunk : chunks)
+                if (chunk) count += chunk->GetCount();
             return count;
         }
     }
@@ -86,12 +82,8 @@ namespace Core {
     void ZoneSnapshotPublisher::DeltaSnapshot() {
         UpdateSessionSnapshot();
         characterDeltas.Build(*writer, zoneID, lifecycle.GetGeneration());
-        // Count each built shared Chunk once, independently of recipients and enqueue success.
-        perfCollector->AddDeltaFieldCnt(zoneID, CountDeltaFields(characterDeltas));
-        broadcast->EnqueueCellWork(characterDeltas.Headers(), characterDeltas.CellChunks(),
-            characterDeltas.EntryChunks(), characterDeltas.ExitChunks(),
-            characterDeltas.RecipientCells(), characterDeltas.PreviousCells(),
-            characterDeltas.RecipientSessions(), characterDeltas.RecipientOffsets(), zoneID);
+        perfCollector->AddDeltaFieldCnt(zoneID, CountDeltaFields(characterDeltas.CellChunks()));
+        broadcast->EnqueueWork(characterDeltas.Headers(), characterDeltas.CellChunks(), zoneID);
         characterDeltas.ReleasePackets();
         for (auto& character : characters.All()) character.dirtyBit = 0;
         for (auto& row : cells)
@@ -124,11 +116,8 @@ namespace Core {
     void ZoneSnapshotPublisher::DeltaSnapshotMonster() {
         if (++deltaTickCounter % MONSTER_DELTA_INTERVAL != 0) return;
         monsterDeltas.Build(*writer, zoneID, lifecycle.GetGeneration());
-        perfCollector->AddMonsterDeltaFieldCnt(zoneID, CountDeltaFields(monsterDeltas));
-        broadcast->EnqueueCellWork(monsterDeltas.Headers(), monsterDeltas.CellChunks(),
-            monsterDeltas.EntryChunks(), monsterDeltas.ExitChunks(),
-            monsterDeltas.RecipientCells(), monsterDeltas.PreviousCells(),
-            monsterDeltas.RecipientSessions(), monsterDeltas.RecipientOffsets(), zoneID);
+        perfCollector->AddMonsterDeltaFieldCnt(zoneID, CountDeltaFields(monsterDeltas.CellChunks()));
+        broadcast->EnqueueWork(monsterDeltas.Headers(), monsterDeltas.CellChunks(), zoneID);
         monsterDeltas.ReleasePackets();
         for (auto& monster : monsterStorage.All()) {
             monster.dirtyBit = 0;

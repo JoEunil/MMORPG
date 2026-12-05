@@ -1,5 +1,4 @@
 ﻿#include "pch.h"
-#include <limits>
 #include "BroadcastThreadPool.h"
 #include "../../CorePerfCollector.h"
 #include "../../Interface/IPacket.h"
@@ -65,10 +64,6 @@ namespace Core {
     }
 
     void BroadcastThreadPool::BroadcastSnapshot(const BroadcastWork& work, std::vector<std::vector<std::shared_ptr<IPacket>>>& cellChunks) const {
-        if (work.directCells) {
-            BroadcastCellSnapshot(work, cellChunks);
-            return;
-        }
         const auto snapshot = sessionSnapshots->ReadSessionSnapshot(work.zoneID);
         if (!snapshot)
             return;
@@ -89,43 +84,6 @@ namespace Core {
         // Release packet references before waiting for the next work item.
         for (auto& chunks : cellChunks)
             chunks.clear();
-    }
-
-    void BroadcastThreadPool::BroadcastCellSnapshot(const BroadcastWork& work,
-        std::vector<std::vector<std::shared_ptr<IPacket>>>& cellChunks) const {
-        size_t sentCount = 0;
-        auto& chunks = cellChunks[0];
-        for (size_t batch = 0; batch < work.cellBatchCount; ++batch) {
-            const auto& header = work.cellHeaders[batch];
-            if (!header) continue;
-            chunks.clear();
-            size_t length = 0;
-            size_t count = 0;
-            const auto append = [&](const std::shared_ptr<IPacket>& chunk) {
-                if (!chunk || chunk->GetCount() == 0) return;
-                length += chunk->GetLength(); count += chunk->GetCount();
-                chunks.push_back(chunk);
-            };
-            const size_t current = work.recipientCells[batch], previous = work.previousCells[batch];
-            const auto visibleFrom = [](size_t observer, int source) {
-                if (observer >= CELLS_X * CELLS_Y) return false;
-                const auto& neighbors = AOI[observer];
-                return std::find(neighbors.begin(), neighbors.end(), source) != neighbors.end();
-            };
-            // Still one packet. Keep source-Cell Chunk identity even across observer movement.
-            if (previous < CELLS_X * CELLS_Y) for (int source : AOI[previous])
-                if (!visibleFrom(current, source)) append(work.exitChunks[source]);
-            for (int source : AOI[current])
-                append(visibleFrom(previous, source) ? work.cellChunks[source] : work.entryChunks[source]);
-            if (count == 0 || count > (std::numeric_limits<uint16_t>::max)()) continue;
-            writer->AddChunk(header, length, static_cast<uint16_t>(count));
-            for (uint16_t i = work.recipientOffsets[batch]; i < work.recipientOffsets[batch + 1]; ++i) {
-                networkSender->SendDataChunks(work.recipientSessions[i], header, chunks);
-                ++sentCount;
-            }
-        }
-        chunks.clear();
-        perfCollector->AddBroadcastSendCnt(sentCount);
     }
 
     void BroadcastThreadPool::Start() {
@@ -177,35 +135,6 @@ namespace Core {
         work->chunks = std::move(chunks);
         work->zoneID = zoneID;
         Enqueue(std::move(work));
-    }
-
-    bool BroadcastThreadPool::EnqueueCellWork(const std::vector<std::shared_ptr<IPacket>>& headers,
-        const std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y>& cellChunks,
-        const std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y>& entryChunks,
-        const std::array<std::shared_ptr<IPacket>, CELLS_X * CELLS_Y>& exitChunks,
-        const std::vector<uint16_t>& recipientCells, const std::vector<uint16_t>& previousCells,
-        const std::vector<uint64_t>& recipientSessions, const std::vector<uint16_t>& recipientOffsets, uint16_t zoneID) {
-        constexpr size_t maxBatches = CELLS_X * CELLS_Y * (CELLS_X * CELLS_Y + 1);
-        if (headers.empty()) return true;
-        if (headers.size() > maxBatches || previousCells.size() != headers.size() || recipientCells.size() != headers.size() || recipientOffsets.size() != headers.size() + 1 ||
-            recipientSessions.size() > MAX_ZONE_CAPACITY || recipientOffsets.front() != 0 ||
-            recipientOffsets.back() != recipientSessions.size() || !std::is_sorted(recipientOffsets.begin(), recipientOffsets.end()) ||
-            std::any_of(recipientCells.begin(), recipientCells.end(), [](auto cell) { return cell >= CELLS_X * CELLS_Y; }) ||
-            std::any_of(previousCells.begin(), previousCells.end(), [](auto cell) { return cell > CELLS_X * CELLS_Y; }))
-            return false;
-        auto work = std::make_unique<BroadcastWork>();
-        work->directCells = true;
-        work->zoneID = zoneID;
-        work->cellBatchCount = static_cast<uint16_t>(headers.size());
-        work->cellChunks = cellChunks; work->entryChunks = entryChunks; work->exitChunks = exitChunks;
-        for (size_t batch = 0; batch < headers.size(); ++batch) {
-            work->cellHeaders[batch] = headers[batch];
-            work->previousCells[batch] = previousCells[batch];
-            work->recipientCells[batch] = recipientCells[batch];
-        }
-        std::copy(recipientSessions.begin(), recipientSessions.end(), work->recipientSessions.begin());
-        std::copy(recipientOffsets.begin(), recipientOffsets.end(), work->recipientOffsets.begin());
-        return Enqueue(std::move(work));
     }
 
     bool BroadcastThreadPool::EnqueueBootstrap(uint64_t sessionID, uint16_t zoneID,
