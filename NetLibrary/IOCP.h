@@ -94,7 +94,9 @@ namespace Net {
         bool PostRecv(SOCKET clientSocket, uint64_t expectedSessionID);
         STOverlappedEx* PrepareSend(uint64_t sessionID);
         void PostSend(STOverlappedEx* o, uint64_t sessionID);
-        void HandleSendResult(STOverlappedEx* pOverlappedEx, int result);
+        void DrainSendQueue(SOCKET sock, uint64_t sessionID);
+        bool BeginSend(STOverlappedEx* o);
+        bool HandleSendResult(STOverlappedEx* pOverlappedEx, int result);
 
         friend class Initializer;
     public:
@@ -104,8 +106,6 @@ namespace Net {
         void SendData(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet) override;
         void SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet, std::vector<std::shared_ptr<Core::IPacket>>& chunks) override;
         void SendDataUnique(uint64_t sessionID, std::unique_ptr<Core::IPacket, Core::PacketDeleter> packet) override;
-        void BeginSend(STOverlappedEx* o);
-        void ContinueSend(STOverlappedEx* pOverlappedEx);
 
         void AbortSocket(SOCKET sock, uint64_t expectedSessionID) override;
     };

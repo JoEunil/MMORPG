@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <atomic>
 #include <deque>
 #include <mutex>
 #include <cstdint>
@@ -11,6 +12,7 @@
 namespace Net {
     class OverlappedExPool {
         Base::FixedObjectPool<STOverlappedEx, OVERLAPPEDPOOL_SIZE> m_fixedPool;
+        std::atomic<bool> m_exhausted = false;
 
         std::vector<char*> m_acceptBuffers; 
         std::mutex m_mutex;

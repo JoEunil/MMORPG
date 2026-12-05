@@ -8,31 +8,49 @@
 
 namespace Net {
     void IOCP::HandleSendCompletion(STOverlappedEx* work, DWORD bytesTransferred) {
-        work->sentBytes += bytesTransferred;
-        if (work->sentBytes < work->totalBytes) {
-            ContinueSend(work);
+        const SOCKET sock = work->clientSocket;
+        const uint64_t sessionID = work->sessionID;
+        if (static_cast<int>(bytesTransferred) < work->totalBytes) {
+            Core::errorLogger->LogWarn("IOCP", "partial send completion, disconnect", {{"func", __func__}, {"session", sessionID},
+                {"sent", bytesTransferred}, {"total", work->totalBytes}});
+            overlappedExPool->Return(work);
+            CleanUpSocket(sock, sessionID);
             return;
         }
-        STOverlappedEx* next = nullptr;
-        {
-            SendQueueAccess target = sessionManager->GetSendQueue(work->clientSocket, work->sessionID);
-            if (target.queue)
-                next = target.queue->Dequeue();
-        }
-        if (next)
-            BeginSend(next);
         overlappedExPool->Return(work);
+        bool posting = false;
+        {
+            SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
+            if (target.queue)
+                posting = target.queue->Complete();
+        }
+        if (posting)
+            DrainSendQueue(sock, sessionID);
+    }
+
+    void IOCP::DrainSendQueue(SOCKET sock, uint64_t sessionID) {
+        while (true) {
+            std::optional<STOverlappedEx*> next;
+            {
+                SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
+                if (target.queue)
+                    next = target.queue->TakeNext();
+            }
+            if (!next || !BeginSend(*next))
+                return;
+        }
     }
 
     void IOCP::PostSend(STOverlappedEx* pOverlappedEx, uint64_t sessionID) {
+        const SOCKET sock = pOverlappedEx->clientSocket;
         EnqueueSendResult status = EnqueueSendResult::Failed;
         {
-            SendQueueAccess target = sessionManager->GetSendQueue(pOverlappedEx->clientSocket, sessionID);
+            SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
             if (target.queue)
                 status = target.queue->Enqueue(pOverlappedEx);
         }
         if (status == EnqueueSendResult::Ready) {
-            BeginSend(pOverlappedEx);
+            DrainSendQueue(sock, sessionID);
         }
         else if (status == EnqueueSendResult::Failed) {
             overlappedExPool->Return(pOverlappedEx);
@@ -96,55 +114,26 @@ namespace Net {
         PostSend(pOverlappedEx, sessionID);
     }
 
-    void IOCP::HandleSendResult(STOverlappedEx* pOverlappedEx, int result) {
-        if (result == SOCKET_ERROR)
-        {
-            int err = WSAGetLastError();
-            if (err != WSA_IO_PENDING)
-            {
-                SOCKET sock = pOverlappedEx->clientSocket;
-                uint64_t sessionID = pOverlappedEx->sessionID;
-                overlappedExPool->Return(pOverlappedEx);
-                CleanUpSocket(sock, sessionID);
-                Core::errorLogger->LogWarn("IOCP", "WSASend failed: ", {{"func", __func__}, {"socket", sock}, {"error message", std::to_string(err)}});
-            }
-        }
+    bool IOCP::HandleSendResult(STOverlappedEx* pOverlappedEx, int result) {
+        if (result != SOCKET_ERROR)
+            return true;
+        int err = WSAGetLastError();
+        if (err == WSA_IO_PENDING)
+            return true;
+        SOCKET sock = pOverlappedEx->clientSocket;
+        uint64_t sessionID = pOverlappedEx->sessionID;
+        overlappedExPool->Return(pOverlappedEx);
+        CleanUpSocket(sock, sessionID);
+        Core::errorLogger->LogWarn("IOCP", "WSASend failed: ", {{"func", __func__}, {"socket", sock}, {"error message", std::to_string(err)}});
+        return false;
     }
-    void IOCP::BeginSend(STOverlappedEx* pOverlappedEx) {
-        // 최초의 Send에서만 호출
-        if (pOverlappedEx == nullptr)
-            return;
+    bool IOCP::BeginSend(STOverlappedEx* pOverlappedEx) {
         ZeroMemory(&pOverlappedEx->wsaOverlapped, sizeof(WSAOVERLAPPED));
         pOverlappedEx->totalBytes = 0;
-        pOverlappedEx->sentBytes = 0;
-        pOverlappedEx->originalBufs = pOverlappedEx->wsaBuf;
         for (auto& buf : pOverlappedEx->wsaBuf)
             pOverlappedEx->totalBytes += buf.len;
         int result = WSASend(pOverlappedEx->clientSocket, pOverlappedEx->wsaBuf.data(), (DWORD)pOverlappedEx->wsaBuf.size(), 0, 0, &pOverlappedEx->wsaOverlapped, NULL);
-        HandleSendResult(pOverlappedEx, result);
-    }
-    void IOCP::ContinueSend(STOverlappedEx* pOverlappedEx) {
-        ZeroMemory(&pOverlappedEx->wsaOverlapped, sizeof(WSAOVERLAPPED));
-        int remain = pOverlappedEx->sentBytes;
-        pOverlappedEx->wsaBuf.clear();
-        for (auto& buf : pOverlappedEx->originalBufs)
-        {
-            if (remain >= buf.len)
-            {
-                remain -= buf.len;
-                continue;
-            }
-
-            WSABUF newBuf;
-            newBuf.buf = buf.buf + remain;
-            newBuf.len = buf.len - remain;
-
-            pOverlappedEx->wsaBuf.push_back(newBuf);
-
-            remain = 0;
-        }
-        int result = WSASend(pOverlappedEx->clientSocket, pOverlappedEx->wsaBuf.data(), (DWORD)pOverlappedEx->wsaBuf.size(), 0, 0, &pOverlappedEx->wsaOverlapped, NULL);
-        HandleSendResult(pOverlappedEx, result);
+        return HandleSendResult(pOverlappedEx, result);
     }
 
 }

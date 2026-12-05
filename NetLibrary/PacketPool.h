@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <atomic>
 #include <vector>
 #include <mutex>
 #include <cstdint>
@@ -18,6 +19,20 @@ namespace Net {
         const uint32_t m_packetLen;
 
         Base::FixedObjectPool<Packet, PoolSize> m_fixedPool{ m_packetLen, this };
+        std::atomic<bool> m_exhausted = false;
+
+        Packet* Allocate() {
+            Packet* packet = m_fixedPool.Allocate();
+            if (packet == nullptr) {
+                if (!m_exhausted.exchange(true, std::memory_order_relaxed))
+                    Core::errorLogger->LogWarn("PacketPool", "packet pool exhausted", {{"func", __func__}, {"packetLength", static_cast<uint64_t>(m_packetLen)}});
+                return nullptr;
+            }
+            if (m_exhausted.load(std::memory_order_relaxed) && m_exhausted.exchange(false, std::memory_order_relaxed))
+                Core::errorLogger->LogInfo("PacketPool", "packet pool recovered", {{"func", __func__}, {"packetLength", static_cast<uint64_t>(m_packetLen)}});
+            packet->SetLength(0);
+            return packet;
+        }
 
         bool IsReady() const {
             if (m_fixedPool.GetPoolSize() < PoolSize / 2) {
@@ -34,22 +49,20 @@ namespace Net {
         }
 
 		std::shared_ptr<Core::IPacket> Acquire() override {
-			Packet* packet = m_fixedPool.Allocate();
+			Packet* packet = Allocate();
 			if (packet == nullptr) {
 				return nullptr;
 			}
-			packet->SetLength(0);
 
 			// 커스텀 deleter: delete 대신 PacketPool에 반환
 			return std::shared_ptr<Core::IPacket>(packet, [this](Packet* p) { this->Return(p); });
 		}
 
 		std::unique_ptr<Core::IPacket, Core::PacketDeleter> AcquireUnique() override {
-			Packet* packet = m_fixedPool.Allocate();
+			Packet* packet = Allocate();
 			if (packet == nullptr) {
 				return nullptr;
 			}
-			packet->SetLength(0);
 			return std::unique_ptr<Core::IPacket, Core::PacketDeleter>(static_cast<Core::IPacket*>(packet));
 		}
 

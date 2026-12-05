@@ -49,7 +49,7 @@ IOCP와 NetHandler는 `IReceiveContext`로 수신 버퍼 확보·수신 처리·
 
 ### 송신 큐 접근
 
-- IOCP는 `SessionManager::GetSendQueue()`로 소켓과 세션 ID가 일치하는 송신 큐를 조회하고, 큐의 `Enqueue()`·`Dequeue()`를 직접 호출한다.
+- IOCP는 `SessionManager::GetSendQueue()`로 소켓과 세션 ID가 일치하는 송신 큐를 조회하고, 큐의 `Enqueue()`·`TakeNext()`·`Complete()`를 직접 호출한다.
 - 조회 결과는 샤드 잠금을 함께 보유해 큐 접근 중 접속 종료·Context 재사용을 막는다. 큐 접근이 끝나면 잠금을 해제한 뒤 실제 송신을 요청한다.
 - `SessionManager`와 `ClientContext`의 송신 enqueue·dequeue 전달 메서드는 제거했다.
 

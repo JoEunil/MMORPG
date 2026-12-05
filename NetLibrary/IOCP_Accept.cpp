@@ -17,6 +17,11 @@ namespace Net {
         setsockopt(clientSocket, SOL_SOCKET, SO_UPDATE_ACCEPT_CONTEXT, (char*)&m_listenSock, sizeof(m_listenSock));
         BOOL nodelay = TRUE;
         setsockopt(clientSocket, IPPROTO_TCP, TCP_NODELAY, (char*)&nodelay, sizeof(nodelay));
+        if (ZERO_COPY_SEND) {
+            int sendBufferSize = 0;
+            if (setsockopt(clientSocket, SOL_SOCKET, SO_SNDBUF, (char*)&sendBufferSize, sizeof(sendBufferSize)) == SOCKET_ERROR)
+                Core::errorLogger->LogWarn("IOCP", "SO_SNDBUF failed", {{"func", __func__}, {"socket", clientSocket}, {"error", WSAGetLastError()}});
+        }
 
         if (CreateIoCompletionPort((HANDLE)clientSocket, m_hIOCP, (ULONG_PTR)clientSocket, 0) == nullptr) {
             closesocket(clientSocket);

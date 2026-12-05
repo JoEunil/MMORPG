@@ -17,6 +17,7 @@ namespace Net {
         
         clientList.reserve(MAX_CLIENT_CONNECTION);
         while (m_running.load(std::memory_order_relaxed)) {
+            uint64_t missingPingPackets = 0;
             // 여기서 NetSession 체크하고 Ping 송신
             for (int i = 0; i < SESSION_SHARD_SIZE; i++)
             {
@@ -30,6 +31,7 @@ namespace Net {
                     if (st.isAlive) {
                         auto p = writer->GetPingPacket(st.rtt, now);
                         if (!p) {
+                            ++missingPingPackets;
                             continue;
                         }
                         networkSender->SendDataUnique(st.session, std::move(p));
@@ -40,6 +42,8 @@ namespace Net {
                     }
                 }
             }
+            if (missingPingPackets != 0)
+                Core::errorLogger->LogWarn("PingManager", "ping packet unavailable", {{"func", __func__}, {"count", missingPingPackets}});
             std::this_thread::sleep_for(PING_LOOP_WAIT);
         }
     }

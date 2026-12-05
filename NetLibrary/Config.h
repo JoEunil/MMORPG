@@ -20,12 +20,15 @@ namespace Net {
 	inline constexpr uint32_t PACKETPOOL_SIZE = 30000;
 	inline constexpr uint32_t BPACKETPOOL_SIZE = 20000;
 	inline constexpr uint32_t GPACKETPOOL_SIZE = 4096; // 1 GiB, character Full/Delta snapshots
-	inline constexpr uint16_t OVERLAPPEDPOOL_SIZE = MAX_CLIENT_CONNECTION * 4;
+	inline constexpr uint32_t OVERLAPPEDPOOL_SIZE = MAX_CLIENT_CONNECTION * 16;
 	inline constexpr uint32_t PACKETVIEWPOOL_SIZE = 50000;
 
 	inline constexpr uint16_t FLUSH_CONTEXTPOOL = 500;
 
-	inline constexpr uint32_t SEND_QUEUE_SIZE = 16;
+	inline constexpr uint32_t SEND_QUEUE_SIZE = 32;
+	inline constexpr uint8_t MAX_IN_FLIGHT_SENDS = 8;
+	inline constexpr bool ZERO_COPY_SEND = true;
+	static_assert(MAX_IN_FLIGHT_SENDS > 0);
 
 	// 가장 가까운 2의 거듭제곱 계산
 	// 원리:
