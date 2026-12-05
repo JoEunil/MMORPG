@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <bit>
 #include <limits>
 #include "../HuntingZoneData.h"
 #include "PacketWriter.h"
@@ -204,21 +205,19 @@ namespace Core {
 
     int PacketWriter::WriteCharacterDeltaFields(const std::shared_ptr<IPacket>& packet, const CharacterState& state) {
         const auto bit = state.dirtyBit;
-        size_t count = 0;
-        for (uint32_t mask = 1; mask <= 0x200; mask <<= 1)
-            if (bit & mask) ++count;
+        const int count = std::popcount(bit & CharacterDirty::All); // number of set bits = fields to write
         if (!CanWriteDelta(packet, count, sizeof(DeltaUpdateField))) return 0;
         int written = 0;
-        if ((bit & 0x1) && WriteDeltaField(packet, state.zoneInternalID, 0, state.hp)) ++written;
-        if ((bit & 0x2) && WriteDeltaField(packet, state.zoneInternalID, 1, state.mp)) ++written;
-        if ((bit & 0x4) && WriteDeltaField(packet, state.zoneInternalID, 2, state.maxHp)) ++written;
-        if ((bit & 0x8) && WriteDeltaField(packet, state.zoneInternalID, 3, state.maxMp)) ++written;
-        if ((bit & 0x10) && WriteDeltaField(packet, state.zoneInternalID, 4, state.exp)) ++written;
-        if ((bit & 0x20) && WriteDeltaField(packet, state.zoneInternalID, 5, state.level)) ++written;
-        if ((bit & 0x40) && WriteDeltaField(packet, state.zoneInternalID, 6, state.dir)) ++written;
-        if ((bit & 0x80) && WriteDeltaField(packet, state.zoneInternalID, 7, state.x)) ++written;
-        if ((bit & 0x100) && WriteDeltaField(packet, state.zoneInternalID, 8, state.y)) ++written;
-        if ((bit & 0x200) && WriteDeltaField(packet, state.zoneInternalID, 9, state.profileVersion)) ++written;
+        if ((bit & CharacterDirty::Hp) && WriteDeltaField(packet, state.zoneInternalID, 0, state.hp)) ++written;
+        if ((bit & CharacterDirty::Mp) && WriteDeltaField(packet, state.zoneInternalID, 1, state.mp)) ++written;
+        if ((bit & CharacterDirty::MaxHp) && WriteDeltaField(packet, state.zoneInternalID, 2, state.maxHp)) ++written;
+        if ((bit & CharacterDirty::MaxMp) && WriteDeltaField(packet, state.zoneInternalID, 3, state.maxMp)) ++written;
+        if ((bit & CharacterDirty::Exp) && WriteDeltaField(packet, state.zoneInternalID, 4, state.exp)) ++written;
+        if ((bit & CharacterDirty::Level) && WriteDeltaField(packet, state.zoneInternalID, 5, state.level)) ++written;
+        if ((bit & CharacterDirty::Dir) && WriteDeltaField(packet, state.zoneInternalID, 6, state.dir)) ++written;
+        if ((bit & CharacterDirty::X) && WriteDeltaField(packet, state.zoneInternalID, 7, state.x)) ++written;
+        if ((bit & CharacterDirty::Y) && WriteDeltaField(packet, state.zoneInternalID, 8, state.y)) ++written;
+        if ((bit & CharacterDirty::ProfileVersion) && WriteDeltaField(packet, state.zoneInternalID, 9, state.profileVersion)) ++written;
         return written;
     }
 
@@ -253,15 +252,14 @@ namespace Core {
 
     int PacketWriter::WriteMonsterDeltaFields(const std::shared_ptr<IPacket>& packet, const MonsterState& state) {
         const auto bit = state.dirtyBit;
-        size_t count = state.attacked != 0 ? 1 : 0;
-        for (uint32_t mask = 1; mask <= 0x08; mask <<= 1)
-            if (bit & mask) ++count;
+        // popcount takes unsigned only; uint8_t & uint8_t is promoted to int.
+        const int count = std::popcount(static_cast<uint32_t>(bit & MonsterDirty::All)) + (state.attacked != 0 ? 1 : 0);
         if (!CanWriteDelta(packet, count, sizeof(MonsterDeltaField))) return 0;
         int written = 0;
-        if ((bit & 0x1) && WriteMonsterDeltaField(packet, state.internalID, 0, state.hp)) ++written;
-        if ((bit & 0x2) && WriteMonsterDeltaField(packet, state.internalID, 1, state.x)) ++written;
-        if ((bit & 0x4) && WriteMonsterDeltaField(packet, state.internalID, 2, state.y)) ++written;
-        if ((bit & 0x8) && WriteMonsterDeltaField(packet, state.internalID, 3, state.dir)) ++written;
+        if ((bit & MonsterDirty::Hp) && WriteMonsterDeltaField(packet, state.internalID, 0, state.hp)) ++written;
+        if ((bit & MonsterDirty::X) && WriteMonsterDeltaField(packet, state.internalID, 1, state.x)) ++written;
+        if ((bit & MonsterDirty::Y) && WriteMonsterDeltaField(packet, state.internalID, 2, state.y)) ++written;
+        if ((bit & MonsterDirty::Dir) && WriteMonsterDeltaField(packet, state.internalID, 3, state.dir)) ++written;
         if (state.attacked != 0 && WriteMonsterDeltaField(packet, state.internalID, 5, state.attacked)) ++written;
         return written;
     }

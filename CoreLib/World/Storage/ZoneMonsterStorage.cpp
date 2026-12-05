@@ -29,8 +29,8 @@ namespace Core {
             monster.cellY = static_cast<uint8_t>(cellY);
             cellChanged = true;
         }
-        if (monster.x != x) monster.dirtyBit |= 0x02;
-        if (monster.y != y) monster.dirtyBit |= 0x04;
+        if (monster.x != x) monster.dirtyBit |= MonsterDirty::X;
+        if (monster.y != y) monster.dirtyBit |= MonsterDirty::Y;
         monster.x = x;
         monster.y = y;
         return cellChanged;

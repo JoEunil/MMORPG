@@ -34,7 +34,7 @@ namespace Core {
         // 방향은 좌표와 무관하게 반영 (제자리에서 바라보는 방향만 바꾸는 경우)
         if (character.dir != dir) {
             character.dir = dir;
-            character.dirtyBit |= 0x40; // dir
+            character.dirtyBit |= CharacterDirty::Dir;
         }
 
         // zone 경계로 클램프. 경계를 넘는 입력은 치트가 아니라 정상 흐름에서도 발생하므로 거부하지 않고 잘라낸다.
@@ -86,9 +86,9 @@ namespace Core {
         character.x = x;
         character.y = y;
         if (movedX)
-            character.dirtyBit |= 0x80; // x
+            character.dirtyBit |= CharacterDirty::X;
         if (movedY)
-            character.dirtyBit |= 0x100; // y
+            character.dirtyBit |= CharacterDirty::Y;
 
         auto [newX, newY] = GetCell(character.x, character.y, area);
 

@@ -150,13 +150,13 @@ namespace Core {
                     continue;
                 for (auto& monsterIdx : cell.monsterIndexes) {
                     auto& monster = monsterStorage.At(monsterIdx);
-                    if (monster.hp == 0 && !(monster.dirtyBit & 0x01))
+                    if (monster.hp == 0 && !(monster.dirtyBit & MonsterDirty::Hp))
                         continue;
                     if (!snapshot.AppendMonsterFull(idx, monster)) {
                         continue;
                     }
                     monster.attacked = 0;
-                    monster.dirtyBit = 0x0;
+                    monster.dirtyBit = 0;
                 }
             }
         }

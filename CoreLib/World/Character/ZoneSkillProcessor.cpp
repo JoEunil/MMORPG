@@ -39,7 +39,7 @@ namespace Core {
             return;
         character.mp -= skillInfo.mana;
         if (skillInfo.mana != 0) {
-            character.dirtyBit |= 0x02;
+            character.dirtyBit |= CharacterDirty::Mp;
         }
         skill.skillCoolDownTick = skillInfo.coolDown;
         cells[character.cellY][character.cellX].activeSkills.emplace_back(0, sessionID, character.zoneInternalID, 0, skillSlot, character.dir, character.x,
@@ -242,7 +242,7 @@ namespace Core {
             characters.AddToDirtyList(caster);
         }
         target.SetAggro(caster.zoneInternalID);
-        target.dirtyBit |= 0x01; // hp
+        target.dirtyBit |= MonsterDirty::Hp;
     }
 
     void ZoneSkillProcessor::ApplyMonsterHit(const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
@@ -320,7 +320,7 @@ namespace Core {
         }
         else
             caster.aggroTick = 0; // 공격시에도 어그로 틱 초기화.
-        character.dirtyBit |= 0x01; // hp
+        character.dirtyBit |= CharacterDirty::Hp;
         characters.AddToDirtyList(character);
         return CharacterHitResult::Damaged;
     }

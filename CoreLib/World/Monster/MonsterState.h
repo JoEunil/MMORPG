@@ -12,6 +12,14 @@ namespace Core {
         Dead,
     };
 
+    namespace MonsterDirty {
+        inline constexpr uint8_t Hp = 1u << 0;
+        inline constexpr uint8_t X = 1u << 1;
+        inline constexpr uint8_t Y = 1u << 2;
+        inline constexpr uint8_t Dir = 1u << 3;
+        inline constexpr uint8_t All = (1u << 4) - 1;
+    }
+
     struct MonsterState {
         uint16_t internalID;
         const Data::MonsterData* data;  // static data pointer
@@ -19,7 +27,7 @@ namespace Core {
         float x, y; // 1. 2
         uint8_t dir; // 3
         uint32_t attacked; // 4
-        uint8_t dirtyBit = 0x00;
+        uint8_t dirtyBit = 0; 
 
 
         float spawnX, spawnY;
@@ -90,7 +98,7 @@ namespace Core {
         void Respawn() {
             ResetForSpawn();
             dir = 1;
-            dirtyBit = 0x0F;
+            dirtyBit = MonsterDirty::All;
         }
     };
 }

@@ -16,7 +16,7 @@ namespace Core {
     namespace {
         static_assert(TOWN_ZONE_ID == 1 && TOWN_SPAWN_X >= 0 && TOWN_SPAWN_X <= ZONE_SIZE && TOWN_SPAWN_Y >= 0 && TOWN_SPAWN_Y <= ZONE_SIZE,
             "Town respawn must remain inside Zone 1.");
-        constexpr uint32_t RESPAWN_DIRTY_FIELDS = 0x1C3; // hp, mp, direction, x and y
+        constexpr uint32_t RESPAWN_DIRTY_FIELDS = CharacterDirty::Hp | CharacterDirty::Mp | CharacterDirty::Dir | CharacterDirty::X | CharacterDirty::Y;
     }
 
     uint32_t CharacterLifecycle::ImmigrateChar(uint64_t sessionID, const CharacterState& state) {
@@ -287,7 +287,7 @@ namespace Core {
         auto& character = *found;
         if (!character.UpdateProfileVersion(profileID, version))
             return;
-        character.dirtyBit |= 0x200;
+        character.dirtyBit |= CharacterDirty::ProfileVersion;
         characters.AddToDirtyList(character);
     }
 

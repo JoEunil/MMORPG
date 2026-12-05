@@ -91,7 +91,7 @@ namespace Core {
                     complete = add(cellChunks[cell], id);
                 } else {
                     const auto* actor = id < actors.Size() ? &actors.At(id) : nullptr;
-                    if (actor && ((actor->dirtyBit & 0x0F) != 0 || actor->attacked != 0))
+                    if (actor && ((actor->dirtyBit & MonsterDirty::All) != 0 || actor->attacked != 0))
                         complete = acquire(cellChunks[cell]) && writer.WriteMonsterDeltaFields(cellChunks[cell], *actor) != 0;
                 }
             }

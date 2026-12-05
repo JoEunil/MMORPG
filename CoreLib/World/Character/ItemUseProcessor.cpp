@@ -99,7 +99,7 @@ namespace Core {
             switch (consumed.status) {
             case ItemOperationStatus::Success:
                 cooldown = potion.cooldownTicks;
-                character.dirtyBit |= 3;
+                character.dirtyBit |= CharacterDirty::Hp | CharacterDirty::Mp;
                 changed = true;
                 result.status = 1;
                 result.cooldownRemainingTicks = cooldown;

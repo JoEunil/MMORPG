@@ -47,7 +47,7 @@ namespace Core {
         void SetDirection(MonsterState& monster, uint8_t direction) {
             if (monster.dir == direction) return;
             monster.dir = direction;
-            monster.dirtyBit |= 0x08;
+            monster.dirtyBit |= MonsterDirty::Dir;
         }
 
         MonsterBehavior HomeBehavior(const MonsterState& monster) {

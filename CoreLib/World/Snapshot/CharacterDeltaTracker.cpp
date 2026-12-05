@@ -88,7 +88,7 @@ namespace Core {
                     complete = add(cellChunks[cell], id);
                 } else {
                     const auto* actor = actors.FindByInternalID(id);
-                    if (actor && (actor->dirtyBit & 0x3FF) != 0)
+                    if (actor && (actor->dirtyBit & CharacterDirty::All) != 0)
                         complete = acquire(cellChunks[cell]) && writer.WriteCharacterDeltaFields(cellChunks[cell], *actor) != 0;
                 }
             }
