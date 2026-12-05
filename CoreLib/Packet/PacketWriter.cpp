@@ -205,7 +205,7 @@ namespace Core {
 
     int PacketWriter::WriteCharacterDeltaFields(const std::shared_ptr<IPacket>& packet, const CharacterState& state) {
         const auto bit = state.dirtyBit;
-        const int count = std::popcount(bit & CharacterDirty::All); // number of set bits = fields to write
+        const int count = std::popcount(bit & CharacterDirty::All); // number of set bits
         if (!CanWriteDelta(packet, count, sizeof(DeltaUpdateField))) return 0;
         int written = 0;
         if ((bit & CharacterDirty::Hp) && WriteDeltaField(packet, state.zoneInternalID, 0, state.hp)) ++written;
@@ -252,7 +252,7 @@ namespace Core {
 
     int PacketWriter::WriteMonsterDeltaFields(const std::shared_ptr<IPacket>& packet, const MonsterState& state) {
         const auto bit = state.dirtyBit;
-        // popcount takes unsigned only; uint8_t & uint8_t is promoted to int.
+
         const int count = std::popcount(static_cast<uint32_t>(bit & MonsterDirty::All)) + (state.attacked != 0 ? 1 : 0);
         if (!CanWriteDelta(packet, count, sizeof(MonsterDeltaField))) return 0;
         int written = 0;

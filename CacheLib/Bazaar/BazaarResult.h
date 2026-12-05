@@ -124,6 +124,8 @@ namespace Cache {
         body.diamondSpent = price;
     }
 
+    static_assert(Core::MAX_BAZAAR_OUTBOX_LIST == 30, "BAZAAR_QUERY_10 reads LIMIT 30 outbox rows; keep both limits equal.");
+
     // Read-only snapshot: READY may already be applied to the inventory but not flushed to CLAIMED.
     template<typename ResultSet>
     void ParseBazaarOutboxListResult(ResultSet* result, const InventoryCacheItem& inventory, Core::MsgBazaarOutboxListResBody& body) {
@@ -134,11 +136,11 @@ namespace Cache {
             return;
         }
         Core::MsgBazaarOutboxListResBody snapshot{};
-        uint64_t seen[30]{};
+        uint64_t seen[Core::MAX_BAZAAR_OUTBOX_LIST]{};
         uint16_t seenCount = 0;
         try {
             while (result->next()) {
-                if (seenCount == 30) throw std::runtime_error("outbox list row limit");
+                if (seenCount == Core::MAX_BAZAAR_OUTBOX_LIST) throw std::runtime_error("outbox list row limit");
                 for (const auto* column : { "event_id", "listing_id", "item_id", "quantity" })
                     if (result->isNull(column)) throw std::runtime_error("outbox list null result");
                 const uint64_t eventID = result->getUInt64("event_id");
@@ -175,7 +177,7 @@ namespace Cache {
         body.resStatus = 1;
         try {
             while (result->next()) {
-                if (body.deliveredCount + body.duplicatedCount + body.blockedCount >= 30)
+                if (body.deliveredCount + body.duplicatedCount + body.blockedCount >= Core::MAX_BAZAAR_OUTBOX_LIST)
                     throw std::runtime_error("outbox row limit");
                 for (const auto* column : { "event_id", "item_id", "quantity" })
                     if (result->isNull(column)) throw std::runtime_error("outbox null result");

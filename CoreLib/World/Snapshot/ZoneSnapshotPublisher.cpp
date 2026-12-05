@@ -122,8 +122,7 @@ namespace Core {
     }
 
     void ZoneSnapshotPublisher::DeltaSnapshotMonster() {
-        ++deltaTickCounter;
-        if (deltaTickCounter & 1) return;
+        if (++deltaTickCounter % MONSTER_DELTA_INTERVAL != 0) return;
         monsterDeltas.Build(*writer, zoneID, lifecycle.GetGeneration());
         perfCollector->AddMonsterDeltaFieldCnt(zoneID, CountDeltaFields(monsterDeltas));
         broadcast->EnqueueCellWork(monsterDeltas.Headers(), monsterDeltas.CellChunks(),

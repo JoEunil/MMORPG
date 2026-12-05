@@ -83,7 +83,7 @@ namespace Core {
                 if (id < actors.Size() && actors.At(id).hp == 0)
                     complete = acquire(cellChunks[cell]) && writer.WriteMonsterDeltaField(cellChunks[cell], id, 0, int32_t{0});
                 else
-                complete = remove(cellChunks[cell], id);
+                    complete = remove(cellChunks[cell], id);
             }
             for (auto id : after) {
                 if (!complete) break;

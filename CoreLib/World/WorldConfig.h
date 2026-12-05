@@ -28,6 +28,8 @@ namespace Core {
     inline constexpr uint32_t MAX_ZONE_INTERNAL_ID = (std::numeric_limits<uint32_t>::max)();
     inline constexpr auto FULL_SNAPSHOT_TICK = std::chrono::milliseconds(5000);
     inline constexpr auto DELTA_SNAPSHOT_TICK = std::chrono::milliseconds(50);
+
+    inline constexpr uint32_t MONSTER_DELTA_INTERVAL = 2; // Every 2nd delta tick (100ms at 50ms).　
     inline constexpr auto GAME_TICK = std::chrono::milliseconds(50);
     inline constexpr float WORLD_MOVEMENT_SCALE = 0.2f;
     inline constexpr float MOVE_BUDGET_PER_TICK = 0.3825f; // Player: 7.65 units/second at 50ms (0.85x); monster scale stays separate.

@@ -1,11 +1,12 @@
 ﻿#include "pch.h"
 #include "SkillData.h"
+#include <numbers>
 
 namespace Data {
     bool SkillRange::InRangeAngle(float aimAngle, float cx, float cy, float mx, float my) const {
         if (!std::isfinite(aimAngle) || aimAngle < 0 || aimAngle >= 360) return false;
         if (type != SkillRangeType::Rectangle) return InRange(0, cx, cy, mx, my);
-        const float radians = aimAngle * (3.14159265358979323846f / 180.0f);
+        const float radians = aimAngle * (std::numbers::pi_v<float> / 180.0f);
         float forwardX = std::sin(radians), forwardY = std::cos(radians);
         // Preserve exact axis-aligned boundaries when trig leaves a small residual.
         if (std::abs(forwardX) < 0.000001f) forwardX = 0;
@@ -53,7 +54,7 @@ namespace Data {
             if ((dx * dx + dy * dy) > r2)
                 return false;
 
-            float angle = std::atan2(dy, dx) * 180.0f / 3.141592f;
+            float angle = std::atan2(dy, dx) * 180.0f / std::numbers::pi_v<float>;
             if (angle < 0) angle += 360.0f;
 
             // UP, Down
