@@ -96,7 +96,6 @@ namespace Net {
         uint16_t BeginRecvIO(uint64_t expectedSessionID, std::byte*& buffer) override;
         void CompleteRecvIO(uint64_t expectedSessionID) override;
         uint16_t GetWorkingCnt() const { return m_workingCnt.load(std::memory_order_relaxed); }
-        uint16_t GetPendingIOCnt() const { return m_pendingIOCnt.load(std::memory_order_relaxed); }
         uint64_t GetSessionID() const { return m_sessionID; }
         bool IsSessionAlive(uint64_t expectedSessionID) const override {
             return m_connected.load(std::memory_order_acquire) && m_sessionID == expectedSessionID;

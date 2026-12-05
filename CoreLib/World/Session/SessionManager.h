@@ -148,17 +148,6 @@ namespace Core {
             return it->second.userID;
         }
 
-        void SetCharacterID(uint64_t sessionID, uint64_t characterID) {
-            auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
-            std::unique_lock<std::shared_mutex> lock(shard.smutex);
-
-            auto it = shard.sessionMap.find(sessionID);
-            if (it == shard.sessionMap.end())
-                return;
-            it->second.characterID = characterID;
-            Core::gameLogger->LogInfo("SessionManager", "SetCharacterID", {{"func", __func__}, {"session", sessionID}, {"characterID", characterID}});
-        }
-
         uint64_t GetCharacterID(uint64_t sessionID) const {
             auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
             std::shared_lock<std::shared_mutex> lock(shard.smutex);

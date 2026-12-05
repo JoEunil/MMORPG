@@ -5,7 +5,6 @@
 
 namespace Core {
     class IPacket {
-        uint16_t m_zoneID = 0;
         size_t m_count = 0;
     public:
         virtual ~IPacket() = default;
@@ -16,12 +15,6 @@ namespace Core {
         virtual void Release() = 0;
 
         // Core 에서만 사용
-        void SetZone(uint16_t z) {
-            m_zoneID = z;
-        }
-        uint16_t GetZone() const {
-            return m_zoneID;
-         }
         void Count() {
             m_count++;
         }
@@ -29,7 +22,6 @@ namespace Core {
             return m_count;
         }
         void Clear() {
-            m_zoneID = 0;
             m_count = 0;
         }
     };

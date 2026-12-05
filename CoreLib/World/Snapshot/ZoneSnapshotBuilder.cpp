@@ -19,7 +19,6 @@ namespace Core {
                 auto chunk = writer.GetInitialChunk(useGiant);
                 auto header = CreateHeader(kind, generation);
                 if (!chunk || !header) {
-                    m_acquiredAllCells = false;
                     sysLogger->LogError("ZoneSnapshotBuilder", "failed to acquire packet", {{"func", __func__}, {"zoneID", m_zoneID}, {"cellX", x}, {"cellY", y}});
                     continue;
                 }

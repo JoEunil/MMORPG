@@ -24,7 +24,6 @@ namespace Core {
             uint16_t zoneID, uint64_t generation, Kind kind);
 
         bool HasCell(int cellIndex) const;
-        bool AcquiredAllCells() const { return m_acquiredAllCells; }
         bool AppendCharacterFull(int cellIndex, const CharacterState& character);
         bool AppendMonsterFull(int cellIndex, const MonsterState& monster);
         bool AppendAction(int cellIndex, const ActionResult& action);
@@ -37,7 +36,6 @@ namespace Core {
         uint16_t m_zoneID;
         std::vector<std::shared_ptr<IPacket>> m_chunks;
         std::vector<std::shared_ptr<IPacket>> m_headers;
-        bool m_acquiredAllCells = true;
 
         std::shared_ptr<IPacket> CreateHeader(Kind kind, uint64_t generation);
     };
