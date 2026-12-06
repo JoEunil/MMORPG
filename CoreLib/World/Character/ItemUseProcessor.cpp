@@ -20,7 +20,7 @@ namespace Core {
         ItemUseResponseBody result{
             .requestID = request.requestID,
             .itemID = request.itemID,
-            .status = 0,
+            .status = static_cast<uint8_t>(ItemUseStatus::Invalid),
             .remainingQuantity = 0,
             .cooldownRemainingTicks = 0
         };
@@ -34,13 +34,13 @@ namespace Core {
             return ItemUseOutcome{.response = result};
         }
         if (request.requestID < previous.requestID) {
-            result.status = 7;
+            result.status = static_cast<uint8_t>(ItemUseStatus::StaleRequest);
             return ItemUseOutcome{.response = result};
         }
         const auto* item = Data::FindItem(request.itemID);
         const auto* potion = item == nullptr ? nullptr : std::get_if<Data::ItemDataPotion>(&item->details);
         ItemUseOutcome outcome{.response = result};
-        outcome.response.status = 9;
+        outcome.response.status = static_cast<uint8_t>(ItemUseStatus::Unsupported);
         if (potion != nullptr) {
             switch (potion->type) {
             case Data::PotionType::HP:
@@ -78,7 +78,7 @@ namespace Core {
         ItemUseResponseBody result{
             .requestID = request.requestID,
             .itemID = request.itemID,
-            .status = 0,
+            .status = static_cast<uint8_t>(ItemUseStatus::Invalid),
             .remainingQuantity = 0,
             .cooldownRemainingTicks = 0
         };
@@ -86,13 +86,13 @@ namespace Core {
         auto& cooldown = character.itemUse.cooldownTicks[static_cast<std::size_t>(potion.type)];
         result.cooldownRemainingTicks = cooldown;
         if (character.hp <= 0)
-            result.status = 2;
+            result.status = static_cast<uint8_t>(ItemUseStatus::Dead);
         else if (resourceFull)
-            result.status = 3;
+            result.status = static_cast<uint8_t>(ItemUseStatus::ResourceFull);
         else if (cooldown != 0)
-            result.status = 4;
+            result.status = static_cast<uint8_t>(ItemUseStatus::Cooldown);
         else if (!inventory)
-            result.status = 8;
+            result.status = static_cast<uint8_t>(ItemUseStatus::StorageFailure);
         else {
             const auto consumed = inventory->ConsumeItem(character.characterID, request.itemID);
             result.remainingQuantity = consumed.remainingQuantity;
@@ -101,17 +101,17 @@ namespace Core {
                 cooldown = potion.cooldownTicks;
                 character.dirtyBit |= CharacterDirty::Hp | CharacterDirty::Mp;
                 changed = true;
-                result.status = 1;
+                result.status = static_cast<uint8_t>(ItemUseStatus::Success);
                 result.cooldownRemainingTicks = cooldown;
                 break;
             case ItemOperationStatus::Missing:
-                result.status = 5;
+                result.status = static_cast<uint8_t>(ItemUseStatus::Missing);
                 break;
             case ItemOperationStatus::Busy:
-                result.status = 6;
+                result.status = static_cast<uint8_t>(ItemUseStatus::Busy);
                 break;
             default:
-                result.status = 8;
+                result.status = static_cast<uint8_t>(ItemUseStatus::StorageFailure);
                 break;
             }
         }

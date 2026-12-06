@@ -57,7 +57,7 @@ namespace Core {
             const ItemUseResponseBody result{
                 .requestID = request.requestID,
                 .itemID = request.itemID,
-                .status = 6,
+                .status = static_cast<uint8_t>(ItemUseStatus::Busy),
                 .remainingQuantity = 0,
                 .cooldownRemainingTicks = 0
             };

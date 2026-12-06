@@ -83,7 +83,7 @@ namespace Core {
         const auto result = applied.value_or(ItemUseResponseBody{
             .requestID = request.requestID,
             .itemID = request.itemID,
-            .status = 0,
+            .status = static_cast<uint8_t>(ItemUseStatus::Invalid),
             .remainingQuantity = 0,
             .cooldownRemainingTicks = 0
         });

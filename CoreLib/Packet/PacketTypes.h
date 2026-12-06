@@ -136,6 +136,7 @@ namespace Core {
         uint64_t requestID;
         uint32_t itemID;
     };
+    enum class ItemUseStatus : uint8_t { Invalid, Success, Dead, ResourceFull, Cooldown, Missing, Busy, StaleRequest, StorageFailure, Unsupported };
     struct ItemUseResponseBody {
         uint64_t requestID;
         uint32_t itemID;
