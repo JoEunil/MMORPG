@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <winsock2.h>
+
 #include <condition_variable>
 #include <mutex>
 #include <atomic>
@@ -48,6 +50,25 @@ namespace Net {
         NetPerfCollector perfCollector;
         Core::ICachedClock* clock = nullptr;
     public:
+        class Winsock {
+            int startupError;
+
+        public:
+            Winsock() {
+                WSADATA data{};
+                startupError = ::WSAStartup(MAKEWORD(2, 2), &data);
+            }
+            ~Winsock() {
+                if (startupError == 0)
+                    ::WSACleanup();
+            }
+
+            Winsock(const Winsock&) = delete;
+            Winsock& operator=(const Winsock&) = delete;
+
+            int GetStartupError() const { return startupError; }
+        };
+
         ~Initializer() {
             StopProducers();
             FinishShutdown();

@@ -222,9 +222,6 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
     <ClInclude Include="IntegrationTestCache.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="main.h" />
-  </ItemGroup>
-  <ItemGroup>
     <None Include="editorconifg" />
   </ItemGroup>
   <ItemGroup>

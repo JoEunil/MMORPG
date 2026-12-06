@@ -1,4 +1,5 @@
-﻿#include "main.h"
+﻿#include <NetLibrary/Initializer.h>
+#include <Windows.h>
 
 #include <memory>
 #include <iostream>
@@ -6,7 +7,6 @@
 #include <cstdlib>
 #include <stdexcept>
 
-#include <Netlibrary/Initializer.h>
 #include <CoreLib/Initializer.h>
 #include <CoreLib/Cache/DurableLogger.h>
 #include <CoreLib/Cache/MessagePool.h>
@@ -44,7 +44,12 @@ int main(int argc, char* argv[]) {
         std::cerr << "Game data load failed: " << error.what() << '\n';
         return EXIT_FAILURE;
     }
-    ST_WSA_INITIALIZER wsa; // winsock 초기화
+    // Redis, the DB pools, and the integration modes also use Winsock.
+    Net::Initializer::Winsock winsock;
+    if (const int error = winsock.GetStartupError(); error != 0) {
+        std::cerr << "WSAStartup failed: " << error << '\n';
+        return EXIT_FAILURE;
+    }
 
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
