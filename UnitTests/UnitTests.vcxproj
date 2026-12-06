@@ -179,6 +179,7 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
     <ClCompile Include="NetLib\SendQueue.cpp" />
     <ClCompile Include="NetLib\PacketPoolManager.cpp" />
     <ClCompile Include="NetLib\TrafficFloodDetector.cpp" />
+    <ClCompile Include="CacheLib\ProfileCacheTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BaseLib\BaseLib.vcxproj">
@@ -206,7 +207,4 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
   </Target>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
-  <ItemGroup>
-    <None Include="CacheLib\ProfileCacheTest.cpp" />
-  </ItemGroup>
 </Project>

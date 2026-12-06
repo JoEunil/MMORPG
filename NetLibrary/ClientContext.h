@@ -68,7 +68,6 @@ namespace Net {
         bool IsValidEnqueueLocked(uint64_t expectedSessionID, std::byte* ptr, size_t len);
         void EnqueueReleaseQ(PacketBufferInfo info);
         void TryNotifyDisconnectLocked();
-        uint16_t AdvancePosition(uint16_t origin, uint16_t change) const;
 
         static void Initialize(OverlappedExPool* o, IPongReceiver* p) {
             overlappedExPool = o;
@@ -95,8 +94,6 @@ namespace Net {
 
         uint16_t BeginRecvIO(uint64_t expectedSessionID, std::byte*& buffer) override;
         void CompleteRecvIO(uint64_t expectedSessionID) override;
-        uint16_t GetWorkingCnt() const { return m_workingCnt.load(std::memory_order_relaxed); }
-        uint64_t GetSessionID() const { return m_sessionID; }
         bool IsSessionAlive(uint64_t expectedSessionID) const override {
             return m_connected.load(std::memory_order_acquire) && m_sessionID == expectedSessionID;
         }

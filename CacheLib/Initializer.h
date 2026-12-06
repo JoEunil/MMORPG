@@ -28,8 +28,6 @@
 #include <CoreLib/Interface/ICachedClock.h>
 #include <CoreLib/LoggerGlobal.h>
 
-class ProfileCacheTest;
-
 namespace Cache {
 	class Initializer {
         CacheFlush flush;
@@ -51,12 +49,6 @@ namespace Cache {
         DBWorker<DBConnectionBazaar> dbWorkerBazaar;
         BazaarRegistration bazaarRegistration;
         WALManager walManager;
-
-        // 테스트에서 Load/Unload/Rename까지 직접 두드리기 위한 concrete getter. friend으로만 접근.
-        ProfileCache* GetProfileCacheImpl() {
-            return &cache_profile;
-        }
-        friend class ::ProfileCacheTest;
     public:
 		explicit Initializer(std::chrono::milliseconds walFsyncInterval = DEFAULT_WAL_FSYNC_INTERVAL,
             std::string walPrefix = "redo")

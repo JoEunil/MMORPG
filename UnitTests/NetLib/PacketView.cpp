@@ -52,7 +52,6 @@ protected:
 
 TEST_F(PacketViewTest, InitStatus) {
 	Net::PacketView* pv = Getter();
-	EXPECT_FALSE(pv->IsCopied());
 	EXPECT_EQ(pv->GetPtr(), nullptr);
 }
 

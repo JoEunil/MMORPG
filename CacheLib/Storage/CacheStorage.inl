@@ -36,14 +36,6 @@ namespace Cache {
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    void CacheStorage<Key, Result, KeyHash>::Insert(uint16_t shardIndex, const Key& key, const Result& result) {
-        auto& shard = m_shards[shardIndex];
-        std::lock_guard<std::mutex> lock(shard.mutex);
-
-        InsertLocked(shard, key, result);
-    }
-
-    template<typename Key, typename Result, typename KeyHash>
     void CacheStorage<Key, Result, KeyHash>::InsertLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, const Result& result) {
         auto [it, inserted] = shard.cache_data.try_emplace(key);
         if (!inserted && it->second.status != CACHE_STATUS::DB_READING) {

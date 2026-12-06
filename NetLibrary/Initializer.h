@@ -99,8 +99,9 @@ namespace Net {
                 or !packetPoolManager.IsReady()
                 or !iocp.IsReady()
                 or !netHandler.IsReady()
-                or !pingManager.IsReady() 
-                or !perfCollector.IsReady() 
+                or !pingManager.IsReady()
+                or !sessionManager.IsReady()
+                or !perfCollector.IsReady()
                 or !ClientContext::IsReady()
                 or !NetPacketFilter::IsReady()) {
                 return false;

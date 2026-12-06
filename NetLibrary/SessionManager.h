@@ -81,16 +81,6 @@ namespace Net{
     public:
         
         // session 
-        bool CheckSession(SOCKET sock) const {
-            // windows 소켓 핸들은 4의 배수. 
-            auto& shard = m_sessionShard[(sock >> 2) & SESSION_SHARD_MASK];
-            std::lock_guard lock(shard.mutex);
-            auto it = shard.sessions.find(sock);
-            if (it == shard.sessions.end())
-                return false;
-            return it->second.state.CheckSession();
-        }
-
         uint64_t GetSession(SOCKET sock) const {
             auto& shard = m_sessionShard[(sock >> 2) & SESSION_SHARD_MASK];
             std::lock_guard lock(shard.mutex);

@@ -59,7 +59,6 @@ namespace Net {
 		void SetSessionId(uint64_t s) { m_sessionId = s; }
 		void SetOpcode(uint8_t opcode) { m_opcode = opcode; }
 		void SetOwner(IBufferRelease* o) { owner = o; }
-		bool IsCopied() const { return m_isCopied; }
 
 		PacketBufferInfo GetBufferInfo() const { return m_bufferInfo; }
 		uint64_t GetSessionID() const override { return m_sessionId; }

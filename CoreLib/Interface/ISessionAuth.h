@@ -7,7 +7,6 @@
 
 namespace Core {
     struct SessionCallbackData {
-        std::string key;
         uint64_t userID;
         std::array<uint8_t, 37> sessionToken;
         uint64_t sessionID;

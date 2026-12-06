@@ -71,10 +71,6 @@ namespace Core {
         }
 
     public:
-        void Initialize(uint16_t monsterID, uint16_t id, float posX, float posY, uint8_t spawnCellX, uint8_t spawnCellY) {
-            Initialize(Data::monsters[monsterID], id, posX, posY, spawnCellX, spawnCellY);
-        }
-
         void Initialize(const Data::MonsterData& monsterData, uint16_t id, float posX, float posY, uint8_t spawnCellX, uint8_t spawnCellY) {
             data = &monsterData;
             internalID = id;

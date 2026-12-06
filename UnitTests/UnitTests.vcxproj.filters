@@ -92,9 +92,9 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="CacheLib\ProfileCacheTest.cpp">
+    <ClCompile Include="CacheLib\ProfileCacheTest.cpp">
       <Filter>CacheLib</Filter>
-    </None>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="CoreLib\ZoneEventQueue.cpp">

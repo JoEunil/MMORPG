@@ -79,7 +79,6 @@ namespace Cache {
         std::function<FlushEnqueueResult(const Key&, Result&)> m_flushFn;
 
         CACHE_STATUS TryGet(uint16_t shardIndex, const Key& key, Result& outResult);
-        void Insert(uint16_t shardIndex, const Key& key, const Result& result);
         void InsertLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, const Result& result);
         bool TryEvictAfterInsertLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& insertedKey);
 

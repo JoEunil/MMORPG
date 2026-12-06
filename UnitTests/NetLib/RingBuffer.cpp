@@ -5,7 +5,6 @@
 TEST(RingBufferTest, InitStatus) {
 	Net::RingBuffer buf{ 4 };
 	ASSERT_NE(buf.GetStartPtr(), nullptr);
-	EXPECT_EQ(4, buf.GetCapacity()) ;	
 }
 
 TEST(RingBufferTest, AcquireBuffer) {

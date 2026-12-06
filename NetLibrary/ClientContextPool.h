@@ -19,8 +19,7 @@ namespace Net {
 
         mutable std::mutex m_mutex;
         bool m_running = false;
-        alignas(std::hardware_destructive_interference_size) std::atomic<int> m_workingCnt = 0;
-        
+
         void Initialize();
         bool IsReady() const {
             if (!m_running) {
@@ -29,7 +28,6 @@ namespace Net {
             }
             return true;
         }
-        void Stop();
         void FlushPendingLocked();
         
         friend class Initializer;

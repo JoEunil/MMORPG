@@ -15,7 +15,7 @@
 #include <CoreLib/Cache/MessageWriter.h>
 #include <CoreLib/Cache/MessageTypes.h>
 #include <CacheLib/Initializer.h>
-#include <CacheLib/ProfileCache.h>
+#include <CacheLib/Storage/ProfileCache.h>
 #include <CacheLib/Config.h>
 
 // Profile Cache 통합테스트
@@ -82,7 +82,7 @@ protected:
     Core::MessageWriter responseWriter;
     Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/profile-cache-test/redo" };
     Core::IMessageQueue* recvMQ = nullptr;
-    Cache::ProfileCache* cache = nullptr;
+    Core::IProfileCache* cache = nullptr;
     uint64_t nextSessionID = 1;
 
     void SetUp() override {
@@ -93,7 +93,7 @@ protected:
         init.InjectDependencies(&mockMQ, messagePool, responseWriter);
         init.Start();
         recvMQ = init.GetMessageQueue();
-        cache = init.GetProfileCacheImpl();
+        cache = init.GetProfileCache();
     }
 
     // EnterWorld 흐름을 흉내내 DB에서 실제 profile_id/version/name을 읽어 캐시에 적재한다.
@@ -158,13 +158,14 @@ TEST_F(ProfileCacheTest, UnloadRemovesEntry) {
     EXPECT_EQ(found, 0);
 }
 
-TEST_F(ProfileCacheTest, LoadTwiceOverwritesWithLatestVersion) {
-    cache->Load(1, 1, "old_name");
-    cache->Load(1, 2, "new_name");
+TEST(ProfileCacheStandaloneTest, LoadTwiceOverwritesWithLatestVersion) {
+    Cache::ProfileCache profiles;
+    profiles.Load(1, 1, "old_name");
+    profiles.Load(1, 2, "new_name");
 
     uint32_t id = 1;
     Core::ProfileEntry out[1];
-    uint16_t found = cache->GetBatch(&id, 1, out);
+    uint16_t found = profiles.GetBatch(&id, 1, out);
 
     ASSERT_EQ(found, 1);
     EXPECT_EQ(out[0].version, 2);

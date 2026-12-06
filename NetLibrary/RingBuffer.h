@@ -29,7 +29,6 @@ namespace Net {
         bool Release(uint16_t front, uint16_t rear);
         void ReleaseLeftOver(uint16_t p, bool hasData);
         std::byte* GetStartPtr();
-        uint16_t GetCapacity() const { return m_capacity; }
         void Clear() {
             m_head = 0;
             m_tail = 0;

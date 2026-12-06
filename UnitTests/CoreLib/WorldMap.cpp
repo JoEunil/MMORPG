@@ -108,7 +108,7 @@ namespace Core {
         EXPECT_EQ(ZoneBenchmarkAccess::CheatCount(zone), 0u);
 
         MonsterState monster{};
-        monster.Initialize(0, 0, legalCenterX + 0.5f * WorldMap::TileSize -
+        monster.Initialize(Data::monsters[0], 0, legalCenterX + 0.5f * WorldMap::TileSize -
             0.375f * WORLD_MOVEMENT_SCALE, testY, 4, 4);
         monster.dir = 3;
         monster.wanderTargetX = monster.x + 0.375f * WORLD_MOVEMENT_SCALE;

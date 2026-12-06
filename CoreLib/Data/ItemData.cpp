@@ -24,19 +24,6 @@ namespace Data {
         return std::nullopt;
     }
 
-    bool IsValidItemData(const ItemData& item) {
-        if (item.name.empty() || item.name.find('\0') != std::string::npos || item.weight == 0)
-            return false;
-        if (const auto* potion = std::get_if<ItemDataPotion>(&item.details))
-            return (potion->type == PotionType::HP || potion->type == PotionType::MP) &&
-                potion->recovery > 0 && potion->recovery <= (std::numeric_limits<int32_t>::max)() && potion->cooldownTicks > 0;
-        if (const auto* shield = std::get_if<ItemDataShield>(&item.details))
-            return shield->defensePercent <= 99;
-        if (const auto* armor = std::get_if<ItemDataArmor>(&item.details))
-            return armor->defensePercent <= 99;
-        return std::holds_alternative<ItemDataWeapon>(item.details);
-    }
-
     namespace {
         std::unordered_map<uint32_t, ItemData> items;
         bool itemsInitialized = false;

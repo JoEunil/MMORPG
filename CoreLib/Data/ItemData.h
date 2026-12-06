@@ -54,7 +54,6 @@ namespace Data {
         std::optional<EquipmentSlot> GetEquipmentSlot() const;
     };
 
-    bool IsValidItemData(const ItemData& item);
 
     extern const std::unordered_map<uint32_t, ItemData>& itemMap;
 

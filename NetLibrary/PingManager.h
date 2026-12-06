@@ -71,9 +71,6 @@ namespace Net {
             Core::sysLogger->LogInfo("PingManager", "Ping thread stopped", {{"func", __func__}});
         }
 
-        void CleanUp() {
-            StopPing();
-        }
         friend class Initializer;
     public:
     };
