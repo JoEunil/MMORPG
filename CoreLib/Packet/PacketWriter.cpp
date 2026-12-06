@@ -201,88 +201,105 @@ namespace Core {
             return packet && packet->GetCount() + count <= (std::numeric_limits<uint16_t>::max)() &&
                 static_cast<size_t>(packet->GetLength()) + count * fieldSize <= packet->GetCapacity();
         }
+
+        template<typename T>
+        uint32_t ToFieldValue(T value) {
+            static_assert(sizeof(T) <= sizeof(uint32_t), "Delta field too large");
+            uint32_t raw = 0;
+            std::memcpy(&raw, &value, sizeof(T));
+            return raw;
+        }
+
+        struct CharacterFieldEntry {
+            uint32_t dirty;
+            CharacterField id;
+            uint32_t (*read)(const CharacterState&);
+        };
+
+        constexpr CharacterFieldEntry CharacterFields[] = {
+            {CharacterDirty::Hp, CharacterField::Hp, [](const CharacterState& s) { return ToFieldValue(s.hp); }},
+            {CharacterDirty::Mp, CharacterField::Mp, [](const CharacterState& s) { return ToFieldValue(s.mp); }},
+            {CharacterDirty::MaxHp, CharacterField::MaxHp, [](const CharacterState& s) { return ToFieldValue(s.maxHp); }},
+            {CharacterDirty::MaxMp, CharacterField::MaxMp, [](const CharacterState& s) { return ToFieldValue(s.maxMp); }},
+            {CharacterDirty::Exp, CharacterField::Exp, [](const CharacterState& s) { return ToFieldValue(s.exp); }},
+            {CharacterDirty::Level, CharacterField::Level, [](const CharacterState& s) { return ToFieldValue(s.level); }},
+            {CharacterDirty::Dir, CharacterField::Dir, [](const CharacterState& s) { return ToFieldValue(s.dir); }},
+            {CharacterDirty::X, CharacterField::X, [](const CharacterState& s) { return ToFieldValue(s.x); }},
+            {CharacterDirty::Y, CharacterField::Y, [](const CharacterState& s) { return ToFieldValue(s.y); }},
+            {CharacterDirty::ProfileVersion, CharacterField::ProfileVersion, [](const CharacterState& s) { return ToFieldValue(s.profileVersion); }},
+            {0, CharacterField::ProfileId, [](const CharacterState& s) { return ToFieldValue(s.profileId); }},
+        };
+
+        struct MonsterFieldEntry {
+            uint8_t dirty;
+            MonsterField id;
+            uint32_t (*read)(const MonsterState&, uint16_t zoneID);
+        };
+
+        constexpr MonsterFieldEntry MonsterFields[] = {
+            {MonsterDirty::Hp, MonsterField::Hp, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.hp); }},
+            {MonsterDirty::X, MonsterField::X, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.x); }},
+            {MonsterDirty::Y, MonsterField::Y, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.y); }},
+            {MonsterDirty::Dir, MonsterField::Dir, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.dir); }},
+            {0, MonsterField::MaxHp, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.data->maxHp); }},
+            {0, MonsterField::Attacked, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.attacked); }},
+            {0, MonsterField::Type, [](const MonsterState& s, uint16_t zoneID) { return ToFieldValue(Data::HuntingSpeciesID(zoneID, s.data->id)); }},
+        };
     }
 
     int PacketWriter::WriteCharacterDeltaFields(const std::shared_ptr<IPacket>& packet, const CharacterState& state) {
         const auto bit = state.dirtyBit;
-        const int count = std::popcount(bit & CharacterDirty::All); // number of set bits
+        const int count = std::popcount(bit & CharacterDirty::All);
         if (!CanWriteDelta(packet, count, sizeof(DeltaUpdateField))) return 0;
         int written = 0;
-        if ((bit & CharacterDirty::Hp) && WriteDeltaField(packet, state.zoneInternalID, 0, state.hp)) ++written;
-        if ((bit & CharacterDirty::Mp) && WriteDeltaField(packet, state.zoneInternalID, 1, state.mp)) ++written;
-        if ((bit & CharacterDirty::MaxHp) && WriteDeltaField(packet, state.zoneInternalID, 2, state.maxHp)) ++written;
-        if ((bit & CharacterDirty::MaxMp) && WriteDeltaField(packet, state.zoneInternalID, 3, state.maxMp)) ++written;
-        if ((bit & CharacterDirty::Exp) && WriteDeltaField(packet, state.zoneInternalID, 4, state.exp)) ++written;
-        if ((bit & CharacterDirty::Level) && WriteDeltaField(packet, state.zoneInternalID, 5, state.level)) ++written;
-        if ((bit & CharacterDirty::Dir) && WriteDeltaField(packet, state.zoneInternalID, 6, state.dir)) ++written;
-        if ((bit & CharacterDirty::X) && WriteDeltaField(packet, state.zoneInternalID, 7, state.x)) ++written;
-        if ((bit & CharacterDirty::Y) && WriteDeltaField(packet, state.zoneInternalID, 8, state.y)) ++written;
-        if ((bit & CharacterDirty::ProfileVersion) && WriteDeltaField(packet, state.zoneInternalID, 9, state.profileVersion)) ++written;
+        for (const auto& field : CharacterFields) {
+            if ((bit & field.dirty) && WriteDeltaField(packet, state.zoneInternalID, static_cast<uint16_t>(field.id), field.read(state)))
+                ++written;
+        }
         return written;
     }
 
     bool PacketWriter::WriteCharacterAdd(const std::shared_ptr<IPacket>& packet, const CharacterState& state) {
         size_t count = 1;
-        if (state.hp != 0) ++count;
-        if (state.mp != 0) ++count;
-        if (state.maxHp != 0) ++count;
-        if (state.maxMp != 0) ++count;
-        if (state.exp != 0) ++count;
-        if (state.level != 0) ++count;
-        if (state.dir != 0) ++count;
-        if (state.x != 0) ++count;
-        if (state.y != 0) ++count;
-        if (state.profileVersion != 0) ++count;
-        if (state.profileId != 0) ++count;
+        for (const auto& field : CharacterFields) {
+            if (field.read(state) != 0)
+                ++count;
+        }
         if (!CanWriteDelta(packet, count, sizeof(DeltaUpdateField))) return false;
         WriteDeltaField(packet, state.zoneInternalID, static_cast<uint16_t>(DeltaControlField::Add), uint32_t{0});
-        if (state.hp != 0) WriteDeltaField(packet, state.zoneInternalID, 0, state.hp);
-        if (state.mp != 0) WriteDeltaField(packet, state.zoneInternalID, 1, state.mp);
-        if (state.maxHp != 0) WriteDeltaField(packet, state.zoneInternalID, 2, state.maxHp);
-        if (state.maxMp != 0) WriteDeltaField(packet, state.zoneInternalID, 3, state.maxMp);
-        if (state.exp != 0) WriteDeltaField(packet, state.zoneInternalID, 4, state.exp);
-        if (state.level != 0) WriteDeltaField(packet, state.zoneInternalID, 5, state.level);
-        if (state.dir != 0) WriteDeltaField(packet, state.zoneInternalID, 6, state.dir);
-        if (state.x != 0) WriteDeltaField(packet, state.zoneInternalID, 7, state.x);
-        if (state.y != 0) WriteDeltaField(packet, state.zoneInternalID, 8, state.y);
-        if (state.profileVersion != 0) WriteDeltaField(packet, state.zoneInternalID, 9, state.profileVersion);
-        if (state.profileId != 0) WriteDeltaField(packet, state.zoneInternalID, 10, state.profileId);
+        for (const auto& field : CharacterFields) {
+            if (const auto value = field.read(state); value != 0)
+                WriteDeltaField(packet, state.zoneInternalID, static_cast<uint16_t>(field.id), value);
+        }
         return true;
     }
 
     int PacketWriter::WriteMonsterDeltaFields(const std::shared_ptr<IPacket>& packet, const MonsterState& state) {
         const auto bit = state.dirtyBit;
-
         const int count = std::popcount(static_cast<uint32_t>(bit & MonsterDirty::All)) + (state.attacked != 0 ? 1 : 0);
         if (!CanWriteDelta(packet, count, sizeof(MonsterDeltaField))) return 0;
         int written = 0;
-        if ((bit & MonsterDirty::Hp) && WriteMonsterDeltaField(packet, state.internalID, 0, state.hp)) ++written;
-        if ((bit & MonsterDirty::X) && WriteMonsterDeltaField(packet, state.internalID, 1, state.x)) ++written;
-        if ((bit & MonsterDirty::Y) && WriteMonsterDeltaField(packet, state.internalID, 2, state.y)) ++written;
-        if ((bit & MonsterDirty::Dir) && WriteMonsterDeltaField(packet, state.internalID, 3, state.dir)) ++written;
-        if (state.attacked != 0 && WriteMonsterDeltaField(packet, state.internalID, 5, state.attacked)) ++written;
+        for (const auto& field : MonsterFields) {
+            if ((bit & field.dirty) && WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(field.id), field.read(state, 0)))
+                ++written;
+        }
+        if (state.attacked != 0 && WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(MonsterField::Attacked), state.attacked))
+            ++written;
         return written;
     }
 
     bool PacketWriter::WriteMonsterAdd(const std::shared_ptr<IPacket>& packet, const MonsterState& state, uint16_t zoneID) {
-        const auto monsterType = Data::HuntingSpeciesID(zoneID, state.data->id);
         size_t count = 1;
-        if (state.hp != 0) ++count;
-        if (state.x != 0) ++count;
-        if (state.y != 0) ++count;
-        if (state.dir != 0) ++count;
-        if (state.data->maxHp != 0) ++count;
-        if (state.attacked != 0) ++count;
-        if (monsterType != 0) ++count;
+        for (const auto& field : MonsterFields) {
+            if (field.read(state, zoneID) != 0)
+                ++count;
+        }
         if (!CanWriteDelta(packet, count, sizeof(MonsterDeltaField))) return false;
         WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(DeltaControlField::Add), uint32_t{0});
-        if (state.hp != 0) WriteMonsterDeltaField(packet, state.internalID, 0, state.hp);
-        if (state.x != 0) WriteMonsterDeltaField(packet, state.internalID, 1, state.x);
-        if (state.y != 0) WriteMonsterDeltaField(packet, state.internalID, 2, state.y);
-        if (state.dir != 0) WriteMonsterDeltaField(packet, state.internalID, 3, state.dir);
-        if (state.data->maxHp != 0) WriteMonsterDeltaField(packet, state.internalID, 4, state.data->maxHp);
-        if (state.attacked != 0) WriteMonsterDeltaField(packet, state.internalID, 5, state.attacked);
-        if (monsterType != 0) WriteMonsterDeltaField(packet, state.internalID, 6, monsterType);
+        for (const auto& field : MonsterFields) {
+            if (const auto value = field.read(state, zoneID); value != 0)
+                WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(field.id), value);
+        }
         return true;
     }
 

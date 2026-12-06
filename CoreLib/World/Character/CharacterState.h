@@ -29,17 +29,18 @@ namespace Core {
     }
 
     struct CharacterState {
+        // 필드 id는 PacketTypes.h의 CharacterField 참고
         uint32_t zoneInternalID; // zone 내부에서 사용하는 id
         uint32_t profileId;      // 공개 프로필 키. 이름은 여기 담지 않는다.
-        uint32_t profileVersion; //9 rename 시 증가하며 delta로 전파된다.
-        int hp; // 0
-        int mp; // 1
-        int maxHp; // 2
-        int maxMp; // 3
-        uint32_t exp; // 4
-        uint16_t level; // 5
-        uint8_t dir = 0;  // 6
-        float x, y; // 7, 8
+        uint32_t profileVersion; // rename 시 증가하며 delta로 전파된다.
+        int hp;
+        int mp;
+        int maxHp;
+        int maxMp;
+        uint32_t exp;
+        uint16_t level;
+        uint8_t dir = 0;
+        float x, y;
 
         // --  내부 정보
         float moveBudget = 0.0f; // 남은 이동 허용 거리. 틱마다 보충되고 이동 시 소비된다.

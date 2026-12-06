@@ -404,6 +404,9 @@ namespace Core {
         Remove = 0xFF01,       // 관찰 대상에서 제외. 사망은 HP=0으로 전파한다.
     };
 
+    enum class CharacterField : uint16_t { Hp, Mp, MaxHp, MaxMp, Exp, Level, Dir, X, Y, ProfileVersion, ProfileId };
+    enum class MonsterField : uint16_t { Hp, X, Y, Dir, MaxHp, Attacked, Type };
+
     struct DeltaUpdateField {
         uint32_t zoneInternalID;   
         uint16_t fieldID;

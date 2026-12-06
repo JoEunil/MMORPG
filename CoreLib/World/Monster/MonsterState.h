@@ -23,10 +23,11 @@ namespace Core {
     struct MonsterState {
         uint16_t internalID;
         const Data::MonsterData* data;  // static data pointer
-        int hp; // 0
-        float x, y; // 1. 2
-        uint8_t dir; // 3
-        uint32_t attacked; // 4
+        // 필드 id는 PacketTypes.h의 MonsterField 참고
+        int hp;
+        float x, y;
+        uint8_t dir;
+        uint32_t attacked;
         uint8_t dirtyBit = 0; 
 
 

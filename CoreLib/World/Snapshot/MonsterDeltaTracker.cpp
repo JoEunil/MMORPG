@@ -74,7 +74,7 @@ namespace Core {
         if (!AcquireChunk(writer, cell))
             return false;
         if (id < actors.Size() && actors.At(id).hp == 0)
-            return writer.WriteMonsterDeltaField(cellChunks[cell], id, 0, int32_t{0});
+            return writer.WriteMonsterDeltaField(cellChunks[cell], id, static_cast<uint16_t>(MonsterField::Hp), int32_t{0});
         return writer.WriteMonsterDeltaField(cellChunks[cell], id, static_cast<uint16_t>(DeltaControlField::Remove), uint32_t{0});
     }
 }
