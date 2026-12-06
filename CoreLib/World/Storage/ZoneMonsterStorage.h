@@ -19,9 +19,7 @@ namespace Core {
         void LinkToCell(uint16_t index);
         bool SetPosition(MonsterState& monster, float x, float y);
         MonsterState& At(size_t index) { return m_monsters[index]; }
-        const MonsterState& At(size_t index) const { return m_monsters[index]; }
         size_t Size() const { return m_monsters.size(); }
         std::span<MonsterState> All() { return m_monsters; }
-        std::span<const MonsterState> All() const { return m_monsters; }
     };
 }

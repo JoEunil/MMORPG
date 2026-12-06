@@ -92,17 +92,7 @@ namespace Core {
         return found == m_sessionToIndex.end() ? nullptr : &m_chars[found->second];
     }
 
-    const CharacterState* ZoneCharacterStorage::Find(uint64_t sessionID) const {
-        const auto found = m_sessionToIndex.find(sessionID);
-        return found == m_sessionToIndex.end() ? nullptr : &m_chars[found->second];
-    }
-
     CharacterState* ZoneCharacterStorage::FindByInternalID(uint32_t id) {
-        const auto found = m_InternalIDToIndex.find(id);
-        return found == m_InternalIDToIndex.end() ? nullptr : &m_chars[found->second];
-    }
-
-    const CharacterState* ZoneCharacterStorage::FindByInternalID(uint32_t id) const {
         const auto found = m_InternalIDToIndex.find(id);
         return found == m_InternalIDToIndex.end() ? nullptr : &m_chars[found->second];
     }

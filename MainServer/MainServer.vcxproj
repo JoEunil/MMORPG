@@ -218,7 +218,6 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClInclude Include="CacheDurabilityTest.h" />
-    <ClInclude Include="CoreCheck.h" />
     <ClInclude Include="IntegrationTestBazaar.h" />
     <ClInclude Include="IntegrationTestCache.h" />
   </ItemGroup>
