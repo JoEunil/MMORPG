@@ -91,6 +91,10 @@ namespace Core {
     struct ZoneArea {
         float x_min, x_max;
         float y_min, y_max;
+
+        constexpr bool Contains(float x, float y) const {
+            return x >= x_min && x <= x_max && y >= y_min && y <= y_max;
+        }
     };
 
     struct AOINeighbors {

@@ -17,6 +17,24 @@ namespace Core {
         static_assert(TOWN_ZONE_ID == 1 && TOWN_SPAWN_X >= 0 && TOWN_SPAWN_X <= ZONE_SIZE && TOWN_SPAWN_Y >= 0 && TOWN_SPAWN_Y <= ZONE_SIZE,
             "Town respawn must remain inside Zone 1.");
         constexpr uint32_t RESPAWN_DIRTY_FIELDS = CharacterDirty::Hp | CharacterDirty::Mp | CharacterDirty::Dir | CharacterDirty::X | CharacterDirty::Y;
+
+        std::optional<std::pair<float, float>> FindSafeSpawn(const CellArea& area) {
+            const int firstX = (std::max)(0, static_cast<int>(std::floor((area.x_min - WorldMap::OriginX) / WorldMap::TileSize)));
+            const int firstY = (std::max)(0, static_cast<int>(std::floor((area.y_min - WorldMap::OriginY) / WorldMap::TileSize)));
+            const int lastX = (std::min)(WorldMap::Width - 1, static_cast<int>(std::floor((area.x_max - WorldMap::OriginX) / WorldMap::TileSize)));
+            const int lastY = (std::min)(WorldMap::Height - 1, static_cast<int>(std::floor((area.y_max - WorldMap::OriginY) / WorldMap::TileSize)));
+            for (int y = firstY; y <= lastY; ++y) {
+                for (int x = firstX; x <= lastX; ++x) {
+                    const float spawnX = WorldMap::OriginX + (x + 0.5f) * WorldMap::TileSize;
+                    const float spawnY = WorldMap::OriginY + (y + 0.5f) * WorldMap::TileSize;
+                    // Tile centers do not touch neighboring tiles.
+                    if (spawnX >= area.x_min && spawnX <= area.x_max && spawnY >= area.y_min && spawnY <= area.y_max &&
+                        WorldMap::IsWalkable(spawnX, spawnY))
+                        return std::pair{spawnX, spawnY};
+                }
+            }
+            return std::nullopt;
+        }
     }
 
     uint32_t CharacterLifecycle::ImmigrateChar(uint64_t sessionID, const CharacterState& state) {
@@ -36,8 +54,7 @@ namespace Core {
 
     std::optional<uint32_t> CharacterLifecycle::ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const {
         if (characters.Size() >= MAX_ZONE_CAPACITY || characters.ContainsSession(sessionID) || generation == (std::numeric_limits<uint64_t>::max)() ||
-            !std::isfinite(state.x) || !std::isfinite(state.y) || state.x < area.x_min || state.x > area.x_max || state.y < area.y_min ||
-            state.y > area.y_max || !WorldMap::CanTraverse(state.x, state.y, state.x, state.y))
+            !area.Contains(state.x, state.y) || !WorldMap::CanStandAt(state.x, state.y))
             return std::nullopt;
         if (!state.skillSlot.empty() && state.skillSlot.size() < 3)
             return std::nullopt;
@@ -65,34 +82,17 @@ namespace Core {
     bool CharacterLifecycle::AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result) {
         if (!std::isfinite(incoming.x) || !std::isfinite(incoming.y))
             return false; // Corrupt coordinates are not a map-version relocation.
-        if (incoming.x < area.x_min || incoming.x > area.x_max || incoming.y < area.y_min || incoming.y > area.y_max ||
-            !WorldMap::CanTraverse(incoming.x, incoming.y, incoming.x, incoming.y)) {
+        if (!area.Contains(incoming.x, incoming.y) || !WorldMap::CanStandAt(incoming.x, incoming.y)) {
             // Saved coordinates can become invalid after a fixed-map revision. Relocate only
             // on lobby entry; live Zone transfers must still prove their existing position.
             incoming.x = area.x_min + TRANSITION_BUFFER + 10.0f;
             incoming.y = area.y_min + TRANSITION_BUFFER + 10.0f;
-            if (!WorldMap::CanTraverse(incoming.x, incoming.y, incoming.x, incoming.y)) {
-                const auto& safeArea = cells[0][0].area;
-                const int firstX = (std::max)(0, static_cast<int>(std::floor((safeArea.x_min - WorldMap::OriginX) / WorldMap::TileSize)));
-                const int firstY = (std::max)(0, static_cast<int>(std::floor((safeArea.y_min - WorldMap::OriginY) / WorldMap::TileSize)));
-                const int lastX = (std::min)(WorldMap::Width - 1, static_cast<int>(std::floor((safeArea.x_max - WorldMap::OriginX) / WorldMap::TileSize)));
-                const int lastY = (std::min)(WorldMap::Height - 1, static_cast<int>(std::floor((safeArea.y_max - WorldMap::OriginY) / WorldMap::TileSize)));
-                bool found = false;
-                for (int y = firstY; y <= lastY && !found; ++y) {
-                    for (int x = firstX; x <= lastX; ++x) {
-                        const float safeX = WorldMap::OriginX + (x + 0.5f) * WorldMap::TileSize;
-                        const float safeY = WorldMap::OriginY + (y + 0.5f) * WorldMap::TileSize;
-                        if (safeX < safeArea.x_min || safeX > safeArea.x_max || safeY < safeArea.y_min || safeY > safeArea.y_max ||
-                            !WorldMap::CanTraverse(safeX, safeY, safeX, safeY))
-                            continue;
-                        incoming.x = safeX;
-                        incoming.y = safeY;
-                        found = true;
-                        break;
-                    }
-                }
-                if (!found)
+            if (!WorldMap::CanStandAt(incoming.x, incoming.y)) {
+                const auto safeSpawn = FindSafeSpawn(cells[0][0].area);
+                if (!safeSpawn)
                     return false; // The original lobby row and session are still intact.
+                incoming.x = safeSpawn->first;
+                incoming.y = safeSpawn->second;
             }
         }
         if (ImmigrateChar(sessionID, incoming) == INVALID_ZONE_INTERNAL_ID)
@@ -110,7 +110,7 @@ namespace Core {
     }
 
     bool CharacterLifecycle::DescribeOrRespawnInTown(uint64_t sessionID, uint64_t characterID, bool replay, ZoneChangeResult& result) {
-        if (!WorldMap::CanTraverse(TOWN_SPAWN_X, TOWN_SPAWN_Y, TOWN_SPAWN_X, TOWN_SPAWN_Y))
+        if (!WorldMap::CanStandAt(TOWN_SPAWN_X, TOWN_SPAWN_Y))
             return false;
         auto* member = characters.Find(sessionID);
         if (!member)
@@ -164,7 +164,7 @@ namespace Core {
     }
 
     bool CharacterLifecycle::StartRespawnTransfer(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& zoneTransfer) {
-        if (!WorldMap::CanTraverse(TOWN_SPAWN_X, TOWN_SPAWN_Y, TOWN_SPAWN_X, TOWN_SPAWN_Y))
+        if (!WorldMap::CanStandAt(TOWN_SPAWN_X, TOWN_SPAWN_Y))
             return false;
         auto* member = characters.Find(sessionID);
         if (!member)

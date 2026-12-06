@@ -101,6 +101,14 @@ namespace Core::WorldMap {
             static_cast<int>(std::floor((static_cast<double>(y) - OriginY) / TileSize)), WalkableBits);
     }
 
+    // Preserve the closed-segment endpoint rule for a stationary position on a tile edge.
+    inline bool CanStandAt(float x, float y) {
+        if (!Detail::InBounds(x, y))
+            return false;
+        return Detail::IsWalkableEndpoint((static_cast<double>(x) - OriginX) / TileSize,
+            (static_cast<double>(y) - OriginY) / TileSize, WalkableBits);
+    }
+
     inline bool CanTraverse(float fromX, float fromY, float toX, float toY) {
         return Detail::CanTraverse(fromX, fromY, toX, toY, WalkableBits);
     }
