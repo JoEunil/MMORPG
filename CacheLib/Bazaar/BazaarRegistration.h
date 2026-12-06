@@ -27,6 +27,8 @@ namespace Cache {
     };
 
     class BazaarRegistration {
+        class Operation;
+
         CacheStorageInventory* inventory = nullptr;
         CacheStorageCurrency* currency = nullptr;
         DBWorker<DBConnectionBazaar>* worker = nullptr;
