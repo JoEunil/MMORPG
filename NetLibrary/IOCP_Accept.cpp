@@ -10,6 +10,7 @@ namespace Net {
     void IOCP::HandleAcceptCompletion(STOverlappedEx* work) {
         const SOCKET clientSocket = work->clientSocket;
         overlappedExPool->ReturnAcceptBuf(work->wsaBuf[0].buf);
+        std::shared_lock lock(m_socketOperations);
         if (!m_receiving.load(std::memory_order_relaxed) || !m_isRunning.load(std::memory_order_relaxed)) {
             closesocket(clientSocket);
             return;
@@ -29,21 +30,24 @@ namespace Net {
         }
         if (!netHandler->OnAccept(clientSocket)) {
             closesocket(clientSocket);
+            lock.unlock();
             PostAccept();
             return;
         }
 
-        uint64_t sessionID = sessionManager->GetSession(clientSocket);
-        if (sessionID == 0 || !PostRecv(clientSocket, sessionID)) {
+        const uint64_t sessionID = sessionManager->GetSession(clientSocket);
+        lock.unlock();
+        if (!PostRecv(clientSocket, sessionID)) {
             Core::errorLogger->LogWarn("IOCP", "Post Receive Failed(accept)", {{"func", __func__}, {"socket", clientSocket}});
-            CleanUpSocket(clientSocket);
+            CleanUpSocket(clientSocket, sessionID);
         }
         PostAccept();
     }
 
     void IOCP::PostAccept()
     {
-        if (!m_isRunning.load(std::memory_order_relaxed))
+        std::shared_lock lock(m_socketOperations);
+        if (!m_isRunning.load(std::memory_order_relaxed) || !m_receiving.load(std::memory_order_relaxed))
             return;
         SOCKET clientSocket = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0, WSA_FLAG_OVERLAPPED);
         if (clientSocket == INVALID_SOCKET) {
@@ -70,13 +74,8 @@ namespace Net {
             closesocket(clientSocket);
             return;
         }
-        if (!m_isRunning.load(std::memory_order_relaxed)) {
-            overlappedExPool->ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
-            overlappedExPool->Return(pOverlappedEx);
-            closesocket(clientSocket);
-            return;
-        }
         DWORD bytesReceived = 0;
+        m_pendingIO.fetch_add(1);
         BOOL bRet = m_lpfnAcceptEx(
             m_listenSock,
             clientSocket,
@@ -91,18 +90,13 @@ namespace Net {
         if (bRet == FALSE) {
             int err = WSAGetLastError();
             if (err != ERROR_IO_PENDING) {
-                const bool expectedShutdown = !m_isRunning.load(std::memory_order_relaxed) &&
-                    !m_receiving.load(std::memory_order_relaxed) &&
-                    (err == ERROR_OPERATION_ABORTED || err == WSAENOTSOCK);
-                if (!expectedShutdown) {
-                    Core::errorLogger->LogError("IOCP", "Critical: failed to post AcceptEx", {{"func", __func__}, {"error", err}});
-                    fatalError->store(true, std::memory_order_relaxed);
-                    cv->notify_one();
-                }
-
+                Core::errorLogger->LogError("IOCP", "Critical: failed to post AcceptEx", {{"func", __func__}, {"error", err}});
+                fatalError->store(true, std::memory_order_relaxed);
+                cv->notify_one();
                 overlappedExPool->ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
                 overlappedExPool->Return(pOverlappedEx);
                 closesocket(clientSocket);
+                CompleteIO();
             }
         }
     }

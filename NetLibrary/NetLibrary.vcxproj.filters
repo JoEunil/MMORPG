@@ -87,6 +87,9 @@
     <ClInclude Include="Interface\IAbortSocket.h">
       <Filter>Interface</Filter>
     </ClInclude>
+    <ClInclude Include="Interface\ISessionSocketCloser.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
     <ClInclude Include="TrafficFloodDetector.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>

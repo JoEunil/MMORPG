@@ -14,6 +14,7 @@
 #include "ClientContext.h"
 #include "STOverlappedEx.h"
 #include "Interface/IPongReceiver.h"
+#include "Interface/ISessionSocketCloser.h"
 
 
 namespace Net{
@@ -44,7 +45,7 @@ namespace Net{
             : m_lock(std::move(lock)), queue(target) {}
     };
 
-    class SessionManager : public IPongReceiver {
+    class SessionManager : public IPongReceiver, public ISessionSocketCloser {
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_connectionCnt = 0;
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_sessionGenerator = 1;
         char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
@@ -77,6 +78,8 @@ namespace Net{
         }
         ClientContextPool* contextPool = nullptr;
         Core::ICachedClock* clock = nullptr;
+        // ISessionSocketCloser를 통해서만 호출되도록 private으로 둔다.
+        void CloseSockets() override;
         friend class Initializer;
     public:
         

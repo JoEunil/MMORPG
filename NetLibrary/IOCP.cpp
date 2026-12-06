@@ -51,11 +51,11 @@ namespace Net {
             return false;
         }
 
+        m_receiving.store(true, std::memory_order_relaxed);
         for (int i = 0; i < PREPOSTED_ACCEPTS; i++)
         {
             PostAccept();
         }
-        m_receiving.store(true, std::memory_order_relaxed);
         return true;
     }
 
@@ -127,36 +127,48 @@ namespace Net {
 
     void IOCP::CleanUp()
     {
-        const bool wasRunning = m_isRunning.exchange(false, std::memory_order_relaxed);
-        if (!wasRunning && m_listenSock == INVALID_SOCKET && m_hIOCP == nullptr)
-            return;
-        Core::sysLogger->LogInfo("IOCP", "IOCP CleanUp", {{"func", __func__}});
-
-        // 소켓 리소스 해제
-        if (m_listenSock != INVALID_SOCKET) {
-            closesocket(m_listenSock);
-            m_listenSock = INVALID_SOCKET;
+        {
+            // Let submissions finish before closing sockets, but keep the workers draining.
+            std::unique_lock lock(m_socketOperations);
+            const bool wasRunning = m_isRunning.exchange(false, std::memory_order_relaxed);
+            if (!wasRunning && m_listenSock == INVALID_SOCKET && m_hIOCP == nullptr)
+                return;
+            Core::sysLogger->LogInfo("IOCP", "IOCP CleanUp", {{"func", __func__}});
+            m_receiving.store(false, std::memory_order_relaxed);
+            if (m_listenSock != INVALID_SOCKET) {
+                closesocket(m_listenSock);
+                m_listenSock = INVALID_SOCKET;
+            }
+            if (wasRunning)
+                sessionSocketCloser->CloseSockets();
         }
 
-        // 워커 스레드 수 만큼 더미 작업을 보냄
-        for (int i = 0; wasRunning && i < IOCP_THREADPOOL_SIZE; i++) {
-            if (!PostQueuedCompletionStatus(m_hIOCP, 0, 0, nullptr)) {
-                Core::errorLogger->LogError("IOCP", "Failed to post dummy completion status.", {{"func", __func__}, {"thread index", i}});
+        // Socket close initiates cancellation. Buffers remain borrowed until completion.
+        for (auto pending = m_pendingIO.load(); pending != 0; pending = m_pendingIO.load())
+            m_pendingIO.wait(pending);
+
+        bool portClosed = false;
+        for (const auto& thread : m_threads) {
+            if (thread.joinable() && !PostQueuedCompletionStatus(m_hIOCP, 0, 0, nullptr)) {
+                Core::errorLogger->LogError("IOCP", "Failed to post worker shutdown completion", {{"func", __func__}, {"error", GetLastError()}});
+                portClosed = CloseHandle(m_hIOCP) != FALSE;
+                break;
             }
         }
-
         for (auto& thread : m_threads) {
             if (thread.joinable()) {
-                //joinable == false -> already joined or detatched
                 thread.join();
             }
             Core::sysLogger->LogInfo("IOCP", "iocp worker threads stopped", {{"func", __func__}});
         }
-        // IOCP 객체 닫기
-        if (m_hIOCP != nullptr) {
+        if (m_hIOCP != nullptr && !portClosed)
             CloseHandle(m_hIOCP);
-            m_hIOCP = nullptr;
-        }
+        m_hIOCP = nullptr;
+    }
+
+    void IOCP::CompleteIO() {
+        if (m_pendingIO.fetch_sub(1) == 1)
+            m_pendingIO.notify_all();
     }
 
     void IOCP::WorkerThreadFunc(const int index)
@@ -166,11 +178,11 @@ namespace Net {
         ss << tid;
         Core::sysLogger->LogInfo("IOCP", "iocp worker thread started", {{"func", __func__}, {"threadID", ss.str()}, {"thread index", index}});
 
-        while (m_isRunning.load(std::memory_order_relaxed))
+        while (true)
         {
             DWORD bytesTransferred;
             ULONG_PTR completionKey;  // socket
-            LPOVERLAPPED pOverlapped;
+            LPOVERLAPPED pOverlapped = nullptr;
 
             BOOL result = GetQueuedCompletionStatus(m_hIOCP,
                 &bytesTransferred, //실제로 전송된 바이트
@@ -179,15 +191,10 @@ namespace Net {
                 INFINITE // 대기할시간
             );
             // 블로킹 함수라서 작업이 들어올 떄까지 기다린다.
-            if (result && pOverlapped == nullptr)
-            {
-                Core::sysLogger->LogInfo("IOCP", "Close Signa Received", {{"func", __func__}});
-                // IOCP 종료 신호
-                break;
-            }
-
             if (pOverlapped == nullptr)
             {
+                if (!m_isRunning.load(std::memory_order_relaxed))
+                    break;
                 Core::errorLogger->LogError("IOCP", "GQCS failed without completion", {{"func", __func__}, {"error", GetLastError()}});
                 // GQCS 호출 자체가 실패해서 완료를 하나도 꺼내지 못한 경우
                 // 포트가 닫힌 경우여서 종료 처리
@@ -197,18 +204,18 @@ namespace Net {
             }
 
             STOverlappedEx* pOverlappedEx = reinterpret_cast<STOverlappedEx*>(pOverlapped);
-            WSABUF pBuffer = pOverlappedEx->wsaBuf[0];
             SOCKET clientSocket = pOverlappedEx->clientSocket;
 
-            if (result == FALSE)
+            if (!m_isRunning.load(std::memory_order_relaxed)) {
+                if (pOverlappedEx->op == IOOperation::ACCEPT) {
+                    overlappedExPool->ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
+                    closesocket(clientSocket);
+                }
+            }
+            else if (result == FALSE)
             {
                 DWORD err = GetLastError();
-
-                const bool expectedShutdown = pOverlappedEx->op == IOOperation::ACCEPT &&
-                    err == ERROR_OPERATION_ABORTED && !m_isRunning.load(std::memory_order_relaxed) &&
-                    !m_receiving.load(std::memory_order_relaxed);
-                if (!expectedShutdown)
-                    Core::errorLogger->LogWarn("IOCP", "GetQueuedCompletionStatus failed", {{"func", __func__}, {"error code", std::to_string(err)}, {"socket", clientSocket}});
+                Core::errorLogger->LogWarn("IOCP", "GetQueuedCompletionStatus failed", {{"func", __func__}, {"error code", std::to_string(err)}, {"socket", clientSocket}});
 
                 if (pOverlappedEx->op == IOOperation::ACCEPT) {
                     overlappedExPool->ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
@@ -219,49 +226,29 @@ namespace Net {
                 else {
                     CleanUpSocket(clientSocket, pOverlappedEx->sessionID); // RECV/SEND: 등록된 세션 정리
                 }
-                if (pOverlappedEx->op == IOOperation::RECV && pOverlappedEx->receiveContext != nullptr)
-                    pOverlappedEx->receiveContext->CompleteRecvIO(pOverlappedEx->sessionID);
-                overlappedExPool->Return(pOverlappedEx);
+            }
+            else if (pOverlappedEx->op == IOOperation::SEND) {
+                HandleSendCompletion(pOverlappedEx, bytesTransferred);
+                CompleteIO();
                 continue;
             }
-
-
-            switch (pOverlappedEx->op) {
-            case IOOperation::RECV:
-                HandleRecvCompletion(pOverlappedEx, bytesTransferred, index);
-                break;
-            case IOOperation::SEND:
-                HandleSendCompletion(pOverlappedEx, bytesTransferred);
-                // SEND는 재등록하거나 자체 반납하므로 공통 반납을 건너뛴다.
-                continue;
-            case IOOperation::ACCEPT:
+            else if (pOverlappedEx->op == IOOperation::ACCEPT) {
                 HandleAcceptCompletion(pOverlappedEx);
-                break;
-            default:
-                break;
+            }
+            else {
+                HandleRecvCompletion(pOverlappedEx, bytesTransferred, index);
             }
             if (pOverlappedEx->op == IOOperation::RECV && pOverlappedEx->receiveContext != nullptr)
                 pOverlappedEx->receiveContext->CompleteRecvIO(pOverlappedEx->sessionID);
             overlappedExPool->Return(pOverlappedEx);
-        }
-    }
-
-    void IOCP::CleanUpSocket(SOCKET clientSocket)
-    {
-        if (netHandler->OnDisConnect(clientSocket))
-        {
-            Core::sysLogger->LogInfo("IOCP", "Disconnect", {{"func", __func__}, {"socket", clientSocket}});
-            if (!CancelIoEx((HANDLE)clientSocket, nullptr)) {
-                int err = GetLastError();
-                Core::errorLogger->LogWarn("IOCP", "CancelIoEx failed", {{"func", __func__}, {"socket", clientSocket}, {"error", err}});
-            }
-            closesocket(clientSocket);
+            CompleteIO();
         }
     }
 
     void IOCP::CleanUpSocket(SOCKET clientSocket, uint64_t expectedSessionID)
     {
-        if (netHandler->OnDisConnect(clientSocket, expectedSessionID))
+        std::unique_lock lock(m_socketOperations);
+        if (m_isRunning.load(std::memory_order_relaxed) && netHandler->OnDisConnect(clientSocket, expectedSessionID))
         {
             // 여러 스레드에서 동시에 호출될 수 있지만,
             // NetHandler가 Disconnect를 단일 책임으로 관리하여 멱등성이 보장됨.

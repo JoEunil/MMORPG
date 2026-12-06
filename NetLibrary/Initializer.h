@@ -91,7 +91,7 @@ namespace Net {
         }
         
         void InjectDependencies(Core::IPacketDispatcher* packetDispatcher, Core::IPingPacketWriter* pingPacketWriter) {
-            iocp.Initialize(&overlappedExPool, &netHandler, &sessionManager, &fatalError, &cv, &perfCollector);
+            iocp.Initialize(&overlappedExPool, &netHandler, &sessionManager, &sessionManager, &fatalError, &cv, &perfCollector);
             pingManager.Initialize(static_cast<IAbortSocket*>(&iocp), &sessionManager,
                 static_cast<Core::INetworkSender*>(&iocp), clock, pingPacketWriter);
             NetPacketFilter::Initialize(packetDispatcher, &perfCollector, clock);
@@ -130,7 +130,8 @@ namespace Net {
             return true;
         }
 
-        void WaitCloseSignal() {
+        // True for a requested shutdown, false if the network reports a fatal error.
+        bool WaitCloseSignal() {
             char* stopPath = nullptr;
             size_t stopLength = 0;
             _dupenv_s(&stopPath, &stopLength, "MMORPG_STOP_FILE");
@@ -139,7 +140,7 @@ namespace Net {
             while (true) {
                 if (fatalError.load(std::memory_order_relaxed)) {
                     Core::errorLogger->LogError("Initializer", "Fatal error Occured", {{"func", __func__}});
-                    break;
+                    return false;
                 }
 
                 // 실제 서버에서는 종료 신호 받아서 종료 처리
@@ -147,7 +148,7 @@ namespace Net {
                     char ch = _getch();
                     if (ch == 'q' || ch == 'Q') {
                         Core::sysLogger->LogWarn("Initializer", "Close signal received", {{"func", __func__}});
-                        break;
+                        return true;
                     }
                 }
                 // Optional local launcher signal; normal console q remains available.
@@ -155,7 +156,7 @@ namespace Net {
                     std::error_code error;
                     if (std::filesystem::exists(stopFile.get(), error)) {
                         Core::sysLogger->LogWarn("Initializer", "Local launcher close signal received", {{"func", __func__}});
-                        break;
+                        return true;
                     }
                 }
                 cv.wait_for(lock, std::chrono::milliseconds(100));

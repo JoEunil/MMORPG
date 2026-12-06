@@ -62,6 +62,8 @@ namespace Net {
     }
 
     STOverlappedEx* IOCP::PrepareSend(uint64_t sessionID) {
+        if (!m_isRunning.load(std::memory_order_relaxed))
+            return nullptr;
         SOCKET clientSocket = sessionManager->GetSocket(sessionID);
         if (clientSocket == INVALID_SOCKET) {
             return nullptr;
@@ -114,26 +116,32 @@ namespace Net {
         PostSend(pOverlappedEx, sessionID);
     }
 
-    bool IOCP::HandleSendResult(STOverlappedEx* pOverlappedEx, int result) {
+    bool IOCP::BeginSend(STOverlappedEx* pOverlappedEx) {
+        std::shared_lock lock(m_socketOperations);
+        const SOCKET sock = pOverlappedEx->clientSocket;
+        const uint64_t sessionID = pOverlappedEx->sessionID;
+        if (!m_isRunning.load(std::memory_order_relaxed) || sessionManager->GetSession(sock) != sessionID) {
+            overlappedExPool->Return(pOverlappedEx);
+            return false;
+        }
+
+        ZeroMemory(&pOverlappedEx->wsaOverlapped, sizeof(WSAOVERLAPPED));
+        pOverlappedEx->totalBytes = 0;
+        for (auto& buf : pOverlappedEx->wsaBuf)
+            pOverlappedEx->totalBytes += buf.len;
+        m_pendingIO.fetch_add(1);
+        const int result = WSASend(sock, pOverlappedEx->wsaBuf.data(), (DWORD)pOverlappedEx->wsaBuf.size(), 0, 0, &pOverlappedEx->wsaOverlapped, NULL);
         if (result != SOCKET_ERROR)
             return true;
         int err = WSAGetLastError();
         if (err == WSA_IO_PENDING)
             return true;
-        SOCKET sock = pOverlappedEx->clientSocket;
-        uint64_t sessionID = pOverlappedEx->sessionID;
         overlappedExPool->Return(pOverlappedEx);
+        lock.unlock();
         CleanUpSocket(sock, sessionID);
         Core::errorLogger->LogWarn("IOCP", "WSASend failed: ", {{"func", __func__}, {"socket", sock}, {"error message", std::to_string(err)}});
+        CompleteIO();
         return false;
-    }
-    bool IOCP::BeginSend(STOverlappedEx* pOverlappedEx) {
-        ZeroMemory(&pOverlappedEx->wsaOverlapped, sizeof(WSAOVERLAPPED));
-        pOverlappedEx->totalBytes = 0;
-        for (auto& buf : pOverlappedEx->wsaBuf)
-            pOverlappedEx->totalBytes += buf.len;
-        int result = WSASend(pOverlappedEx->clientSocket, pOverlappedEx->wsaBuf.data(), (DWORD)pOverlappedEx->wsaBuf.size(), 0, 0, &pOverlappedEx->wsaOverlapped, NULL);
-        return HandleSendResult(pOverlappedEx, result);
     }
 
 }

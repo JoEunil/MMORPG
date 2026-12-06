@@ -31,6 +31,9 @@ namespace Net {
 
     bool IOCP::PostRecv(SOCKET clientSocket, uint64_t sessionID)
     {
+        std::shared_lock lock(m_socketOperations);
+        if (!m_isRunning.load(std::memory_order_relaxed) || !m_receiving.load(std::memory_order_relaxed))
+            return false;
         DWORD dwBytesReceived = 0;
         DWORD dwFlags = 0;
 
@@ -58,6 +61,7 @@ namespace Net {
         pOverlappedEx->wsaBuf[0].len = bufferLength;
         pOverlappedEx->wsaBuf[0].buf = reinterpret_cast<char*>(buf);
 
+        m_pendingIO.fetch_add(1);
         int result = WSARecv(clientSocket, &pOverlappedEx->wsaBuf[0], 1, &dwBytesReceived, &dwFlags, &pOverlappedEx->wsaOverlapped, NULL);
 
         if (result == SOCKET_ERROR) {
@@ -66,6 +70,7 @@ namespace Net {
                 Core::errorLogger->LogError("IOCP", "WSAGetLastError ", {{"func", __func__}, {"socket", clientSocket}, {"error message", std::to_string(err)}});
                 receiveContext->CompleteRecvIO(sessionID);
                 overlappedExPool->Return(pOverlappedEx);
+                CompleteIO();
                 return false;
             }
         }

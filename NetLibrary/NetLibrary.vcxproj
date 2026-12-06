@@ -240,6 +240,7 @@
     <ClInclude Include="Interface\IBufferRelease.h" />
     <ClInclude Include="Interface\IPongReceiver.h" />
     <ClInclude Include="Interface\IReceiveContext.h" />
+    <ClInclude Include="Interface\ISessionSocketCloser.h" />
     <ClInclude Include="NetPacketFilter.h" />
     <ClInclude Include="SessionManager.h" />
     <ClInclude Include="ClientContext.h" />

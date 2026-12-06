@@ -1,10 +1,17 @@
-﻿#include <NetLibrary/Initializer.h>
+﻿#ifdef _DEBUG
+#define _CRTDBG_MAP_ALLOC
+#endif
+#include <cstdlib>
+#ifdef _DEBUG
+#include <crtdbg.h>
+#endif
+
+#include <NetLibrary/Initializer.h>
 #include <Windows.h>
 
 #include <memory>
 #include <iostream>
 #include <format>
-#include <cstdlib>
 #include <stdexcept>
 
 #include <CoreLib/Initializer.h>
@@ -25,15 +32,23 @@
 #include <ExternalLib/CachedClock.h>
 #include <External/spdlog/spdlog.h>
 
+#include <event2/event.h>
 #include <mysqlconn/include/mysql/jdbc.h>
 
 #include "IntegrationTestBazaar.h"
 #include "CacheDurabilityTest.h"
 #include "IntegrationTestCache.h"
 
-int main(int argc, char* argv[]) {
+namespace {
+    struct ServerRunResult {
+        int exitCode;
+        bool normalShutdown = false;
+    };
+}
+
+static ServerRunResult RunServer(const char* executablePath) {
     try {
-        const auto dataDirectory = std::filesystem::absolute(argv[0]).parent_path() / "Data";
+        const auto dataDirectory = std::filesystem::absolute(executablePath).parent_path() / "Data";
         Data::InitializeItemData(dataDirectory / "Items");
         Data::InitializeGrowthData(dataDirectory / "Growth/Growth.csv");
         Data::InitializeSkillData(dataDirectory / "Skills");
@@ -42,13 +57,13 @@ int main(int argc, char* argv[]) {
     }
     catch (const std::exception& error) {
         std::cerr << "Game data load failed: " << error.what() << '\n';
-        return EXIT_FAILURE;
+        return {EXIT_FAILURE};
     }
     // Redis, the DB pools, and the integration modes also use Winsock.
     Net::Initializer::Winsock winsock;
     if (const int error = winsock.GetStartupError(); error != 0) {
         std::cerr << "WSAStartup failed: " << error << '\n';
-        return EXIT_FAILURE;
+        return {EXIT_FAILURE};
     }
 
     SetConsoleOutputCP(CP_UTF8);
@@ -96,9 +111,10 @@ int main(int argc, char* argv[]) {
         Core::errorLogger.reset();
         Core::perfLogger.reset();
         spdlog::shutdown();
-        return result;
+        return {result};
     }
     int result = EXIT_SUCCESS;
+    bool requestedShutdown = false;
     try {
         External::CachedClock clock;
         External::SessionAuth auth;
@@ -108,8 +124,8 @@ int main(int argc, char* argv[]) {
         durableLogger.Initialize();
         Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> cacheMessagePool;
         Core::MessageWriter cacheResponseWriter;
-        Core::Initializer core;
         Net::Initializer net;
+        Core::Initializer core;
         Cache::Initializer cache;
         // Preserve the same shutdown order on normal exit and exception unwinding.
         struct Shutdown {
@@ -151,7 +167,7 @@ int main(int argc, char* argv[]) {
             if (!net.Start())
                 throw std::runtime_error("Network startup failed");
             std::cout << "서버 준비 완료" << std::endl;
-            net.WaitCloseSignal();
+            requestedShutdown = net.WaitCloseSignal();
         }
         else {
             result = EXIT_FAILURE;
@@ -163,7 +179,7 @@ int main(int argc, char* argv[]) {
                 std::cout << "cache 체크 실패" << std::endl;
         }
         std::cout << "서버 종료" << std::endl;
-        Core::sysLogger->LogInfo("MainServer", "server stop", {{"func", __func__}});
+        Core::sysLogger->LogInfo("MainServer", "server stop", {{"func", "main"}});
         // === Graceful shutdown ===
         // 자원 소유/의존 순서에 맞춰 정리한다. 특히 종료 시점의 캐릭터 상태는
         // sessionManager.CleanUp()(core.CleanUp2) 에서 cache 큐로 enqueue → cache.CleanUp()의
@@ -174,12 +190,12 @@ int main(int argc, char* argv[]) {
     }
     catch (const std::exception& e) {
         std::cerr << "Standard exception: " << e.what() << std::endl;
-        Core::errorLogger->LogError("MainServer", std::format("exception: {}", e.what()), {{"func", __func__}});
+        Core::errorLogger->LogError("MainServer", std::format("exception: {}", e.what()), {{"func", "main"}});
         result = EXIT_FAILURE;
     }
     catch (...) {
         std::cerr << "Unknown exception caught in main()" << std::endl;
-        Core::errorLogger->LogError("MainServer", std::format("undefined excetion"), {{"func", __func__}});
+        Core::errorLogger->LogError("MainServer", std::format("undefined excetion"), {{"func", "main"}});
         result = EXIT_FAILURE;
     }
 
@@ -188,6 +204,23 @@ int main(int argc, char* argv[]) {
     Core::errorLogger.reset();
     Core::perfLogger.reset();
     spdlog::shutdown();
-    return result;
+    return {result, requestedShutdown && result == EXIT_SUCCESS};
+}
+
+int main(int, char* argv[]) {
+    const auto result = RunServer(argv[0]);
+
+#ifdef _DEBUG
+    // SessionAuth has stopped; release libevent's global locks before the CRT scans.
+    libevent_global_shutdown();
+    _CrtSetReportFile(_CRT_WARN, _CRTDBG_FILE_STDERR);
+    _CrtSetReportMode(_CRT_WARN, _CRTDBG_MODE_FILE | _CRTDBG_MODE_DEBUG);
+    _RPT0(_CRT_WARN, result.normalShutdown ? "[MainServer] Normal shutdown complete.\n"
+        : "[MainServer] Exited outside normal server shutdown.\n");
+    const int flags = _CrtSetDbgFlag(_CRTDBG_REPORT_FLAG);
+    _CrtSetDbgFlag(flags | _CRTDBG_LEAK_CHECK_DF);
+#endif
+
+    return result.exitCode;
 }
 

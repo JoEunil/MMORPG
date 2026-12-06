@@ -5,6 +5,18 @@
 
 
 namespace Net {
+    void SessionManager::CloseSockets() {
+        // Core has already saved its sessions. Closing these transport sockets cancels their I/O.
+        for (auto& shard : m_sessionShard) {
+            std::lock_guard lock(shard.mutex);
+            for (const auto& [socket, entry] : shard.sessions) {
+                if (closesocket(socket) == SOCKET_ERROR)
+                    Core::errorLogger->LogError("SessionManager", "Failed to close socket during shutdown",
+                        {{"func", __func__}, {"socket", socket}, {"error", WSAGetLastError()}});
+            }
+        }
+    }
+
     bool SessionManager::AddSession(SOCKET sock) {
         if (m_connectionCnt.fetch_add(1, std::memory_order_relaxed) >= MAX_CLIENT_CONNECTION) {
             m_connectionCnt.fetch_sub(1, std::memory_order_relaxed);

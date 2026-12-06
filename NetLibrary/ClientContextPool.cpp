@@ -7,6 +7,9 @@
 #include <cassert>
 
 namespace Net {
+    ClientContextPool::ClientContextPool() = default;
+    ClientContextPool::~ClientContextPool() = default;
+
     void ClientContextPool::FlushPendingLocked() {
         ClientContext* context = nullptr;
         while (m_flushQ.pop(context))
@@ -23,9 +26,16 @@ namespace Net {
     void ClientContextPool::Initialize()
     {
         std::lock_guard<std::mutex> lock(m_mutex);
-        m_contexts.resize(MAX_CLIENT_CONNECTION * 3);
-        for (auto& ctx : m_contexts)
-            ctx = new ClientContext;
+        std::vector<std::unique_ptr<ClientContext>> ownedContexts;
+        std::vector<ClientContext*> contexts;
+        ownedContexts.reserve(MAX_CLIENT_CONNECTION * 3);
+        contexts.reserve(MAX_CLIENT_CONNECTION * 3);
+        for (int i = 0; i < MAX_CLIENT_CONNECTION * 3; ++i) {
+            ownedContexts.push_back(std::make_unique<ClientContext>());
+            contexts.push_back(ownedContexts.back().get());
+        }
+        m_ownedContexts.swap(ownedContexts);
+        m_contexts.swap(contexts);
         m_running = true;
     }
 

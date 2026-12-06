@@ -6,6 +6,7 @@
 #include <new>
 #include <winsock2.h>
 #include <cstdint>
+#include <vector>
 
 #include <CoreLib/LoggerGlobal.h>
 #include <BaseLib/RingQueue.h>
@@ -14,6 +15,7 @@
 namespace Net {
     class ClientContext;
     class ClientContextPool {
+        std::vector<std::unique_ptr<ClientContext>> m_ownedContexts;
         std::vector<ClientContext*> m_contexts; // LIFO
         Base::RingQueue<ClientContext*, NextPowerOf2(MAX_CLIENT_CONNECTION * 3)> m_flushQ; // ring queue, FIFO
 
@@ -32,6 +34,9 @@ namespace Net {
         
         friend class Initializer;
 public:
+        ClientContextPool();
+        ~ClientContextPool();
+
         uint32_t GetFlushQueueSize() const {
             std::lock_guard<std::mutex> lock(m_mutex);
             return m_flushQ.size();

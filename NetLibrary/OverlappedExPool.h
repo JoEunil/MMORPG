@@ -2,6 +2,7 @@
 #include <atomic>
 #include <deque>
 #include <mutex>
+#include <memory>
 #include <cstdint>
 #include <vector>
 #include "STOverlappedEx.h"
@@ -14,7 +15,8 @@ namespace Net {
         Base::FixedObjectPool<STOverlappedEx, OVERLAPPEDPOOL_SIZE> m_fixedPool;
         std::atomic<bool> m_exhausted = false;
 
-        std::vector<char*> m_acceptBuffers; 
+        std::vector<std::unique_ptr<char[]>> m_ownedAcceptBuffers;
+        std::vector<char*> m_acceptBuffers;
         std::mutex m_mutex;
         
         ~OverlappedExPool();
@@ -33,8 +35,12 @@ namespace Net {
     public:
 
         OverlappedExPool() {
-            for (int i = 0; i < PREPOSTED_ACCEPTS * 3; i++)
-                m_acceptBuffers.push_back(new char[ACCEPT_BUFFER_SIZE]);
+            m_ownedAcceptBuffers.reserve(PREPOSTED_ACCEPTS * 3);
+            m_acceptBuffers.reserve(PREPOSTED_ACCEPTS * 3);
+            for (int i = 0; i < PREPOSTED_ACCEPTS * 3; i++) {
+                m_ownedAcceptBuffers.push_back(std::unique_ptr<char[]>(new char[ACCEPT_BUFFER_SIZE]));
+                m_acceptBuffers.push_back(m_ownedAcceptBuffers.back().get());
+            }
         }
 
         STOverlappedEx* Acquire();

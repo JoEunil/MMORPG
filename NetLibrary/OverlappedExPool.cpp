@@ -4,10 +4,7 @@
 #include <CoreLib/LoggerGlobal.h>
 
 namespace Net {
-	OverlappedExPool::~OverlappedExPool() {
-		for (auto* buf : m_acceptBuffers)
-			delete[] buf;
-	}
+	OverlappedExPool::~OverlappedExPool() = default;
 
 	STOverlappedEx* OverlappedExPool::Acquire() {
 		STOverlappedEx* res = m_fixedPool.Allocate();
