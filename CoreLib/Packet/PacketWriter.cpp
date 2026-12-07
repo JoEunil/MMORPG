@@ -1,6 +1,8 @@
 ﻿#include "pch.h"
 #include <bit>
+#include <cstring>
 #include <limits>
+#include <type_traits>
 #include "../HuntingZoneData.h"
 #include "PacketWriter.h"
 #include "../Interface/IPacket.h"
@@ -203,11 +205,14 @@ namespace Core {
         }
 
         template<typename T>
-        uint32_t ToFieldValue(T value) {
+        constexpr uint32_t ToFieldValue(T value) {
             static_assert(sizeof(T) <= sizeof(uint32_t), "Delta field too large");
-            uint32_t raw = 0;
-            std::memcpy(&raw, &value, sizeof(T));
-            return raw;
+            static_assert(std::endian::native == std::endian::little);
+            if constexpr (sizeof(T) == sizeof(uint32_t)) {
+				return std::bit_cast<uint32_t>(value); // float은 make_unsigned_t가 없어서 4바이트는 bit_cast로 처리
+            } else {
+                return std::bit_cast<std::make_unsigned_t<T>>(value);
+            }
         }
 
         struct CharacterFieldEntry {
