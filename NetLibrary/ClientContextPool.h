@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <atomic>
+#include <bit>
 #include <mutex>
 #include <memory>
 #include <new>
@@ -17,7 +18,7 @@ namespace Net {
     class ClientContextPool {
         std::vector<std::unique_ptr<ClientContext>> m_ownedContexts;
         std::vector<ClientContext*> m_contexts; // LIFO
-        Base::RingQueue<ClientContext*, NextPowerOf2(MAX_CLIENT_CONNECTION * 3)> m_flushQ; // ring queue, FIFO
+        Base::RingQueue<ClientContext*, std::bit_ceil(MAX_CLIENT_CONNECTION * 3u)> m_flushQ; // ring queue, FIFO
 
         mutable std::mutex m_mutex;
         bool m_running = false;

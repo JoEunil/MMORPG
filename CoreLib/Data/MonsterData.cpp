@@ -1,4 +1,5 @@
 ﻿#include "pch.h"
+#include <bit>
 #include <limits>
 #include "MonsterData.h"
 #include "SkillData.h"
@@ -96,7 +97,7 @@ namespace Data {
         uint32_t previousThreshold = (std::numeric_limits<uint32_t>::max)();
         for (std::size_t index = 0; index < monster.phasesCnt; ++index) {
             const auto& phase = monster.phases[index];
-            if (phase.stepCnt == 0 || phase.stepCnt > MAX_STEPS_PER_PHASE || (phase.stepCnt & (phase.stepCnt - 1)) != 0)
+            if (!std::has_single_bit(phase.stepCnt) || phase.stepCnt > MAX_STEPS_PER_PHASE)
                 throw std::runtime_error(prefix + "phase " + std::to_string(index) + " step count must be a power of two from 1 through 16");
             if (index + 1 < monster.phasesCnt) {
                 if (phase.hpThresholdAbs < 2 || phase.hpThresholdAbs >= previousThreshold)

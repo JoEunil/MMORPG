@@ -1,8 +1,10 @@
 ﻿#pragma once
 
 #include <winsock2.h>
+#include <bit>
 #include <cstdint>
 #include <chrono>
+#include <limits>
 #include "CoreConfig.h"
 
 namespace Net {
@@ -30,30 +32,17 @@ namespace Net {
 	inline constexpr bool ZERO_COPY_SEND = true;
 	static_assert(MAX_IN_FLIGHT_SENDS > 0);
 
-	// 가장 가까운 2의 거듭제곱 계산
-	// 원리:
-	// 1. 2의 거듭제곱 - 1은 00011111 형태가 됨
-	// 2. 비트 시프트와 OR 연산을 통해 모든 하위 비트를 1로 채움
-	// 3. 마지막에 +1을 하면 바로 다음 2의 거듭제곱이 됨
-	// -> shift 범위는 자료형의 절반까지 수행하면 충분
-	inline constexpr uint16_t NextPowerOf2(uint16_t n) {
-		n--;
-		n |= n >> 1;
-		n |= n >> 2;
-		n |= n >> 4;
-		n |= n >> 8;
-		n++;
-		return n;
-	}
 	inline constexpr uint16_t RECV_BUFFER_SIZE = 128;  
 	inline constexpr uint32_t RING_BUFFER_SIZE_MIN = RECV_BUFFER_SIZE* 256; // recv buffer size * 16으로 설정했을 때 dummy client 테스트에서 buffer override 발생..
-	inline constexpr uint32_t RING_BUFFER_SIZE = NextPowerOf2(RING_BUFFER_SIZE_MIN);
+	inline constexpr uint32_t RING_BUFFER_SIZE = std::bit_ceil(RING_BUFFER_SIZE_MIN);
+	static_assert(RING_BUFFER_SIZE_MIN > 0 && RING_BUFFER_SIZE <= (std::numeric_limits<uint16_t>::max)(),
+		"RING_BUFFER_SIZE must be nonzero and fit in uint16_t");
 	inline constexpr uint32_t RING_BUFFER_SIZE_MASK = RING_BUFFER_SIZE - 1;
 	inline constexpr uint16_t MAX_PACKET_LEN = 4096; // PacketPool에서 미리 할당할 패킷 크기, 대용량 상태 동기화 패킷 처리를 위해 4KB로 설정
 
 	inline constexpr uint16_t RELEASE_Q_SIZE_MIN = RING_BUFFER_SIZE / PACKET_HEADER_SIZE + 2;
 
-	inline constexpr uint16_t RELEASE_Q_SIZE = NextPowerOf2(RELEASE_Q_SIZE_MIN);
+	inline constexpr uint16_t RELEASE_Q_SIZE = std::bit_ceil(RELEASE_Q_SIZE_MIN);
 	inline constexpr uint16_t RELEASE_Q_SIZE_MASK = RELEASE_Q_SIZE - 1;
 
 	inline constexpr uint16_t SESSION_SHARD_SIZE = 16;
@@ -75,10 +64,6 @@ namespace Net {
 	constexpr uint8_t RELEASE = 0;
 	constexpr uint8_t ACQUIRE = 1;
 
-	template <typename T>
-	constexpr bool IsPowerOfTwo(T x) {
-		return x != 0 && (x & (x - 1)) == 0;
-	}
-	static_assert(IsPowerOfTwo(SESSION_SHARD_SIZE), "SESION_SHARD_SIZE must be a power of two");
-	static_assert(IsPowerOfTwo(RELEASE_Q_SIZE), "RELEASE_Q_SIZE must be a power of two");
+	static_assert(std::has_single_bit(SESSION_SHARD_SIZE), "SESSION_SHARD_SIZE must be a power of two");
+	static_assert(std::has_single_bit(RELEASE_Q_SIZE), "RELEASE_Q_SIZE must be a power of two");
 }

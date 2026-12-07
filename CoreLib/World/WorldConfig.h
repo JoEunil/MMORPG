@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <limits>
+#include <bit>
 #include <chrono>
 #include <cstdint>
 #include "../Config.h"
@@ -43,7 +44,7 @@ namespace Core {
     inline constexpr std::chrono::steady_clock::duration CHEAT_FLUSH_TIME = std::chrono::seconds(2);
 
     static_assert(BROADCAST_THREADPOOL_SIZE > 0);
-    static_assert(IsPowerOfTwo(SHARD_SIZE), "SHARD_SIZE must be a power of two");
-    static_assert(IsPowerOfTwo(BROADCAST_QUEUE_SIZE), "BROADCAST_QUEUE_SIZE must be a power of two");
-    static_assert(IsPowerOfTwo(ZONE_QUEUE_SIZE), "ZONE_QUEUE_SIZE must be a power of two");
+    static_assert(std::has_single_bit(SHARD_SIZE), "SHARD_SIZE must be a power of two");
+    static_assert(std::has_single_bit(BROADCAST_QUEUE_SIZE), "BROADCAST_QUEUE_SIZE must be a power of two");
+    static_assert(std::has_single_bit(ZONE_QUEUE_SIZE), "ZONE_QUEUE_SIZE must be a power of two");
 }

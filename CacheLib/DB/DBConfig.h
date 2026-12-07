@@ -1,5 +1,6 @@
 #pragma once
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 
@@ -11,7 +12,7 @@ namespace Cache {
     inline constexpr uint16_t GAME_DB_WORKER_THREADPOOL_SIZE = 2;
     inline constexpr uint16_t BAZAAR_DB_WORKER_THREADPOOL_SIZE = 2;
     inline constexpr std::size_t DB_WORK_QUEUE_SIZE = 4096;
-    static_assert(DB_WORK_QUEUE_SIZE != 0 && (DB_WORK_QUEUE_SIZE & (DB_WORK_QUEUE_SIZE - 1)) == 0,
+    static_assert(std::has_single_bit(DB_WORK_QUEUE_SIZE),
         "(cache) DB_WORK_QUEUE_SIZE must be a power of two");
 
     inline constexpr const char* DB_HOST_GAME = "localhost";

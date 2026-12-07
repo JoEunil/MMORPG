@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <bit>
 #include <cstdint>
 #include "../Config.h"
 
@@ -11,8 +12,8 @@ namespace Core {
     inline constexpr uint32_t NON_SIMULATION_EVENT_QUEUE_SIZE = 16384;
     inline constexpr uint32_t NON_SIMULATION_DEFER_QUEUE_SIZE = 4096;
 
-    static_assert(IsPowerOfTwo(CHAT_QUEUE_SIZE), "CHAT_QUEUE_SIZE must be a power of two");
-    static_assert(IsPowerOfTwo(CHAT_DEFER_QUEUE_SIZE), "CHAT_DEFER_QUEUE_SIZE must be a power of two");
-    static_assert(IsPowerOfTwo(NON_SIMULATION_EVENT_QUEUE_SIZE), "NON_SIMULATION_EVENT_QUEUE_SIZE must be a power of two");
-    static_assert(IsPowerOfTwo(NON_SIMULATION_DEFER_QUEUE_SIZE), "NON_SIMULATION_DEFER_QUEUE_SIZE must be a power of two");
+    static_assert(std::has_single_bit(CHAT_QUEUE_SIZE), "CHAT_QUEUE_SIZE must be a power of two");
+    static_assert(std::has_single_bit(CHAT_DEFER_QUEUE_SIZE), "CHAT_DEFER_QUEUE_SIZE must be a power of two");
+    static_assert(std::has_single_bit(NON_SIMULATION_EVENT_QUEUE_SIZE), "NON_SIMULATION_EVENT_QUEUE_SIZE must be a power of two");
+    static_assert(std::has_single_bit(NON_SIMULATION_DEFER_QUEUE_SIZE), "NON_SIMULATION_DEFER_QUEUE_SIZE must be a power of two");
 }

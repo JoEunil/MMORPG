@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -53,12 +54,8 @@ namespace Cache {
     inline constexpr size_t FLUSH_QUEUE_SIZE = 4096;
     
 
-    template <typename T>
-    constexpr bool IsPowerOfTwo(T x) {
-        return x != 0 && (x & (x - 1)) == 0;
-    }
-    static_assert(IsPowerOfTwo(SHARD_SIZE), "(cache)SHARD_SIZE must be a power of two");
-    static_assert(IsPowerOfTwo(MQ_SIZE), "(cache) MQ_SIZE must be a power of two");
-    static_assert(IsPowerOfTwo(MQ_DEFER_SIZE), "(cache) MQ_DEFER_SIZE must be a power of two");
-    static_assert(IsPowerOfTwo(FLUSH_QUEUE_SIZE), "(cache) FLUSH_QUEUE_SIZE must be a power of two");
+    static_assert(std::has_single_bit(SHARD_SIZE), "(cache)SHARD_SIZE must be a power of two");
+    static_assert(std::has_single_bit(MQ_SIZE), "(cache) MQ_SIZE must be a power of two");
+    static_assert(std::has_single_bit(MQ_DEFER_SIZE), "(cache) MQ_DEFER_SIZE must be a power of two");
+    static_assert(std::has_single_bit(FLUSH_QUEUE_SIZE), "(cache) FLUSH_QUEUE_SIZE must be a power of two");
 }
