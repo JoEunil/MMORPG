@@ -4,15 +4,18 @@
 #include <NetLibrary/ClientContext.h>
 #include <CoreLib/Packet/PacketTypes.h>
 
-Core::PacketStruct<Core::EnterWorldRequestBody> GetTestPacket() {
-	Core::PacketStruct<Core::EnterWorldRequestBody> packet;
-	packet.header.opcode = Core::OP::ENTER_WORLD;
-	packet.header.flags = 0;
-	packet.header.magic = Core::MAGIC;
-	packet.header.length = sizeof(Core::PacketStruct<Core::EnterWorldRequestBody>);
-	packet.body.characterID = 12345;
-	return packet;
+namespace {
+	Core::PacketStruct<Core::EnterWorldRequestBody> GetTestPacket() {
+		Core::PacketStruct<Core::EnterWorldRequestBody> packet;
+		packet.header.opcode = Core::OP::ENTER_WORLD;
+		packet.header.flags = 0;
+		packet.header.magic = Core::MAGIC;
+		packet.header.length = sizeof(Core::PacketStruct<Core::EnterWorldRequestBody>);
+		packet.body.characterID = 12345;
+		return packet;
+	}
 }
+
 class ClientContextTest : public ::testing::Test {
 public:
 	Net::ClientContext context;

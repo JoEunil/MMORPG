@@ -12,11 +12,13 @@ constexpr int QUEUE_SIZE2 = 1024;
 constexpr int THREADS = 4;
 constexpr int REQUEST_PER_THREAD = 100;
 
-struct Dummy {
-    Dummy() = default;
-    Dummy(int val) : v(val) {};
-    int v = 0;
-};
+namespace {
+    struct Dummy {
+        Dummy() = default;
+        Dummy(int val) : v(val) {};
+        int v = 0;
+    };
+}
 
 // value 타입
 TEST(MPMCQueueTest, SingleThreadPushPop) {

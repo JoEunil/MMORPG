@@ -7,36 +7,38 @@
 #include <atomic>
 #include <thread>
 
-#pragma pack(push,1) 
-struct WalRecordTestA {
-    uint64_t a;
-    uint32_t b;
-    uint16_t c;
-    uint8_t  d;
-};
-struct WalRecordTestB {
-    uint64_t c;
-    uint32_t b;
-    uint16_t a;
-};
+namespace {
+#pragma pack(push,1)
+    struct WalRecordTestA {
+        uint64_t a;
+        uint32_t b;
+        uint16_t c;
+        uint8_t  d;
+    };
+    struct WalRecordTestB {
+        uint64_t c;
+        uint32_t b;
+        uint16_t a;
+    };
 #pragma pack(pop)
 
-uint8_t typeA = 1;
-uint8_t typeB = 2;
+    uint8_t typeA = 1;
+    uint8_t typeB = 2;
 
-void ApplyEmpty(const Base::WALHeader& h, const std::byte* p) {
-}
+    void ApplyEmpty(const Base::WALHeader& h, const std::byte* p) {
+    }
 
-int replayCnt = 1;
-void ApplyRecordCompare(const Base::WALHeader& h, const std::byte* p) {
-    ASSERT_EQ(h.type, typeA);
-    EXPECT_EQ(h.magic, 0xA2DFFD2A);
-    const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
-    EXPECT_EQ(rec->a, replayCnt);
-    EXPECT_EQ(rec->b, replayCnt);
-    EXPECT_EQ(rec->c, replayCnt);
-    EXPECT_EQ(rec->d, replayCnt);
-    replayCnt++;
+    int replayCnt = 1;
+    void ApplyRecordCompare(const Base::WALHeader& h, const std::byte* p) {
+        ASSERT_EQ(h.type, typeA);
+        EXPECT_EQ(h.magic, 0xA2DFFD2A);
+        const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
+        EXPECT_EQ(rec->a, replayCnt);
+        EXPECT_EQ(rec->b, replayCnt);
+        EXPECT_EQ(rec->c, replayCnt);
+        EXPECT_EQ(rec->d, replayCnt);
+        replayCnt++;
+    }
 }
 
 TEST(WALTest, Init) {
@@ -298,28 +300,30 @@ TEST(WALTest, TruncateAndAppend)
 
     std::filesystem::remove("appendTest.1");
 }
-int replayCntA = 1;
-int replayCntB = 1;
-void ApplyMixedCompare(const Base::WALHeader& h, const std::byte* p) {
-    if (h.type == typeA) {
-        ASSERT_EQ(h.length, sizeof(WalRecordTestA));
-        const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
-        EXPECT_EQ(rec->a, replayCntA);
-        EXPECT_EQ(rec->b, replayCntA);
-        EXPECT_EQ(rec->c, replayCntA);
-        EXPECT_EQ(rec->d, replayCntA);
-        replayCntA++;
-    }
-    else if (h.type == typeB) {
-        ASSERT_EQ(h.length, sizeof(WalRecordTestB));
-        const WalRecordTestB* rec = reinterpret_cast<const WalRecordTestB*>(p);
-        EXPECT_EQ(rec->c, replayCntB);
-        EXPECT_EQ(rec->b, replayCntB);
-        EXPECT_EQ(rec->a, replayCntB);
-        replayCntB++;
-    }
-    else {
-        FAIL() << "unknown wal type: " << h.type;
+namespace {
+    int replayCntA = 1;
+    int replayCntB = 1;
+    void ApplyMixedCompare(const Base::WALHeader& h, const std::byte* p) {
+        if (h.type == typeA) {
+            ASSERT_EQ(h.length, sizeof(WalRecordTestA));
+            const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
+            EXPECT_EQ(rec->a, replayCntA);
+            EXPECT_EQ(rec->b, replayCntA);
+            EXPECT_EQ(rec->c, replayCntA);
+            EXPECT_EQ(rec->d, replayCntA);
+            replayCntA++;
+        }
+        else if (h.type == typeB) {
+            ASSERT_EQ(h.length, sizeof(WalRecordTestB));
+            const WalRecordTestB* rec = reinterpret_cast<const WalRecordTestB*>(p);
+            EXPECT_EQ(rec->c, replayCntB);
+            EXPECT_EQ(rec->b, replayCntB);
+            EXPECT_EQ(rec->a, replayCntB);
+            replayCntB++;
+        }
+        else {
+            FAIL() << "unknown wal type: " << h.type;
+        }
     }
 }
 
@@ -410,10 +414,12 @@ TEST(WALTest, TruncateBefore)
     std::filesystem::remove("truncateTest.3");
 }
 
-std::vector<uint64_t> g_replayed;
-void ApplyCollect(const Base::WALHeader& h, const std::byte* p) {
-    const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
-    g_replayed.push_back(rec->a);
+namespace {
+    std::vector<uint64_t> g_replayed;
+    void ApplyCollect(const Base::WALHeader& h, const std::byte* p) {
+        const WalRecordTestA* rec = reinterpret_cast<const WalRecordTestA*>(p);
+        g_replayed.push_back(rec->a);
+    }
 }
 
 TEST(WALTest, QuarantineCorruptedClosedSegment)

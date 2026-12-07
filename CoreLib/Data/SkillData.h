@@ -59,6 +59,5 @@ namespace Data {
     extern const std::vector<SkillData>& skillList;
     extern const std::vector<SkillData>& monsterSkillList;
 
-    std::vector<SkillData> LoadSkillData(const std::filesystem::path& skillsPath, const std::filesystem::path& phasesPath);
     void InitializeSkillData(const std::filesystem::path& directory);
 }

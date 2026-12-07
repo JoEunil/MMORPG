@@ -4,10 +4,13 @@
 #include <chrono>
 #include <BaseLib/TripleBuffer.h>
 
-struct Dummy {
-	int a = 0;
-	int b = 0;
-};
+namespace {
+	struct Dummy {
+		int a = 0;
+		int b = 0;
+	};
+}
+
 class TripleBufferTest : public ::testing::Test {
 protected:
 	Base::TripleBuffer<Dummy> tb;

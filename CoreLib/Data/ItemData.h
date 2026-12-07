@@ -57,7 +57,6 @@ namespace Data {
 
     extern const std::unordered_map<uint32_t, ItemData>& itemMap;
 
-    std::unordered_map<uint32_t, ItemData> LoadItemData(const std::filesystem::path& directory);
     void InitializeItemData(const std::filesystem::path& directory);
 
     const ItemData* FindItem(uint32_t itemID);

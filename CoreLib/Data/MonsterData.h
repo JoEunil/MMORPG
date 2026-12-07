@@ -71,6 +71,5 @@ namespace Data {
     extern const std::vector<MonsterData>& monsters;
 
     void ValidateMonsterData(const MonsterData& monster, const std::filesystem::path& source);
-    std::vector<MonsterData> LoadMonsterData(const std::filesystem::path& directory);
     void InitializeMonsterData(const std::filesystem::path& directory);
 }

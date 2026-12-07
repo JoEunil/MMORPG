@@ -83,16 +83,18 @@ namespace Cache {
         return result;
     }
 
-    // itemID가 이미 있으면 해당 슬롯(스택), 없으면 첫 빈 슬롯, 둘 다 없으면 -1
-    int FindStackOrEmptySlot(const InventoryData& inv, uint32_t itemID) {
-        int firstEmpty = -1;
-        for (int i = 0; i < MAX_INVENTORY; ++i) {
-            if (inv.items[i].itemID == itemID)
-                return i;
-            if (firstEmpty == -1 && inv.items[i].itemID == 0)
-                firstEmpty = i;
+    namespace {
+        // itemID가 이미 있으면 해당 슬롯(스택), 없으면 첫 빈 슬롯, 둘 다 없으면 -1
+        int FindStackOrEmptySlot(const InventoryData& inv, uint32_t itemID) {
+            int firstEmpty = -1;
+            for (int i = 0; i < MAX_INVENTORY; ++i) {
+                if (inv.items[i].itemID == itemID)
+                    return i;
+                if (firstEmpty == -1 && inv.items[i].itemID == 0)
+                    firstEmpty = i;
+            }
+            return firstEmpty;
         }
-        return firstEmpty;
     }
 
     static bool IsEquipped(const InventoryData& inventory, uint32_t itemID) {

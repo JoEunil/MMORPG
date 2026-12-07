@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <BaseLib/FixedObjectPool.h>
 
-struct Dummy { int v = 0; };
+namespace {
+    struct Dummy { int v = 0; };
+}
 
 TEST(FixedObjectPoolTest, ConstructorFailureDestroysCompletedObjects) {
     struct ThrowingObject {

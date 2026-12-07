@@ -44,55 +44,55 @@ namespace Data {
                 result.emplace(id, std::move(item));
             }
         }
+
+        std::unordered_map<uint32_t, ItemData> LoadItemData(const std::filesystem::path& directory) {
+            std::unordered_map<uint32_t, ItemData> result;
+            ReadItems(result, directory / "Potions.csv", {"itemID", "name", "weight", "potionType", "recovery", "cooldownTicks"},
+                [](const CsvReader& csv) {
+                    const auto type = csv.GetUnsigned<uint8_t>("potionType");
+                    if (type != static_cast<uint8_t>(PotionType::HP) && type != static_cast<uint8_t>(PotionType::MP))
+                        csv.Fail("potionType", "expected 0 (HP) or 1 (MP)");
+                    const auto recovery = csv.GetUnsigned<uint32_t>("recovery");
+                    if (recovery == 0 || recovery > (std::numeric_limits<int32_t>::max)())
+                        csv.Fail("recovery", "expected a positive recovery no greater than INT32_MAX");
+                    const auto cooldown = csv.GetUnsigned<uint32_t>("cooldownTicks");
+                    if (cooldown == 0)
+                        csv.Fail("cooldownTicks", "cooldown must be positive");
+                    return ItemDataPotion{.type = static_cast<PotionType>(type), .recovery = recovery, .cooldownTicks = cooldown};
+                });
+            ReadItems(result, directory / "Weapons.csv", {"itemID", "name", "weight", "attackBonus"},
+                [](const CsvReader& csv) { return ItemDataWeapon{.attackBonus = csv.GetUnsigned<uint16_t>("attackBonus")}; });
+            ReadItems(result, directory / "Shields.csv", {"itemID", "name", "weight", "defensePercent"},
+                [](const CsvReader& csv) {
+                    const auto defense = csv.GetUnsigned<uint8_t>("defensePercent");
+                    if (defense > 99)
+                        csv.Fail("defensePercent", "defense must not exceed 99 percent");
+                    return ItemDataShield{.defensePercent = defense};
+                });
+            ReadItems(result, directory / "Armors.csv", {"itemID", "name", "weight", "defensePercent"},
+                [](const CsvReader& csv) {
+                    const auto defense = csv.GetUnsigned<uint8_t>("defensePercent");
+                    if (defense > 99)
+                        csv.Fail("defensePercent", "defense must not exceed 99 percent");
+                    return ItemDataArmor{.defensePercent = defense};
+                });
+            uint8_t maxShieldDefense = 0;
+            uint8_t maxBodyDefense = 0;
+            for (const auto& [id, item] : result) {
+                if (const auto* shield = std::get_if<ItemDataShield>(&item.details); shield && shield->defensePercent > maxShieldDefense)
+                    maxShieldDefense = shield->defensePercent;
+                if (const auto* armor = std::get_if<ItemDataArmor>(&item.details); armor && armor->defensePercent > maxBodyDefense)
+                    maxBodyDefense = armor->defensePercent;
+            }
+            if (result.empty())
+                throw std::runtime_error(directory.string() + ": item definitions cannot be empty");
+            if (static_cast<uint16_t>(maxShieldDefense) + maxBodyDefense > 99)
+                throw std::runtime_error(directory.string() + ": combined Shields.csv/Armors.csv defense must not exceed 99 percent");
+            return result;
+        }
     }
 
     const std::unordered_map<uint32_t, ItemData>& itemMap = items;
-
-    std::unordered_map<uint32_t, ItemData> LoadItemData(const std::filesystem::path& directory) {
-        std::unordered_map<uint32_t, ItemData> result;
-        ReadItems(result, directory / "Potions.csv", {"itemID", "name", "weight", "potionType", "recovery", "cooldownTicks"},
-            [](const CsvReader& csv) {
-                const auto type = csv.GetUnsigned<uint8_t>("potionType");
-                if (type != static_cast<uint8_t>(PotionType::HP) && type != static_cast<uint8_t>(PotionType::MP))
-                    csv.Fail("potionType", "expected 0 (HP) or 1 (MP)");
-                const auto recovery = csv.GetUnsigned<uint32_t>("recovery");
-                if (recovery == 0 || recovery > (std::numeric_limits<int32_t>::max)())
-                    csv.Fail("recovery", "expected a positive recovery no greater than INT32_MAX");
-                const auto cooldown = csv.GetUnsigned<uint32_t>("cooldownTicks");
-                if (cooldown == 0)
-                    csv.Fail("cooldownTicks", "cooldown must be positive");
-                return ItemDataPotion{.type = static_cast<PotionType>(type), .recovery = recovery, .cooldownTicks = cooldown};
-            });
-        ReadItems(result, directory / "Weapons.csv", {"itemID", "name", "weight", "attackBonus"},
-            [](const CsvReader& csv) { return ItemDataWeapon{.attackBonus = csv.GetUnsigned<uint16_t>("attackBonus")}; });
-        ReadItems(result, directory / "Shields.csv", {"itemID", "name", "weight", "defensePercent"},
-            [](const CsvReader& csv) {
-                const auto defense = csv.GetUnsigned<uint8_t>("defensePercent");
-                if (defense > 99)
-                    csv.Fail("defensePercent", "defense must not exceed 99 percent");
-                return ItemDataShield{.defensePercent = defense};
-            });
-        ReadItems(result, directory / "Armors.csv", {"itemID", "name", "weight", "defensePercent"},
-            [](const CsvReader& csv) {
-                const auto defense = csv.GetUnsigned<uint8_t>("defensePercent");
-                if (defense > 99)
-                    csv.Fail("defensePercent", "defense must not exceed 99 percent");
-                return ItemDataArmor{.defensePercent = defense};
-            });
-        uint8_t maxShieldDefense = 0;
-        uint8_t maxBodyDefense = 0;
-        for (const auto& [id, item] : result) {
-            if (const auto* shield = std::get_if<ItemDataShield>(&item.details); shield && shield->defensePercent > maxShieldDefense)
-                maxShieldDefense = shield->defensePercent;
-            if (const auto* armor = std::get_if<ItemDataArmor>(&item.details); armor && armor->defensePercent > maxBodyDefense)
-                maxBodyDefense = armor->defensePercent;
-        }
-        if (result.empty())
-            throw std::runtime_error(directory.string() + ": item definitions cannot be empty");
-        if (static_cast<uint16_t>(maxShieldDefense) + maxBodyDefense > 99)
-            throw std::runtime_error(directory.string() + ": combined Shields.csv/Armors.csv defense must not exceed 99 percent");
-        return result;
-    }
 
     void InitializeItemData(const std::filesystem::path& directory) {
         // Publish once before any worker or cache recovery uses item definitions.
