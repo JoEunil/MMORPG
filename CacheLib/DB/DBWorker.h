@@ -23,7 +23,11 @@ namespace Cache {
 		Rejected,
 	};
 
-	template<typename T>
+    template<typename T>
+        requires requires(T& conn) {
+            typename DBConnectionPool<T>;
+            conn.ClearResults();
+        }
     class DBWorker {
     public:
         enum class FailureReason : uint8_t {

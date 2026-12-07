@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include <array>
+#include <bit>
 #include <cstdint>
 #include <atomic>
 #include <cassert>
@@ -25,10 +26,8 @@ namespace Base {
 	//     (스마트 포인터는 move-out 시 자동으로 비고, 값 타입은 이전 값이 남지만 무해)
 
 	template<typename T, size_t QSize>
+		requires (QSize >= 2 && std::has_single_bit(QSize) && std::is_nothrow_move_assignable_v<T>)
 	class MPMCQueue {
-		static_assert(QSize >= 2 && (QSize & (QSize - 1)) == 0, "MPMCQueue: QSize must be a power of two and at least 2");
-		static_assert(std::is_nothrow_move_assignable_v<T>, "MPMCQueue<T>: T must be nothrow-move-assignable (lock-free 경로에서 슬롯 이동이 throw하면 안 됨)");
-
 		struct alignas(std::hardware_destructive_interference_size) Cell {
 			std::atomic<uint64_t> seq;
 			T data;

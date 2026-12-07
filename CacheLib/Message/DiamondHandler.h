@@ -1,12 +1,12 @@
 ﻿#pragma once
 
 #include "../DB/DBConfig.h"
+#include "../DB/DBWorker.h"
 #include <CoreLib/Cache/MessageTypes.h>
 #include <CoreLib/LoggerGlobal.h>
 
 namespace Cache {
     class CacheResponseSender;
-    template<typename T> class DBWorker;
 
     class DiamondHandler {
         CacheResponseSender* responses = nullptr;

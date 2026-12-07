@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <atomic>
+#include <bit>
 #include <cstddef>
 #include <functional>
 #include <utility>
@@ -11,9 +12,6 @@
 namespace Base {
 	template <typename T, size_t Size, size_t DeferSize>
 	class NonBlockingBackPressureQueue {
-		static_assert(Size >= 2 && (Size & (Size - 1)) == 0,
-			"NonBlockingBackPressureQueue: Size must be a power of 2 and at least 2");
-
 		MPMCQueue<T, Size> m_queue;
 		MPMCQueue<T, DeferSize> m_deferQueue;
 		std::function<bool(const T&)> m_durableLog;

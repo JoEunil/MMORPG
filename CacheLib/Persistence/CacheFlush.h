@@ -72,7 +72,9 @@ namespace Cache {
 
         template<typename Storage, typename Key, typename Value>
         bool TryWriteStorage(const FlushCommand& command, Storage& storage, const Key& key,
-            uint16_t shardIndex, Value& value) {
+            uint16_t shardIndex, Value& value)
+            requires requires { storage.Rollback(shardIndex, key, command.generation); }
+        {
             const auto stmtID = static_cast<uint16_t>(command.stmtID);
             auto conn = connectionPoolGame->AcquireScoped();
             if (!conn) {

@@ -8,7 +8,8 @@
 
 namespace Cache {
 
-	template<typename T>
+    template<typename T>
+        requires requires(T& conn) { conn.Initialize(); }
     class DBConnectionPool {
         std::vector<T*> m_conns;
         std::mutex m_mutex;

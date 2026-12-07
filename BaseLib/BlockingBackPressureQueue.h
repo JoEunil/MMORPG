@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include <bit>
 #include <cstddef>
 #include <functional>
 #include <thread>
@@ -17,11 +18,6 @@ namespace Base
 	// 따라서 전체 FIFO는 보장하지 않는다.
 	template <typename T, size_t Size, size_t DeferSize, bool Drain>
 	class BlockingBackPressureQueue {
-		static_assert(Size >= 2 && (Size & (Size - 1)) == 0,
-			"BlockingBackPressureQueue: Size must be a power of 2 and at least 2");
-		static_assert(DeferSize >= 2 && (DeferSize & (DeferSize - 1)) == 0,
-			"BlockingBackPressureQueue: DeferSize must be a power of 2 and at least 2");
-
 		MPMCQueue<T, Size> m_queue;
 		MPMCQueue<T, DeferSize> m_deferQueue;
 		DrainableSemaphore<Drain> m_semaphore;

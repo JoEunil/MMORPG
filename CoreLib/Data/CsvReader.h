@@ -1,6 +1,7 @@
 #pragma once
 
 #include <charconv>
+#include <concepts>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -9,7 +10,6 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <type_traits>
 #include <unordered_map>
 #include <vector>
 
@@ -32,9 +32,8 @@ namespace Data {
         float GetFloat(std::string_view column) const;
         [[noreturn]] void Fail(std::string_view column, std::string_view message) const;
 
-        template<typename T>
+        template<std::unsigned_integral T>
         T GetUnsigned(std::string_view column) const {
-            static_assert(std::is_integral_v<T> && std::is_unsigned_v<T>);
             const auto text = Get(column);
             uint64_t value = 0;
             const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);

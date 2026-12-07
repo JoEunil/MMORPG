@@ -2,6 +2,7 @@
 
 #include "../Config.h"
 #include "../DB/DBConfig.h"
+#include "../DB/DBWorker.h"
 #include <CoreLib/Cache/MessageTypes.h>
 #include <CoreLib/LoggerGlobal.h>
 
@@ -9,7 +10,6 @@ namespace Cache {
     class CacheResponseSender;
     class CacheStorageInventory;
     class BazaarRegistration;
-    template<typename T> class DBWorker;
 
     class BazaarHandler {
         CacheResponseSender* responses = nullptr;

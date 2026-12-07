@@ -16,23 +16,11 @@
 
 
 namespace Cache {
-    template<typename T>
-    class DBConnectionPool;
-
     template<typename Config>
     class DBConnection {
-        friend class DBConnectionPool<DBConnection<Config>>;
-
         std::map<StatementId, std::unique_ptr<sql::PreparedStatement>> m_stmts;
         std::unique_ptr<sql::Connection> m_conn;
         std::unique_ptr<std::istringstream> m_blobStream; // blob 처리용도, dangling pointer 방지
-
-        void Initialize() {
-            Connect(Config::host, Config::user, Config::password, Config::database);
-            for (const auto& [id, sql] : Config::queries) {
-                m_stmts[id] = std::unique_ptr<sql::PreparedStatement>(m_conn->prepareStatement(sql));
-            }
-        }
 
         void Connect(const sql::SQLString& host, const sql::SQLString& user,
             const sql::SQLString& password, const sql::SQLString& database) {
@@ -75,6 +63,13 @@ namespace Cache {
         }
 
     public:
+        void Initialize() {
+            Connect(Config::host, Config::user, Config::password, Config::database);
+            for (const auto& [id, sql] : Config::queries) {
+                m_stmts[id] = std::unique_ptr<sql::PreparedStatement>(m_conn->prepareStatement(sql));
+            }
+        }
+
         template<typename... Args>
         std::unique_ptr<IResultReader> ExecuteSelect(StatementId stmt_id, Args&&... args) {
             auto it = m_stmts.find(stmt_id);

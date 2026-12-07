@@ -4,11 +4,11 @@
 #include <functional>
 #include <CoreLib/LoggerGlobal.h>
 #include "../DB/DBConfig.h"
+#include "../DB/DBWorker.h"
 
 namespace Cache {
     class CacheStorageInventory;
     class CacheStorageCurrency;
-    template<typename T> class DBWorker;
 
     struct BazaarRegistrationRequest {
         uint64_t characterID;

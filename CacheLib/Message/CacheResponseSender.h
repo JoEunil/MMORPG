@@ -40,11 +40,14 @@ namespace Cache {
         enum class Result { Queued, RecordedForRecovery, PoolExhausted, Rejected };
 
         template<typename Body>
+            requires requires(const Core::ICacheResponseWriter& responseWriter, Core::IMessage& message,
+                              Core::MsgHeader header, const Body& body) {
+                responseWriter.WriteResponse(message, header, body);
+            } && (sizeof(Core::MsgStruct<Body>) <= MESSAGE_LEN)
         Result Send(Core::MsgHeader header, const Body& body) const {
             auto message = messagePool->AcquireScoped();
             if (!message)
                 return Result::PoolExhausted;
-            static_assert(sizeof(Core::MsgStruct<Body>) <= MESSAGE_LEN);
             if (!writer->WriteResponse(*message, header, body))
                 return Result::Rejected;
             switch (messageQ->EnqueueMessage(message.get())) {

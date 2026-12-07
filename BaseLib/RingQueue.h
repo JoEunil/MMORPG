@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include <cstdint>
 #include <array>
+#include <bit>
 
 namespace Base {
 	// 고정 크기 bounded ring queue. thread-safe하지 않으므로 동시 접근은 호출자가 동기화한다.
@@ -9,12 +10,11 @@ namespace Base {
 	// ClientContext에서 SendQueue, pending 중 큐잉하기 위해 사용. 
 	// ClientContextPool에서 FlushQueue, 최대 크기 고정된 케이스. 
 	template <typename T, uint32_t SIZE>
+		requires (SIZE >= 2 && std::has_single_bit(SIZE))
 	class RingQueue {
 		std::array<T, SIZE> queue;
 		uint32_t front = 0, rear = 0;
 	public:
-		static_assert(SIZE >= 2 && (SIZE & (SIZE - 1)) == 0, "Ring Queue Size must be a power of 2 and at least 2");
-
 		bool push(const T& data) {
 			if (full())
 				return false;

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "../DB/DBConfig.h"
+#include "../DB/DBWorker.h"
 #include <CoreLib/Cache/MessageTypes.h>
 #include <CoreLib/Interface/IMessagePool.h>
 #include <CoreLib/LoggerGlobal.h>
@@ -10,7 +11,6 @@ namespace Cache {
     class CacheStorageInventory;
     class ProfileCache;
     class IResultReader;
-    template<typename T> class DBWorker;
 
     class CharacterHandler {
         CacheResponseSender* responses = nullptr;

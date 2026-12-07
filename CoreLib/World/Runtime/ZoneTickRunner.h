@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include <cstddef>
+#include <concepts>
 #include "../ZoneState.h"
 #include "ZoneHandler.h"
 #include "../../CorePerfCollector.h"
@@ -16,7 +17,9 @@ namespace Core {
             : zone(state), handler(eventHandler), perf(collector) {}
 
         template <class Queue, class SelectSnapshot>
-        size_t RunTick(Queue& queue, size_t maxEvents, SelectSnapshot selectSnapshot) {
+        size_t RunTick(Queue& queue, size_t maxEvents, SelectSnapshot selectSnapshot)
+            requires requires(ZoneEvent& event) {{ queue.Dequeue(event) } -> std::same_as<bool>;}
+        {
             zone.BeginTick();
             size_t processed = 0;
             size_t packets = 0;
