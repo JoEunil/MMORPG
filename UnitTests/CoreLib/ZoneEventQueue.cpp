@@ -20,6 +20,13 @@ TEST(ZoneEventQueueTest, FullQueueRejectsTransferButDefersProfileAndDisconnect) 
     Core::ZoneEvent disconnect = Core::ZoneDisconnectEvent{42};
     ASSERT_EQ(queue->EnqueueDeferred(profile), Base::EnqueueResult::Queued);
     ASSERT_EQ(queue->EnqueueDeferred(disconnect), Base::EnqueueResult::Queued);
+    for (uint32_t index = 2; index < Core::ZONE_DEFER_QUEUE_SIZE; ++index) {
+        Core::ZoneEvent update = Core::ZoneProfileVersionEvent{};
+        ASSERT_EQ(queue->EnqueueDeferred(update), Base::EnqueueResult::Queued);
+    }
+
+    Core::ZoneEvent overflow = Core::ZoneDisconnectEvent{43};
+    EXPECT_EQ(queue->EnqueueDeferred(overflow), Base::EnqueueResult::Rejected);
 
     bool receivedProfile = false, receivedDisconnect = false;
     uint32_t received = 0;
@@ -32,7 +39,7 @@ TEST(ZoneEventQueueTest, FullQueueRejectsTransferButDefersProfileAndDisconnect) 
             EXPECT_EQ(disconnectEvent->sessionID, 42);
         }
     }
-    EXPECT_EQ(received, Core::ZONE_QUEUE_SIZE + 2);
+    EXPECT_EQ(received, Core::ZONE_QUEUE_SIZE + Core::ZONE_DEFER_QUEUE_SIZE);
     EXPECT_TRUE(receivedProfile);
     EXPECT_TRUE(receivedDisconnect);
     ASSERT_EQ(queue->Enqueue(transfer), Base::EnqueueResult::Queued);

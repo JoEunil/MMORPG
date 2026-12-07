@@ -55,7 +55,7 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 
 ### 2.4 작업 큐와 Triple Buffer
 
-- **작업 전달.** Zone은 틱마다 `NonBlockingBackPressureQueue<ZoneEvent>`를 확인한다. 일반 이벤트·Transfer는 혼잡 시 거절하고, 프로필 갱신·접속 종료는 `EnqueueDeferred()`로 동적 보관한다. 동적 보관도 메모리 할당에 실패하면 접수를 거절한다. Transfer는 기존 실패 응답·출발 상태 유지 경로를 따른다.
+- **작업 전달.** Zone은 틱마다 `NonBlockingBackPressureQueue<ZoneEvent>`를 확인한다. 일반 이벤트·Transfer는 혼잡 시 거절하고, 프로필 갱신·접속 종료는 `EnqueueDeferred()`로 고정 지연 큐를 사용한다. 지연 큐까지 차면 접수를 거절한다. Transfer는 기존 실패 응답·출발 상태 유지 경로를 따른다.
 - **송신 큐.** Broadcast는 워커별 큐를 사용하며 전체 대기 작업 예산을 넘으면 drop을 집계한다. 같은 Zone의 작업은 같은 워커로 보낸다.
 - **송신 순서.** 같은 Zone의 작업은 같은 Broadcast 워커 큐에서 순서대로 송신한다. Delta는 변경 필드만 담으므로 오래된 패킷을 버리면 그 패킷에만 있던 변경이 누락될 수 있다.
 - **초기 계획과 변경.** 처음에는 패킷에 seq를 붙여 클라이언트가 순서를 맞출 계획이었다. seq를 넣으면 Delta 패킷이 커지고 클라이언트 처리도 늘어, Zone을 고정 워커에 배정해 서버에서 순서를 지키는 더 단순한 방식으로 바꿨다. [초기 부하 시험과 변경 과정](../testing/DummyTest.md#2-초기-시험--1000명-접속-실패와-원인-재분석)

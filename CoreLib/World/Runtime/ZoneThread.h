@@ -15,7 +15,7 @@ namespace Core {
     class ZoneState;
     class ZoneTickRunner;
 
-    using ZoneEventQueue = Base::NonBlockingBackPressureQueue<ZoneEvent, ZONE_QUEUE_SIZE, 0>;
+    using ZoneEventQueue = Base::NonBlockingBackPressureQueue<ZoneEvent, ZONE_QUEUE_SIZE, ZONE_DEFER_QUEUE_SIZE>;
 
     class alignas(std::hardware_destructive_interference_size) ZoneThread {
         std::thread thread;

@@ -2,11 +2,7 @@
 
 #include <vector>
 #include <algorithm>
-#include <array>
-#include <atomic>
-#include <chrono>
 #include <memory>
-#include <thread>
 
 #include <BaseLib/NonBlockingBackPressureQueue.h>
 
@@ -45,8 +41,8 @@ TEST(NonBlockingBackPressureQueueTest, EmptyQueueReturnsFalse) {
 	EXPECT_FALSE(queue.Dequeue(out));
 }
 
-TEST(NonBlockingBackPressureQueueTest, DynamicDeferPreservesMoveOnlyWorkAndRecovers) {
-	Base::NonBlockingBackPressureQueue<std::unique_ptr<int>, 2, 0> queue;
+TEST(NonBlockingBackPressureQueueTest, FixedDeferPreservesMoveOnlyWorkAndRecovers) {
+	Base::NonBlockingBackPressureQueue<std::unique_ptr<int>, 2, 32> queue;
 	for (int value = 0; value < 34; ++value) {
 		auto item = std::make_unique<int>(value);
 		ASSERT_EQ(queue.EnqueueDeferred(item), Base::EnqueueResult::Queued);
@@ -66,36 +62,6 @@ TEST(NonBlockingBackPressureQueueTest, DynamicDeferPreservesMoveOnlyWorkAndRecov
 	ASSERT_EQ(queue.Enqueue(rejected), Base::EnqueueResult::Queued);
 	ASSERT_TRUE(queue.Dequeue(item));
 	EXPECT_EQ(*item, 99);
-}
-
-TEST(NonBlockingBackPressureQueueTest, DynamicDeferSupportsConcurrentProducersAndConsumers) {
-	constexpr int perProducer = 2000;
-	constexpr int total = perProducer * 2 + 2;
-	Base::NonBlockingBackPressureQueue<std::unique_ptr<int>, 2, 0> queue;
-	std::array<std::atomic<int>, total> seen{};
-	std::atomic<int> consumed = 0;
-	std::atomic<bool> failed = false;
-	for (int value = 0; value < 2; ++value) ASSERT_EQ(queue.EnqueueDeferred(std::make_unique<int>(value)), Base::EnqueueResult::Queued);
-	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-	auto consume = [&] {
-		std::unique_ptr<int> item;
-		while (consumed.load() < total && std::chrono::steady_clock::now() < deadline) {
-			if (!queue.Dequeue(item)) { std::this_thread::yield(); continue; }
-			if (*item < 0 || *item >= total) failed.store(true);
-			else seen[*item].fetch_add(1);
-			consumed.fetch_add(1);
-		}
-	};
-	std::thread firstConsumer(consume), secondConsumer(consume);
-	auto produce = [&](int producer) {
-		for (int offset = 0; offset < perProducer; ++offset)
-			if (queue.EnqueueDeferred(std::make_unique<int>(2 + producer * perProducer + offset)) == Base::EnqueueResult::Rejected) failed.store(true);
-	};
-	std::thread firstProducer(produce, 0), secondProducer(produce, 1);
-	firstProducer.join(); secondProducer.join(); firstConsumer.join(); secondConsumer.join();
-	EXPECT_FALSE(failed.load());
-	ASSERT_EQ(consumed.load(), total);
-	for (const auto& count : seen) EXPECT_EQ(count.load(), 1);
 }
 
 TEST(NonBlockingBackPressureQueueTest, DurableLog) {

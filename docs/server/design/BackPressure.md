@@ -27,15 +27,15 @@
 1. 정상 상태에서는 모든 작업을 primary queue에 넣는다.
 2. 병목 상태의 `Droppable` 작업은 버린다.
 3. 같은 상태의 `Important` 작업은 defer queue에 넣는다.
-4. 유한 defer queue까지 가득 차면 등록된 durable log 콜백을 호출한다. 콜백이 없거나 실패하면 `false`를 반환한다.
+4. Defer queue까지 가득 차면 등록된 durable log 콜백을 호출한다. 기록에 성공하면 `RecordedForRecovery`, 콜백이 없거나 실패하면 `Rejected`를 반환한다.
 
-Primary는 bounded queue다. Defer도 기본적으로 유한 용량을 사용하지만, `NonBlockingBackPressureQueue`의 `DeferSize=0`은 중요한 작업을 동적으로 보관한다. Zone의 프로필 변경 전파·Disconnect는 이 방식을 사용하며 별도 WAL은 추가하지 않는다. 동적 보관은 메모리 할당 실패 시 `false`를 반환한다.
+Primary와 defer는 모두 고정 용량 큐다. Zone의 프로필 변경 전파·Disconnect는 고정 defer를 사용한다. Zone에는 durable log 콜백이 등록되어 있지 않아 defer까지 차면 접수를 거절하고 호출부가 오류를 기록한다.
 
 두 queue 사이의 전역 FIFO는 보장하지 않는다. 순서가 중요한 작업은 sequence 검증이나 최신 상태 우선 처리처럼 별도의 수렴 규칙이 필요하다.
 
 ## 4. Non-Blocking 방식
 
-`NonBlockingBackPressureQueue`의 primary와 유한 defer는 `MPMCQueue`를 사용한다. `DeferSize=0`인 경우 지연 작업을 공유 소유권을 가진 동적 노드에 보관한다. Consumer는 작업을 기다리지 않고 polling한다. 동적 노드의 `atomic<shared_ptr>`에는 lock-free 보장이 없다.
+`NonBlockingBackPressureQueue`의 primary와 defer는 `MPMCQueue`를 사용한다. Consumer는 작업을 기다리지 않고 polling한다.
 
 ### Normal
 

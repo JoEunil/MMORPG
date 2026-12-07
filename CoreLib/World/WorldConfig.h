@@ -18,6 +18,7 @@ namespace Core {
     inline constexpr uint8_t BROADCAST_THREADPOOL_SIZE = 6; // Each Zone stays on one worker; different Zones send in parallel.
     inline constexpr uint16_t BROADCAST_QUEUE_SIZE = 512;
     inline constexpr uint32_t ZONE_QUEUE_SIZE = 16384;
+    inline constexpr uint32_t ZONE_DEFER_QUEUE_SIZE = 8192;
     inline constexpr uint16_t SHARD_SIZE = 8; // stateManager의 session - zone 매핑 샤드, 접근하는 스레드풀 크기의 2~4배 정도
     inline constexpr uint16_t SHARD_SIZE_MASK = SHARD_SIZE - 1;
     inline constexpr uint64_t INVALID_CHARACTER_ID = 0;
