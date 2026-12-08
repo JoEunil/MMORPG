@@ -4,8 +4,9 @@
 #include <cstddef>
 #include <cstdint>
 
-#include <CoreLib/Config.h>
 #include <CoreLib/Packet/PacketTypes.h>
+
+import Core.Config;
 
 namespace Net {
     // Net에서 사용하는 Core 계약(타입·상수·프로토콜 규칙·용량)을 모아 연결하는 곳.

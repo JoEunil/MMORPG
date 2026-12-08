@@ -245,6 +245,9 @@
     <ClInclude Include="World\Runtime\ZoneThread.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Config.ixx">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="NonSimulation\ChatSessionManager.cpp" />
     <ClCompile Include="NonSimulation\ChatEventHandler.cpp" />
     <ClCompile Include="NonSimulation\ChatThreadPool.cpp" />
@@ -316,6 +319,11 @@
       <Project>{1ebfc4a8-22e7-4752-bc34-b968f89dc757}</Project>
     </ProjectReference>
   </ItemGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

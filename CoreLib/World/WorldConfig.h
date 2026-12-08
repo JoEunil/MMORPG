@@ -4,8 +4,9 @@
 #include <bit>
 #include <chrono>
 #include <cstdint>
-#include "../Config.h"
 #include "WorldMap.h"
+
+import Core.Config;
 
 namespace Core {
     static_assert(WorldMap::FormatVersion == 1 && WorldMap::ZoneColumns > 0 && WorldMap::ZoneRows > 0

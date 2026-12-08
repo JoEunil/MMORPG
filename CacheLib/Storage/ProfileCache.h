@@ -5,11 +5,12 @@
 #include <unordered_map>
 #include <shared_mutex>
 
-#include <CoreLib/Config.h>
 #include <CoreLib/Interface/IProfileCache.h>
 
 #include "../DB/DBWorker.h"
 #include "../DB/DBConfig.h"
+
+import Core.Config;
 
 namespace Cache {
     // 이름 조회용 write-through 캐시.

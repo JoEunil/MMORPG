@@ -1,8 +1,9 @@
 ﻿#include "pch.h"
 #include "ChatSessionManager.h"
-#include "../Config.h"
 #include "../World/WorldConfig.h"
 #include "../LoggerGlobal.h"
+
+import Core.Config;
 
 namespace Core {
     ChatSessionManager::ChatSessionManager() {

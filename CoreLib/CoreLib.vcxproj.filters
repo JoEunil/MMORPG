@@ -311,8 +311,12 @@
     <ClInclude Include="World\Character\Equipment.h">
       <Filter>World\Character</Filter>
     </ClInclude>
-    <ClInclude Include="World\Character\ItemUseState.h"><Filter>World\Character</Filter></ClInclude>
-    <ClInclude Include="World\Character\ItemUseProcessor.h"><Filter>World\Character</Filter></ClInclude>
+    <ClInclude Include="World\Character\ItemUseState.h">
+      <Filter>World\Character</Filter>
+    </ClInclude>
+    <ClInclude Include="World\Character\ItemUseProcessor.h">
+      <Filter>World\Character</Filter>
+    </ClInclude>
     <ClInclude Include="World\Character\CharacterState.h">
       <Filter>World\Character</Filter>
     </ClInclude>
@@ -483,7 +487,9 @@
     <ClCompile Include="World\Character\Equipment.cpp">
       <Filter>World\Character</Filter>
     </ClCompile>
-    <ClCompile Include="World\Character\ItemUseProcessor.cpp"><Filter>World\Character</Filter></ClCompile>
+    <ClCompile Include="World\Character\ItemUseProcessor.cpp">
+      <Filter>World\Character</Filter>
+    </ClCompile>
     <ClCompile Include="World\Snapshot\ZoneSnapshotBuilder.cpp">
       <Filter>World\Snapshot</Filter>
     </ClCompile>
@@ -513,6 +519,9 @@
     </ClCompile>
     <ClCompile Include="NonSimulation\ChatSessionManager.cpp">
       <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="Config.ixx">
+      <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
