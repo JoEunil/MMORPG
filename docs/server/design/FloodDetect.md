@@ -186,4 +186,4 @@ bool ByteReceived(uint32_t receivedBytes, uint64_t now) {
 - 감지 상태는 세션 종료까지 유지하고 새 세션에서 초기화한다. TCP 분할·몰림에 따른 오탐은 실제 환경에서 확인한다.
 
 
-[TrafficFloodDetector.h](../../../NetLibrary/TrafficFloodDetector.h) · [Config.h](../../../NetLibrary/Config.h)
+[TrafficFloodDetector.ixx](../../../NetLibrary/TrafficFloodDetector.ixx) · [Config.ixx](../../../NetLibrary/Config.ixx)

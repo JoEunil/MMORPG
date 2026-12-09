@@ -69,6 +69,6 @@ HP에 따른 전투 Phase와 행동 상태는 별개다. Phase는 사용할 스�
 
 ## 5. 참고 
 
-- [MonsterData.h](../../../CoreLib/Data/MonsterData.h)  
-- [MonsterState.h](../../../CoreLib/World/Monster/MonsterState.h)
+- [MonsterData.ixx](../../../CoreLib/Data/MonsterData.ixx)  
+- [MonsterState.ixx](../../../CoreLib/World/Monster/MonsterState.ixx)
 - [ZoneMonsterController.cpp](../../../CoreLib/World/Monster/ZoneMonsterController.cpp)

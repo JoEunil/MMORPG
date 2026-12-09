@@ -59,7 +59,7 @@ Monster AI 로직에 대한 추가 내용은 [Monster 구현 설명](Monster.md)
 
 ## 4. 참고 
 
-[SkillData.h](../../../CoreLib/Data/SkillData.h)  
+[SkillData.ixx](../../../CoreLib/Data/SkillData.ixx)  
 [SkillData.cpp](../../../CoreLib/Data/SkillData.cpp)  
 [SkillData_Range.cpp](../../../CoreLib/Data/SkillData_Range.cpp)  
 [ZoneSkillProcessor.cpp](../../../CoreLib/World/Character/ZoneSkillProcessor.cpp)

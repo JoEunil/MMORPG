@@ -67,7 +67,7 @@
 
 분리 범위는 조회 결과 읽기다. 연결·쿼리·바인딩과 SQL 예외 처리의 MySQL 의존성은 남아 있다.
 
-[IResultReader.h](../../../CacheLib/DB/IResultReader.h) · [MySQLResultAdapter.cpp](../../../CacheLib/DB/MySQLResultAdapter.cpp)
+[IResultReader.ixx](../../../CacheLib/DB/IResultReader.ixx) · [MySQLResultAdapter.cpp](../../../CacheLib/DB/MySQLResultAdapter.cpp)
 
 ### Modern C++ Visitor — 워커 큐 이벤트 처리
 
@@ -80,7 +80,7 @@
 
 **선택하지 않은 구조.** 이벤트 전달 구조를 정리할 당시에는 공통 이벤트 인터페이스 상속, 이벤트 풀, 이벤트별 Handler와 Facade를 고려했다. 하지만 Zone의 진입·이전·거절 등은 같은 상태 전이 흐름에 연결되어 있어 이벤트마다 독립 Handler로 나누기 애매했다. 기존 처리 진입점이 있어 별도 Facade의 필요도 작았고, 이 방향은 할당·풀 수명 관리와 호출 경로만 늘린다고 판단했다. variant는 이벤트 저장을 위한 별도 힙 할당 없이 큐 슬롯에 값을 보관한다. 내부 문자열·포인터 대상의 할당은 별개이며, 슬롯 크기는 가장 큰 이벤트와 타입 구분·정렬 공간에 따라 정해진다.
 
-[NonSimulationEvent.h](../../../CoreLib/NonSimulation/NonSimulationEvent.h) · [NonSimulationDispatcher.cpp](../../../CoreLib/NonSimulation/NonSimulationDispatcher.cpp)
+[NonSimulationEvent.ixx](../../../CoreLib/NonSimulation/NonSimulationEvent.ixx) · [NonSimulationDispatcher.cpp](../../../CoreLib/NonSimulation/NonSimulationDispatcher.cpp)
 
 ### Facade 패턴 — Zone 상태 처리
 
@@ -95,16 +95,16 @@
 
 `TransferStarted`는 이동 접수이며, 월드 상태 복원 뒤 세션 확정과 응답은 Handler가 수행한다.
 
-[ZoneState.h](../../../CoreLib/World/ZoneState.h) · [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) · [ZoneTickRunner.h](../../../CoreLib/World/Runtime/ZoneTickRunner.h)
+[ZoneState.ixx](../../../CoreLib/World/ZoneState.ixx) · [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) · [ZoneTickRunner.ixx](../../../CoreLib/World/Runtime/ZoneTickRunner.ixx)
 
 ### Pimpl — Initializer 모듈의 순환 의존 끊기
 
-- **기존 문제.** C++20 모듈로 옮기면서 라이브러리별 `Initializer` 모듈 인터페이스가 컴포넌트를 값 멤버로 갖기 위해 모든 컴포넌트 모듈을 import했다. 컴포넌트는 배선 함수를 `Initializer`에만 열어 두려고 `friend class Initializer;`를 선언하는데, 이 이름을 쓰려면 Initializer 모듈을 import해야 해서 모듈 인터페이스 사이에 순환이 생겼다. 처음에는 선언 전용 모듈을 두고 `extern "C++"`로 Initializer를 전역 모듈에 붙여 우회했지만, Initializer가 자기 모듈에 소속되지 않았다.
+- **기존 문제.** C++20 모듈로 옮기면서 라이브러리별 `Initializer` 모듈 인터페이스가 컴포넌트를 값 멤버로 갖기 위해 모든 컴포넌트 모듈을 import했다. 컴포넌트는 초기화 함수(`Initialize`·`IsReady`)를 `Initializer`에만 열어 두려고 `friend class Initializer;`를 선언하는데, 이 이름을 쓰려면 Initializer 모듈을 import해야 해서 모듈 인터페이스 사이에 순환이 생겼다. 처음에는 선언 전용 모듈을 두고 `extern "C++"`로 Initializer를 전역 모듈에 붙여 우회했지만, Initializer가 자기 모듈에 소속되지 않았다.
 - **목적.** 생성과 의존성 연결은 Initializer 한곳에 유지하고, 컴포넌트가 Initializer 모듈을 직접 import하도록 의존 방향을 정리한다.
-- **적용.** Initializer 인터페이스에는 공개 API와 `std::unique_ptr<Components>`만 두고, 컴포넌트 값 멤버와 배선 코드는 모듈 구현 단위(`Initializer.cpp`)로 옮겼다. 인터페이스는 공개 API에 쓰이는 인터페이스 모듈만 import하고, 컴포넌트 모듈은 구현 단위에서 import한다. 다른 모듈은 구현 단위를 import하지 않으므로 순환이 생기지 않는다.
+- **적용.** Initializer 인터페이스에는 공개 API와 `std::unique_ptr<Components>`만 두고, 컴포넌트 값 멤버와 의존성 연결 코드는 모듈 구현 단위(`Initializer.cpp`)로 옮겼다. 인터페이스는 공개 API에 쓰이는 인터페이스 모듈만 import하고, 컴포넌트 모듈은 구현 단위에서 import한다. 다른 모듈은 구현 단위를 import하지 않으므로 순환이 생기지 않는다.
 - **효과.** 선언 전용 모듈 3개와 `extern "C++"`를 제거하고 Initializer를 각 모듈에 소속시켰다. 서버 시작 코드는 Initializer를 거쳐 컴포넌트 모듈에 의존하지 않는다. 멤버 선언 순서로 맞춘 소멸 순서는 `Components` 안에서 유지했고, 추가 비용은 기동 시 힙 할당 한 번이다.
 
-**선택하지 않은 구조.** `Initialize`·`IsReady`를 public으로 바꾸면 friend와 선언 전용 모듈이 모두 필요 없지만, 컴포넌트를 import하는 어느 함수를 호출할 수 있게 된다. `extern "C++"` 선언을 유지하는 방식도 표준이 허용하지만, Initializer만 모듈에 소속되지 않은 채 남는다.
+**선택하지 않은 구조.** `Initialize`·`IsReady`를 public으로 바꾸면 friend와 선언 전용 모듈이 모두 필요 없지만, 컴포넌트를 import하는 어느 코드에서나 이 초기화 함수를 호출할 수 있게 된다. `extern "C++"` 선언을 유지하는 방식도 표준이 허용하지만, Initializer만 모듈에 소속되지 않은 채 남는다.
 
 [Initializer.ixx](../../../CoreLib/Initializer.ixx) · [Initializer.cpp](../../../CoreLib/Initializer.cpp)
 
@@ -148,8 +148,11 @@
 
 #### 운영 코드의 friend 접근
 
-- 내부 상태에 직접 접근하던 일부 `friend` 관계를 제거하고, 필요한 동작과 인터페이스를 통해 요청하도록 정리했다. 운영 코드에는 `friend`를 사용하지 않는 기준을 세웠다.
-- `Initializer`는 생성·의존성 연결을 간결하게 모으기 위해 예외로 뒀다. 벤치마크는 측정에 필요한 내부 상태 구성과 메서드 접근을 위해 테스트 전용 접근 클래스를 허용했다.
+- 내부 상태에 직접 접근하던 `friend` 관계를 제거하고, 필요한 동작과 인터페이스를 통해 요청하도록 정리했다. 테스트와 벤치마크를 위한 `friend`는 두지 않고, 테스트는 공개 API로 검증한다.
+- 남긴 `friend`는 특정 함수를 호출할 수 있는 곳을 하나로 제한하는 경우뿐이다.
+  - `Initializer`: 컴포넌트의 초기화 함수를 생성·의존성 연결 지점에만 연다.
+  - `TripleBuffer`: `BufferReader`의 생성자를 private으로 두고 소유 버퍼만 만들 수 있게 한다.
+  - `PacketPoolManager`: `PacketPool`의 준비 상태 확인(`IsReady`)을 풀을 관리하는 `PacketPoolManager`와 `Initializer`에만 연다.
 
 ### 3.3 코드 수준
 
@@ -181,6 +184,7 @@
 
 - `public` 전환, `protected` 전환 후 테스트에서 상속, 테스트용 매크로, `friend`를 비교했다. 필요한 내부 상태를 만들 때 접근 범위를 테스트에 한정할 수 있어 `friend`를 골랐다.
 - 책에서 제안한 별도 클래스 추출은 로직 자체에 독립된 책임이 있을 때 검토한다. 공개 동작으로 검증할 수 있는지 먼저 확인하고, `friend`가 필요하면 내부 구조 변경과 테스트가 함께 바뀔 수 있음을 고려한다.
+- 이후 C++20 모듈로 옮기면서 테스트용 `friend`를 모두 제거했다. 모듈에서는 운영 모듈이 테스트 클래스를 `extern "C++"`로 따로 선언해야 해서, 운영 코드가 테스트 코드를 아는 구조가 됐다. 지금은 공개 동작으로 검증하고, 내부 상태가 필요하면 그 부분을 독립된 클래스로 나눠 직접 테스트한다.
 
 ## 리팩터링 기록 목록
 

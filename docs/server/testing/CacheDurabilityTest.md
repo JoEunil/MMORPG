@@ -16,7 +16,7 @@
 
 __실행 방법__ (Windows 명령 프롬프트 `cmd.exe`):
 
-빌드한 `MainServer.exe`와 종속 DLL이 있는 출력 디렉터리에서 실행한다. 실제 출력 위치는 빌드 설정에서 확인한다. 아래 명령은 [main.cpp](../../../MainServer/main.cpp)와 [CacheDurabilityTest.h](../../../MainServer/CacheDurabilityTest.h)의 모드 분기를 따른다. 기록된 실행 결과는 아래 스크린샷의 측정 당시 결과다.
+빌드한 `MainServer.exe`와 종속 DLL이 있는 출력 디렉터리에서 실행한다. 실제 출력 위치는 빌드 설정에서 확인한다. 아래 명령은 [main.cpp](../../../MainServer/main.cpp)와 [CacheDurabilityTest.ixx](../../../MainServer/CacheDurabilityTest.ixx)의 모드 분기를 따른다. 기록된 실행 결과는 아래 스크린샷의 측정 당시 결과다.
 
 이 테스트는 실제 DB의 캐릭터 19 인벤토리에 아이템 77을 추가·정리한다. 해당 데이터와 DB 접속 설정이 준비된 테스트 환경을 사용한다. 두 단계의 작업 디렉터리와 DB를 유지하고, 상대경로 `wal/cache-durable/redo.*`를 삭제하지 않는다.
 
@@ -77,5 +77,5 @@ WAL 자체의 견고성은 `UnitTests/BaseLib/WAL.cpp`에서 별도로 검증한
 | `TruncateBefore` | 경계(boundary) 이전 세그먼트만 삭제되는지, 활성 세그먼트는 경계와 무관하게 항상 보존되는지, truncate 후 이어쓰기, 재기동 replay가 정상 동작하는지 확인 |
 
 ## 7. 참고
-- [CacheDurabilityTest.h](../../../MainServer/CacheDurabilityTest.h)
+- [CacheDurabilityTest.ixx](../../../MainServer/CacheDurabilityTest.ixx)
 - [WAL.cpp (Google Test)](../../../UnitTests/BaseLib/WAL.cpp)

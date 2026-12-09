@@ -130,4 +130,4 @@ if (!msg) {
 busy spin 되지 않도록 yield 호출하였고, 재시도 횟수를 제한하였다.  
 
 ## 6. 참고
-[FixedObjectPool](../../../BaseLib/FixedObjectPool.h)  
+[FixedObjectPool](../../../BaseLib/FixedObjectPool.ixx)  

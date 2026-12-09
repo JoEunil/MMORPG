@@ -1,3 +1,5 @@
+// Historical probe from the 2026-10 content export work, kept as a record.
+// It targets the header/PCH layout of commit ea01991 and does not build against the current C++20 modules.
 // Baseline copies are from the parent commit under CatalogBaseline/.
 // Compile with current CoreLib/SkillData.cpp; include repository, CoreLib, and baseline parent.
 #include "CoreLib/pch.h"

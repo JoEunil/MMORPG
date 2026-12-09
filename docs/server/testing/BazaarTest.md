@@ -47,7 +47,7 @@ Outbox·Inbox 배송 파이프라인의 두 취약 지점에서 크래시를 유
 
 __실행 방법__ (Windows 명령 프롬프트 `cmd.exe`, 2단계):
 
-빌드한 `MainServer.exe`와 종속 DLL이 있는 출력 디렉터리에서 실행한다. 실제 출력 위치는 빌드 설정에서 확인한다. 아래 명령은 [main.cpp](../../../MainServer/main.cpp)와 [IntegrationTestBazaar.h](../../../MainServer/IntegrationTestBazaar.h)의 모드 분기를 따른다. 기록된 실행 결과는 아래 스크린샷의 측정 당시 결과다.
+빌드한 `MainServer.exe`와 종속 DLL이 있는 출력 디렉터리에서 실행한다. 실제 출력 위치는 빌드 설정에서 확인한다. 아래 명령은 [main.cpp](../../../MainServer/main.cpp)와 [IntegrationTestBazaar.ixx](../../../MainServer/IntegrationTestBazaar.ixx)의 모드 분기를 따른다. 기록된 실행 결과는 아래 스크린샷의 측정 당시 결과다.
 
 테스트는 실제 Game·Bazaar DB에 연결하고 거래소 테스트 데이터를 정리·변경한다. 해당 테스트의 캐릭터·재화 데이터와 `sp_bazaar_buy`·`sp_bazaar_cancel`·`sp_bazaar_claim`이 준비된 테스트 DB를 사용한다. 두 단계는 같은 작업 디렉터리와 DB를 유지한다. 상대경로 `wal/bazaar-test/<node>/redo.*`도 보존한다.
 
@@ -184,4 +184,4 @@ __lock_waits는 발생했지만 lock_time은 짧았던 이유__
 
 동시에 생성되는 테스트 캐시 노드에는 seller/buyer/부하 작업별로 서로 다른 `wal/bazaar-test/<node>/redo` prefix를 부여한다. 크래시 1·2단계는 같은 buyer prefix를 재사용한다. 테스트용 WAL과 DB의 lastLsn은 함께 보존해야 한다.
 
-- [IntegrationTestBazaar.h](../../../MainServer/IntegrationTestBazaar.h)
+- [IntegrationTestBazaar.ixx](../../../MainServer/IntegrationTestBazaar.ixx)

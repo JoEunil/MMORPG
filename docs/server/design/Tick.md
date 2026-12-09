@@ -82,9 +82,9 @@ RTT로 되감을 시점을 추정한다면 시각 측정 오차도 판정 오차
 
 ## 6. 참고
 - [ZoneThread.cpp](../../../CoreLib/World/Runtime/ZoneThread.cpp) — 주기·대기·종료
-- [ZoneTickRunner.h](../../../CoreLib/World/Runtime/ZoneTickRunner.h) — 이벤트 루프·집계
+- [ZoneTickRunner.ixx](../../../CoreLib/World/Runtime/ZoneTickRunner.ixx) — 이벤트 루프·집계
 - [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) — 틱 단계 내부 순서
-- [ZoneHandler.h](../../../CoreLib/World/Runtime/ZoneHandler.h) — 이벤트 처리
-- [ZoneEventRouter.h](../../../CoreLib/World/Runtime/ZoneEventRouter.h) — Zone별 소유와 요청 경계
-- [CachedClock.h](../../../ExternalLib/CachedClock.h) · [ICachedClock.h](../../../CoreLib/Interface/ICachedClock.h)
+- [ZoneHandler.ixx](../../../CoreLib/World/Runtime/ZoneHandler.ixx) — 이벤트 처리
+- [ZoneEventRouter.ixx](../../../CoreLib/World/Runtime/ZoneEventRouter.ixx) — Zone별 소유와 요청 경계
+- [CachedClock.ixx](../../../ExternalLib/CachedClock.ixx) · [ICachedClock.ixx](../../../CoreLib/Interface/ICachedClock.ixx)
 - [PingLoop](PingLoop.md) — RTT 측정 경로

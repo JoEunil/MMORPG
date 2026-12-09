@@ -161,7 +161,7 @@ Read:
     else       -> count++
 ```
 
-[TripleBuffer.h](../../../BaseLib/TripleBuffer.h)
+[TripleBuffer.ixx](../../../BaseLib/TripleBuffer.ixx)
 
 ## 5. 적용 조건 및 참고
 이 자료구조는 actor 모델에서 actor 내부상태를 외부 reader에 동기화 할 때 유용하게 사용할 수 있다.   
@@ -169,6 +169,6 @@ Read:
 - 최신 스냅샷만 필요한 경우
 
 - [Triple Buffer 성능 벤치마크](../testing/Benchmark_TripleBuffer.md) — spin 분포, `maxSpin = 12` 선택 근거 및 throughput 비교
-- [TripleBuffer.h](../../../BaseLib/TripleBuffer.h)
+- [TripleBuffer.ixx](../../../BaseLib/TripleBuffer.ixx)
 
 

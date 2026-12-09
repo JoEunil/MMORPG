@@ -87,7 +87,7 @@ spdlog::shutdown();
 Cache InMemoryQueue의 `DurableOnOverflow` 메시지(캐릭터 상태 저장, 골드 입금)는 큐에 넣을 수 없으면 [DurableLogger](../../../CoreLib/Cache/DurableLogger.cpp)에 기록한다. 큐가 멈춘 뒤 늦게 온 요청도 같다. 기록은 append 성공 기준이고, 디스크 flush는 최대 20ms 늦다.  
 정상 종료 시 로거는 워커가 마지막 flush를 시도하고 끝날 때까지 기다린 뒤 WAL을 닫는다. 
 
-따라서 정상 종료 순서, 실행 중 재시도, 재시작 복구는 구분해야 한다. 인벤토리의 재시작 복구는 별도의 [WALManager](../../../CacheLib/Persistence/WALManager.h)가 담당한다.
+따라서 정상 종료 순서, 실행 중 재시도, 재시작 복구는 구분해야 한다. 인벤토리의 재시작 복구는 별도의 [WALManager](../../../CacheLib/Persistence/WALManager.ixx)가 담당한다.
 
 ### Queue 종료 정책
 

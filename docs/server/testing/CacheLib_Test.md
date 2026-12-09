@@ -15,7 +15,7 @@ __테스트 항목__
 1. 캐시 사이즈 초과 시 LRU 정책에 의해 데이터가 정리되는지
 
 __테스트 준비__  
-`CacheLib/Config.h`에서  LRU eviction 테스트를 위해 CACHE_SIZE를 2로 설정한다.  
+`CacheLib/Config.ixx`에서  LRU eviction 테스트를 위해 CACHE_SIZE를 2로 설정한다.  
 단위 테스트에서는 캐시 내부에 가시성이 없기 때문에 동작 검증을 위해 CacheLib 내부에 다음 출력문을 추가하였다.  
 - cache hit
 - cache miss
@@ -56,4 +56,4 @@ __테스트 준비__
 이번 변경은 캐시의 영속성 경로(WAL)를 추가한 것으로 Cache Hit/Miss, LRU 등 기존 캐시 로직에는 영향을 주지 않는다.  
 
 ## 4.참고
-[IntegrationTestCache.h](../../../MainServer/IntegrationTestCache.h)
+[IntegrationTestCache.ixx](../../../MainServer/IntegrationTestCache.ixx)

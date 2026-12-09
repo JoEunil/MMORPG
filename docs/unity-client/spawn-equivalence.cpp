@@ -1,3 +1,5 @@
+// Historical probe from the 2026-10 content export work, kept as a record.
+// It targets the header/PCH layout of commit eacb744 and does not build against the current C++20 modules.
 // Compile this probe with the real CoreLib/ZoneState_Monsters.cpp and SkillData.cpp.
 #include "CoreLib/pch.h"
 #include "CoreLib/ZoneState.h"

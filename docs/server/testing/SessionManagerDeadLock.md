@@ -38,5 +38,5 @@ void OnRecv(SOCKET sock, uint8_t* buf, uint16_t len) const {
 
 ## 6. 참고
 - 해당 PR: [데드락 해결 및 SessionManager 수정#14](https://github.com/JoEunil/MMORPG/pull/14)   
-- [SessionManager.h](../../../NetLibrary/SessionManager.h)  
-- [ClientContext.h](../../../NetLibrary/ClientContext.h)  
+- [SessionManager.ixx](../../../NetLibrary/SessionManager.ixx)  
+- [ClientContext.ixx](../../../NetLibrary/ClientContext.ixx)  

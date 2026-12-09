@@ -4,7 +4,7 @@
 **요약.** MPMC 큐 테스트에서 consumer가 끝나지 않는 현상을 추적해 pop 이후 slot sequence 계산 오류를 찾고 수정한 기록이다.  
 **현재 상태.** 2026년 1월 당시 코드 기준의 기록이다. 현재 큐 구조와 progress guarantee의 한계는 Lock-Free Queue 설계 문서를 따른다.  
 
-[BaseLib/MPMCQueue](../../../BaseLib/MPMCQueue.h)는 Vyukov의 bounded MPMC queue를 참고하여 구현한 다중 생산자·다중 소비자 큐다. 이 문서는 slot별 sequence 계산 오류를 찾고 수정한 테스트 및 디버깅 과정을 정리하며, formal progress guarantee의 한계는 Lock-Free Queue 문서에 별도로 명시한다.
+[BaseLib/MPMCQueue](../../../BaseLib/MPMCQueue.ixx)는 Vyukov의 bounded MPMC queue를 참고하여 구현한 다중 생산자·다중 소비자 큐다. 이 문서는 slot별 sequence 계산 오류를 찾고 수정한 테스트 및 디버깅 과정을 정리하며, formal progress guarantee의 한계는 Lock-Free Queue 문서에 별도로 명시한다.
 
 ## 2. 테스트 시나리오
 [MPMCQueue unit test 코드](../../../UnitTests/BaseLib/MPMCQueue.cpp)  
