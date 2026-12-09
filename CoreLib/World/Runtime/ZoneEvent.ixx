@@ -5,8 +5,8 @@ module;
 
 export module Core.World.Runtime.ZoneEvent;
 
-export import Core.Interface.IPacketView;
-export import Core.World.Interface.IZoneRequestQueue;
+import Core.Interface.IPacketView;
+import Core.World.Interface.IZoneRequestQueue;
 import Core.World.Session.ZoneTransfer;
 
 export namespace Core {

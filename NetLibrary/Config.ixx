@@ -10,7 +10,9 @@
 
 export module Net.Config;
 import Core.Config;
-export import Core.Packet.PacketTypes;
+import Core.Packet.PacketTypes;
+import Core.Packet.PacketConfig;
+import Core.Packet.PacketHeader;
 export namespace Net {
     // Net에서 사용하는 Core 계약(타입·상수·프로토콜 규칙·용량)을 모아 연결하는 곳.
     using PacketHeader = Core::PacketHeader;

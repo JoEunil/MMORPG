@@ -4,9 +4,10 @@
 
 export module Core.World.Runtime.ZoneTickRunner;
 
-export import Core.World.ZoneState;
-export import Core.World.Runtime.ZoneHandler;
-export import Core.CorePerfCollector;
+import Core.World.ZoneState;
+import Core.World.Runtime.ZoneHandler;
+import Core.CorePerfCollector;
+import Core.World.Runtime.ZoneEvent;
 
 export namespace Core {
     class ZoneTickRunner {

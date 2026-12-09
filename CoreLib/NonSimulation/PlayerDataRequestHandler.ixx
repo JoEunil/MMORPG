@@ -5,8 +5,8 @@
 export module Core.NonSimulation.PlayerDataRequestHandler;
 import Core.Initializer;
 
-export import Core.Interface.IPacketView;
-export import Core.LoggerGlobal;
+import Core.Interface.IPacketView;
+import Core.LoggerGlobal;
 import Core.Cache.CacheCommandSender;
 import Core.Interface.IProfileCache;
 import Core.Response.Interface.IServerResponseQueue;

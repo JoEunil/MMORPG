@@ -5,8 +5,9 @@ module;
 
 export module Core.Interface.ICacheResponseWriter;
 
-export import Core.Interface.IMessage;
-export import Core.Cache.MessageTypes;
+import Core.Interface.IMessage;
+import Core.Cache.MessageTypes;
+import Core.Cache.CacheConfig;
 
 export namespace Core {
     class ICacheResponseWriter {

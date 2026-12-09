@@ -3,7 +3,7 @@ module;
 #include <cstdint>
 
 export module Cache.DB.Queries;
-export import Cache.DB.StatementId;
+import Cache.DB.StatementId;
 
 export namespace Cache {
     inline constexpr const char* GAME_QUERY_1 = "SELECT  * FROM v_user_characters WHERE user_id = ? and channel_id = ?";

@@ -4,8 +4,8 @@
 #include <thread>
 
 export module Base.BlockingQueue;
-export import Base.MPMCQueue;
-export import Base.DrainableSemaphore;
+import Base.MPMCQueue;
+import Base.DrainableSemaphore;
 
 // Vyukov bounded MPMC queue와 semaphore를 결합한 blocking queue 래퍼.
 // Producer의 push는 대기하지 않으며, queue가 가득 차면 즉시 false를 반환한다.

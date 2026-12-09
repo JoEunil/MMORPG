@@ -13,9 +13,9 @@ import Cache.CurrencyHandler;
 import Cache.DiamondHandler;
 import Cache.InventoryHandler;
 import Cache.CharacterHandler;
-export import Core.Cache.MessageTypes;
-export import Core.Interface.IMessagePool;
-export import Core.LoggerGlobal;
+import Core.Cache.MessageTypes;
+import Core.Interface.IMessagePool;
+import Core.LoggerGlobal;
 import Core.Interface.IMessage;
 
 export namespace Cache {

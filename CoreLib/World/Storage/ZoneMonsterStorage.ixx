@@ -4,8 +4,9 @@ module;
 
 export module Core.World.Storage.ZoneMonsterStorage;
 
-export import Core.World.Storage.ZoneCharacterStorage;
-export import Core.World.Monster.MonsterState;
+import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Monster.MonsterState;
+import Core.World.Cell;
 
 export namespace Core {
     class ZoneMonsterStorage {

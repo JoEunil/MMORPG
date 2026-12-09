@@ -7,6 +7,11 @@ module Core.World.Snapshot.MonsterDeltaTracker;
 
 import Core.Packet.PacketWriter;
 import Core.Interface.IPacket;
+import Core.Packet.PacketConfig;
+import Core.Packet.PacketTypes;
+import Core.World.Cell;
+import Core.World.Monster.MonsterState;
+import Core.World.Storage.ZoneCharacterStorage;
 
 namespace Core {
     MonsterDeltaTracker::MonsterDeltaTracker(ZoneCells& zoneCells, ZoneMonsterStorage& storage)

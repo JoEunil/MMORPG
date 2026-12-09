@@ -6,7 +6,8 @@
 #include <variant>
 
 export module External.JsonUtility;
-export import Core.Interface.ILogFormatter;
+import Core.Interface.ILogFormatter;
+import Core.Interface.LogRecord;
 
 export namespace External {
     struct JsonLogValue {

@@ -7,8 +7,8 @@ module;
 // so its control functions can be public without a friend declaration.
 export module Core.World.Runtime.ZoneEventRouter:ZoneThread;
 
-export import Core.World.Runtime.ZoneEvent;
-export import Core.World.WorldConfig;
+import Core.World.Runtime.ZoneEvent;
+import Core.World.WorldConfig;
 import Core.CorePerfCollector;
 import Core.World.Runtime.ZoneHandler;
 import Core.World.ZoneState;

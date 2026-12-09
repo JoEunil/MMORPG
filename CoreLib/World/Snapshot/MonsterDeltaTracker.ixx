@@ -5,9 +5,12 @@
 
 export module Core.World.Snapshot.MonsterDeltaTracker;
 
-export import Core.World.Storage.ZoneMonsterStorage;
+import Core.World.Storage.ZoneMonsterStorage;
 import Core.Interface.IPacket;
 import Core.Packet.PacketWriter;
+import Core.Packet.PacketConfig;
+import Core.World.Cell;
+import Core.World.Storage.ZoneCharacterStorage;
 
 export namespace Core {
     class MonsterDeltaTracker {

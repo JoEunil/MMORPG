@@ -5,7 +5,7 @@
 #include <new>
 
 export module Base.FixedObjectPool;
-export import Base.SpinLockGuard;
+import Base.SpinLockGuard;
 
 export namespace Base {
     template<typename T, size_t Size>

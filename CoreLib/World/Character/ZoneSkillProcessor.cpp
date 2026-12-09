@@ -16,6 +16,10 @@ import Core.Data.SkillData;
 import Core.Cache.CacheCommandSender;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
+import Base.BackPressurePolicy;
+import Core.Data.MonsterData;
+import Core.World.Cell;
+import Core.World.Character.CharacterState;
 
 namespace Core {
     static const uint8_t NONE_SKILL = 255;

@@ -4,7 +4,7 @@ module;
 
 export module Core.NonSimulation.Interface.INonSimulationQueue;
 
-export import Core.Interface.IPacketView;
+import Core.Interface.IPacketView;
 
 export namespace Core {
     class INonSimulationQueue {

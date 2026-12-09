@@ -2,10 +2,12 @@
 import Cache.Initializer;
 import Cache.Config;
 import Base.BackPressurePolicy;
-export import Core.Interface.ICacheResponseWriter;
-export import Core.Interface.IMessagePool;
-export import Core.Interface.IMessageQueue;
-export import Core.LoggerGlobal;
+import Core.Interface.ICacheResponseWriter;
+import Core.Interface.IMessagePool;
+import Core.Interface.IMessageQueue;
+import Core.LoggerGlobal;
+import Core.Cache.MessageTypes;
+import Core.Interface.IMessage;
 
 export namespace Cache {
     class CacheResponseSender {

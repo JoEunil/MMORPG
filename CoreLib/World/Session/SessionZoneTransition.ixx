@@ -5,7 +5,7 @@ module;
 
 export module Core.World.Session.SessionZoneTransition;
 
-export import Core.World.Session.ZoneTransfer;
+import Core.World.Session.ZoneTransfer;
 
 export namespace Core {
     struct LobbyEntryRequest {

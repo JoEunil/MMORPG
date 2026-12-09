@@ -6,15 +6,17 @@
 export module Core.Packet.PacketWriter;
 import Core.Initializer;
 
-export import Core.Cache.MessageTypes;
-export import Core.Interface.IPacketPoolManager;
-export import Core.Packet.PacketTypes;
-export import Core.Interface.IPacket;
-export import Core.Interface.IPingPacketWriter;
+import Core.Cache.MessageTypes;
+import Core.Interface.IPacketPoolManager;
+import Core.Packet.PacketTypes;
+import Core.Interface.IPacket;
+import Core.Interface.IPingPacketWriter;
 import Core.World.Cell;
 import Core.World.Character.CharacterState;
 import Core.World.Monster.MonsterState;
 import Core.World.Session.ZoneChangeResult;
+import Core.Interface.ProfileEntry;
+import Core.Packet.PacketHeader;
 
 export namespace Core {
     class PacketTypes;

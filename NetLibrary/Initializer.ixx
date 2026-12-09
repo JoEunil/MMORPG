@@ -5,12 +5,12 @@
 
 export module Net.Initializer;
 
-export import Core.Interface.ILogger;
-export import Core.Interface.INetworkSender;
-export import Core.Interface.IPacketPoolManager;
-export import Core.Interface.ICachedClock;
-export import Core.Interface.IPingPacketWriter;
-export import Core.Interface.IPacketDispatcher;
+import Core.Interface.ILogger;
+import Core.Interface.INetworkSender;
+import Core.Interface.IPacketPoolManager;
+import Core.Interface.ICachedClock;
+import Core.Interface.IPingPacketWriter;
+import Core.Interface.IPacketDispatcher;
 
 export namespace Net {
     // The components are defined in the implementation unit, so they can import this module to befriend Initializer.

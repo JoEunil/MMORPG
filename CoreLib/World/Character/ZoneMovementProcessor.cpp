@@ -9,6 +9,7 @@ import Core.World.Storage.ZoneCharacterStorage;
 import Core.World.WorldConfig;
 import Core.LoggerGlobal;
 import Core.World.WorldMap;
+import Core.World.Character.CharacterState;
 
 namespace Core {
     // 틱마다 이동 예산을 보충한다. Move()가 이 예산에서 이동 거리를 차감하므로,

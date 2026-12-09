@@ -17,7 +17,7 @@ export module Cache.DB.Worker;
 import Cache.Initializer;
 import Cache.DB.Config;
 import Base.RingQueue;
-export import Core.LoggerGlobal;
+import Core.LoggerGlobal;
 
 export namespace Cache {
 

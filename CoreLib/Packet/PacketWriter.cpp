@@ -18,6 +18,10 @@ import Core.World.Session.ZoneChangeResult;
 import Core.World.Character.CharacterState;
 import Core.World.Monster.MonsterState;
 import Core.World.Cell;
+import Core.Config;
+import Core.Data.MonsterData;
+import Core.Interface.ProfileEntry;
+import Core.Packet.PacketHeader;
 
 namespace Core {
     void PacketWriter::Initialize(IPacketPoolManager* poolManager) {

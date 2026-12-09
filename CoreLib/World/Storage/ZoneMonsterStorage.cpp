@@ -4,6 +4,8 @@ module;
 #include <cstdint>
 
 module Core.World.Storage.ZoneMonsterStorage;
+import Core.Packet.PacketConfig;
+import Core.World.Cell;
 
 namespace Core {
     ZoneMonsterStorage::ZoneMonsterStorage(ZoneCells& cells, const ZoneArea& area)

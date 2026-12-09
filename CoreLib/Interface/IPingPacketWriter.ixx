@@ -3,7 +3,7 @@
 
 export module Core.Interface.IPingPacketWriter;
 
-export import Core.Interface.IPacket;
+import Core.Interface.IPacket;
 
 export namespace Core {
 	class IPingPacketWriter {

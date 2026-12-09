@@ -4,10 +4,10 @@ module;
 
 export module Core.NonSimulation.ChatEventHandler;
 
-export import Core.NonSimulation.ChatEvent;
-export import Core.NonSimulation.ChatSessionManager;
-export import Core.Interface.IPacket;
-export import Core.LoggerGlobal;
+import Core.NonSimulation.ChatEvent;
+import Core.NonSimulation.ChatSessionManager;
+import Core.Interface.IPacket;
+import Core.LoggerGlobal;
 import Core.Interface.INetworkSender;
 import Core.Packet.PacketWriter;
 import Core.CorePerfCollector;

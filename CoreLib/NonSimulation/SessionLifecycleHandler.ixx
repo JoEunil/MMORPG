@@ -5,7 +5,7 @@
 export module Core.NonSimulation.SessionLifecycleHandler;
 import Core.Initializer;
 
-export import Core.LoggerGlobal;
+import Core.LoggerGlobal;
 import Core.World.Session.SessionManager;
 import Core.World.Session.LobbyZone;
 import Core.World.Interface.IZoneRequestQueue;

@@ -4,6 +4,8 @@
 
 import Core.World.Runtime.ZoneEventRouter;
 import Core.World.Session.ZoneTransfer;
+import Core.World.Runtime.ZoneEvent;
+import Core.World.WorldConfig;
 
 TEST(ZoneEventQueueTest, FullQueueRejectsTransferButDefersProfileAndDisconnect) {
     auto queue = std::make_unique<Core::ZoneEventQueue>();

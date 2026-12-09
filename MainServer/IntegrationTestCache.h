@@ -20,6 +20,9 @@ import Core.Cache.MessageWriter;
 import Core.Cache.MessageTypes;
 import Cache.Initializer;
 import Cache.Config;
+import Base.BackPressurePolicy;
+import Core.Interface.IMessage;
+import Core.Packet.PacketConfig;
 
 // 전제 조건:
 //   - DB 환경변수에 해당하는 테스트 DB 실행 중

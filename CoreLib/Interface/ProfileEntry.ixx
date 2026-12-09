@@ -3,7 +3,7 @@
 
 export module Core.Interface.ProfileEntry;
 
-export import Core.Config;
+import Core.Config;
 
 export namespace Core {
 #pragma pack(push, 1)

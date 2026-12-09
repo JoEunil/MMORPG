@@ -14,19 +14,20 @@
 export module Core.World.Session.SessionManager;
 import Core.Initializer;
 
-export import Core.World.Session.ZoneTransfer;
-export import Core.LoggerGlobal;
-export import Core.World.WorldConfig;
-export import Core.World.Session.SessionZoneTransition;
-export import Core.Packet.PacketConfig;
-export import Core.Interface.IPacket;
-export import Core.World.Interface.ISessionStatusReader;
-export import Core.World.Interface.ICheatReporter;
-export import Core.World.Interface.ISessionZoneTransfer;
-export import Core.World.Session.ZoneChangeResult;
-export import Core.World.Interface.IZoneRequestQueue;
-export import Core.Packet.PacketTypes;
+import Core.World.Session.ZoneTransfer;
+import Core.LoggerGlobal;
+import Core.World.WorldConfig;
+import Core.World.Session.SessionZoneTransition;
+import Core.Packet.PacketConfig;
+import Core.Interface.IPacket;
+import Core.World.Interface.ISessionStatusReader;
+import Core.World.Interface.ICheatReporter;
+import Core.World.Interface.ISessionZoneTransfer;
+import Core.World.Session.ZoneChangeResult;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.Packet.PacketTypes;
 import Core.World.Interface.ISessionLifecycleListener;
+import Core.Config;
 
 export namespace Core {
     struct SessionData {

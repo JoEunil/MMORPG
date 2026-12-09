@@ -5,9 +5,10 @@
 
 export module Core.World.Snapshot.CharacterDeltaTracker;
 
-export import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Storage.ZoneCharacterStorage;
 import Core.Interface.IPacket;
 import Core.Packet.PacketWriter;
+import Core.World.Cell;
 
 export namespace Core {
     class CharacterDeltaTracker {

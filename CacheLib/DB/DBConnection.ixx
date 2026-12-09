@@ -12,9 +12,10 @@
 #include <External/mysqlconn/include/mysql/jdbc.h>
 
 export module Cache.DB.Connection;
-export import Cache.DB.StatementId;
-export import Cache.DB.MySQLResultAdapter;
-export import Core.LoggerGlobal;
+import Cache.DB.StatementId;
+import Cache.DB.MySQLResultAdapter;
+import Core.LoggerGlobal;
+import Cache.DB.IResultReader;
 
 namespace Cache {
     std::unique_ptr<sql::Connection> OpenDBConnection(const sql::SQLString& host,

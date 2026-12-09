@@ -11,6 +11,7 @@ export module Cache.Storage.InventoryCodec;
 import Cache.Config;
 import Cache.CoreConfig;
 import Cache.Storage.Inventory;
+import Core.Cache.MessageTypes;
 
 export namespace Cache {
     // Persisted DB blob sizes, from the oldest layout to the current one.

@@ -9,7 +9,7 @@
 #include <type_traits>
 
 export module Base.MPMCQueue;
-export import Base.Exception;
+import Base.Exception;
 
 export namespace Base {
 	// Dmitry Vyukov의 bounded mpmc queue

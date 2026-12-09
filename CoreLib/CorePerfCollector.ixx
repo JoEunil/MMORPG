@@ -10,8 +10,8 @@
 export module Core.CorePerfCollector;
 import Core.Initializer;
 
-export import Core.LoggerGlobal;
-export import Core.World.WorldConfig;
+import Core.LoggerGlobal;
+import Core.World.WorldConfig;
 
 export namespace Core {
     struct alignas(std::hardware_destructive_interference_size) ZonePerfData {// per sec

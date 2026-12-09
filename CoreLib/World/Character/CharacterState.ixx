@@ -6,9 +6,9 @@
 
 export module Core.World.Character.CharacterState;
 
-export import Core.World.Character.ItemUseState;
-export import Core.Data.GrowthData;
-export import Core.World.Character.Equipment;
+import Core.World.Character.ItemUseState;
+import Core.Data.GrowthData;
+import Core.World.Character.Equipment;
 
 export namespace Core {
     struct SkillSlotEntry {

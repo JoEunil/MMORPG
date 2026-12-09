@@ -4,9 +4,9 @@
 
 export module Core.World.Snapshot.ZoneSnapshotPublisher;
 
-export import Core.World.Storage.ZoneCharacterStorage;
-export import Core.World.Interface.ISessionSnapshotReader;
-export import Core.LoggerGlobal;
+import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Interface.ISessionSnapshotReader;
+import Core.LoggerGlobal;
 import Core.World.Storage.ZoneMonsterStorage;
 import Core.World.Character.CharacterLifecycle;
 import Core.World.Snapshot.CharacterDeltaTracker;
@@ -15,6 +15,8 @@ import Core.World.Snapshot.BroadcastThreadPool;
 import Core.Packet.PacketWriter;
 import Core.CorePerfCollector;
 import Base.TripleBuffer;
+import Core.Data.MonsterData;
+import Core.World.Cell;
 
 export namespace Core {
     class ZoneSnapshotPublisher {

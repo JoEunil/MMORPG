@@ -15,7 +15,7 @@ import Net.PacketPool;
 import Net.OverlappedExPool;
 import Net.ClientContextPool;
 import Net.Config;
-export import Core.LoggerGlobal;
+import Core.LoggerGlobal;
 import Core.Interface.IPacketPoolManager;
 
 export namespace Net {

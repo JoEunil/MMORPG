@@ -8,6 +8,8 @@ module Core.NonSimulation.ChatEventHandler;
 import Core.Interface.INetworkSender;
 import Core.Packet.PacketWriter;
 import Core.CorePerfCollector;
+import Core.Packet.PacketConfig;
+import Core.Packet.PacketTypes;
 
 namespace Core {
     void ChatEventHandler::Process(const ChatSessionAddEvent& event) {

@@ -10,10 +10,10 @@ import Net.Initializer;
 import Net.Config;
 import Net.Packet;
 import Base.FixedObjectPool;
-export import Core.Interface.IPacket;
-export import Core.Interface.IPacketPool;
-export import Core.LoggerGlobal;
-export import Core.Interface.IPacketPoolManager;
+import Core.Interface.IPacket;
+import Core.Interface.IPacketPool;
+import Core.LoggerGlobal;
+import Core.Interface.IPacketPoolManager;
 
 export namespace Net {
     template <uint32_t PoolSize>

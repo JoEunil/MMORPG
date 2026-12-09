@@ -14,7 +14,7 @@ import Net.Initializer;
 import Net.Config;
 import Net.ClientContext;
 import Base.RingQueue;
-export import Core.LoggerGlobal;
+import Core.LoggerGlobal;
 
 export namespace Net {
     class ClientContextPool {

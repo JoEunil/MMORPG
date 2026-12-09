@@ -5,9 +5,10 @@
 
 export module Core.Packet.PacketTypes;
 
-export import Core.Packet.PacketConfig;
-export import Core.Packet.PacketHeader;
-export import Core.Interface.ProfileEntry;
+import Core.Packet.PacketConfig;
+import Core.Packet.PacketHeader;
+import Core.Interface.ProfileEntry;
+import Core.Config;
 
 export namespace Core {
     constexpr inline const uint8_t FLAG_SIMULATION = 0x01;

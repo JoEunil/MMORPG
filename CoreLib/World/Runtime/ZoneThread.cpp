@@ -13,6 +13,9 @@ import Core.World.Runtime.ZoneTickRunner;
 import Core.CorePerfCollector;
 import Core.LoggerGlobal;
 import Core.World.ZoneState;
+import Base.BackPressurePolicy;
+import Core.World.Runtime.ZoneEvent;
+import Core.World.WorldConfig;
 
 namespace Core {
     ZoneThread::~ZoneThread() {

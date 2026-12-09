@@ -9,6 +9,7 @@
 module Core.NonSimulation.NonSimulationThreadPool;
 
 import Core.Interface.IPacketView;
+import Base.BackPressurePolicy;
 
 namespace Core {
     void NonSimulationThreadPool::Start() {

@@ -6,7 +6,7 @@
 
 export module Core.HuntingZoneData;
 
-export import Core.Data.MonsterData;
+import Core.Data.MonsterData;
 
 export namespace Data {
     struct HuntingZoneData {

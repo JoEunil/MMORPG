@@ -8,6 +8,10 @@
 import Core.Cache.Message;
 import Core.Cache.MessagePool;
 import Core.Cache.MessageWriter;
+import Core.Cache.MessageTypes;
+import Core.Interface.ICacheResponseWriter;
+import Core.Interface.IMessage;
+import Core.Interface.IMessagePool;
 
 TEST(MessageContractsTest, ScopedMessagesMoveAndReturnToTheirOriginalPool) {
     Core::MessagePool<1, 64> firstPool;

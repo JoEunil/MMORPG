@@ -3,7 +3,7 @@
 
 export module Core.LoggerGlobal;
 
-export import Core.Interface.ILogger;
+import Core.Interface.ILogger;
 
 export namespace Core {
     extern std::unique_ptr<ILogger> sysLogger;

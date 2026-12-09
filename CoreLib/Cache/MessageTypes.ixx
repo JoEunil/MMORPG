@@ -4,8 +4,9 @@
 
 export module Core.Cache.MessageTypes;
 
-export import Core.Cache.CacheConfig;
-export import Core.Packet.PacketConfig;
+import Core.Cache.CacheConfig;
+import Core.Packet.PacketConfig;
+import Core.Config;
 
 export namespace Core {
     enum : uint16_t {

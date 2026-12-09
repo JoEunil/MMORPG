@@ -7,8 +7,8 @@
 
 export module Core.World.Character.ZoneSkillProcessor;
 
-export import Core.World.Storage.ZoneCharacterStorage;
-export import Core.LoggerGlobal;
+import Core.World.Storage.ZoneCharacterStorage;
+import Core.LoggerGlobal;
 import Core.Data.SkillData;
 import Core.World.Storage.ZoneMonsterStorage;
 import Core.Cache.CacheCommandSender;
@@ -16,6 +16,9 @@ import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.CorePerfCollector;
 import Core.World.Monster.MonsterState;
+import Core.Data.MonsterData;
+import Core.World.Cell;
+import Core.World.Character.CharacterState;
 
 export namespace Core {
     class ZoneSkillProcessor {

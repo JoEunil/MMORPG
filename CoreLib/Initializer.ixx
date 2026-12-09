@@ -3,15 +3,15 @@
 
 export module Core.Initializer;
 
-export import Core.Interface.INetworkSender;
-export import Core.Interface.IPacketPoolManager;
-export import Core.Interface.ISessionAuth;
-export import Core.Interface.IMessageQueue;
-export import Core.Interface.IProfileCache;
-export import Core.Interface.IInventoryOperations;
-export import Core.Interface.IPacketDispatcher;
-export import Core.Interface.IPingPacketWriter;
-export import Core.LoggerGlobal;
+import Core.Interface.INetworkSender;
+import Core.Interface.IPacketPoolManager;
+import Core.Interface.ISessionAuth;
+import Core.Interface.IMessageQueue;
+import Core.Interface.IProfileCache;
+import Core.Interface.IInventoryOperations;
+import Core.Interface.IPacketDispatcher;
+import Core.Interface.IPingPacketWriter;
+import Core.LoggerGlobal;
 
 export namespace Core {
     // The components are defined in the implementation unit, so they can import this module to befriend Initializer.

@@ -4,12 +4,12 @@
 export module Core.Packet.PacketDispatcher;
 import Core.Initializer;
 
-export import Core.NonSimulation.Interface.INonSimulationQueue;
-export import Core.World.Interface.ISessionStatusReader;
-export import Core.Interface.IPacketView;
-export import Core.Interface.IPacketDispatcher;
-export import Core.World.Interface.IZonePacketQueue;
-export import Core.LoggerGlobal;
+import Core.NonSimulation.Interface.INonSimulationQueue;
+import Core.World.Interface.ISessionStatusReader;
+import Core.Interface.IPacketView;
+import Core.Interface.IPacketDispatcher;
+import Core.World.Interface.IZonePacketQueue;
+import Core.LoggerGlobal;
 import Core.Interface.ILogger;
 
 export namespace Core {

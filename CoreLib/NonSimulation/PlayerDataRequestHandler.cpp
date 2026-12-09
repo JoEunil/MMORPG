@@ -11,6 +11,12 @@ import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Session.SessionManager;
 import Core.Interface.IProfileCache;
+import Base.BackPressurePolicy;
+import Core.Cache.CharacterRequestContext;
+import Core.Config;
+import Core.Interface.ProfileEntry;
+import Core.Packet.PacketConfig;
+import Core.Packet.PacketHeader;
 
 namespace Core {
     void PlayerDataRequestHandler::RequestProfileRename(uint64_t sessionID, uint32_t profileId, const char* name, uint16_t nameLen) {

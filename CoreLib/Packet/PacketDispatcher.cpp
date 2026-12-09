@@ -7,6 +7,7 @@ module Core.Packet.PacketDispatcher;
 
 import Core.Packet.PacketTypes;
 import Core.LoggerGlobal;
+import Core.Packet.PacketHeader;
 
 namespace Core {
     void PacketDispatcher::Process(std::unique_ptr<IPacketView, PacketViewDeleter> pv) {

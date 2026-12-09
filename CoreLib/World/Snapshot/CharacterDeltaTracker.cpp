@@ -7,6 +7,10 @@ module Core.World.Snapshot.CharacterDeltaTracker;
 
 import Core.Packet.PacketWriter;
 import Core.Interface.IPacket;
+import Core.Packet.PacketConfig;
+import Core.Packet.PacketTypes;
+import Core.World.Cell;
+import Core.World.Character.CharacterState;
 
 namespace Core {
     CharacterDeltaTracker::CharacterDeltaTracker(ZoneCells& zoneCells, ZoneCharacterStorage& storage)

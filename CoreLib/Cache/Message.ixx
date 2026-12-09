@@ -4,7 +4,7 @@
 
 export module Core.Cache.Message;
 
-export import Core.Interface.IMessage;
+import Core.Interface.IMessage;
 
 export namespace Core {
     class Message : public IMessage {

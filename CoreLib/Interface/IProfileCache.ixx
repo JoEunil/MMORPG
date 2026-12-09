@@ -3,7 +3,7 @@
 
 export module Core.Interface.IProfileCache;
 
-export import Core.Interface.ProfileEntry;
+import Core.Interface.ProfileEntry;
 
 export namespace Core {
     class IProfileCache {

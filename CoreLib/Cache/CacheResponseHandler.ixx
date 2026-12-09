@@ -5,9 +5,9 @@
 export module Core.Cache.CacheResponseHandler;
 import Core.Initializer;
 
-export import Core.Interface.IPacket;
-export import Core.Cache.MessageTypes;
-export import Core.LoggerGlobal;
+import Core.Interface.IPacket;
+import Core.Cache.MessageTypes;
+import Core.LoggerGlobal;
 import Core.Interface.IMessage;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;

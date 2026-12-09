@@ -12,6 +12,10 @@ import Core.World.Interface.IZoneTransfer;
 import Core.Cache.CacheCommandSender;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
+import Core.World.Character.CharacterState;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Session.SessionZoneTransition;
+import Core.World.Session.ZoneTransfer;
 
 namespace Core {
     void ZoneEventHandler::ProcessLobbyEntry(ZoneState& zone, const ZoneLobbyEntryEvent& request) {

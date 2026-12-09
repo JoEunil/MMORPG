@@ -5,7 +5,7 @@
 
 export module Core.NonSimulation.NonSimulationEvent;
 
-export import Core.Interface.IPacketView;
+import Core.Interface.IPacketView;
 import Core.World.Session.ZoneTransfer;
 
 export namespace Core {

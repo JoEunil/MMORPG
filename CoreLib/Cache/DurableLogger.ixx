@@ -6,7 +6,7 @@
 
 export module Core.Cache.DurableLogger;
 
-export import Core.Interface.IDurableLog;
+import Core.Interface.IDurableLog;
 import Base.WAL;
 
 export namespace Core {

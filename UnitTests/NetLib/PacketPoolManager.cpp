@@ -6,6 +6,7 @@
 
 import Net.PacketPool;
 import Net.Config;
+import Core.Interface.IPacketPoolManager;
 
 TEST(PacketPoolManagerTest, ReturnToOriginPool) {
     auto manager = std::make_unique<Net::PacketPoolManager>();

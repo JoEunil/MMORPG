@@ -9,8 +9,8 @@ module;
 
 export module Core.World.Cell;
 
-export import Core.Packet.PacketConfig;
-export import Core.World.WorldMap;
+import Core.Packet.PacketConfig;
+import Core.World.WorldMap;
 
 export namespace Core {
     inline constexpr float ZONE_SIZE = WorldMap::ZoneCoreSize;

@@ -5,8 +5,9 @@ module;
 #include <cstdint>
 
 export module Cache.DB.Config;
-export import Cache.DB.Connection;
-export import Cache.DB.Queries;
+import Cache.DB.Connection;
+import Cache.DB.Queries;
+import Cache.DB.StatementId;
 
 export namespace Cache {
     inline constexpr uint8_t DB_CONN_POOL = 10;

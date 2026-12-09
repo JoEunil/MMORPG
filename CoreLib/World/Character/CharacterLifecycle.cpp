@@ -17,6 +17,9 @@ import Core.World.Interface.ISessionZoneTransfer;
 import Core.World.Interface.IZoneTransfer;
 import Core.World.Session.ZoneChangeResult;
 import Core.World.WorldMap;
+import Core.Packet.PacketConfig;
+import Core.World.Cell;
+import Core.World.Character.CharacterState;
 
 namespace Core {
     namespace {

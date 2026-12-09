@@ -4,16 +4,18 @@
 export module Core.World.Runtime.ZoneHandler;
 import Core.Initializer;
 
-export import Core.World.WorldConfig;
-export import Core.Interface.IPacketView;
-export import Core.World.Runtime.ZoneEvent;
-export import Core.World.Interface.IZoneTransfer;
-export import Core.World.Session.SessionManager;
-export import Core.Packet.PacketTypes;
+import Core.World.WorldConfig;
+import Core.Interface.IPacketView;
+import Core.World.Runtime.ZoneEvent;
+import Core.World.Interface.IZoneTransfer;
+import Core.World.Session.SessionManager;
+import Core.Packet.PacketTypes;
 import Core.World.ZoneState;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Runtime.ZoneEventHandler;
+import Core.LoggerGlobal;
+import Core.World.Interface.IZoneRequestQueue;
 
 export namespace Core {
     class ZoneHandler {

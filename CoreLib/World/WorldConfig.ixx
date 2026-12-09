@@ -6,8 +6,8 @@
 
 export module Core.World.WorldConfig;
 
-export import Core.World.WorldMap;
-export import Core.Config;
+import Core.World.WorldMap;
+import Core.Config;
 
 export namespace Core {
     static_assert(WorldMap::FormatVersion == 1 && WorldMap::ZoneColumns > 0 && WorldMap::ZoneRows > 0

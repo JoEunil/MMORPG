@@ -5,7 +5,7 @@
 
 export module Core.NonSimulation.ChatEvent;
 
-export import Core.Packet.PacketTypes;
+import Core.Packet.PacketTypes;
 
 export namespace Core {
     struct ChatDestKey {

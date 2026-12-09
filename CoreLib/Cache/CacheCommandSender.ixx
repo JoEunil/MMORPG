@@ -4,10 +4,10 @@ module;
 
 export module Core.Cache.CacheCommandSender;
 import Core.Initializer;
-export import Base.BackPressurePolicy;
+import Base.BackPressurePolicy;
 
-export import Core.Cache.MessagePool;
-export import Core.Cache.CharacterRequestContext;
+import Core.Cache.MessagePool;
+import Core.Cache.CharacterRequestContext;
 import Core.Interface.IMessageQueue;
 import Core.Cache.MessageWriter;
 import Core.World.Character.CharacterState;

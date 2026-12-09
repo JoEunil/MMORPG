@@ -5,8 +5,8 @@
 export module Core.NonSimulation.ChatRequestHandler;
 import Core.Initializer;
 
-export import Core.Interface.IPacketView;
-export import Core.LoggerGlobal;
+import Core.Interface.IPacketView;
+import Core.LoggerGlobal;
 import Core.NonSimulation.ChatThreadPool;
 import Core.World.Session.SessionManager;
 

@@ -13,6 +13,7 @@ import Core.Packet.PacketTypes;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.Data.ItemData;
+import Core.Packet.PacketHeader;
 
 namespace Core {
     void ZoneRequestHandler::Resync(IPacketView* p) {

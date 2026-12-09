@@ -6,14 +6,14 @@
 
 export module Cache.Initializer;
 import Cache.Config;
-export import Core.Interface.IMessagePool;
-export import Core.Interface.ICacheResponseWriter;
-export import Core.Interface.IDurableLog;
-export import Core.Interface.IMessageQueue;
-export import Core.Interface.ICachedClock;
-export import Core.Interface.IInventoryOperations;
-export import Core.Interface.IProfileCache;
-export import Core.LoggerGlobal;
+import Core.Interface.IMessagePool;
+import Core.Interface.ICacheResponseWriter;
+import Core.Interface.IDurableLog;
+import Core.Interface.IMessageQueue;
+import Core.Interface.ICachedClock;
+import Core.Interface.IInventoryOperations;
+import Core.Interface.IProfileCache;
+import Core.LoggerGlobal;
 
 export namespace Cache {
     // The components are defined in the implementation unit, so they can import this module to befriend Initializer.

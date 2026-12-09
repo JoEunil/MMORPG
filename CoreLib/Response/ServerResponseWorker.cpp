@@ -10,6 +10,7 @@ module Core.Response.ServerResponseWorker;
 import Core.Interface.INetworkSender;
 import Core.World.Interface.IZoneRequestQueue;
 import Core.LoggerGlobal;
+import Core.Interface.IPacket;
 
 namespace Core {
     struct ServerResponseWorker::Work {

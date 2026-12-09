@@ -17,6 +17,11 @@ import Core.Cache.MessageTypes;
 import Cache.Initializer;
 import Cache.ProfileCache;
 import Cache.Config;
+import Base.BackPressurePolicy;
+import Core.Interface.ICachedClock;
+import Core.Interface.IMessage;
+import Core.Interface.IProfileCache;
+import Core.Interface.ProfileEntry;
 
 // Profile Cache 통합테스트
 // GAME_TEST_DATABASE=1일 때만 실행한다. 전용 테스트 DB와 Resources/DB/createCharacter.sql 시딩 필요.

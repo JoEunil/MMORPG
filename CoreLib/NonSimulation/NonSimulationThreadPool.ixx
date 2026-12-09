@@ -6,15 +6,15 @@
 
 export module Core.NonSimulation.NonSimulationThreadPool;
 import Core.Initializer;
-export import Base.BlockingBackPressureQueue;
+import Base.BlockingBackPressureQueue;
 
-export import Core.NonSimulation.NonSimulationDispatcher;
-export import Core.NonSimulation.NonSimulationEvent;
-export import Core.World.Interface.ILobbyReturnQueue;
-export import Core.NonSimulation.Interface.INonSimulationQueue;
-export import Core.Interface.IPacketView;
-export import Core.NonSimulation.NonSimulationConfig;
-export import Core.LoggerGlobal;
+import Core.NonSimulation.NonSimulationDispatcher;
+import Core.NonSimulation.NonSimulationEvent;
+import Core.World.Interface.ILobbyReturnQueue;
+import Core.NonSimulation.Interface.INonSimulationQueue;
+import Core.Interface.IPacketView;
+import Core.NonSimulation.NonSimulationConfig;
+import Core.LoggerGlobal;
 
 export namespace Core {
     // 게임틱 단위로 처리되지 않는 (zone 상태와 관련 없는) 요청 처리

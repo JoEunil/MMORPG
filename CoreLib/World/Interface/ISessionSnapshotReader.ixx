@@ -4,7 +4,7 @@ module;
 #include <vector>
 
 export module Core.World.Interface.ISessionSnapshotReader;
-export import Base.TripleBuffer;
+import Base.TripleBuffer;
 
 export namespace Core {
     using SessionSnapshot = std::vector<std::vector<uint64_t>>;

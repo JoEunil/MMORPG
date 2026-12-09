@@ -8,7 +8,7 @@
 
 export module Core.Data.ItemData;
 
-export import Core.Data.PotionType;
+import Core.Data.PotionType;
 
 export namespace Data {
     // Existing marketplace categories; weapon and shield share category 2.

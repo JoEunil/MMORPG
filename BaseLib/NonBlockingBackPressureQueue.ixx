@@ -6,8 +6,8 @@
 #include <utility>
 
 export module Base.NonBlockingBackPressureQueue;
-export import Base.BackPressurePolicy;
-export import Base.MPMCQueue;
+import Base.BackPressurePolicy;
+import Base.MPMCQueue;
 
 export namespace Base {
 	template <typename T, size_t Size, size_t DeferSize>

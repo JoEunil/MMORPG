@@ -4,6 +4,7 @@
 #include <memory>
 
 module Core.LoggerGlobal;
+import Core.Interface.LogRecord;
 
 namespace Core {
     class NullLogger : public ILogger {

@@ -1,7 +1,7 @@
 ﻿export module Core.Interface.IMessageQueue;
 
-export import Core.Interface.IMessage;
-export import Base.BackPressurePolicy;
+import Core.Interface.IMessage;
+import Base.BackPressurePolicy;
 
 export namespace Core {
 	class IMessageQueue {

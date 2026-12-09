@@ -7,14 +7,17 @@
 
 export module Core.Cache.InMemoryQueue;
 import Core.Initializer;
-export import Base.RingQueue;
+import Base.RingQueue;
 
-export import Core.Interface.IMessageQueue;
-export import Core.Cache.MessagePool;
-export import Core.Cache.Message;
-export import Core.LoggerGlobal;
-export import Core.Cache.CacheConfig;
+import Core.Interface.IMessageQueue;
+import Core.Cache.MessagePool;
+import Core.Cache.Message;
+import Core.LoggerGlobal;
+import Core.Cache.CacheConfig;
 import Core.Cache.CacheResponseHandler;
+import Base.BackPressurePolicy;
+import Core.Interface.IMessage;
+import Core.Interface.IMessagePool;
 
 export namespace Core {
 	// 수신 큐

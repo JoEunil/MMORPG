@@ -11,8 +11,10 @@ export module Cache.ProfileCache;
 import Cache.Initializer;
 import Cache.DB.Worker;
 import Cache.DB.Config;
-export import Core.Interface.IProfileCache;
+import Core.Interface.IProfileCache;
 import Core.LoggerGlobal;
+import Core.Config;
+import Core.Interface.ProfileEntry;
 
 export namespace Cache {
     // 이름 조회용 write-through 캐시.

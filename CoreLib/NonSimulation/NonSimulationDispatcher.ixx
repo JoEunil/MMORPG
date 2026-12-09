@@ -4,9 +4,9 @@
 export module Core.NonSimulation.NonSimulationDispatcher;
 import Core.Initializer;
 
-export import Core.Interface.IPacketView;
-export import Core.NonSimulation.NonSimulationEvent;
-export import Core.LoggerGlobal;
+import Core.Interface.IPacketView;
+import Core.NonSimulation.NonSimulationEvent;
+import Core.LoggerGlobal;
 import Core.NonSimulation.SessionLifecycleHandler;
 import Core.NonSimulation.WorldEntryHandler;
 import Core.NonSimulation.BazaarRequestHandler;

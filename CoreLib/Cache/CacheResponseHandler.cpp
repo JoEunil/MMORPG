@@ -12,6 +12,8 @@ import Core.World.Session.LobbyZone;
 import Core.World.Session.SessionManager;
 import Core.LoggerGlobal;
 import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Character.CharacterState;
+import Core.World.Character.Equipment;
 
 namespace Core {
     namespace {

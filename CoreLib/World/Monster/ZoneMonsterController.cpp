@@ -13,6 +13,11 @@ import Core.World.Snapshot.MonsterDeltaTracker;
 import Core.World.WorldConfig;
 import Core.World.WorldMap;
 import Core.HuntingZoneData;
+import Core.Data.MonsterData;
+import Core.Data.SkillData;
+import Core.Packet.PacketConfig;
+import Core.World.Cell;
+import Core.World.Character.CharacterState;
 
 namespace Core {
     namespace {

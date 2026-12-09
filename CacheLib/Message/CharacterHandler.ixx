@@ -6,9 +6,9 @@ import Cache.ProfileCache;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.DB.IResultReader;
-export import Core.Cache.MessageTypes;
-export import Core.Interface.IMessagePool;
-export import Core.LoggerGlobal;
+import Core.Cache.MessageTypes;
+import Core.Interface.IMessagePool;
+import Core.LoggerGlobal;
 
 export namespace Cache {
 

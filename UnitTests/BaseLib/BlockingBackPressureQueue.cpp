@@ -3,6 +3,7 @@
 #include <vector>
 
 import Base.BlockingBackPressureQueue;
+import Base.BackPressurePolicy;
 
 TEST(BlockingBackPressureQueueTest, DropsDroppableAndDefersImportant) {
 	Base::BlockingBackPressureQueue<int, 2, 4, true> queue;

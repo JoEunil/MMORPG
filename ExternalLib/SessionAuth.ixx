@@ -11,7 +11,7 @@
 #include <vector>
 
 export module External.SessionAuth;
-export import Core.Interface.ISessionAuth;
+import Core.Interface.ISessionAuth;
 
 export namespace External {
     class SessionAuth : public Core::ISessionAuth {

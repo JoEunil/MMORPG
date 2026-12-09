@@ -12,7 +12,7 @@ import Net.Initializer;
 import Net.Config;
 import Net.STOverlappedEx;
 import Base.FixedObjectPool;
-export import Core.LoggerGlobal;
+import Core.LoggerGlobal;
 
 export namespace Net {
     class OverlappedExPool {

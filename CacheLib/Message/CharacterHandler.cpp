@@ -20,6 +20,8 @@ import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.DB.StatementId;
 import Core.Interface.IMessage;
+import Core.Config;
+import Core.Interface.IInventoryOperations;
 
 namespace Cache {
     Core::MsgCharacterListResBody CharacterHandler::ReadCharacterList(IResultReader* result) {

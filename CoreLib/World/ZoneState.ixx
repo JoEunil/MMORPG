@@ -7,26 +7,26 @@
 export module Core.World.ZoneState;
 import Core.Initializer;
 
-export import Core.World.Character.CharacterState;
-export import Core.World.Character.CharacterLifecycle;
-export import Core.World.Session.ZoneTransfer;
-export import Core.World.Cell;
-export import Core.World.Storage.ZoneCharacterStorage;
-export import Core.World.Storage.ZoneMonsterStorage;
-export import Core.World.Character.ZoneMovementProcessor;
-export import Core.World.Character.ZoneSkillProcessor;
-export import Core.World.Monster.ZoneMonsterController;
-export import Core.World.Snapshot.ZoneSnapshotPublisher;
-export import Core.World.Character.CharacterEquipmentProcessor;
-export import Core.World.Character.ItemUseProcessor;
-export import Core.World.Character.CharacterParryProcessor;
-export import Core.World.Snapshot.CharacterDeltaTracker;
-export import Core.World.Snapshot.MonsterDeltaTracker;
-export import Core.World.WorldConfig;
-export import Core.Packet.PacketConfig;
-export import Core.Packet.PacketTypes;
-export import Core.World.Interface.ISessionSnapshotReader;
-export import Core.LoggerGlobal;
+import Core.World.Character.CharacterState;
+import Core.World.Character.CharacterLifecycle;
+import Core.World.Session.ZoneTransfer;
+import Core.World.Cell;
+import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Storage.ZoneMonsterStorage;
+import Core.World.Character.ZoneMovementProcessor;
+import Core.World.Character.ZoneSkillProcessor;
+import Core.World.Monster.ZoneMonsterController;
+import Core.World.Snapshot.ZoneSnapshotPublisher;
+import Core.World.Character.CharacterEquipmentProcessor;
+import Core.World.Character.ItemUseProcessor;
+import Core.World.Character.CharacterParryProcessor;
+import Core.World.Snapshot.CharacterDeltaTracker;
+import Core.World.Snapshot.MonsterDeltaTracker;
+import Core.World.WorldConfig;
+import Core.Packet.PacketConfig;
+import Core.Packet.PacketTypes;
+import Core.World.Interface.ISessionSnapshotReader;
+import Core.LoggerGlobal;
 import Core.World.Snapshot.BroadcastThreadPool;
 import Core.Packet.PacketWriter;
 import Core.World.Interface.IZoneTransfer;
@@ -37,6 +37,7 @@ import Core.World.Interface.ICheatReporter;
 import Core.World.Interface.ISessionZoneTransfer;
 import Core.CorePerfCollector;
 import Core.World.Session.ZoneChangeResult;
+import Core.World.Character.Equipment;
 
 export namespace Core {
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.

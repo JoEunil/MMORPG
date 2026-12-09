@@ -5,6 +5,7 @@ module;
 #include <cstdint>
 
 module Core.World.Storage.ZoneCharacterStorage;
+import Core.Packet.PacketConfig;
 
 namespace Core {
     ZoneCharacterStorage::ZoneCharacterStorage(ZoneCells& cells, const ZoneArea& area)

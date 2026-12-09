@@ -4,7 +4,7 @@
 
 export module Core.Interface.ILogger;
 
-export import Core.Interface.LogRecord;
+import Core.Interface.LogRecord;
 
 export namespace Core {
     class ILogger {

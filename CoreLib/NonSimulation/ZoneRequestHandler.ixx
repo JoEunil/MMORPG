@@ -5,8 +5,8 @@
 export module Core.NonSimulation.ZoneRequestHandler;
 import Core.Initializer;
 
-export import Core.Interface.IPacketView;
-export import Core.LoggerGlobal;
+import Core.Interface.IPacketView;
+import Core.LoggerGlobal;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.World.Interface.IZonePacketQueue;
 import Core.World.Interface.IZoneRequestQueue;

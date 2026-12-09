@@ -25,8 +25,9 @@ import Net.OverlappedExPool;
 import Net.Handler;
 import Net.SessionManager;
 import Net.PerfCollector;
-export import Core.Interface.INetworkSender;
-export import Core.LoggerGlobal;
+import Core.Interface.INetworkSender;
+import Core.LoggerGlobal;
+import Core.Interface.IPacket;
 
 export namespace Net {
     class IOCP : public Core::INetworkSender, public IAbortSocket {

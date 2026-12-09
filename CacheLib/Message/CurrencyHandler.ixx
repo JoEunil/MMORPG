@@ -6,8 +6,8 @@ export module Cache.CurrencyHandler;
 import Cache.Initializer;
 import Cache.ResponseSender;
 import Cache.Storage.Currency;
-export import Core.Cache.MessageTypes;
-export import Core.LoggerGlobal;
+import Core.Cache.MessageTypes;
+import Core.LoggerGlobal;
 
 export namespace Cache {
 

@@ -9,11 +9,16 @@
 export module Core.World.Session.LobbyZone;
 import Core.Initializer;
 
-export import Core.Config;
-export import Core.World.WorldConfig;
-export import Core.World.ZoneState;
-export import Core.World.Session.SessionManager;
-export import Core.LoggerGlobal;
+import Core.Config;
+import Core.World.WorldConfig;
+import Core.World.ZoneState;
+import Core.World.Session.SessionManager;
+import Core.LoggerGlobal;
+import Core.Packet.PacketTypes;
+import Core.World.Character.CharacterState;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Session.ZoneChangeResult;
+import Core.World.Session.ZoneTransfer;
 
 export namespace Core {
     class LobbyZone {

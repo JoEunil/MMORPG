@@ -3,7 +3,7 @@
 
 export module Core.World.Character.ItemUseProcessor;
 
-export import Core.Packet.PacketTypes;
+import Core.Packet.PacketTypes;
 import Core.Data.ItemData;
 import Core.World.Character.CharacterState;
 import Core.Interface.IInventoryOperations;

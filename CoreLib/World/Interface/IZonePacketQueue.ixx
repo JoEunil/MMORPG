@@ -4,7 +4,7 @@
 
 export module Core.World.Interface.IZonePacketQueue;
 
-export import Core.Interface.IPacketView;
+import Core.Interface.IPacketView;
 
 export namespace Core {
     class IZonePacketQueue {

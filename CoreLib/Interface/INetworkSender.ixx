@@ -6,7 +6,7 @@
 
 export module Core.Interface.INetworkSender;
 
-export import Core.Interface.IPacket;
+import Core.Interface.IPacket;
 
 export namespace Core {
     class INetworkSender {

@@ -5,6 +5,7 @@
 #include <memory>
 
 import Base.NonBlockingBackPressureQueue;
+import Base.BackPressurePolicy;
 
 TEST(NonBlockingBackPressureQueueTest, DegradedPathDropsDroppableAndDefersImportant) {
 	Base::NonBlockingBackPressureQueue<int, 2, 4> queue;

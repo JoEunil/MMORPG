@@ -11,6 +11,7 @@ import Core.World.Interface.IZoneRequestQueue;
 import Core.Cache.CacheCommandSender;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
+import Core.World.Character.CharacterState;
 
 namespace Core {
     void SessionLifecycleHandler::Disconnect(uint64_t sessionID) {

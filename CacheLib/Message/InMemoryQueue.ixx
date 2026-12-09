@@ -10,12 +10,12 @@ import Base.BlockingBackPressureQueue;
 import Base.BackPressurePolicy;
 import Cache.Config;
 import Cache.MessageDispatcher;
-export import Core.Interface.IMessageQueue;
-export import Core.Interface.IMessage;
-export import Core.Cache.MessageTypes;
-export import Core.LoggerGlobal;
-export import Core.Interface.IDurableLog;
-export import Core.Interface.IMessagePool;
+import Core.Interface.IMessageQueue;
+import Core.Interface.IMessage;
+import Core.Cache.MessageTypes;
+import Core.LoggerGlobal;
+import Core.Interface.IDurableLog;
+import Core.Interface.IMessagePool;
 
 export namespace Cache {
     class InMemoryQueue :public Core::IMessageQueue {

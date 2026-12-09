@@ -18,8 +18,8 @@ import Cache.Storage.Currency;
 import Cache.Persistence.Flush;
 import Cache.Storage;
 import Cache.Config;
-export import Core.LoggerGlobal;
-export import Core.Interface.ICachedClock;
+import Core.LoggerGlobal;
+import Core.Interface.ICachedClock;
 
 export namespace Cache {
     class FlushDispatcher {

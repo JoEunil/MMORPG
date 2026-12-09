@@ -3,7 +3,7 @@
 
 export module Core.Interface.IMessagePool;
 
-export import Core.Interface.IMessage;
+import Core.Interface.IMessage;
 
 export namespace Core {
     class IMessagePool;

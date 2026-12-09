@@ -15,10 +15,10 @@ export module Cache.Storage.Inventory;
 import Cache.Storage;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;
-export import Core.Cache.MessageTypes;
-export import Core.Interface.IMessage;
-export import Core.LoggerGlobal;
-export import Core.Interface.IInventoryOperations;
+import Core.Cache.MessageTypes;
+import Core.Interface.IMessage;
+import Core.LoggerGlobal;
+import Core.Interface.IInventoryOperations;
 
 export namespace Cache {
     constexpr size_t RING_SIZE = 32;

@@ -8,11 +8,11 @@
 
 export module Core.World.Snapshot.BroadcastThreadPool;
 import Core.Initializer;
-export import Base.BlockingQueue;
+import Base.BlockingQueue;
 
-export import Core.LoggerGlobal;
-export import Core.World.WorldConfig;
-export import Core.World.Cell;
+import Core.LoggerGlobal;
+import Core.World.WorldConfig;
+import Core.World.Cell;
 import Core.Interface.INetworkSender;
 import Core.Interface.IPacket;
 import Core.World.Interface.ISessionSnapshotReader;

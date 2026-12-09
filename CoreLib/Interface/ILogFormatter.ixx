@@ -3,7 +3,7 @@ module;
 
 export module Core.Interface.ILogFormatter;
 
-export import Core.Interface.LogRecord;
+import Core.Interface.LogRecord;
 
 export namespace Core {
     class ILogFormatter {

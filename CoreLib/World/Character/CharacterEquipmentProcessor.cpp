@@ -8,6 +8,7 @@ module Core.World.Character.CharacterEquipmentProcessor;
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.Interface.IInventoryOperations;
 import Core.Data.ItemData;
+import Core.World.Character.Equipment;
 
 namespace Core {
     std::optional<EquipmentResponseBody> CharacterEquipmentProcessor::Process(uint64_t sessionID, uint64_t requestID, uint64_t ownershipEpoch, bool write, uint8_t slot, uint32_t itemID) {

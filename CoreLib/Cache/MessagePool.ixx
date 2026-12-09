@@ -4,11 +4,12 @@
 
 export module Core.Cache.MessagePool;
 import Core.Initializer;
-export import Base.FixedObjectPool;
+import Base.FixedObjectPool;
 
-export import Core.Cache.CacheConfig;
-export import Core.Cache.Message;
-export import Core.Interface.IMessagePool;
+import Core.Cache.CacheConfig;
+import Core.Cache.Message;
+import Core.Interface.IMessagePool;
+import Core.Interface.IMessage;
 
 export namespace Core {
     template<std::size_t PoolSize, uint16_t MessageLength>

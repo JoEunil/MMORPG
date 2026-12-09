@@ -5,8 +5,8 @@
 export module Core.NonSimulation.WorldEntryHandler;
 import Core.Initializer;
 
-export import Core.Interface.IPacketView;
-export import Core.LoggerGlobal;
+import Core.Interface.IPacketView;
+import Core.LoggerGlobal;
 import Core.Cache.CacheCommandSender;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Interface.ISessionAuth;

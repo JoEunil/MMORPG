@@ -3,8 +3,8 @@ import Cache.Initializer;
 import Cache.ResponseSender;
 import Cache.DB.Config;
 import Cache.DB.Worker;
-export import Core.Cache.MessageTypes;
-export import Core.LoggerGlobal;
+import Core.Cache.MessageTypes;
+import Core.LoggerGlobal;
 
 export namespace Cache {
 

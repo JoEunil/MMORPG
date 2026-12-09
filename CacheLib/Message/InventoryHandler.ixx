@@ -6,8 +6,8 @@ export module Cache.InventoryHandler;
 import Cache.Initializer;
 import Cache.ResponseSender;
 import Cache.Storage.Inventory;
-export import Core.Cache.MessageTypes;
-export import Core.LoggerGlobal;
+import Core.Cache.MessageTypes;
+import Core.LoggerGlobal;
 
 export namespace Cache {
 

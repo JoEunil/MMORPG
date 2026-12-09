@@ -18,7 +18,7 @@ import Cache.Initializer;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.Config;
-export import Core.Interface.ICachedClock;
+import Core.Interface.ICachedClock;
 import Core.LoggerGlobal;
 
 export namespace Cache {

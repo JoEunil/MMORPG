@@ -6,8 +6,8 @@ module;
 
 export module Core.World.Storage.ZoneCharacterStorage;
 
-export import Core.World.Cell;
-export import Core.World.Character.CharacterState;
+import Core.World.Cell;
+import Core.World.Character.CharacterState;
 
 export namespace Core {
     using ZoneCells = std::array<std::array<Cell, CELLS_X>, CELLS_Y>;

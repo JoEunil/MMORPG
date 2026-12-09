@@ -28,6 +28,7 @@ import Core.Packet.PacketDispatcher;
 import Core.World.Session.LobbyZone;
 import Core.NonSimulation.ChatThreadPool;
 import Core.CorePerfCollector;
+import Core.World.Character.CharacterState;
 
 namespace Core {
     struct Initializer::Components {

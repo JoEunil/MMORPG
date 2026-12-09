@@ -3,8 +3,8 @@
 
 export module Core.World.Monster.MonsterState;
 
-export import Core.Data.MonsterData;
-export import Core.Data.SkillData;
+import Core.Data.MonsterData;
+import Core.Data.SkillData;
 
 export namespace Core {
     enum class MonsterBehavior : uint8_t {

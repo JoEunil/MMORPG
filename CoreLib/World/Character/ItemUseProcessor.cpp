@@ -9,6 +9,7 @@ module Core.World.Character.ItemUseProcessor;
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.Interface.IInventoryOperations;
 import Core.Data.ItemData;
+import Core.Data.PotionType;
 
 namespace Core {
     std::optional<ItemUseResponseBody> ItemUseProcessor::Process(uint64_t sessionID, const ItemUseRequestBody& request) {

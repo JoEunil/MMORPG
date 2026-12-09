@@ -3,7 +3,7 @@ module;
 
 export module Core.World.Character.CharacterParryProcessor;
 
-export import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Storage.ZoneCharacterStorage;
 import Core.Packet.PacketTypes;
 
 export namespace Core {

@@ -4,7 +4,7 @@ module;
 
 export module Core.Response.Interface.IServerResponseQueue;
 
-export import Core.Interface.IPacket;
+import Core.Interface.IPacket;
 
 export namespace Core {
     class IServerResponseQueue {

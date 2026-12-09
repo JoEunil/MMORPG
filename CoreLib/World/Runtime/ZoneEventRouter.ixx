@@ -7,13 +7,20 @@ module;
 export module Core.World.Runtime.ZoneEventRouter;
 import Core.Initializer;
 
-export import Core.World.Interface.ISessionSnapshotReader;
-export import Core.World.Interface.IZonePacketQueue;
-export import Core.World.Interface.IZoneRequestQueue;
-export import Core.World.Interface.IZoneTransfer;
+import Core.World.Interface.ISessionSnapshotReader;
+import Core.World.Interface.IZonePacketQueue;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Interface.IZoneTransfer;
 export import :ZoneThread;
 import Core.World.Interface.ILobbyReturnQueue;
 import Core.World.Runtime.ZoneTickRunner;
+import Core.CorePerfCollector;
+import Core.Interface.IPacketView;
+import Core.World.Runtime.ZoneEvent;
+import Core.World.Runtime.ZoneHandler;
+import Core.World.Session.ZoneTransfer;
+import Core.World.WorldConfig;
+import Core.World.ZoneState;
 
 export namespace Core {
     class ZoneEventRouter final : public IZonePacketQueue, public IZoneRequestQueue, public IZoneTransfer, public ISessionSnapshotReader {

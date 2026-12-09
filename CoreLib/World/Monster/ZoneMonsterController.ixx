@@ -3,11 +3,13 @@
 
 export module Core.World.Monster.ZoneMonsterController;
 
-export import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Storage.ZoneCharacterStorage;
 import Core.World.Storage.ZoneMonsterStorage;
 import Core.World.Character.ZoneSkillProcessor;
 import Core.World.Snapshot.MonsterDeltaTracker;
 import Core.World.Monster.MonsterState;
+import Core.World.Cell;
+import Core.World.Character.CharacterState;
 
 export namespace Core {
     class ZoneMonsterController {

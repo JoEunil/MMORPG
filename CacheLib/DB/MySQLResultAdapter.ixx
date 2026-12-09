@@ -7,7 +7,7 @@ module;
 #include <mysqlconn/include/jdbc/cppconn/resultset.h>
 
 export module Cache.DB.MySQLResultAdapter;
-export import Cache.DB.IResultReader;
+import Cache.DB.IResultReader;
 export namespace Cache {
     class MySQLResultAdapter final : public IResultReader {
         std::unique_ptr<sql::ResultSet> result_;

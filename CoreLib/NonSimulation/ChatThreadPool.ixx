@@ -9,17 +9,18 @@
 
 export module Core.NonSimulation.ChatThreadPool;
 import Core.Initializer;
-export import Base.NonBlockingBackPressureQueue;
+import Base.NonBlockingBackPressureQueue;
 
-export import Core.NonSimulation.ChatEvent;
-export import Core.LoggerGlobal;
-export import Core.NonSimulation.ChatEventHandler;
-export import Core.Config;
-export import Core.NonSimulation.NonSimulationConfig;
-export import Core.World.Interface.ISessionLifecycleListener;
+import Core.NonSimulation.ChatEvent;
+import Core.LoggerGlobal;
+import Core.NonSimulation.ChatEventHandler;
+import Core.Config;
+import Core.NonSimulation.NonSimulationConfig;
+import Core.World.Interface.ISessionLifecycleListener;
 import Core.Interface.INetworkSender;
 import Core.Packet.PacketWriter;
 import Core.CorePerfCollector;
+import Base.BackPressurePolicy;
 
 export namespace Core {
     const uint16_t CHAT_WORKER_SIZE = 1; // 변경하려면 ChatDestKey 활용해 샤딩 적용 필요.

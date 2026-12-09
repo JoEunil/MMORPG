@@ -25,7 +25,7 @@ import Cache.DB.Queries;
 import Cache.DB.StatementId;
 import Cache.Storage;
 import Cache.Config;
-export import Core.LoggerGlobal;
+import Core.LoggerGlobal;
 
 export namespace Cache {
 	struct WalInventoryRecord {

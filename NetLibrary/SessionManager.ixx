@@ -22,7 +22,7 @@ import Net.IPongReceiver;
 import Net.ISessionSocketCloser;
 import Net.Config;
 import Net.SendQueue;
-export import Core.Interface.ICachedClock;
+import Core.Interface.ICachedClock;
 import Core.LoggerGlobal;
 
 export namespace Net{

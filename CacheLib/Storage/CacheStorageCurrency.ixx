@@ -11,9 +11,9 @@ export module Cache.Storage.Currency;
 import Cache.Config;
 import Cache.Storage;
 import Cache.Persistence.FlushCommand;
-export import Core.Cache.MessageTypes;
-export import Core.Interface.IMessage;
-export import Core.LoggerGlobal;
+import Core.Cache.MessageTypes;
+import Core.Interface.IMessage;
+import Core.LoggerGlobal;
 
 export namespace Cache {
     struct CurrencyData {

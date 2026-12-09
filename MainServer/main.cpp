@@ -39,6 +39,9 @@ import External.Logger;
 import External.JsonUtility;
 import External.SessionAuth;
 import External.CachedClock;
+import Core.Cache.CacheConfig;
+import Core.Data.MonsterData;
+import Cache.Config;
 
 namespace {
     struct ServerRunResult {

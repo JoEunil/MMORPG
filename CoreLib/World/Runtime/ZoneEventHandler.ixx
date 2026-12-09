@@ -5,8 +5,8 @@
 export module Core.World.Runtime.ZoneEventHandler;
 import Core.Initializer;
 
-export import Core.World.Runtime.ZoneEvent;
-export import Core.LoggerGlobal;
+import Core.World.Runtime.ZoneEvent;
+import Core.LoggerGlobal;
 import Core.World.ZoneState;
 import Core.World.Session.SessionManager;
 import Core.World.Session.LobbyZone;
@@ -15,6 +15,8 @@ import Core.Cache.CacheCommandSender;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Session.ZoneChangeResult;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Session.ZoneTransfer;
 
 export namespace Core {
     class ZoneEventHandler {

@@ -3,7 +3,7 @@
 
 export module Core.Interface.IPacketDispatcher;
 
-export import Core.Interface.IPacketView;
+import Core.Interface.IPacketView;
 
 export namespace Core {
     class IPacketDispatcher {

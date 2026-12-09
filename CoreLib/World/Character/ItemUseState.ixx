@@ -5,8 +5,8 @@ module;
 
 export module Core.World.Character.ItemUseState;
 
-export import Core.Data.PotionType;
-export import Core.Packet.PacketTypes;
+import Core.Data.PotionType;
+import Core.Packet.PacketTypes;
 
 export namespace Core {
     struct ItemUseState {

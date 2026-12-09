@@ -7,11 +7,13 @@
 
 export module Core.World.Character.CharacterLifecycle;
 
-export import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Storage.ZoneCharacterStorage;
 import Core.World.Interface.ISessionZoneTransfer;
 import Core.World.Interface.IZoneTransfer;
 import Core.World.Session.ZoneTransfer;
 import Core.World.Session.ZoneChangeResult;
+import Core.World.Cell;
+import Core.World.Character.CharacterState;
 
 export namespace Core {
     class CharacterLifecycle {

@@ -9,6 +9,10 @@
 module Core.Cache.InMemoryQueue;
 
 import Core.Cache.CacheResponseHandler;
+import Base.BackPressurePolicy;
+import Core.Cache.MessageTypes;
+import Core.Interface.IMessage;
+import Core.Interface.IMessagePool;
 
 namespace Core {
     void InMemoryQueue::ThreadFunc() {

@@ -11,8 +11,9 @@
 
 export module External.Logger;
 import External.Config;
-export import Core.Interface.ILogger;
-export import Core.Interface.ILogFormatter;
+import Core.Interface.ILogger;
+import Core.Interface.ILogFormatter;
+import Core.Interface.LogRecord;
 
 export namespace External {
     class Logger : public Core::ILogger

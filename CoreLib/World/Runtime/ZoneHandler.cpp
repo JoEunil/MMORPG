@@ -11,6 +11,10 @@ import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.ZoneState;
 import Core.LoggerGlobal;
+import Core.Packet.PacketHeader;
+import Core.World.Character.Equipment;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Session.SessionZoneTransition;
 
 namespace Core {
     size_t ZoneHandler::ProcessEvent(ZoneState& zone, ZoneEvent& event) {

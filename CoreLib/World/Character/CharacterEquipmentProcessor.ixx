@@ -4,7 +4,7 @@
 
 export module Core.World.Character.CharacterEquipmentProcessor;
 
-export import Core.Packet.PacketTypes;
+import Core.Packet.PacketTypes;
 import Core.Interface.IInventoryOperations;
 import Core.World.Storage.ZoneCharacterStorage;
 

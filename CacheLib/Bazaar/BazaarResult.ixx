@@ -9,7 +9,7 @@ export module Cache.Bazaar.Result;
 import Cache.Config;
 import Cache.Storage;
 import Cache.Storage.Inventory;
-export import Core.Cache.MessageTypes;
+import Core.Cache.MessageTypes;
 
 export namespace Cache {
     static_assert(sizeof(Core::MsgStruct<Core::MsgBazaarSearchResBody>) <= MESSAGE_LEN);

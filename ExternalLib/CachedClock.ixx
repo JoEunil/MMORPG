@@ -4,7 +4,7 @@
 #include <thread>
 
 export module External.CachedClock;
-export import Core.Interface.ICachedClock;
+import Core.Interface.ICachedClock;
 
 export namespace External {
     class CachedClock final : public Core::ICachedClock {

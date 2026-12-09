@@ -10,9 +10,9 @@ import Net.Config;
 import Net.Jitter;
 import Net.AccumulatedBuffer;
 import Net.PerfCollector;
-export import Core.Interface.IPacketDispatcher;
-export import Core.Interface.ICachedClock;
-export import Core.LoggerGlobal;
+import Core.Interface.IPacketDispatcher;
+import Core.Interface.ICachedClock;
+import Core.LoggerGlobal;
 import Core.Interface.IPacketView;
 
 export namespace Net {

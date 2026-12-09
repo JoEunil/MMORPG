@@ -9,7 +9,7 @@ import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
 import Cache.DB.Worker;
 import Cache.DB.Config;
-export import Core.LoggerGlobal;
+import Core.LoggerGlobal;
 
 export namespace Cache {
 

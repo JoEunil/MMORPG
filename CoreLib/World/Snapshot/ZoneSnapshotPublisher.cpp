@@ -17,6 +17,9 @@ import Core.World.Snapshot.BroadcastThreadPool;
 import Core.Interface.IPacket;
 import Core.Interface.ILogger;
 import Core.Packet.PacketWriter;
+import Core.Packet.PacketTypes;
+import Core.World.Cell;
+import Core.World.Monster.MonsterState;
 
 namespace Core {
     namespace {

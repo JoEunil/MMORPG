@@ -6,9 +6,9 @@
 #include <utility>
 
 export module Base.BlockingBackPressureQueue;
-export import Base.BackPressurePolicy;
-export import Base.MPMCQueue;
-export import Base.DrainableSemaphore;
+import Base.BackPressurePolicy;
+import Base.MPMCQueue;
+import Base.DrainableSemaphore;
 
 export namespace Base
 {

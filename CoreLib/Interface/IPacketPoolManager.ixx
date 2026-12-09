@@ -4,7 +4,7 @@ module;
 
 export module Core.Interface.IPacketPoolManager;
 
-export import Core.Interface.IPacket;
+import Core.Interface.IPacket;
 
 export namespace Core {
     enum class PacketPoolType : uint8_t {

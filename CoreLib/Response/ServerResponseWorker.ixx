@@ -5,11 +5,12 @@ module;
 
 export module Core.Response.ServerResponseWorker;
 import Core.Initializer;
-export import Base.DrainableSemaphore;
+import Base.DrainableSemaphore;
 
-export import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.Interface.IServerResponseQueue;
 import Core.Interface.INetworkSender;
 import Core.World.Interface.IZoneRequestQueue;
+import Core.Interface.IPacket;
 
 export namespace Core {
     class ServerResponseWorker : public IServerResponseQueue {

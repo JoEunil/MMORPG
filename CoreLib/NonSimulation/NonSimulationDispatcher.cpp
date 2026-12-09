@@ -13,6 +13,7 @@ import Core.NonSimulation.PlayerDataRequestHandler;
 import Core.NonSimulation.ChatRequestHandler;
 import Core.Packet.PacketTypes;
 import Core.LoggerGlobal;
+import Core.Packet.PacketHeader;
 
 namespace Core {
     void NonSimulationDispatcher::Process(NonSimulationEvent& event) {
