@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿module;
+
 #include <memory>
 #include <iostream>
 #include <format>
@@ -12,7 +13,13 @@
 #include <mysqlconn/include/mysql/jdbc.h>
 
 #include <stdexcept>
+#include <chrono>
+#include <cstddef>
+#include <cstring>
+#include <string>
+#include <utility>
 
+export module MainServer.IntegrationTestBazaar;
 import Cache.Initializer;
 import External.CachedClock;
 import Core.Cache.Message;
@@ -812,7 +819,7 @@ namespace Test {
 
         for (int i = 0; i < BUYER_COUNT; ++i) {
             threads.emplace_back([&, i]() {
-                uint64_t charID = CHAR_LOAD_BASE + i; 
+                uint64_t charID = CHAR_LOAD_BASE + i;
                 uint64_t sessionID = SESSION_B + 100 + i;
 
                 auto& buyer = *buyers[i];
@@ -886,7 +893,7 @@ namespace Test {
 
         constexpr int SERVER_COUNT = 20;
         constexpr int BUYER_PER_SERVER = 2; // 서버당 동시 요청
-        constexpr int TOTAL_BUYERS = SERVER_COUNT * BUYER_PER_SERVER; 
+        constexpr int TOTAL_BUYERS = SERVER_COUNT * BUYER_PER_SERVER;
 
         DBChecker db;
         db.CleanupBazaar();
@@ -937,7 +944,7 @@ namespace Test {
             for (int b = 0; b < BUYER_PER_SERVER; ++b) {
                 threads.emplace_back([&, s, b]() {
                     int idx = s * BUYER_PER_SERVER + b;
-                    uint64_t charID = CHAR_LOAD_BASE + idx; 
+                    uint64_t charID = CHAR_LOAD_BASE + idx;
                     uint64_t sessionID = SESSION_B + 200 + idx;
 
                     auto& buyer = *buyers[idx];
@@ -1038,7 +1045,7 @@ namespace Test {
     // ================================================================
     // 전체 실행
     // ================================================================
-    inline void RunAll() {
+    export void RunAll() {
         // 실행 모드는 전부 환경변수로 제어 (재빌드 불필요)
         // set CRASH_POINT=DELIVER|CLAIM → 크래시 1단계 / set CRASH_VERIFY=1 → 복구 검증(2단계)
         // set TEST_MODE=RACE → 동시 구매 경쟁 / set TEST_MODE=LOAD → lock 경합 부하

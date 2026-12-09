@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿module;
+
 #include <stdexcept>
 #include <string>
 
@@ -11,7 +12,12 @@
  #include <vector>
  #include <algorithm>
  #include <thread>
+#include <cstddef>
+#include <cstdint>
+#include <iostream>
+#include <utility>
 
+export module MainServer.IntegrationTestCache;
 import External.CachedClock;
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message;
@@ -29,11 +35,11 @@ import Core.Packet.PacketConfig;
 //   - characters 테이블에 TEST_CHAR_ID 및 LRU 테스트용 캐릭터 존재
 
 namespace Cache {
-	void Block() {
+	export void Block() {
 		std::this_thread::sleep_for(std::chrono::milliseconds(500));
 	}
     // Handler 응답을 캡처하는 Mock 큐
-	class MockMessageQueue : public Core::IMessageQueue {
+	export class MockMessageQueue : public Core::IMessageQueue {
 		std::mutex m_mutex;
 		std::condition_variable m_cv;
 		std::queue<Core::Message*> m_received;
@@ -62,8 +68,8 @@ namespace Cache {
 		}
 	};
 		// 요청 메시지 생성 헬퍼
-	template<typename BodyType>
-	static Core::Message * MakeMsg(uint16_t msgType, uint64_t sessionID, const BodyType & body) {
+	export template<typename BodyType>
+	Core::Message * MakeMsg(uint16_t msgType, uint64_t sessionID, const BodyType & body) {
 		// InMemoryQueue copies the request before EnqueueMessage returns.
 		thread_local Core::Message request(MESSAGE_LEN);
 		auto* msg = &request;
@@ -75,8 +81,8 @@ namespace Cache {
 		return msg;
 	}
 
-	template<typename BodyType>
-	static Core::Message* WaitForResponse(MockMessageQueue& responses, uint16_t messageType,
+	export template<typename BodyType>
+	Core::Message* WaitForResponse(MockMessageQueue& responses, uint16_t messageType,
 		uint64_t sessionID, int timeoutMs = 5000) {
 		auto* response = responses.WaitFor(timeoutMs);
 		if (!(response != nullptr))
@@ -93,7 +99,7 @@ namespace Cache {
 
 	// A cold Getter starts an asynchronous DB read and immediately reports status=0.
 	// Consume each response before retrying; never replay a mutation to warm the cache.
-	static Core::Message* PollInventoryUntilAvailable(Core::IMessageQueue* requests,
+	export Core::Message* PollInventoryUntilAvailable(Core::IMessageQueue* requests,
 		MockMessageQueue& responses, uint64_t characterID, uint64_t sessionID,
 		std::chrono::milliseconds timeout = std::chrono::seconds(5)) {
 		auto deadline = std::chrono::steady_clock::now() + timeout;
@@ -121,10 +127,10 @@ namespace Cache {
 		}
 		throw std::runtime_error("Inventory remained unavailable for character " + std::to_string(characterID));
 	}
-	
+
 	constexpr uint64_t TEST_CHAR_ID = 16;    // DB에 존재하는 char_id
 	constexpr uint32_t TEST_ITEM_ID = 99; // 인벤토리에 없는 아이템 (테스트용)
-	
+
 	// ---------------------------------------------------------------
 	// 캐시 미스 → DB 조회 → 인벤토리 응답
 	// ---------------------------------------------------------------
@@ -149,9 +155,9 @@ namespace Cache {
 
 		// init 소멸자: dirty → DB flush (상태 저장)
 		return 0;
-		
+
 	}
-	
+
 	// ---------------------------------------------------------------
 	// 두 번째 요청 → 캐시 히트
 	// ---------------------------------------------------------------
@@ -165,10 +171,10 @@ namespace Cache {
 		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
-		
+
 		Core::MsgInventoryReqBody body{};
 		body.characterID = TEST_CHAR_ID;
-		
+
 			        // 1차: DB fetch로 캐시 채우기
 		PollInventoryUntilAvailable(recvMQ, mockMQ, TEST_CHAR_ID, 1);
 		Block();
@@ -180,12 +186,12 @@ namespace Cache {
 		if (!(rb->resStatus == 1))
 		    throw std::runtime_error("Data not exist");
 		Block();
-		
+
 		std::cout << "[PASS] Test_Inventory_CacheHit\n\n";
 		return 0;
-		
+
 	}
-	
+
 	// ---------------------------------------------------------------
 	// ADD → UPDATE → DELETE (상태 복원, 소멸자에서 DB flush)
 	// ---------------------------------------------------------------
@@ -211,7 +217,7 @@ namespace Cache {
 			body.change = 5;
 			if (recvMQ->EnqueueMessage(MakeMsg(Core::MSG_INVENTORY_UPDATE, 2, body)) == Base::EnqueueResult::Rejected)
 			    throw std::runtime_error("Cache request enqueue failed");
-			
+
 			auto* res = WaitForResponse<Core::MsgInventoryUpdateResBody>(mockMQ, Core::MSG_INVENTORY_UPDATE_RES, 2);
 			auto* rb = Core::parseMsgBody<Core::MsgInventoryUpdateResBody>(res->GetBuffer());
 			if (!(rb->resStatus == 1))
@@ -233,7 +239,7 @@ namespace Cache {
 			body.change = 3; // update + 3
 			if (recvMQ->EnqueueMessage(MakeMsg(Core::MSG_INVENTORY_UPDATE, 3, body)) == Base::EnqueueResult::Rejected)
 			    throw std::runtime_error("Cache request enqueue failed");
-			
+
 			auto* res = WaitForResponse<Core::MsgInventoryUpdateResBody>(mockMQ, Core::MSG_INVENTORY_UPDATE_RES, 3);
 			auto* rb = Core::parseMsgBody<Core::MsgInventoryUpdateResBody>(res->GetBuffer());
 			if (!(rb->resStatus == 1))
@@ -253,7 +259,7 @@ namespace Cache {
 			body.change = -8;
 			if (recvMQ->EnqueueMessage(MakeMsg(Core::MSG_INVENTORY_UPDATE, 4, body)) == Base::EnqueueResult::Rejected)
 			    throw std::runtime_error("Cache request enqueue failed");
-			
+
 			auto* res = WaitForResponse<Core::MsgInventoryUpdateResBody>(mockMQ, Core::MSG_INVENTORY_UPDATE_RES, 4);
 			auto* rb = Core::parseMsgBody<Core::MsgInventoryUpdateResBody>(res->GetBuffer());
 			if (!(rb->resStatus == 1))
@@ -265,11 +271,11 @@ namespace Cache {
 		Block();
 		std::cout << "[PASS] Test_InventoryUpdate_Sequence\n\n";
 		return 0;
-		
+
 	}
-	
+
 	// ---------------------------------------------------------------
-	// 캐시 업데이트 -> DB Flush -> 재연결 -> 상태 조회 (업데이트 된 상태 저장되었는지 확인) 
+	// 캐시 업데이트 -> DB Flush -> 재연결 -> 상태 조회 (업데이트 된 상태 저장되었는지 확인)
 	// ---------------------------------------------------------------
 	inline static int Test_DB_Flush() {
 		{
@@ -285,7 +291,7 @@ namespace Cache {
 
 			PollInventoryUntilAvailable(recvMQ, mockMQ, TEST_CHAR_ID, 1);
 			Core::MsgInventoryUpdateBody body{};
-			body.characterID = TEST_CHAR_ID; 
+			body.characterID = TEST_CHAR_ID;
 			body.itemID = 33;
 			body.op = 1;
 			body.change = 34;
@@ -300,7 +306,7 @@ namespace Cache {
 			    throw std::runtime_error("Expected item quantity = 34");
 		}
 		Block();
-		// init 소멸자에서 DB flush 
+		// init 소멸자에서 DB flush
 		{
 			MockMessageQueue mockMQ;
 			External::CachedClock clock;
@@ -402,7 +408,7 @@ namespace Cache {
 	// ---------------------------------------------------------------
 	// 전체 실행
 	// ---------------------------------------------------------------
-	inline static int RunAllCacheTests() {
+	export int RunAllCacheTests() {
 		std::cout << "=== CacheLib Integration Tests ===\n";
 		Test_Inventory_DBFetch();
 		Test_Inventory_CacheHit();
@@ -411,6 +417,6 @@ namespace Cache {
 		Test_LRU_Eviction();
 		std::cout << "=== All Tests PASSED ===\n";
 		return 0;
-		
+
 	}
 }

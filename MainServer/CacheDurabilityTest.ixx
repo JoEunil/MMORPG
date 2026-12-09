@@ -1,13 +1,11 @@
-﻿#pragma once
+﻿module;
+
 #include <iostream>
 #include <stdexcept>
-#include <queue>
-#include <mutex>
-#include <condition_variable>
-#include <chrono>
+#include <cstdint>
 
-#include "IntegrationTestCache.h"
-
+export module MainServer.CacheDurabilityTest;
+import MainServer.IntegrationTestCache;
 import External.CachedClock;
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message;
@@ -33,7 +31,7 @@ import Base.BackPressurePolicy;
 
 namespace Cache {
 
-	constexpr uint64_t DUR_CHAR_ID = 19;  
+	constexpr uint64_t DUR_CHAR_ID = 19;
 	constexpr uint32_t DUR_ITEM_ID = 77;
 	constexpr uint16_t DUR_ITEM_QTY = 5;
 
@@ -193,7 +191,7 @@ namespace Cache {
 		return 0;
 	}
 
-	inline static int RunCacheDurabilityTest() {
+	export int RunCacheDurabilityTest() {
 		if (!Cache::GetEnvVar("CRASH_POINT").empty())
 			return Test_Cache_Durability_Crash();
 		if (!Cache::GetEnvVar("CRASH_VERIFY").empty())

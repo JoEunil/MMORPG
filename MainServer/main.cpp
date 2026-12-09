@@ -20,10 +20,6 @@
 #include <event2/event.h>
 #include <mysqlconn/include/mysql/jdbc.h>
 
-#include "IntegrationTestBazaar.h"
-#include "CacheDurabilityTest.h"
-#include "IntegrationTestCache.h"
-
 import Net.Initializer;
 import Core.Initializer;
 import Core.Cache.DurableLogger;
@@ -42,6 +38,9 @@ import External.CachedClock;
 import Core.Cache.CacheConfig;
 import Core.Data.MonsterData;
 import Cache.Config;
+import MainServer.IntegrationTestBazaar;
+import MainServer.IntegrationTestCache;
+import MainServer.CacheDurabilityTest;
 
 namespace {
     struct ServerRunResult {

@@ -193,9 +193,6 @@
       <Project>{38477bea-387b-4a18-b6ca-8dce0a9cfea7}</Project>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup>
-    <None Include="Storage\CacheStorage.inl" />
-  </ItemGroup>
   <ItemDefinitionGroup>
     <ClCompile>
       <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
