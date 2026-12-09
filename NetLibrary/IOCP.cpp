@@ -258,7 +258,7 @@ namespace Net {
     void IOCP::CleanUpSocket(SOCKET clientSocket, uint64_t expectedSessionID)
     {
         std::unique_lock lock(m_socketOperations);
-        if (m_isRunning.load(std::memory_order_relaxed) && netHandler->OnDisConnect(clientSocket, expectedSessionID))
+        if (m_isRunning.load(std::memory_order_relaxed) && netHandler->OnDisconnect(clientSocket, expectedSessionID))
         {
             // 여러 스레드에서 동시에 호출될 수 있지만,
             // NetHandler가 Disconnect를 단일 책임으로 관리하여 멱등성이 보장됨.

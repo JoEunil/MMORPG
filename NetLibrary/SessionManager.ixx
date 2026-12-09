@@ -154,7 +154,6 @@ export namespace Net{
             it->second.state.PongReceived(rtt);
         }
         bool AddSession(SOCKET sock);
-        bool Disconnect(SOCKET sock);
         bool Disconnect(SOCKET sock, uint64_t expectedSessionID);
         uint32_t GetConnectionCnt() const {
             return m_connectionCnt.load(std::memory_order_relaxed);

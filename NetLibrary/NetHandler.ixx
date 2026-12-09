@@ -50,10 +50,7 @@ export namespace Net {
             }
 
         }
-        bool OnDisConnect(SOCKET sock) const {
-            return sessionManager->Disconnect(sock);
-        }
-        bool OnDisConnect(SOCKET sock, uint64_t expectedSessionID) const {
+        bool OnDisconnect(SOCKET sock, uint64_t expectedSessionID) const {
             return sessionManager->Disconnect(sock, expectedSessionID);
         }
     };

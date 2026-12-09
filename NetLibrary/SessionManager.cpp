@@ -54,11 +54,6 @@ namespace Net {
         return true;
     }
 
-    bool SessionManager::Disconnect(SOCKET sock) {
-        uint64_t sessionID = GetSession(sock);
-        return sessionID != 0 && Disconnect(sock, sessionID);
-    }
-
     bool SessionManager::Disconnect(SOCKET sock, uint64_t expectedSessionID) {
         const uint64_t session = expectedSessionID;
         {
