@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include "../../Data/Generated/MonsterSpawns.inc"
 #include <algorithm>
 #include <cmath>

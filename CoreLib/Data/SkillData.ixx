@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <limits>
 #include <cstdint>
 #include <filesystem>

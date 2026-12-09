@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstddef>
 #include <External/mysqlconn/include/mysql/jdbc.h>

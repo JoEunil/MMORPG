@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <variant>
 #include <windows.h>
 #include <thread>
