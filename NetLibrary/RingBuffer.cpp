@@ -23,9 +23,7 @@ namespace Net {
 	{
 		uint16_t len = std::min(HasSpace(), fragmentSize);
 		res.startPtr = m_buffer.data() + m_tail;
-		res.front = m_tail;
 		res.rear = AdvancePosition(m_tail, len - 1);
-		res.length = len;
 		if (len == 0)
 			return 0; 
 		m_tail = AdvancePosition(res.rear, 1);

@@ -97,6 +97,17 @@
 
 [ZoneState.h](../../../CoreLib/World/ZoneState.h) · [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) · [ZoneTickRunner.h](../../../CoreLib/World/Runtime/ZoneTickRunner.h)
 
+### Pimpl — Initializer 모듈의 순환 의존 끊기
+
+- **기존 문제.** C++20 모듈로 옮기면서 라이브러리별 `Initializer` 모듈 인터페이스가 컴포넌트를 값 멤버로 갖기 위해 모든 컴포넌트 모듈을 import했다. 컴포넌트는 배선 함수를 `Initializer`에만 열어 두려고 `friend class Initializer;`를 선언하는데, 이 이름을 쓰려면 Initializer 모듈을 import해야 해서 모듈 인터페이스 사이에 순환이 생겼다. 처음에는 선언 전용 모듈을 두고 `extern "C++"`로 Initializer를 전역 모듈에 붙여 우회했지만, Initializer가 자기 모듈에 소속되지 않았다.
+- **목적.** 생성과 의존성 연결은 Initializer 한곳에 유지하고, 컴포넌트가 Initializer 모듈을 직접 import하도록 의존 방향을 정리한다.
+- **적용.** Initializer 인터페이스에는 공개 API와 `std::unique_ptr<Components>`만 두고, 컴포넌트 값 멤버와 배선 코드는 모듈 구현 단위(`Initializer.cpp`)로 옮겼다. 인터페이스는 공개 API에 쓰이는 인터페이스 모듈만 import하고, 컴포넌트 모듈은 구현 단위에서 import한다. 다른 모듈은 구현 단위를 import하지 않으므로 순환이 생기지 않는다.
+- **효과.** 선언 전용 모듈 3개와 `extern "C++"`를 제거하고 Initializer를 각 모듈에 소속시켰다. 서버 시작 코드는 Initializer를 거쳐 컴포넌트 모듈에 의존하지 않는다. 멤버 선언 순서로 맞춘 소멸 순서는 `Components` 안에서 유지했고, 추가 비용은 기동 시 힙 할당 한 번이다.
+
+**선택하지 않은 구조.** `Initialize`·`IsReady`를 public으로 바꾸면 friend와 선언 전용 모듈이 모두 필요 없지만, 컴포넌트를 import하는 어느 함수를 호출할 수 있게 된다. `extern "C++"` 선언을 유지하는 방식도 표준이 허용하지만, Initializer만 모듈에 소속되지 않은 채 남는다.
+
+[Initializer.ixx](../../../CoreLib/Initializer.ixx) · [Initializer.cpp](../../../CoreLib/Initializer.cpp)
+
 ## 3. 리팩터링 기준
 
 책임과 상태 소유권, 실행 흐름을 명확하게 하고 필요한 만큼만 추상화하는 것을 기준으로 삼았다. 기법을 적용할 수 있는지보다 변경 이유와 유지할 동작을 설명할 수 있는지 확인했다.

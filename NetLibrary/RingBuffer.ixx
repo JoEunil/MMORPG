@@ -38,9 +38,7 @@ export namespace Net {
 
     struct BufferFragment
     {
-        uint16_t front;
         uint16_t rear;
-        uint16_t length;
         std::byte* startPtr;
     };
 }
