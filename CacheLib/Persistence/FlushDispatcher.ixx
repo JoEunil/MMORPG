@@ -12,7 +12,7 @@ module;
 #include <mutex>
 
 export module Cache.Persistence.Dispatcher;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
 import Cache.Persistence.Flush;

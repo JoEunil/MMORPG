@@ -4,7 +4,7 @@ module;
 #include <thread>
 
 export module Core.Response.ServerResponseWorker;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 export import Base.DrainableSemaphore;
 
 export import Core.Response.Interface.IServerResponseQueue;

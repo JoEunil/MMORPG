@@ -5,7 +5,7 @@
 #include <vector>
 
 export module Core.NonSimulation.NonSimulationThreadPool;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 export import Base.BlockingBackPressureQueue;
 
 export import Core.NonSimulation.NonSimulationDispatcher;

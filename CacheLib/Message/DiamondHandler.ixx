@@ -1,5 +1,5 @@
 export module Cache.DiamondHandler;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.ResponseSender;
 import Cache.DB.Config;
 import Cache.DB.Worker;

@@ -3,7 +3,7 @@ module;
 #include <string_view>
 
 export module Core.Cache.CacheCommandSender;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 export import Base.BackPressurePolicy;
 
 export import Core.Cache.MessagePool;

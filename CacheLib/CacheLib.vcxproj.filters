@@ -30,7 +30,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="InitializerDeclaration.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Initializer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Message\InMemoryQueue.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Message\MessageDispatcher.ixx"><Filter>소스 파일</Filter></ClCompile>

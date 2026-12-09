@@ -3,7 +3,7 @@
 #include <cstdint>
 
 export module Core.Cache.CacheResponseHandler;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.Interface.IPacket;
 export import Core.Cache.MessageTypes;

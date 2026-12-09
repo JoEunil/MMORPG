@@ -13,7 +13,7 @@
 #include <utility>
 
 export module Cache.Persistence.Flush;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Base.RingQueue;
 import Cache.DB.Worker;
 import Cache.DB.Config;

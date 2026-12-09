@@ -139,7 +139,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="InitializerDeclaration.ixx" />
+    <ClCompile Include="Initializer.cpp" />
     <ClCompile Include="Initializer.ixx" />
     <ClCompile Include="Message\InMemoryQueue.ixx" />
     <ClCompile Include="Message\MessageDispatcher.ixx" />

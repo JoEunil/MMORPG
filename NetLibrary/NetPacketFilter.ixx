@@ -5,7 +5,7 @@ module;
 #include <optional>
 
 export module Net.PacketFilter;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.Config;
 import Net.Jitter;
 import Net.AccumulatedBuffer;

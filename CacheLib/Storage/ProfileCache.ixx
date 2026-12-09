@@ -8,7 +8,7 @@
 #include <mutex>
 
 export module Cache.ProfileCache;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.DB.Worker;
 import Cache.DB.Config;
 export import Core.Interface.IProfileCache;

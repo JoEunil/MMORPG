@@ -4,7 +4,7 @@
 #include <string>
 
 export module Core.Packet.PacketWriter;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.Cache.MessageTypes;
 export import Core.Interface.IPacketPoolManager;

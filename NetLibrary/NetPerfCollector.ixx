@@ -9,7 +9,7 @@ module;
 #include <sstream>
 
 export module Net.PerfCollector;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.SessionManager;
 import Net.PacketPool;
 import Net.OverlappedExPool;

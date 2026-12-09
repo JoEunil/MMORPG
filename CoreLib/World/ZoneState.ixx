@@ -5,7 +5,7 @@
 #include <optional>
 
 export module Core.World.ZoneState;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.World.Character.CharacterState;
 export import Core.World.Character.CharacterLifecycle;

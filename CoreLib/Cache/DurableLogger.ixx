@@ -7,13 +7,7 @@
 export module Core.Cache.DurableLogger;
 
 export import Core.Interface.IDurableLog;
-
-// BaseLib is still header-based; keep the forward declaration attached to the global module.
-extern "C++" {
-    namespace Base {
-        class WAL;
-    }
-}
+import Base.WAL;
 
 export namespace Core {
     class DurableLogger : public IDurableLog {

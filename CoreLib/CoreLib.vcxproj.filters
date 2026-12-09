@@ -55,7 +55,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="InitializerDeclaration.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Packet\PacketWriter.cpp">
       <Filter>Packet</Filter>
     </ClCompile>
@@ -203,6 +202,7 @@
     <ClCompile Include="Config.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Initializer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Initializer.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>

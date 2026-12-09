@@ -6,7 +6,7 @@
 #include <vector>
 
 export module Core.Cache.InMemoryQueue;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 export import Base.RingQueue;
 
 export import Core.Interface.IMessageQueue;

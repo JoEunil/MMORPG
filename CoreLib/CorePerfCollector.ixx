@@ -8,7 +8,7 @@
 #include <new>
 
 export module Core.CorePerfCollector;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.LoggerGlobal;
 export import Core.World.WorldConfig;

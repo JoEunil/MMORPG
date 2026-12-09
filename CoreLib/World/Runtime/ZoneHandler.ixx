@@ -2,7 +2,7 @@
 #include <cstdint>
 
 export module Core.World.Runtime.ZoneHandler;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.World.WorldConfig;
 export import Core.Interface.IPacketView;

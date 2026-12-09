@@ -15,7 +15,7 @@
 #include <cstdint>
 
 export module Cache.WALManager;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Base.WAL;
 import Cache.Storage.Inventory;
 import Cache.Storage.InventoryCodec;
@@ -28,8 +28,6 @@ import Cache.Config;
 export import Core.LoggerGlobal;
 
 export namespace Cache {
-	inline constexpr std::chrono::milliseconds DEFAULT_WAL_FSYNC_INTERVAL{ 20 };
-
 	struct WalInventoryRecord {
 		uint64_t      characterID;
 		InventoryData data;   // lastLSN 포함

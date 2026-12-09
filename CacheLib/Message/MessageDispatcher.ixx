@@ -6,7 +6,7 @@ module;
 #include <utility>
 
 export module Cache.MessageDispatcher;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.Config;
 import Cache.Bazaar.Handler;
 import Cache.CurrencyHandler;

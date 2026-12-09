@@ -144,8 +144,8 @@
     <ClInclude Include="Data\Generated\WorldMap.inc" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="InitializerDeclaration.ixx" />
     <ClCompile Include="Config.ixx" />
+    <ClCompile Include="Initializer.cpp" />
     <ClCompile Include="Initializer.ixx" />
     <ClCompile Include="World\ZoneState.ixx" />
     <ClCompile Include="World\Session\LobbyZone.ixx" />

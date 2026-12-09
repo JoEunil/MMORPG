@@ -3,7 +3,7 @@
 #include <memory>
 
 export module Core.World.Runtime.ZoneEventHandler;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.World.Runtime.ZoneEvent;
 export import Core.LoggerGlobal;

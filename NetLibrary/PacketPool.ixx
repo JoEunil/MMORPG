@@ -6,7 +6,7 @@
 #include <cstdint>
 
 export module Net.PacketPool;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.Config;
 import Net.Packet;
 import Base.FixedObjectPool;

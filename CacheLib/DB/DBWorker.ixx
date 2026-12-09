@@ -14,7 +14,7 @@
 #include <utility>
 
 export module Cache.DB.Worker;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.DB.Config;
 import Base.RingQueue;
 export import Core.LoggerGlobal;

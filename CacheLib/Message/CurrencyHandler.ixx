@@ -3,7 +3,7 @@ module;
 #include <cstdint>
 
 export module Cache.CurrencyHandler;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.ResponseSender;
 import Cache.Storage.Currency;
 export import Core.Cache.MessageTypes;

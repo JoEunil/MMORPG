@@ -2,7 +2,7 @@
 #include <memory>
 
 export module Core.NonSimulation.NonSimulationDispatcher;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.Interface.IPacketView;
 export import Core.NonSimulation.NonSimulationEvent;

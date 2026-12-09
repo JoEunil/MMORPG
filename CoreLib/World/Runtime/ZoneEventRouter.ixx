@@ -5,7 +5,7 @@ module;
 #include <optional>
 
 export module Core.World.Runtime.ZoneEventRouter;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.World.Interface.ISessionSnapshotReader;
 export import Core.World.Interface.IZonePacketQueue;

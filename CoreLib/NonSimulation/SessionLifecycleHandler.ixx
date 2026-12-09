@@ -3,7 +3,7 @@
 #include <memory>
 
 export module Core.NonSimulation.SessionLifecycleHandler;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.LoggerGlobal;
 import Core.World.Session.SessionManager;

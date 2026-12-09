@@ -15,7 +15,7 @@
 #include <windows.h>
 
 export module Net.IOCP;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.Config;
 import Net.IAbortSocket;
 import Net.ISessionSocketCloser;

@@ -8,7 +8,7 @@
 #include <vector>
 
 export module Net.OverlappedExPool;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.Config;
 import Net.STOverlappedEx;
 import Base.FixedObjectPool;

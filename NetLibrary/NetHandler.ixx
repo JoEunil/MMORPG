@@ -5,7 +5,7 @@ module;
 #include <cstdint>
 
 export module Net.Handler;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.SessionManager;
 import Net.IAbortSocket;
 import Net.IReceiveContext;

@@ -7,7 +7,7 @@
 #include <vector>
 
 export module Core.World.Snapshot.BroadcastThreadPool;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 export import Base.BlockingQueue;
 
 export import Core.LoggerGlobal;

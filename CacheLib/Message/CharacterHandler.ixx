@@ -1,5 +1,5 @@
 export module Cache.CharacterHandler;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.ProfileCache;

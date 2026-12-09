@@ -1,5 +1,5 @@
 ﻿export module Cache.ResponseSender;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.Config;
 import Base.BackPressurePolicy;
 export import Core.Interface.ICacheResponseWriter;

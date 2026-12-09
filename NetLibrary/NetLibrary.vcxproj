@@ -223,7 +223,7 @@
     <None Include="NetLibrary.vcxproj.user" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="InitializerDeclaration.ixx" />
+    <ClCompile Include="Initializer.cpp" />
     <ClCompile Include="Initializer.ixx" />
     <ClCompile Include="IOCP.ixx" />
     <ClCompile Include="PingManager.ixx" />

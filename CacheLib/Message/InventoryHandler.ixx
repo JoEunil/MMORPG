@@ -3,7 +3,7 @@ module;
 #include <cstdint>
 
 export module Cache.InventoryHandler;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.ResponseSender;
 import Cache.Storage.Inventory;
 export import Core.Cache.MessageTypes;

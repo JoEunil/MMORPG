@@ -1,5 +1,5 @@
 export module Cache.Bazaar.Handler;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Bazaar.Registration;

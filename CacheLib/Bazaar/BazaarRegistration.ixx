@@ -4,7 +4,7 @@ module;
 #include <functional>
 
 export module Cache.Bazaar.Registration;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
 import Cache.DB.Worker;

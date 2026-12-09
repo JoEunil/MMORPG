@@ -12,7 +12,7 @@
 #include <optional>
 
 export module Core.World.Session.SessionManager;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.World.Session.ZoneTransfer;
 export import Core.LoggerGlobal;

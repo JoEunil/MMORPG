@@ -11,7 +11,7 @@
 #include <utility>
 
 export module Net.ClientContext;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.RingBuffer;
 import Net.TrafficFloodDetector;
 import Net.PacketView;

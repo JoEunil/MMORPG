@@ -7,7 +7,7 @@
 #include <utility>
 
 export module Core.World.Session.LobbyZone;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.Config;
 export import Core.World.WorldConfig;

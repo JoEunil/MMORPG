@@ -10,7 +10,7 @@ module;
 #include <vector>
 
 export module Net.ClientContextPool;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.Config;
 import Net.ClientContext;
 import Base.RingQueue;

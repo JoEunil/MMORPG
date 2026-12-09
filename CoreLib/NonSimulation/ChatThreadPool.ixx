@@ -8,7 +8,7 @@
 #include <vector>
 
 export module Core.NonSimulation.ChatThreadPool;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 export import Base.NonBlockingBackPressureQueue;
 
 export import Core.NonSimulation.ChatEvent;

@@ -14,7 +14,7 @@
 #include <new>
 
 export module Cache.Storage;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.Config;

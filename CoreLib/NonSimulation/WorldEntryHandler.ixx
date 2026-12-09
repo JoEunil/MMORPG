@@ -3,7 +3,7 @@
 #include <memory>
 
 export module Core.NonSimulation.WorldEntryHandler;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.Interface.IPacketView;
 export import Core.LoggerGlobal;

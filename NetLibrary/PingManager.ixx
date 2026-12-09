@@ -6,7 +6,7 @@ module;
 #include <winsock2.h>
 
 export module Net.PingManager;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.SessionManager;
 import Net.IAbortSocket;
 import Core.Interface.ICachedClock;

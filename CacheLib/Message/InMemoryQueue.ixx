@@ -5,7 +5,7 @@ module;
 #include <vector>
 
 export module Cache.InMemoryQueue;
-import Cache.Initializer.Declaration;
+import Cache.Initializer;
 import Base.BlockingBackPressureQueue;
 import Base.BackPressurePolicy;
 import Cache.Config;

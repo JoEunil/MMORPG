@@ -3,7 +3,7 @@
 #include <memory>
 
 export module Core.Cache.MessagePool;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 export import Base.FixedObjectPool;
 
 export import Core.Cache.CacheConfig;

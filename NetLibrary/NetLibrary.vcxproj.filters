@@ -21,7 +21,7 @@
     <None Include="NetLibrary.vcxproj.user" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="InitializerDeclaration.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Initializer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="IOCP.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="PingManager.ixx"><Filter>소스 파일</Filter></ClCompile>

@@ -2,7 +2,7 @@
 #include <memory>
 
 export module Core.Packet.PacketDispatcher;
-import Core.Initializer.Declaration;
+import Core.Initializer;
 
 export import Core.NonSimulation.Interface.INonSimulationQueue;
 export import Core.World.Interface.ISessionStatusReader;

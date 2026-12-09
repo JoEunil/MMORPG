@@ -13,7 +13,7 @@
 #include <vector>
 
 export module Net.SessionManager;
-import Net.Initializer.Declaration;
+import Net.Initializer;
 import Net.SessionState;
 import Net.ClientContext;
 import Net.ClientContextPool;
