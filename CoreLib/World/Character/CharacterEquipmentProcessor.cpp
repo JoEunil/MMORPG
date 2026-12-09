@@ -1,5 +1,7 @@
 ﻿module;
-#include "pch.h"
+
+#include <cstdint>
+#include <optional>
 
 module Core.World.Character.CharacterEquipmentProcessor;
 

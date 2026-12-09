@@ -1,10 +1,12 @@
 ﻿module;
-#include "pch.h"
 #include <bit>
 #include <cstring>
 #include <limits>
 #include <type_traits>
 #include <cstddef>
+#include <cstdint>
+#include <string>
+#include <memory>
 
 module Core.Packet.PacketWriter;
 
@@ -149,7 +151,7 @@ namespace Core {
     }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::GetChatWhisperPacket(uint64_t sender, uint32_t senderProfileId, const std::string& message) {
-        if (message.size() > (std::numeric_limits<uint16_t>::max)())
+        if (message.size() > std::numeric_limits<uint16_t>::max())
             return nullptr;
 
         constexpr auto headerLength = sizeof(PacketStruct<ChatWhisperBody>);
@@ -184,7 +186,7 @@ namespace Core {
         auto* packet = reinterpret_cast<PacketStruct<ChatBatchNotifyBody>*>(packetPtr->GetBuffer());
         const auto payloadOffset = sizeof(PacketStruct<ChatBatchNotifyBody>) + packet->body.totalMessageLength;
         if (packet->body.chatCnt >= MAX_CHAT_PACKET
-            || message.size() > static_cast<size_t>((std::numeric_limits<uint16_t>::max)() - packet->body.totalMessageLength)
+            || message.size() > static_cast<size_t>(std::numeric_limits<uint16_t>::max() - packet->body.totalMessageLength)
             || payloadOffset + message.size() > packetPtr->GetCapacity())
             return 0;
 
@@ -204,7 +206,7 @@ namespace Core {
 
     namespace {
         bool CanWriteDelta(const std::shared_ptr<IPacket>& packet, size_t count, size_t fieldSize) {
-            return packet && packet->GetCount() + count <= (std::numeric_limits<uint16_t>::max)() &&
+            return packet && packet->GetCount() + count <= std::numeric_limits<uint16_t>::max() &&
                 static_cast<size_t>(packet->GetLength()) + count * fieldSize <= packet->GetCapacity();
         }
 

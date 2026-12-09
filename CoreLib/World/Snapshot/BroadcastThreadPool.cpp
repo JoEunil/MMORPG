@@ -1,6 +1,11 @@
 ﻿module;
-#include "pch.h"
 #include <algorithm>
+#include <cstdint>
+#include <vector>
+#include <memory>
+#include <thread>
+#include <atomic>
+#include <sstream>
 
 module Core.World.Snapshot.BroadcastThreadPool;
 

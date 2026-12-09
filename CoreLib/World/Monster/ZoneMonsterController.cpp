@@ -1,9 +1,9 @@
 module;
-#include "pch.h"
 #include "../../Data/Generated/MonsterSpawns.inc"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <cstdint>
 
 module Core.World.Monster.ZoneMonsterController;
 
@@ -337,9 +337,9 @@ namespace Core {
         const bool moveX = std::abs(dx) > std::abs(dy);
         const float along = moveX ? dx : dy;
         const float across = moveX ? dy : dx;
-        const float remaining = std::sqrt((std::max)(0.0f, rangeSquared - across * across));
+        const float remaining = std::sqrt(std::max(0.0f, rangeSquared - across * across));
         // Leave a small margin so rounding at the boundary cannot prevent the next cast.
-        const float step = (std::min)(speed, std::abs(along) - (std::max)(0.0f, remaining - .001f));
+        const float step = std::min(speed, std::abs(along) - std::max(0.0f, remaining - .001f));
         const float offset = std::copysign(step, along);
         const float x = monster.x + (moveX ? offset : 0.0f);
         const float y = monster.y + (moveX ? 0.0f : offset);
@@ -358,8 +358,8 @@ namespace Core {
         const float dx = monster.spawnX - monster.x;
         const float dy = monster.spawnY - monster.y;
         const bool moveX = std::abs(dx) >= std::abs(dy);
-        const float stepX = std::copysign((std::min)(std::abs(dx), MONSTER_WANDER_SPEED), dx);
-        const float stepY = std::copysign((std::min)(std::abs(dy), MONSTER_WANDER_SPEED), dy);
+        const float stepX = std::copysign(std::min(std::abs(dx), MONSTER_WANDER_SPEED), dx);
+        const float stepY = std::copysign(std::min(std::abs(dy), MONSTER_WANDER_SPEED), dy);
         // Try the other axis if the preferred step is blocked. This is not pathfinding.
         if (moveX) {
             if (!MoveMonster(monster, monster.x + stepX, monster.y) && stepY != 0.0f)
@@ -403,7 +403,7 @@ namespace Core {
             }
         }
         const float distance = std::sqrt(dx * dx + dy * dy);
-        const float scale = (std::min)(MONSTER_WANDER_SPEED, distance) / distance;
+        const float scale = std::min(MONSTER_WANDER_SPEED, distance) / distance;
         if (!MoveMonster(monster, monster.x + dx * scale, monster.y + dy * scale)) {
             PauseWandering(monster);
             return;

@@ -77,10 +77,9 @@
       <AdditionalIncludeDirectories>$(ProjectDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -96,10 +95,9 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -111,10 +109,9 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_LIB;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalIncludeDirectories>$(ProjectDir);$(SolutionDir);$(SolutionDir)External;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -130,10 +127,9 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_LIB;WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <AdditionalIncludeDirectories>$(ProjectDir);$(SolutionDir);$(SolutionDir)External;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -144,477 +140,164 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h" />
     <ClInclude Include="Data\Generated\MonsterSpawns.inc" />
     <ClInclude Include="Data\Generated\WorldMap.inc" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="InitializerDeclaration.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
-    <ClCompile Include="Config.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Initializer.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\ZoneState.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Session\LobbyZone.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\CacheResponseHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\SessionLifecycleHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ZoneRequestHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneEventHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\InMemoryQueue.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulationDispatcher.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulationThreadPool.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneTickRunner.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneThread.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneEventRouter.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatThreadPool.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\CharacterLifecycle.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\ZoneSkillProcessor.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Session\SessionManager.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\MonsterDeltaTracker.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\ZoneSnapshotBuilder.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\BazaarRequestHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatRequestHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\PlayerDataRequestHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\WorldEntryHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Monster\ZoneMonsterController.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\ZoneSnapshotPublisher.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatEventHandler.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulationEvent.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\CharacterEquipmentProcessor.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\CharacterParryProcessor.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\ItemUseProcessor.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\ZoneMovementProcessor.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\ILobbyReturnQueue.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\ISessionZoneTransfer.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\IZoneTransfer.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneEvent.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Session\SessionZoneTransition.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\BroadcastThreadPool.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\CharacterDeltaTracker.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Storage\ZoneMonsterStorage.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="CorePerfCollector.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\ICacheResponseWriter.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatEvent.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Packet\PacketDispatcher.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\ItemUseState.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\MessageWriter.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\CharacterState.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\CacheCommandSender.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Packet\PacketWriter.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Session\ZoneTransfer.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Storage\ZoneCharacterStorage.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\ILogger.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\ILogFormatter.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="LoggerGlobal.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\Message.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IMessagePool.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IMessageQueue.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\INetworkSender.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IPacketDispatcher.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IPacketPool.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IPacketPoolManager.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IPingPacketWriter.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\ProfileEntry.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IProfileCache.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\Interface\INonSimulationQueue.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulationConfig.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Packet\PacketConfig.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Response\Interface\IServerResponseQueue.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\IZonePacketQueue.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\WorldConfig.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Monster\MonsterState.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="HuntingZoneData.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\DurableLogger.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\MessagePool.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\MessageTypes.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Packet\PacketTypes.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Cell.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Response\ServerResponseWorker.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatSessionManager.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\CacheConfig.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\CharacterRequestContext.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\PotionType.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Packet\PacketHeader.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IMessage.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IPacket.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IPacketView.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\ICachedClock.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IDurableLog.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\IInventoryOperations.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\LogRecord.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Interface\ISessionAuth.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\ICheatReporter.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\ISessionLifecycleListener.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\ISessionSnapshotReader.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\ISessionStatusReader.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Interface\IZoneRequestQueue.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Session\ZoneChangeResult.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\WorldMap.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\CsvReader.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\GrowthData.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\SkillData.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\MonsterData.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\ItemData.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\Equipment.ixx">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatSessionManager.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatEventHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatThreadPool.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\CacheCommandSender.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\DurableLogger.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="LoggerGlobal.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulationDispatcher.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\WorldEntryHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\BazaarRequestHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ZoneRequestHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\PlayerDataRequestHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\ChatRequestHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\SessionLifecycleHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulationThreadPool.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\BroadcastThreadPool.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Packet\PacketDispatcher.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\SkillData.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\ItemData.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\CsvReader.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\GrowthData.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\MonsterData.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\HuntingZoneData.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Data\SkillData_Range.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneEventHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\ItemUseProcessor.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\Equipment.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Response\ServerResponseWorker.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\ZoneSnapshotBuilder.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneEventRouter.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Runtime\ZoneThread.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\InMemoryQueue.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Cache\CacheResponseHandler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Packet\PacketWriter.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="pch.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Session\SessionManager.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Session\SessionZoneTransition.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\CharacterLifecycle.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\ZoneSkillProcessor.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Monster\ZoneMonsterController.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\CharacterEquipmentProcessor.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\CharacterParryProcessor.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Character\ZoneMovementProcessor.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\ZoneSnapshotPublisher.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Storage\ZoneCharacterStorage.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Storage\ZoneMonsterStorage.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\CharacterDeltaTracker.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\Snapshot\MonsterDeltaTracker.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="World\ZoneState.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
+    <ClCompile Include="InitializerDeclaration.ixx" />
+    <ClCompile Include="Config.ixx" />
+    <ClCompile Include="Initializer.ixx" />
+    <ClCompile Include="World\ZoneState.ixx" />
+    <ClCompile Include="World\Session\LobbyZone.ixx" />
+    <ClCompile Include="Cache\CacheResponseHandler.ixx" />
+    <ClCompile Include="NonSimulation\SessionLifecycleHandler.ixx" />
+    <ClCompile Include="NonSimulation\ZoneRequestHandler.ixx" />
+    <ClCompile Include="World\Runtime\ZoneEventHandler.ixx" />
+    <ClCompile Include="Cache\InMemoryQueue.ixx" />
+    <ClCompile Include="NonSimulation\NonSimulationDispatcher.ixx" />
+    <ClCompile Include="World\Runtime\ZoneHandler.ixx" />
+    <ClCompile Include="NonSimulation\NonSimulationThreadPool.ixx" />
+    <ClCompile Include="World\Runtime\ZoneTickRunner.ixx" />
+    <ClCompile Include="World\Runtime\ZoneThread.ixx" />
+    <ClCompile Include="World\Runtime\ZoneEventRouter.ixx" />
+    <ClCompile Include="NonSimulation\ChatThreadPool.ixx" />
+    <ClCompile Include="World\Character\CharacterLifecycle.ixx" />
+    <ClCompile Include="World\Character\ZoneSkillProcessor.ixx" />
+    <ClCompile Include="World\Session\SessionManager.ixx" />
+    <ClCompile Include="World\Snapshot\MonsterDeltaTracker.ixx" />
+    <ClCompile Include="World\Snapshot\ZoneSnapshotBuilder.ixx" />
+    <ClCompile Include="NonSimulation\BazaarRequestHandler.ixx" />
+    <ClCompile Include="NonSimulation\ChatRequestHandler.ixx" />
+    <ClCompile Include="NonSimulation\PlayerDataRequestHandler.ixx" />
+    <ClCompile Include="NonSimulation\WorldEntryHandler.ixx" />
+    <ClCompile Include="World\Monster\ZoneMonsterController.ixx" />
+    <ClCompile Include="World\Snapshot\ZoneSnapshotPublisher.ixx" />
+    <ClCompile Include="NonSimulation\ChatEventHandler.ixx" />
+    <ClCompile Include="NonSimulation\NonSimulationEvent.ixx" />
+    <ClCompile Include="World\Character\CharacterEquipmentProcessor.ixx" />
+    <ClCompile Include="World\Character\CharacterParryProcessor.ixx" />
+    <ClCompile Include="World\Character\ItemUseProcessor.ixx" />
+    <ClCompile Include="World\Character\ZoneMovementProcessor.ixx" />
+    <ClCompile Include="World\Interface\ILobbyReturnQueue.ixx" />
+    <ClCompile Include="World\Interface\ISessionZoneTransfer.ixx" />
+    <ClCompile Include="World\Interface\IZoneTransfer.ixx" />
+    <ClCompile Include="World\Runtime\ZoneEvent.ixx" />
+    <ClCompile Include="World\Session\SessionZoneTransition.ixx" />
+    <ClCompile Include="World\Snapshot\BroadcastThreadPool.ixx" />
+    <ClCompile Include="World\Snapshot\CharacterDeltaTracker.ixx" />
+    <ClCompile Include="World\Storage\ZoneMonsterStorage.ixx" />
+    <ClCompile Include="CorePerfCollector.ixx" />
+    <ClCompile Include="Interface\ICacheResponseWriter.ixx" />
+    <ClCompile Include="NonSimulation\ChatEvent.ixx" />
+    <ClCompile Include="Packet\PacketDispatcher.ixx" />
+    <ClCompile Include="World\Character\ItemUseState.ixx" />
+    <ClCompile Include="Cache\MessageWriter.ixx" />
+    <ClCompile Include="World\Character\CharacterState.ixx" />
+    <ClCompile Include="Cache\CacheCommandSender.ixx" />
+    <ClCompile Include="Packet\PacketWriter.ixx" />
+    <ClCompile Include="World\Session\ZoneTransfer.ixx" />
+    <ClCompile Include="World\Storage\ZoneCharacterStorage.ixx" />
+    <ClCompile Include="Interface\ILogger.ixx" />
+    <ClCompile Include="Interface\ILogFormatter.ixx" />
+    <ClCompile Include="LoggerGlobal.ixx" />
+    <ClCompile Include="Cache\Message.ixx" />
+    <ClCompile Include="Interface\IMessagePool.ixx" />
+    <ClCompile Include="Interface\IMessageQueue.ixx" />
+    <ClCompile Include="Interface\INetworkSender.ixx" />
+    <ClCompile Include="Interface\IPacketDispatcher.ixx" />
+    <ClCompile Include="Interface\IPacketPool.ixx" />
+    <ClCompile Include="Interface\IPacketPoolManager.ixx" />
+    <ClCompile Include="Interface\IPingPacketWriter.ixx" />
+    <ClCompile Include="Interface\ProfileEntry.ixx" />
+    <ClCompile Include="Interface\IProfileCache.ixx" />
+    <ClCompile Include="NonSimulation\Interface\INonSimulationQueue.ixx" />
+    <ClCompile Include="NonSimulation\NonSimulationConfig.ixx" />
+    <ClCompile Include="Packet\PacketConfig.ixx" />
+    <ClCompile Include="Response\Interface\IServerResponseQueue.ixx" />
+    <ClCompile Include="World\Interface\IZonePacketQueue.ixx" />
+    <ClCompile Include="World\WorldConfig.ixx" />
+    <ClCompile Include="World\Monster\MonsterState.ixx" />
+    <ClCompile Include="HuntingZoneData.ixx" />
+    <ClCompile Include="Cache\DurableLogger.ixx" />
+    <ClCompile Include="Cache\MessagePool.ixx" />
+    <ClCompile Include="Cache\MessageTypes.ixx" />
+    <ClCompile Include="Packet\PacketTypes.ixx" />
+    <ClCompile Include="World\Cell.ixx" />
+    <ClCompile Include="Response\ServerResponseWorker.ixx" />
+    <ClCompile Include="NonSimulation\ChatSessionManager.ixx" />
+    <ClCompile Include="Cache\CacheConfig.ixx" />
+    <ClCompile Include="Cache\CharacterRequestContext.ixx" />
+    <ClCompile Include="Data\PotionType.ixx" />
+    <ClCompile Include="Packet\PacketHeader.ixx" />
+    <ClCompile Include="Interface\IMessage.ixx" />
+    <ClCompile Include="Interface\IPacket.ixx" />
+    <ClCompile Include="Interface\IPacketView.ixx" />
+    <ClCompile Include="Interface\ICachedClock.ixx" />
+    <ClCompile Include="Interface\IDurableLog.ixx" />
+    <ClCompile Include="Interface\IInventoryOperations.ixx" />
+    <ClCompile Include="Interface\LogRecord.ixx" />
+    <ClCompile Include="Interface\ISessionAuth.ixx" />
+    <ClCompile Include="World\Interface\ICheatReporter.ixx" />
+    <ClCompile Include="World\Interface\ISessionLifecycleListener.ixx" />
+    <ClCompile Include="World\Interface\ISessionSnapshotReader.ixx" />
+    <ClCompile Include="World\Interface\ISessionStatusReader.ixx" />
+    <ClCompile Include="World\Interface\IZoneRequestQueue.ixx" />
+    <ClCompile Include="World\Session\ZoneChangeResult.ixx" />
+    <ClCompile Include="World\WorldMap.ixx" />
+    <ClCompile Include="Data\CsvReader.ixx" />
+    <ClCompile Include="Data\GrowthData.ixx" />
+    <ClCompile Include="Data\SkillData.ixx" />
+    <ClCompile Include="Data\MonsterData.ixx" />
+    <ClCompile Include="Data\ItemData.ixx" />
+    <ClCompile Include="World\Character\Equipment.ixx" />
+    <ClCompile Include="NonSimulation\ChatSessionManager.cpp" />
+    <ClCompile Include="NonSimulation\ChatEventHandler.cpp" />
+    <ClCompile Include="NonSimulation\ChatThreadPool.cpp" />
+    <ClCompile Include="Cache\CacheCommandSender.cpp" />
+    <ClCompile Include="Cache\DurableLogger.cpp" />
+    <ClCompile Include="LoggerGlobal.cpp" />
+    <ClCompile Include="NonSimulation\NonSimulationDispatcher.cpp" />
+    <ClCompile Include="NonSimulation\WorldEntryHandler.cpp" />
+    <ClCompile Include="NonSimulation\BazaarRequestHandler.cpp" />
+    <ClCompile Include="NonSimulation\ZoneRequestHandler.cpp" />
+    <ClCompile Include="NonSimulation\PlayerDataRequestHandler.cpp" />
+    <ClCompile Include="NonSimulation\ChatRequestHandler.cpp" />
+    <ClCompile Include="NonSimulation\SessionLifecycleHandler.cpp" />
+    <ClCompile Include="NonSimulation\NonSimulationThreadPool.cpp" />
+    <ClCompile Include="World\Snapshot\BroadcastThreadPool.cpp" />
+    <ClCompile Include="Packet\PacketDispatcher.cpp" />
+    <ClCompile Include="Data\SkillData.cpp" />
+    <ClCompile Include="Data\ItemData.cpp" />
+    <ClCompile Include="Data\CsvReader.cpp" />
+    <ClCompile Include="Data\GrowthData.cpp" />
+    <ClCompile Include="Data\MonsterData.cpp" />
+    <ClCompile Include="Data\HuntingZoneData.cpp" />
+    <ClCompile Include="Data\SkillData_Range.cpp" />
+    <ClCompile Include="World\Runtime\ZoneHandler.cpp" />
+    <ClCompile Include="World\Runtime\ZoneEventHandler.cpp" />
+    <ClCompile Include="World\Character\ItemUseProcessor.cpp" />
+    <ClCompile Include="World\Character\Equipment.cpp" />
+    <ClCompile Include="Response\ServerResponseWorker.cpp" />
+    <ClCompile Include="World\Snapshot\ZoneSnapshotBuilder.cpp" />
+    <ClCompile Include="World\Runtime\ZoneEventRouter.cpp" />
+    <ClCompile Include="World\Runtime\ZoneThread.cpp" />
+    <ClCompile Include="Cache\InMemoryQueue.cpp" />
+    <ClCompile Include="Cache\CacheResponseHandler.cpp" />
+    <ClCompile Include="Packet\PacketWriter.cpp" />
+    <ClCompile Include="World\Session\SessionManager.cpp" />
+    <ClCompile Include="World\Session\SessionZoneTransition.cpp" />
+    <ClCompile Include="World\Character\CharacterLifecycle.cpp" />
+    <ClCompile Include="World\Character\ZoneSkillProcessor.cpp" />
+    <ClCompile Include="World\Monster\ZoneMonsterController.cpp" />
+    <ClCompile Include="World\Character\CharacterEquipmentProcessor.cpp" />
+    <ClCompile Include="World\Character\CharacterParryProcessor.cpp" />
+    <ClCompile Include="World\Character\ZoneMovementProcessor.cpp" />
+    <ClCompile Include="World\Snapshot\ZoneSnapshotPublisher.cpp" />
+    <ClCompile Include="World\Storage\ZoneCharacterStorage.cpp" />
+    <ClCompile Include="World\Storage\ZoneMonsterStorage.cpp" />
+    <ClCompile Include="World\Snapshot\CharacterDeltaTracker.cpp" />
+    <ClCompile Include="World\Snapshot\MonsterDeltaTracker.cpp" />
+    <ClCompile Include="World\ZoneState.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BaseLib\BaseLib.vcxproj">

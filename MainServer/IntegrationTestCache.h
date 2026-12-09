@@ -113,7 +113,7 @@ namespace Cache {
 				    throw std::runtime_error("Inventory item count out of range");
 				return response;
 			}
-			std::this_thread::sleep_until((std::min)(deadline,
+			std::this_thread::sleep_until(std::min(deadline,
 				std::chrono::steady_clock::now() + std::chrono::milliseconds(10)));
 		}
 		throw std::runtime_error("Inventory remained unavailable for character " + std::to_string(characterID));

@@ -1,6 +1,7 @@
 ﻿module;
-#include "pch.h"
 #include <algorithm>
+#include <cstdint>
+#include <memory>
 
 module Core.World.Snapshot.CharacterDeltaTracker;
 

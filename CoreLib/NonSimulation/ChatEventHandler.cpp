@@ -1,5 +1,7 @@
 module;
-#include "pch.h"
+
+#include <cstdint>
+#include <memory>
 
 module Core.NonSimulation.ChatEventHandler;
 

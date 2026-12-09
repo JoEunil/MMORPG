@@ -244,7 +244,7 @@ export namespace Base {
 			}
 
 
-			uint32_t nextSegment = (std::max)(static_cast<uint32_t>(m_segment) + 1, minimumSegment);
+			uint32_t nextSegment = std::max(static_cast<uint32_t>(m_segment) + 1, minimumSegment);
 
 			if (!OpenSegment(nextSegment))
 				return false;
@@ -321,7 +321,7 @@ export namespace Base {
 		// 성공한 Write는 CRT 버퍼를 OS로 전달한다. 디스크 영속성은 Fsync가 별도로 확인한다.
 		// payload는 ( key + result ) 형태로 만들어서 넘기기
 		uint64_t Write(const std::byte* payload, size_t len, uint16_t type, uint64_t minimumLsn = 0) {
-			if (len > (std::numeric_limits<uint16_t>::max)() - sizeof(WALHeader))
+			if (len > std::numeric_limits<uint16_t>::max() - sizeof(WALHeader))
 				return 0;
 			std::lock_guard<std::mutex> lock(m_mutex);
 			if (!m_fp) {
@@ -332,7 +332,7 @@ export namespace Base {
 			size_t recordSize = sizeof(WALHeader) + len;
 			// 새로 기록할 LSN이 기존 인벤토리의 lastLsn보다 작아지는 것을 방지
 			if (((static_cast<uint64_t>(m_segment) << 32) | m_offset) <= minimumLsn) {
-				if ((minimumLsn >> 32) >= (std::numeric_limits<uint32_t>::max)() || !RotateSegmentLocked(static_cast<uint32_t>(minimumLsn >> 32) + 1))
+				if ((minimumLsn >> 32) >= std::numeric_limits<uint32_t>::max() || !RotateSegmentLocked(static_cast<uint32_t>(minimumLsn >> 32) + 1))
 					return 0;
 			}
 			if (m_offset + recordSize > LIMIT) {

@@ -1,5 +1,4 @@
 ﻿module;
-#include "pch.h"
 
 #include <cstring>
 #include <stdexcept>
@@ -15,6 +14,7 @@
 #include <memory>
 #include <mutex>
 #include <vector>
+#include <cstdint>
 
 module External.SessionAuth;
 import External.Config;

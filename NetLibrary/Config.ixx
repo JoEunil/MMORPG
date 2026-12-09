@@ -38,7 +38,7 @@ export namespace Net {
     inline constexpr size_t PACKET_HEADER_SIZE = sizeof(Core::PacketHeader);
     inline constexpr uint32_t MAX_REQ_PACKET_LEN = Core::MAX_REQ_PACKET_LEN;
     inline constexpr uint16_t SEND_BUFFER_RESERVE = Core::AOICellCount;
-    inline constexpr size_t REQUIRED_GIANT_PACKET_LENGTH = (std::max)({
+    inline constexpr size_t REQUIRED_GIANT_PACKET_LENGTH = std::max({
         sizeof(Core::PacketStruct<Core::FullSnapshotBody>),
         sizeof(Core::PacketStruct<Core::MonsterFullSnapshotBody>),
         Core::MAX_ZONE_CAPACITY * 10 * sizeof(Core::DeltaUpdateField)
@@ -73,7 +73,7 @@ export namespace Net {
 	inline constexpr uint16_t RECV_BUFFER_SIZE = 128;  
 	inline constexpr uint32_t RING_BUFFER_SIZE_MIN = RECV_BUFFER_SIZE* 256; // recv buffer size * 16으로 설정했을 때 dummy client 테스트에서 buffer override 발생..
 	inline constexpr uint32_t RING_BUFFER_SIZE = std::bit_ceil(RING_BUFFER_SIZE_MIN);
-	static_assert(RING_BUFFER_SIZE_MIN > 0 && RING_BUFFER_SIZE <= (std::numeric_limits<uint16_t>::max)(),
+	static_assert(RING_BUFFER_SIZE_MIN > 0 && RING_BUFFER_SIZE <= std::numeric_limits<uint16_t>::max(),
 		"RING_BUFFER_SIZE must be nonzero and fit in uint16_t");
 	inline constexpr uint32_t RING_BUFFER_SIZE_MASK = RING_BUFFER_SIZE - 1;
 	inline constexpr uint16_t MAX_PACKET_LEN = 4096; // PacketPool에서 미리 할당할 패킷 크기, 대용량 상태 동기화 패킷 처리를 위해 4KB로 설정

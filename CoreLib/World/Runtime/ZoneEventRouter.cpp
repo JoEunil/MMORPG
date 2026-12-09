@@ -1,5 +1,9 @@
 module;
-#include "pch.h"
+
+#include <cstdint>
+#include <optional>
+#include <memory>
+#include <atomic>
 
 module Core.World.Runtime.ZoneEventRouter;
 

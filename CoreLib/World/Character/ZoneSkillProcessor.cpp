@@ -1,9 +1,11 @@
 module;
-#include "pch.h"
 #include <limits>
 #include <cmath>
 #include <utility>
 #include <functional>
+#include <cstdint>
+#include <optional>
+#include <vector>
 
 module Core.World.Character.ZoneSkillProcessor;
 
@@ -297,7 +299,7 @@ namespace Core {
         uint64_t damage = static_cast<uint64_t>(caster.data->attack) * phase.attack;
         if (skillData.flags & Data::SkillFlags::Critical) {
             // critical 적용..
-            damage = damage > (std::numeric_limits<uint64_t>::max)() / 2 ? (std::numeric_limits<uint64_t>::max)() : damage * 2;
+            damage = damage > std::numeric_limits<uint64_t>::max() / 2 ? std::numeric_limits<uint64_t>::max() : damage * 2;
         }
         // Skill 0 is the untelegraphed basic attack; it neither blocks nor consumes parry.
         if (skill.skillId != 0 && damage > 0 && character.parryWindowTicks != 0) {

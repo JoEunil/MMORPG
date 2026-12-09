@@ -1,5 +1,7 @@
 ﻿module;
-#include "pch.h"
+
+#include <string>
+#include <memory>
 
 module Core.LoggerGlobal;
 

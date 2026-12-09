@@ -1,7 +1,8 @@
 ﻿module;
-#include "pch.h"
 #include <algorithm>
 #include <variant>
+#include <cstdint>
+#include <optional>
 
 module Core.World.Character.ItemUseProcessor;
 
@@ -65,7 +66,7 @@ namespace Core {
         const ItemUseRequestBody& request, const Data::ItemDataPotion& potion) {
         const auto outcome = ConsumePotion(character, request, potion, character.hp >= character.maxHp);
         if (outcome.changed)
-            character.hp = static_cast<int>((std::min)(static_cast<int64_t>(character.maxHp), static_cast<int64_t>(character.hp) + potion.recovery));
+            character.hp = static_cast<int>(std::min(static_cast<int64_t>(character.maxHp), static_cast<int64_t>(character.hp) + potion.recovery));
         return outcome;
     }
 
@@ -73,7 +74,7 @@ namespace Core {
         const ItemUseRequestBody& request, const Data::ItemDataPotion& potion) {
         const auto outcome = ConsumePotion(character, request, potion, character.mp >= character.maxMp);
         if (outcome.changed)
-            character.mp = static_cast<int>((std::min)(static_cast<int64_t>(character.maxMp), static_cast<int64_t>(character.mp) + potion.recovery));
+            character.mp = static_cast<int>(std::min(static_cast<int64_t>(character.maxMp), static_cast<int64_t>(character.mp) + potion.recovery));
         return outcome;
     }
 

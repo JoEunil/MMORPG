@@ -1,6 +1,10 @@
 module;
-#include "pch.h"
 #include <limits>
+#include <cstdint>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <filesystem>
 
 module Core.Data.SkillData;
 
@@ -40,7 +44,7 @@ namespace Data {
                     phases.Fail("skillID", "phase references an unknown skill ID");
                 auto& skill = result[id];
                 const auto phaseIndex = phases.GetUnsigned<uint16_t>("phaseIndex");
-                if (phaseIndex != skill.phases.size() || skill.phases.size() >= (std::numeric_limits<uint16_t>::max)())
+                if (phaseIndex != skill.phases.size() || skill.phases.size() >= std::numeric_limits<uint16_t>::max())
                     phases.Fail("phaseIndex", "phases must be consecutive from zero and fit the runtime phase counter");
                 const auto action = phases.GetUnsigned<uint8_t>("actionID");
                 if (action > static_cast<uint8_t>(SkillActionType::Hit))

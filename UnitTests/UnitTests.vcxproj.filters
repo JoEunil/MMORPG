@@ -39,9 +39,6 @@
     <ClCompile Include="NetLib\RingBuffer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="..\NetLibrary\RingBuffer.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="BaseLib\TripleBuffer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -49,9 +46,6 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="ExternalLib\CachedClock.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="..\CoreLib\LoggerGlobal.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="BaseLib\WAL.cpp">

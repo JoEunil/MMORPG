@@ -16,8 +16,8 @@ export namespace Net {
 
 			// 보충 계산에 사용하는 경과 시간 제한
 			uint64_t elapsedForRefill = (std::min<uint64_t>)(elapsed, 5000);
-			m_bytesTokens = (std::min)(BYTES_TOKEN_CAPACITY, m_bytesTokens + elapsedForRefill * BYTES_TOKEN_REFILL_RATE);
-			m_recvTokens = (std::min)(RECV_TOKEN_CAPACITY, m_recvTokens + elapsedForRefill * RECV_TOKEN_REFILL_RATE);
+			m_bytesTokens = std::min(BYTES_TOKEN_CAPACITY, m_bytesTokens + elapsedForRefill * BYTES_TOKEN_REFILL_RATE);
+			m_recvTokens = std::min(RECV_TOKEN_CAPACITY, m_recvTokens + elapsedForRefill * RECV_TOKEN_REFILL_RATE);
 
 			m_lastRefill = now;
 			if (receivedBytes > m_bytesTokens or m_recvTokens < RECV_UNIT)

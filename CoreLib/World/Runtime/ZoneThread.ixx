@@ -3,8 +3,8 @@ module;
 #include <cstdint>
 #include <thread>
 
-// ZoneThread befriends ZoneEventRouter, so it is a partition of the router's module: a friend declaration
-// only names the router's class when both belong to the same module.
+// ZoneThread is a partition of the router's module and is not exported: only the router can name it,
+// so its control functions can be public without a friend declaration.
 export module Core.World.Runtime.ZoneEventRouter:ZoneThread;
 
 export import Core.World.Runtime.ZoneEvent;
@@ -17,7 +17,9 @@ import Base.NonBlockingBackPressureQueue;
 
 export namespace Core {
     using ZoneEventQueue = Base::NonBlockingBackPressureQueue<ZoneEvent, ZONE_QUEUE_SIZE, ZONE_DEFER_QUEUE_SIZE>;
+}
 
+namespace Core {
     class alignas(std::hardware_destructive_interference_size) ZoneThread {
         std::thread thread;
         ZoneEventQueue workQueue;
@@ -28,17 +30,15 @@ export namespace Core {
         ZoneTickRunner* tickRunner = nullptr;
         CorePerfCollector* perfCollector = nullptr;
 
+        bool CanEnqueue(const ZoneEvent& event) const;
+        void WorkerFunc();
+    public:
+        ~ZoneThread();
         void Initialize(ZoneState& state, ZoneTickRunner& runner, ZoneHandler& zoneHandler, CorePerfCollector& perf);
         bool IsReady() const;
         void Start();
         void Stop();
-        bool CanEnqueue(const ZoneEvent& event) const;
         bool Enqueue(ZoneEvent& event);
         bool EnqueueDeferred(ZoneEvent& event);
-        void WorkerFunc();
-
-        friend class ZoneEventRouter;
-    public:
-        ~ZoneThread();
     };
 }

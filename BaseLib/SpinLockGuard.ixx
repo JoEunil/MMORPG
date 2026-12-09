@@ -1,6 +1,4 @@
-﻿module;
-
-export module Base.SpinLockGuard;
+﻿export module Base.SpinLockGuard;
 import <atomic>;
 
 export namespace Base {

@@ -1,8 +1,8 @@
 ﻿module;
-#include "pch.h"
 #include <cstddef>
 #include <string>
 #include <utility>
+#include <cstdint>
 
 module Core.NonSimulation.ChatRequestHandler;
 

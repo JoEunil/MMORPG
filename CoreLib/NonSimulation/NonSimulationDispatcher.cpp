@@ -1,7 +1,7 @@
 ﻿module;
-#include "pch.h"
 #include <utility>
 #include <variant>
+#include <memory>
 
 module Core.NonSimulation.NonSimulationDispatcher;
 

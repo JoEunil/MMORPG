@@ -18,9 +18,6 @@ import Core.CorePerfCollector;
 import Core.World.Monster.MonsterState;
 
 export namespace Core {
-    // Friend classes below are defined outside this module and stay attached to the global module.
-    extern "C++" class MonsterBehaviorFixture;
-
     class ZoneSkillProcessor {
         const ZoneArea& area;
         ZoneCells& cells;
@@ -32,7 +29,6 @@ export namespace Core {
         inline static IServerResponseQueue* responses = nullptr;
         inline static PacketWriter* writer = nullptr;
         inline static CorePerfCollector* perfCollector = nullptr;
-        friend class MonsterBehaviorFixture;
 
         enum class CharacterHitResult { Damaged, Parried };
 

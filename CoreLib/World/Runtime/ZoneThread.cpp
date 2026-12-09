@@ -1,7 +1,10 @@
 module;
-#include "pch.h"
 #include <variant>
 #include <windows.h>
+#include <thread>
+#include <atomic>
+#include <chrono>
+#include <sstream>
 
 module Core.World.Runtime.ZoneEventRouter;
 
@@ -10,9 +13,6 @@ import Core.World.Runtime.ZoneTickRunner;
 import Core.CorePerfCollector;
 import Core.LoggerGlobal;
 import Core.World.ZoneState;
-
-#undef min                  // Windows 매크로 제거
-#undef max                  // Windows 매크로 제거
 
 namespace Core {
     ZoneThread::~ZoneThread() {

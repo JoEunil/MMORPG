@@ -1,5 +1,12 @@
 ﻿module;
-#include "pch.h"
+
+#include <cstdint>
+#include <optional>
+#include <shared_mutex>
+#include <vector>
+#include <memory>
+#include <mutex>
+#include <atomic>
 
 module Core.World.Session.SessionManager;
 

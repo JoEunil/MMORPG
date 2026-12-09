@@ -25,8 +25,8 @@ export namespace Cache {
             while (body.count < Core::MAX_BAZAAR_SEARCH_RESULT && result->next()) {
                 const uint64_t itemID = result->getUInt64("item_id");
                 const int64_t quantity = result->getInt64("quantity");
-                if (itemID == 0 || itemID > (std::numeric_limits<uint32_t>::max)()
-                    || quantity <= 0 || quantity > (std::numeric_limits<uint16_t>::max)()) {
+                if (itemID == 0 || itemID > std::numeric_limits<uint32_t>::max()
+                    || quantity <= 0 || quantity > std::numeric_limits<uint16_t>::max()) {
                     body = {};
                     body.requestID = requestID;
                     return;
@@ -75,8 +75,8 @@ export namespace Cache {
                 const uint64_t itemID = result->getUInt64("item_id");
                 const int64_t quantity = result->getInt64("quantity");
                 const int64_t status = result->getInt64("status");
-                if (itemID == 0 || itemID > (std::numeric_limits<uint32_t>::max)()
-                    || quantity <= 0 || quantity > (std::numeric_limits<uint16_t>::max)()
+                if (itemID == 0 || itemID > std::numeric_limits<uint32_t>::max()
+                    || quantity <= 0 || quantity > std::numeric_limits<uint16_t>::max()
                     || status < 0 || status > 2)
                     throw std::runtime_error("my list value range");
                 auto& row = body.listings[body.count];
@@ -113,8 +113,8 @@ export namespace Cache {
         const uint64_t quantity = result->getUInt64("quantity");
         const uint64_t price = result->getUInt64("price");
         if ((status != 0 && status != 1 && status != 3 && status != 4)
-            || itemID > (std::numeric_limits<uint32_t>::max)()
-            || quantity > (std::numeric_limits<uint32_t>::max)()
+            || itemID > std::numeric_limits<uint32_t>::max()
+            || quantity > std::numeric_limits<uint32_t>::max()
             || (status == 1 && (itemID == 0 || quantity == 0))
             || (status != 1 && (itemID != 0 || quantity != 0 || price != 0)))
             throw std::runtime_error("buy invalid result");
@@ -147,7 +147,7 @@ export namespace Cache {
                 const uint64_t listingID = result->getUInt64("listing_id");
                 const uint64_t itemID = result->getUInt64("item_id");
                 const uint64_t quantity = result->getUInt64("quantity");
-                if (eventID == 0 || listingID == 0 || itemID == 0 || itemID > (std::numeric_limits<uint32_t>::max)() || quantity == 0 || quantity > (std::numeric_limits<uint16_t>::max)())
+                if (eventID == 0 || listingID == 0 || itemID == 0 || itemID > std::numeric_limits<uint32_t>::max() || quantity == 0 || quantity > std::numeric_limits<uint16_t>::max())
                     throw std::runtime_error("outbox list value range");
                 for (uint16_t i = 0; i < seenCount; ++i)
                     if (seen[i] == eventID) throw std::runtime_error("outbox list duplicate event");
@@ -184,8 +184,8 @@ export namespace Cache {
                 const uint64_t eventID = result->getUInt64("event_id");
                 const uint64_t itemID = result->getUInt64("item_id");
                 const uint64_t quantity = result->getUInt64("quantity");
-                if (itemID > (std::numeric_limits<uint32_t>::max)()
-                    || quantity > (std::numeric_limits<uint32_t>::max)())
+                if (itemID > std::numeric_limits<uint32_t>::max()
+                    || quantity > std::numeric_limits<uint32_t>::max())
                     throw std::runtime_error("outbox value range");
                 switch (deliver(eventID, static_cast<uint32_t>(itemID), static_cast<uint32_t>(quantity))) {
                 case CACHE_STATUS::AVAILABLE: ++body.deliveredCount; break;
@@ -216,8 +216,8 @@ export namespace Cache {
             const uint64_t eventID = result->getUInt64("event_id");
             const uint64_t itemID = result->getUInt64("item_id");
             const uint64_t quantity = result->getUInt64("quantity");
-            if (eventID == 0 || itemID == 0 || itemID > (std::numeric_limits<uint32_t>::max)()
-                || quantity == 0 || quantity > (std::numeric_limits<uint32_t>::max)())
+            if (eventID == 0 || itemID == 0 || itemID > std::numeric_limits<uint32_t>::max()
+                || quantity == 0 || quantity > std::numeric_limits<uint32_t>::max())
                 throw std::runtime_error("cancel delivery value range");
             deliver(eventID, static_cast<uint32_t>(itemID), static_cast<uint32_t>(quantity));
         }

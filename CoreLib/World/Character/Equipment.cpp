@@ -1,7 +1,7 @@
 module;
-#include "pch.h"
 #include <limits>
 #include <variant>
+#include <cstdint>
 
 module Core.World.Character.Equipment;
 
@@ -16,7 +16,7 @@ namespace Core {
 
     uint16_t Equipment::EffectiveAttack(uint16_t baseAttack) const {
         const uint32_t total = static_cast<uint32_t>(baseAttack) + AttackBonus();
-        return static_cast<uint16_t>(total > (std::numeric_limits<uint16_t>::max)() ? (std::numeric_limits<uint16_t>::max)() : total);
+        return static_cast<uint16_t>(total > std::numeric_limits<uint16_t>::max() ? std::numeric_limits<uint16_t>::max() : total);
     }
 
     uint8_t Equipment::DefensePercent() const {

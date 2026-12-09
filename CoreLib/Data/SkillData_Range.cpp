@@ -1,6 +1,7 @@
 ﻿module;
-#include "pch.h"
 #include <numbers>
+#include <cstdint>
+#include <cmath>
 
 module Core.Data.SkillData;
 

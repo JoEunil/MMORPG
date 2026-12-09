@@ -1,6 +1,12 @@
 module;
-#include "pch.h"
 #include <cmath>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+#include <ios>
+#include <filesystem>
+#include <charconv>
 
 module Core.Data.CsvReader;
 

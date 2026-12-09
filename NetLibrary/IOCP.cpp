@@ -1,11 +1,5 @@
 ﻿module;
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
 #include <limits>
 #include <Ws2tcpip.h>
 #include <charconv>
@@ -98,9 +92,9 @@ namespace Net {
         }
         if (length != 0) {
             unsigned parsedPort = 0;
-            const auto parsed = std::from_chars(configuredPort, configuredPort + (std::min)(length, DWORD{5}), parsedPort);
+            const auto parsed = std::from_chars(configuredPort, configuredPort + std::min(length, DWORD{5}), parsedPort);
             if (length >= sizeof(configuredPort) || parsed.ec != std::errc{} ||
-                parsed.ptr != configuredPort + length || parsedPort == 0 || parsedPort > (std::numeric_limits<uint16_t>::max)()) {
+                parsed.ptr != configuredPort + length || parsedPort == 0 || parsedPort > std::numeric_limits<uint16_t>::max()) {
                 Core::errorLogger->LogError("IOCP", "MMORPG_GAME_PORT must be an integer from 1 to 65535.", {{"func", __func__}});
                 return false;
             }

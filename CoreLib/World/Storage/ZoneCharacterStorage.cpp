@@ -1,8 +1,8 @@
 module;
-#include "pch.h"
 #include <type_traits>
 #include <utility>
 #include <span>
+#include <cstdint>
 
 module Core.World.Storage.ZoneCharacterStorage;
 

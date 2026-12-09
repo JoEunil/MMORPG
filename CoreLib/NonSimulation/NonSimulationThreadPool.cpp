@@ -1,5 +1,10 @@
 ﻿module;
-#include "pch.h"
+
+#include <cstdint>
+#include <memory>
+#include <thread>
+#include <atomic>
+#include <sstream>
 
 module Core.NonSimulation.NonSimulationThreadPool;
 

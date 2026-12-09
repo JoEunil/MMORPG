@@ -27,10 +27,6 @@ import Base.RingQueue;
 import Core.Interface.IPacketDispatcher;
 import Core.LoggerGlobal;
 
-extern "C++" {
-    class ClientContextTest;
-}
-
 export namespace Net {
     inline const uint16_t EMPTY_SLOT = RING_BUFFER_SIZE;
     inline const std::pair<uint16_t, uint16_t> EMPTY_PAIR{ EMPTY_SLOT, EMPTY_SLOT };
@@ -87,7 +83,6 @@ export namespace Net {
             return true;
         }
         friend class Initializer;
-        friend class ::ClientContextTest;
     public:
         ClientContext() : m_accBuf(m_buffer.GetStartPtr()){
             m_releaseQ.resize(RELEASE_Q_SIZE, { EMPTY_SLOT, EMPTY_SLOT });

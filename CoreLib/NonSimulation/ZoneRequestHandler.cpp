@@ -1,6 +1,7 @@
 ﻿module;
-#include "pch.h"
 #include <utility>
+#include <cstdint>
+#include <memory>
 
 module Core.NonSimulation.ZoneRequestHandler;
 

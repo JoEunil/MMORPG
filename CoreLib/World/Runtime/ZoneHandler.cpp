@@ -1,7 +1,8 @@
 ﻿module;
-#include "pch.h"
 #include <cmath>
 #include <variant>
+#include <cstdint>
+#include <optional>
 
 module Core.World.Runtime.ZoneHandler;
 

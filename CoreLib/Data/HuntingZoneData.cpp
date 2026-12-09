@@ -1,8 +1,13 @@
 ﻿module;
-#include "pch.h"
 #include <limits>
 #include <set>
 #include <tuple>
+#include <cstdint>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <array>
+#include <filesystem>
 
 module Core.HuntingZoneData;
 
@@ -50,7 +55,7 @@ namespace Data {
                     csv.Fail("zoneID", "zone IDs must be consecutive from 1 and match the world layout");
                 if (zone.label.empty() || zone.label.find('\0') != std::string::npos)
                     csv.Fail("label", "zone label must be nonempty and cannot contain a null character");
-                if (zone.regularHp > (std::numeric_limits<int32_t>::max)() || zone.strongHp > (std::numeric_limits<int32_t>::max)() || zone.bossHp > (std::numeric_limits<int32_t>::max)())
+                if (zone.regularHp > std::numeric_limits<int32_t>::max() || zone.strongHp > std::numeric_limits<int32_t>::max() || zone.bossHp > std::numeric_limits<int32_t>::max())
                     csv.Fail("regularHp/strongHp/bossHp", "HP must fit INT32_MAX");
                 if (zone.zoneID == Core::TOWN_ZONE_ID) {
                     if (zone.minLevel || zone.maxLevel || zone.regularHp || zone.strongHp || zone.bossHp || zone.regularAttack ||

@@ -17,7 +17,7 @@ import Core.Interface.IPacketView;
 namespace Net {
     PacketHeader NetPacketFilter::ParseHeader(AccumulatedBuffer& accBuf) {
         PacketHeader header;
-        const size_t firstPart = (std::min)(sizeof(header), static_cast<size_t>(RING_BUFFER_SIZE - accBuf.GetFront()));
+        const size_t firstPart = std::min(sizeof(header), static_cast<size_t>(RING_BUFFER_SIZE - accBuf.GetFront()));
         std::memcpy(&header, accBuf.GetFrontPtr(), firstPart);
         if (firstPart < sizeof(header))
             std::memcpy(reinterpret_cast<std::byte*>(&header) + firstPart, accBuf.GetStartPtr(), sizeof(header) - firstPart);

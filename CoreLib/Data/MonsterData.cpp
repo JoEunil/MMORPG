@@ -1,7 +1,12 @@
 ﻿module;
-#include "pch.h"
 #include <bit>
 #include <limits>
+#include <cstdint>
+#include <stdexcept>
+#include <string>
+#include <vector>
+#include <unordered_map>
+#include <filesystem>
 
 module Core.Data.MonsterData;
 
@@ -69,7 +74,7 @@ namespace Data {
                 if (found == phases.end() || found->second.empty())
                     csv.Fail("monsterID", "monster requires at least one phase");
                 const auto hp = csv.GetUnsigned<uint32_t>("maxHp");
-                if (hp == 0 || hp > (std::numeric_limits<int32_t>::max)())
+                if (hp == 0 || hp > std::numeric_limits<int32_t>::max())
                     csv.Fail("maxHp", "HP must be positive and fit INT32_MAX");
                 const auto respawn = csv.GetUnsigned<uint32_t>("respawn");
                 if (respawn == 0) csv.Fail("respawn", "respawn ticks must be positive");
@@ -97,7 +102,7 @@ namespace Data {
 
     void ValidateMonsterData(const MonsterData& monster, const std::filesystem::path& source) {
         const auto prefix = source.string() + " [monsterID=" + std::to_string(monster.id) + "]: ";
-        uint32_t previousThreshold = (std::numeric_limits<uint32_t>::max)();
+        uint32_t previousThreshold = std::numeric_limits<uint32_t>::max();
         for (std::size_t index = 0; index < monster.phasesCnt; ++index) {
             const auto& phase = monster.phases[index];
             if (!std::has_single_bit(phase.stepCnt) || phase.stepCnt > MAX_STEPS_PER_PHASE)

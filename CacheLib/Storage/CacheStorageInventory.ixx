@@ -20,10 +20,6 @@ export import Core.Interface.IMessage;
 export import Core.LoggerGlobal;
 export import Core.Interface.IInventoryOperations;
 
-extern "C++" {
-    namespace Cache { class WALManager; class InventoryPotionFixture; }
-}
-
 export namespace Cache {
     constexpr size_t RING_SIZE = 32;
     constexpr size_t RING_SIZE_MASK = 31;
@@ -86,14 +82,13 @@ export namespace Cache {
         void CompleteLoad(uint16_t shardIndex, Key key, const Result* loaded);
         CACHE_STATUS GetOrLoad(uint16_t shardIndex, const Key& key, Result& outResult);
         CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
-        bool RestoreEntry(uint64_t characterID, InventoryData& rec);
-
+    public:
+        // WALManager가 기동 시 WAL 기록 함수를 연결하고 복구 레코드를 재생할 때 사용한다.
         void SetWalFn(std::function<uint64_t(uint64_t, const InventoryData&)> f) {
             m_walFn = std::move(f);
         }
-        friend class WALManager;
-        friend class InventoryPotionFixture;
-    public:
+        bool RestoreEntry(uint64_t characterID, InventoryData& rec);
+
         Core::EquipmentStateResult GetEquipmentState(uint64_t characterID) override;
         Core::EquipmentStateResult EquipItem(uint64_t characterID, uint8_t slot, uint32_t itemID) override;
         void LoadEquipmentState(uint64_t characterID, std::function<void(Core::EquipmentStateResult)> completed) override;

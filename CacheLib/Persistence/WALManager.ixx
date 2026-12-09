@@ -27,9 +27,7 @@ import Cache.Storage;
 import Cache.Config;
 export import Core.LoggerGlobal;
 
-// Declare the same global-module type that dependent interfaces name as a friend.
-export extern "C++" {
-namespace Cache {
+export namespace Cache {
 	inline constexpr std::chrono::milliseconds DEFAULT_WAL_FSYNC_INTERVAL{ 20 };
 
 	struct WalInventoryRecord {
@@ -258,5 +256,4 @@ namespace Cache {
 			m_segRefCnt[seg]--;
 		}
 	};
-}
 }

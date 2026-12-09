@@ -1,7 +1,7 @@
 module;
-#include "pch.h"
 #include <algorithm>
 #include <span>
+#include <cstdint>
 
 module Core.World.Storage.ZoneMonsterStorage;
 

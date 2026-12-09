@@ -1,9 +1,9 @@
 ﻿module;
-#include "pch.h"
 #include <chrono>
 #include <limits>
 #include <memory>
 #include <utility>
+#include <cstdint>
 
 module Core.World.ZoneState;
 
@@ -62,7 +62,7 @@ namespace Core {
 
         m_movement.Move(sessionID, action.dir, action.x, action.y);
         const auto destination =
-            action.ownershipEpoch == (std::numeric_limits<uint64_t>::max)() ? 0 : zoneTransfer.FindDestination(m_zoneID, character.x, character.y);
+            action.ownershipEpoch == std::numeric_limits<uint64_t>::max() ? 0 : zoneTransfer.FindDestination(m_zoneID, character.x, character.y);
         if (destination != 0) {
             const float x = character.x, y = character.y, moveBudget = character.moveBudget;
             const uint8_t dir = character.dir;

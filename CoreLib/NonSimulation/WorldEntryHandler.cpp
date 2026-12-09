@@ -1,7 +1,7 @@
 ﻿module;
-#include "pch.h"
 #include <cstring>
 #include <memory>
+#include <cstdint>
 
 module Core.NonSimulation.WorldEntryHandler;
 

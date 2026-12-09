@@ -15,10 +15,6 @@ export import Core.Interface.ICachedClock;
 export import Core.LoggerGlobal;
 import Core.Interface.IPacketView;
 
-extern "C++" {
-    class ClientContextTest;
-}
-
 export namespace Net {
     enum class PacketValidation {
         Invalid,
@@ -54,7 +50,6 @@ export namespace Net {
         inline static NetPerfCollector* perfCollector;
         inline static Core::ICachedClock* clock = nullptr;
         friend class Initializer;
-        friend class ::ClientContextTest;
 
     public:
         static PacketValidation HasCompletePacket(AccumulatedBuffer& accBuf, PacketHeader& header, uint64_t sessionId);

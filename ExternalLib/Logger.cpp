@@ -1,5 +1,4 @@
 ﻿module;
-#include "pch.h"
 
 #include <fstream>
 #include <spdlog/spdlog.h>

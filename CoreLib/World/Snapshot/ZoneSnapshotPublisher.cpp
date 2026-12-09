@@ -1,5 +1,8 @@
 ﻿module;
-#include "pch.h"
+
+#include <cstdint>
+#include <vector>
+#include <memory>
 
 module Core.World.Snapshot.ZoneSnapshotPublisher;
 

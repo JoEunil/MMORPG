@@ -15,10 +15,6 @@ export import Core.Cache.MessageTypes;
 export import Core.Interface.IMessage;
 export import Core.LoggerGlobal;
 
-extern "C++" {
-    namespace Cache { class CurrencyRewardFixture; }
-}
-
 export namespace Cache {
     struct CurrencyData {
         uint64_t gold;
@@ -54,7 +50,6 @@ export namespace Cache {
         std::array<std::unordered_map<uint64_t, std::vector<PendingDeposit>>, SHARD_SIZE> pendingDeposits;
         std::tuple<CACHE_STATUS, uint64_t> DepositLocked(uint16_t index, Key key, uint64_t gold);
         void CompleteLoad(uint16_t index, Key key, const Result* loaded);
-        friend class CurrencyRewardFixture;
     public:
         CurrencyCacheItem Getter(uint64_t characterID);
         void GrantCurrency(uint64_t characterID, uint64_t gold, std::function<void(CACHE_STATUS, uint64_t)> completed);

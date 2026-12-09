@@ -144,10 +144,10 @@ export namespace Core {
                 Cell& cell = cells[cy][cx];
 
                 cell.area.x_min = area.x_min + cx * CELL_SIZE;
-                cell.area.x_max = (std::min)(cell.area.x_min + CELL_SIZE, area.x_max);
+                cell.area.x_max = std::min(cell.area.x_min + CELL_SIZE, area.x_max);
 
                 cell.area.y_min = area.y_min + cy * CELL_SIZE;
-                cell.area.y_max = (std::min)(cell.area.y_min + CELL_SIZE, area.y_max);
+                cell.area.y_max = std::min(cell.area.y_min + CELL_SIZE, area.y_max);
 
                 cell.charSessions.reserve(CELL_CAPACITY);
                 cell.monsterIndexes.reserve(CELL_CAPACITY);

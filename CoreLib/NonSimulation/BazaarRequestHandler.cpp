@@ -1,6 +1,6 @@
 ﻿module;
-#include "pch.h"
 #include <optional>
+#include <cstdint>
 
 module Core.NonSimulation.BazaarRequestHandler;
 

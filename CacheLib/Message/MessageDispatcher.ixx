@@ -18,10 +18,6 @@ export import Core.Interface.IMessagePool;
 export import Core.LoggerGlobal;
 import Core.Interface.IMessage;
 
-extern "C++" {
-    namespace Cache { class BazaarSearchFixture; class BazaarMyListFixture; }
-}
-
 export namespace Cache {
 
     class MessageDispatcher {
@@ -79,8 +75,6 @@ export namespace Cache {
         }
 
         friend class Initializer;
-        friend class BazaarSearchFixture;
-        friend class BazaarMyListFixture;
     public:
         void Process(ScopedMessage msg);
     };

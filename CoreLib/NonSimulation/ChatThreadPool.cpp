@@ -1,7 +1,12 @@
 ﻿module;
-#include "pch.h"
 #include <type_traits>
 #include <variant>
+#include <cstdint>
+#include <mutex>
+#include <thread>
+#include <atomic>
+#include <chrono>
+#include <sstream>
 
 module Core.NonSimulation.ChatThreadPool;
 

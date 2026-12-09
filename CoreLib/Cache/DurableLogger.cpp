@@ -1,6 +1,9 @@
 ﻿module;
-#include "pch.h"
 #include <cstddef>
+#include <cstdint>
+#include <exception>
+#include <string>
+#include <memory>
 
 module Core.Cache.DurableLogger;
 

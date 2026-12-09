@@ -1,7 +1,9 @@
 module;
-#include "pch.h"
 #include <limits>
 #include <utility>
+#include <cstdint>
+#include <optional>
+#include <memory>
 
 module Core.World.Session.SessionZoneTransition;
 
@@ -36,7 +38,7 @@ namespace Core {
             return std::nullopt;
         if (resendZoneChange)
             return 0;
-        if (bootstrapSequence == (std::numeric_limits<uint64_t>::max)())
+        if (bootstrapSequence == std::numeric_limits<uint64_t>::max())
             return std::nullopt;
         return ++bootstrapSequence;
     }
@@ -49,7 +51,7 @@ namespace Core {
     }
 
     std::optional<LobbyEntryRequest> SessionZoneTransition::GetLobbyEntry(uint64_t characterID) const {
-        if (zoneID != 0 || ownershipEpoch == (std::numeric_limits<uint64_t>::max)())
+        if (zoneID != 0 || ownershipEpoch == std::numeric_limits<uint64_t>::max())
             return std::nullopt;
         return LobbyEntryRequest{.characterID = characterID, .ownershipEpoch = ownershipEpoch};
     }
@@ -59,7 +61,7 @@ namespace Core {
             return RespawnRequest::Status::Ignored;
         if (pendingTransfer && pendingTransfer->IsRespawn() && ownershipEpoch == expectedEpoch)
             return RespawnRequest::Status::Ignored;
-        if (pendingTransfer || expectedEpoch == (std::numeric_limits<uint64_t>::max)())
+        if (pendingTransfer || expectedEpoch == std::numeric_limits<uint64_t>::max())
             return RespawnRequest::Status::Rejected;
         if (ownershipEpoch == expectedEpoch)
             return RespawnRequest::Status::Ready;
@@ -69,7 +71,7 @@ namespace Core {
     }
 
     bool SessionZoneTransition::CompleteTownRespawn(uint64_t expectedEpoch) {
-        if (zoneID != TOWN_ZONE_ID || pendingTransfer || expectedEpoch == (std::numeric_limits<uint64_t>::max)())
+        if (zoneID != TOWN_ZONE_ID || pendingTransfer || expectedEpoch == std::numeric_limits<uint64_t>::max())
             return false;
         if (ownershipEpoch == expectedEpoch) {
             lastRespawnRequestEpoch = expectedEpoch;
@@ -124,7 +126,7 @@ namespace Core {
     }
 
     std::optional<ZoneRequestRoute> SessionZoneTransition::GetRespawnRoute(uint64_t expectedEpoch) const {
-        if (zoneID == 0 || zoneID > ZONE_COUNT || expectedEpoch == (std::numeric_limits<uint64_t>::max)())
+        if (zoneID == 0 || zoneID > ZONE_COUNT || expectedEpoch == std::numeric_limits<uint64_t>::max())
             return std::nullopt;
         if (pendingTransfer) {
             if (!pendingTransfer->IsRespawn() || expectedEpoch != ownershipEpoch)

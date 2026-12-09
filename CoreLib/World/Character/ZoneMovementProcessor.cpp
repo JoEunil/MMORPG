@@ -1,7 +1,7 @@
 module;
-#include "pch.h"
 #include <cmath>
 #include <utility>
+#include <cstdint>
 
 module Core.World.Character.ZoneMovementProcessor;
 

@@ -30,11 +30,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
     <ClCompile Include="InitializerDeclaration.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Message\InMemoryQueue.ixx"><Filter>소스 파일</Filter></ClCompile>
@@ -52,9 +47,6 @@
     <ClCompile Include="Storage\CacheStorageInventory.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Persistence\FlushCommand.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Storage\ProfileCache.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="pch.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="DB\MySQLResultAdapter.cpp">
       <Filter>DB</Filter>
     </ClCompile>

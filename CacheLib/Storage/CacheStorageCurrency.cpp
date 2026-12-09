@@ -70,7 +70,7 @@ namespace Cache {
         if (found == shard.cache_data.end()) return {CACHE_STATUS::EMPTY, 0};
         auto& entry = found->second;
         if (entry.status != CACHE_STATUS::AVAILABLE) return {entry.status, 0};
-        if (gold > (std::numeric_limits<uint64_t>::max)() - entry.data.gold) return {CACHE_STATUS::BLOCKED, entry.data.gold};
+        if (gold > std::numeric_limits<uint64_t>::max() - entry.data.gold) return {CACHE_STATUS::BLOCKED, entry.data.gold};
         entry.data.gold += gold;
         MarkDirtyLocked(shard, key, entry);
         return {CACHE_STATUS::AVAILABLE, entry.data.gold};

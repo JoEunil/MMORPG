@@ -1,6 +1,9 @@
 ﻿module;
-#include "pch.h"
 #include <cstring>
+#include <cstddef>
+#include <cstdint>
+#include <string_view>
+#include <vector>
 
 module Core.Cache.CacheCommandSender;
 

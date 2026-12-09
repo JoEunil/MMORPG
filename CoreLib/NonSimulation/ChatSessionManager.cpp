@@ -1,5 +1,8 @@
 ﻿module;
-#include "pch.h"
+
+#include <cstdint>
+#include <optional>
+#include <set>
 
 module Core.NonSimulation.ChatSessionManager;
 

@@ -1,9 +1,13 @@
 ﻿module;
-#include "pch.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <utility>
+#include <cstdint>
+#include <new>
+#include <optional>
+#include <memory>
+#include <atomic>
 
 module Core.World.Character.CharacterLifecycle;
 
@@ -21,10 +25,10 @@ namespace Core {
         constexpr uint32_t RESPAWN_DIRTY_FIELDS = CharacterDirty::Hp | CharacterDirty::Mp | CharacterDirty::Dir | CharacterDirty::X | CharacterDirty::Y;
 
         std::optional<std::pair<float, float>> FindSafeSpawn(const CellArea& area) {
-            const int firstX = (std::max)(0, static_cast<int>(std::floor((area.x_min - WorldMap::OriginX) / WorldMap::TileSize)));
-            const int firstY = (std::max)(0, static_cast<int>(std::floor((area.y_min - WorldMap::OriginY) / WorldMap::TileSize)));
-            const int lastX = (std::min)(WorldMap::Width - 1, static_cast<int>(std::floor((area.x_max - WorldMap::OriginX) / WorldMap::TileSize)));
-            const int lastY = (std::min)(WorldMap::Height - 1, static_cast<int>(std::floor((area.y_max - WorldMap::OriginY) / WorldMap::TileSize)));
+            const int firstX = std::max(0, static_cast<int>(std::floor((area.x_min - WorldMap::OriginX) / WorldMap::TileSize)));
+            const int firstY = std::max(0, static_cast<int>(std::floor((area.y_min - WorldMap::OriginY) / WorldMap::TileSize)));
+            const int lastX = std::min(WorldMap::Width - 1, static_cast<int>(std::floor((area.x_max - WorldMap::OriginX) / WorldMap::TileSize)));
+            const int lastY = std::min(WorldMap::Height - 1, static_cast<int>(std::floor((area.y_max - WorldMap::OriginY) / WorldMap::TileSize)));
             for (int y = firstY; y <= lastY; ++y) {
                 for (int x = firstX; x <= lastX; ++x) {
                     const float spawnX = WorldMap::OriginX + (x + 0.5f) * WorldMap::TileSize;
@@ -55,7 +59,7 @@ namespace Core {
     }
 
     std::optional<uint32_t> CharacterLifecycle::ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const {
-        if (characters.Size() >= MAX_ZONE_CAPACITY || characters.ContainsSession(sessionID) || generation == (std::numeric_limits<uint64_t>::max)() ||
+        if (characters.Size() >= MAX_ZONE_CAPACITY || characters.ContainsSession(sessionID) || generation == std::numeric_limits<uint64_t>::max() ||
             !area.Contains(state.x, state.y) || !WorldMap::CanStandAt(state.x, state.y))
             return std::nullopt;
         if (!state.skillSlot.empty() && state.skillSlot.size() < 3)

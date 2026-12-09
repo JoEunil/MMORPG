@@ -1,11 +1,5 @@
 ﻿module;
 
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
 #pragma comment(lib, "ws2_32")
 #pragma comment(lib, "mswsock.lib")
 #include <winsock2.h>

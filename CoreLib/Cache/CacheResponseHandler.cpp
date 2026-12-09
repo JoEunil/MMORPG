@@ -1,5 +1,6 @@
 ﻿module;
-#include "pch.h"
+
+#include <cstdint>
 
 module Core.Cache.CacheResponseHandler;
 

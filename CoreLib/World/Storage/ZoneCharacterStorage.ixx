@@ -10,13 +10,9 @@ export import Core.World.Cell;
 export import Core.World.Character.CharacterState;
 
 export namespace Core {
-    // Friend classes below are defined outside this module and stay attached to the global module.
-    extern "C++" class MonsterBehaviorFixture;
-
     using ZoneCells = std::array<std::array<Cell, CELLS_X>, CELLS_Y>;
 
     class ZoneCharacterStorage {
-        friend class MonsterBehaviorFixture;
         ZoneCells& m_cells;
         const ZoneArea& m_area;
         std::vector<CharacterState> m_chars;

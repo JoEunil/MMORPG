@@ -39,9 +39,6 @@ import Core.CorePerfCollector;
 import Core.World.Session.ZoneChangeResult;
 
 export namespace Core {
-    // Friend classes below are defined outside this module and stay attached to the global module.
-    extern "C++" class MonsterBehaviorFixture;
-
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
@@ -97,7 +94,6 @@ export namespace Core {
         void FlushCheat();
 
         friend class Initializer;
-        friend class MonsterBehaviorFixture;
 
       public:
         enum class TickSnapshot {
