@@ -1,7 +1,7 @@
 ﻿module;
-#include <optional>
 
 export module Core.World.Character.ItemUseProcessor;
+import <optional>;
 
 import Core.Packet.PacketTypes;
 import Core.Data.ItemData;

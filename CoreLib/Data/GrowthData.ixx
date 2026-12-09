@@ -1,9 +1,9 @@
 module;
 #include <cstdint>
-#include <filesystem>
-#include <vector>
 
 export module Core.Data.GrowthData;
+import <filesystem>;
+import <vector>;
 
 export namespace Data {
     struct GrowthLevelData {

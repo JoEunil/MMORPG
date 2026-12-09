@@ -2,10 +2,10 @@
 #include <cstring>
 #include <cstddef>
 #include <cstdint>
-#include <string_view>
-#include <vector>
 
 module Core.Cache.CacheCommandSender;
+import <string_view>;
+import <vector>;
 
 import Core.World.Character.CharacterState;
 import Core.Interface.IMessageQueue;

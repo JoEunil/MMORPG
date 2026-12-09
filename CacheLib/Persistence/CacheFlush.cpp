@@ -1,18 +1,18 @@
 ﻿module;
 
-#include <format>
-#include <chrono>
-#include <any>
-#include <thread>
-#include <mutex>
-#include <condition_variable>
-#include <memory>
-#include <sstream>
-#include <exception>
-#include <utility>
-#include <vector>
 
 module Cache.Persistence.Flush;
+import <format>;
+import <chrono>;
+import <any>;
+import <thread>;
+import <mutex>;
+import <condition_variable>;
+import <memory>;
+import <sstream>;
+import <exception>;
+import <utility>;
+import <vector>;
 import Cache.Storage;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;

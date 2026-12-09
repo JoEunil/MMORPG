@@ -1,11 +1,11 @@
 ﻿module;
-#include <atomic>
-#include <algorithm>
-#include <memory>
-#include <new>
-#include <thread>
 
 export module Base.TripleBuffer;
+import <atomic>;
+import <algorithm>;
+import <memory>;
+import <new>;
+import <thread>;
 
 // SPMC Snapshot Buffer
 // Eventually consistent reads via triple buffering

@@ -1,13 +1,13 @@
 ﻿module;
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <atomic>
-#include <array>
-#include <thread>
-#include <new>
 
 export module Core.CorePerfCollector;
+import <chrono>;
+import <atomic>;
+import <array>;
+import <thread>;
+import <new>;
 import Core.Initializer;
 
 import Core.LoggerGlobal;

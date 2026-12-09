@@ -1,14 +1,14 @@
 module;
 
 #include <cstdint>
-#include <thread>
-#include <atomic>
-#include <array>
-#include <new>
-#include <chrono>
-#include <sstream>
 
 export module Net.PerfCollector;
+import <thread>;
+import <atomic>;
+import <array>;
+import <new>;
+import <chrono>;
+import <sstream>;
 import Net.Initializer;
 import Net.SessionManager;
 import Net.PacketPool;

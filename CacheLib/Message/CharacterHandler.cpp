@@ -1,15 +1,15 @@
 ﻿module;
 
-#include <algorithm>
-#include <atomic>
 #include <cstddef>
 #include <cstring>
-#include <memory>
-#include <string>
-#include <vector>
 #include <cstdint>
 
 module Cache.CharacterHandler;
+import <algorithm>;
+import <atomic>;
+import <memory>;
+import <string>;
+import <vector>;
 import Cache.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.ProfileCache;

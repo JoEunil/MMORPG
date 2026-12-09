@@ -1,11 +1,11 @@
 module;
 
-#include <atomic>
 #include <cstdint>
-#include <thread>
 #include <winsock2.h>
 
 export module Net.PingManager;
+import <atomic>;
+import <thread>;
 import Net.Initializer;
 import Net.SessionManager;
 import Net.IAbortSocket;

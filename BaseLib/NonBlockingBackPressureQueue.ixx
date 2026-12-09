@@ -1,11 +1,11 @@
 ﻿module;
-#include <atomic>
-#include <bit>
 #include <cstddef>
-#include <functional>
-#include <utility>
 
 export module Base.NonBlockingBackPressureQueue;
+import <atomic>;
+import <bit>;
+import <functional>;
+import <utility>;
 import Base.BackPressurePolicy;
 import Base.MPMCQueue;
 

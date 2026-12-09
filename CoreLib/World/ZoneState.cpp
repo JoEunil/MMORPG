@@ -1,11 +1,11 @@
 ﻿module;
-#include <chrono>
-#include <limits>
-#include <memory>
-#include <utility>
 #include <cstdint>
 
 module Core.World.ZoneState;
+import <chrono>;
+import <limits>;
+import <memory>;
+import <utility>;
 
 import Core.Packet.PacketTypes;
 import Core.World.Interface.ICheatReporter;

@@ -1,10 +1,10 @@
 module;
 
 #include <cstdint>
-#include <memory>
-#include <optional>
 
 export module Net.PacketFilter;
+import <memory>;
+import <optional>;
 import Net.Initializer;
 import Net.Config;
 import Net.Jitter;

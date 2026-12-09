@@ -1,14 +1,14 @@
 ﻿module;
-#include <array>
-#include <bit>
 #include <cstdint>
-#include <atomic>
 #include <cassert>
-#include <new>
-#include <memory>
-#include <type_traits>
 
 export module Base.MPMCQueue;
+import <array>;
+import <bit>;
+import <atomic>;
+import <new>;
+import <memory>;
+import <type_traits>;
 import Base.Exception;
 
 export namespace Base {

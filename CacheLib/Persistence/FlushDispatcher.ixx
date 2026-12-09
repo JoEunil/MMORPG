@@ -1,17 +1,17 @@
 module;
 
-#include <thread>
-#include <condition_variable>
-#include <memory>
-#include <chrono>
-#include <algorithm>
-#include <atomic>
 #include <cstdint>
-#include <optional>
-#include <utility>
-#include <mutex>
 
 export module Cache.Persistence.Dispatcher;
+import <thread>;
+import <condition_variable>;
+import <memory>;
+import <chrono>;
+import <algorithm>;
+import <atomic>;
+import <optional>;
+import <utility>;
+import <mutex>;
 import Cache.Initializer;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;

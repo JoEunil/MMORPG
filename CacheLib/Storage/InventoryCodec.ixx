@@ -1,13 +1,13 @@
 module;
-#include <array>
 #include <cstring>
-#include <istream>
-#include <stdexcept>
 #include <cstddef>
 #include <cstdint>
-#include <vector>
 
 export module Cache.Storage.InventoryCodec;
+import <array>;
+import <istream>;
+import <stdexcept>;
+import <vector>;
 import Cache.Config;
 import Cache.CoreConfig;
 import Cache.Storage.Inventory;

@@ -1,12 +1,12 @@
 ﻿module;
 
-#include <exception>
-#include <atomic>
-#include <memory>
-#include <utility>
 #include <cstdint>
 
 module Cache.Bazaar.Handler;
+import <exception>;
+import <atomic>;
+import <memory>;
+import <utility>;
 import Cache.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Bazaar.Registration;

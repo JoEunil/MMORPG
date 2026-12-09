@@ -1,9 +1,9 @@
 module;
 
 #include <cstdint>
-#include <functional>
 
 export module Cache.Bazaar.Registration;
+import <functional>;
 import Cache.Initializer;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;

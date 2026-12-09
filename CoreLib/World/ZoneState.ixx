@@ -1,10 +1,10 @@
 ﻿module;
 #include <cstdint>
-#include <vector>
-#include <utility>
-#include <optional>
 
 export module Core.World.ZoneState;
+import <vector>;
+import <utility>;
+import <optional>;
 import Core.Initializer;
 
 import Core.World.Character.CharacterState;

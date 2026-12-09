@@ -1,9 +1,9 @@
 ﻿module;
 
-#include <string>
-#include <memory>
 
 module Core.LoggerGlobal;
+import <string>;
+import <memory>;
 import Core.Interface.LogRecord;
 
 namespace Core {

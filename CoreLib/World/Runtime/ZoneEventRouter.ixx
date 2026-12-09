@@ -1,10 +1,10 @@
 module;
-#include <array>
-#include <atomic>
-#include <memory>
-#include <optional>
 
 export module Core.World.Runtime.ZoneEventRouter;
+import <array>;
+import <atomic>;
+import <memory>;
+import <optional>;
 import Core.Initializer;
 
 import Core.World.Interface.ISessionSnapshotReader;

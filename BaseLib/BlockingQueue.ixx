@@ -1,9 +1,9 @@
 ﻿module;
-#include <atomic>
 #include <cstdint>
-#include <thread>
 
 export module Base.BlockingQueue;
+import <atomic>;
+import <thread>;
 import Base.MPMCQueue;
 import Base.DrainableSemaphore;
 

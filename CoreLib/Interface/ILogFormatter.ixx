@@ -1,7 +1,7 @@
 module;
-#include <string>
 
 export module Core.Interface.ILogFormatter;
+import <string>;
 
 import Core.Interface.LogRecord;
 

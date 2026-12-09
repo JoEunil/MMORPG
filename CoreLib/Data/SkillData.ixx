@@ -1,11 +1,11 @@
 ﻿module;
-#include <limits>
 #include <cstdint>
-#include <filesystem>
-#include <algorithm>
-#include <vector>
 
 export module Core.Data.SkillData;
+import <limits>;
+import <filesystem>;
+import <algorithm>;
+import <vector>;
 
 export namespace Data {
     inline constexpr uint32_t parryWindowTicks = 5;

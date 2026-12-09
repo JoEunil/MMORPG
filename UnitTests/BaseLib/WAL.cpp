@@ -1,11 +1,11 @@
 ﻿#include <cstddef>
 #include <gtest/gtest.h>
 
-#include <algorithm>
-#include <atomic>
-#include <thread>
-#include <filesystem>
-#include <fstream>
+import <algorithm>;
+import <atomic>;
+import <thread>;
+import <filesystem>;
+import <fstream>;
 
 import Base.WAL;
 

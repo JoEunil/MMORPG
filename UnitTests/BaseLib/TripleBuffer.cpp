@@ -1,7 +1,7 @@
 ﻿#include <gtest/gtest.h>
 
-#include <thread>
-#include <chrono>
+import <thread>;
+import <chrono>;
 
 import Base.TripleBuffer;
 

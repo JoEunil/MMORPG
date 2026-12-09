@@ -1,9 +1,9 @@
 module;
 
 #include <cstdint>
-#include <memory>
 
 module Core.NonSimulation.ChatEventHandler;
+import <memory>;
 
 import Core.Interface.INetworkSender;
 import Core.Packet.PacketWriter;

@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstdint>
-#include <array>
-#include <bit>
 
 export module Base.RingQueue;
+import <array>;
+import <bit>;
 
 export namespace Base {
 	// 고정 크기 bounded ring queue. thread-safe하지 않으므로 동시 접근은 호출자가 동기화한다.

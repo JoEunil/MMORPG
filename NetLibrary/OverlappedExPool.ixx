@@ -1,13 +1,13 @@
 ﻿module;
 
-#include <atomic>
-#include <deque>
-#include <mutex>
-#include <memory>
 #include <cstdint>
-#include <vector>
 
 export module Net.OverlappedExPool;
+import <atomic>;
+import <deque>;
+import <mutex>;
+import <memory>;
+import <vector>;
 import Net.Initializer;
 import Net.Config;
 import Net.STOverlappedEx;

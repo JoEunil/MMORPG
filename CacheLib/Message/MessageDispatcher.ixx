@@ -1,11 +1,11 @@
 module;
 
 #include <cstdint>
-#include <memory>
-#include <optional>
-#include <utility>
 
 export module Cache.MessageDispatcher;
+import <memory>;
+import <optional>;
+import <utility>;
 import Cache.Initializer;
 import Cache.Config;
 import Cache.Bazaar.Handler;

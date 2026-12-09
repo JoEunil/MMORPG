@@ -1,11 +1,11 @@
 module;
 
 #include <cstdint>
-#include <optional>
-#include <memory>
-#include <atomic>
 
 module Core.World.Runtime.ZoneEventRouter;
+import <optional>;
+import <memory>;
+import <atomic>;
 
 import Core.World.WorldMap;
 import Core.World.Interface.ILobbyReturnQueue;

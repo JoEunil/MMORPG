@@ -1,10 +1,10 @@
 ﻿module;
 
 #include <cstdint>
-#include <optional>
-#include <set>
 
 module Core.NonSimulation.ChatSessionManager;
+import <optional>;
+import <set>;
 
 import Core.World.WorldConfig;
 import Core.LoggerGlobal;

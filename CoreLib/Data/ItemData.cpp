@@ -1,15 +1,15 @@
 ﻿module;
-#include <limits>
-#include <stdexcept>
-#include <variant>
 #include <cstdint>
-#include <optional>
-#include <string>
-#include <string_view>
-#include <unordered_map>
-#include <filesystem>
 
 module Core.Data.ItemData;
+import <limits>;
+import <stdexcept>;
+import <variant>;
+import <optional>;
+import <string>;
+import <string_view>;
+import <unordered_map>;
+import <filesystem>;
 
 import Core.Data.CsvReader;
 

@@ -3,12 +3,12 @@
 #include <winsock2.h>
 #include <windows.h>
 #include <mswsock.h>
-#include <sstream>
-#include <thread>
-#include <utility>
-#include <vector>
 
 module Net.PingManager;
+import <sstream>;
+import <thread>;
+import <utility>;
+import <vector>;
 import Net.Config;
 import Net.SessionManager;
 import Core.Interface.IPacket;

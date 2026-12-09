@@ -1,7 +1,7 @@
 ﻿module;
-#include <memory>
 
 export module Core.Interface.IMessagePool;
+import <memory>;
 
 import Core.Interface.IMessage;
 

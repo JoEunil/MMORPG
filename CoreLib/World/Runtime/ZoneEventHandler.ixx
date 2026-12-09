@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstdint>
-#include <memory>
 
 export module Core.World.Runtime.ZoneEventHandler;
+import <memory>;
 import Core.Initializer;
 
 import Core.World.Runtime.ZoneEvent;

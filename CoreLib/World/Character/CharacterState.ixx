@@ -1,10 +1,10 @@
 ﻿module;
-#include <limits>
 #include <cstdint>
-#include <vector>
-#include <array>
 
 export module Core.World.Character.CharacterState;
+import <limits>;
+import <vector>;
+import <array>;
 
 import Core.World.Character.ItemUseState;
 import Core.Data.GrowthData;

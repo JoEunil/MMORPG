@@ -1,11 +1,11 @@
 ﻿module;
-#include <atomic>
 #include <cstdint>
-#include <thread>
 
 // ZoneThread is a partition of the router's module and is not exported: only the router can name it,
 // so its control functions can be public without a friend declaration.
 export module Core.World.Runtime.ZoneEventRouter:ZoneThread;
+import <atomic>;
+import <thread>;
 
 import Core.World.Runtime.ZoneEvent;
 import Core.World.WorldConfig;

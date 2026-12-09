@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstddef>
 #include <cstdint>
-#include <string>
 
 export module Net.Packet;
+import <string>;
 import Core.Interface.IPacket;
 import Core.Interface.IPacketPool;
 export namespace Net {

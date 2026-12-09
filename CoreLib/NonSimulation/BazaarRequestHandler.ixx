@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstdint>
-#include <memory>
 
 export module Core.NonSimulation.BazaarRequestHandler;
+import <memory>;
 import Core.Initializer;
 
 import Core.Interface.IPacketView;

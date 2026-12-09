@@ -1,9 +1,9 @@
 module;
-#include <limits>
-#include <variant>
 #include <cstdint>
 
 module Core.World.Character.Equipment;
+import <limits>;
+import <variant>;
 
 import Core.Data.ItemData;
 

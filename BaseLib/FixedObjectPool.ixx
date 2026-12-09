@@ -1,10 +1,10 @@
 ﻿module;
-#include <vector>
-#include <atomic>
-#include <memory>
-#include <new>
 
 export module Base.FixedObjectPool;
+import <vector>;
+import <atomic>;
+import <memory>;
+import <new>;
 import Base.SpinLockGuard;
 
 export namespace Base {

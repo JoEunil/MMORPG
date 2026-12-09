@@ -1,7 +1,7 @@
 ﻿module;
-#include <memory>
 
 export module Core.NonSimulation.NonSimulationDispatcher;
+import <memory>;
 import Core.Initializer;
 
 import Core.Interface.IPacketView;

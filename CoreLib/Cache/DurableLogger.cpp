@@ -1,14 +1,14 @@
 ﻿module;
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <exception>
-#include <string>
-#include <memory>
-#include <stop_token>
-#include <thread>
 
 module Core.Cache.DurableLogger;
+import <chrono>;
+import <exception>;
+import <string>;
+import <memory>;
+import <stop_token>;
+import <thread>;
 
 import Core.LoggerGlobal;
 import Base.WAL;

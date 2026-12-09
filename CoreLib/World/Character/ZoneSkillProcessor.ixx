@@ -1,11 +1,11 @@
 ﻿module;
 #include <cstdint>
-#include <functional>
-#include <optional>
-#include <utility>
-#include <vector>
 
 export module Core.World.Character.ZoneSkillProcessor;
+import <functional>;
+import <optional>;
+import <utility>;
+import <vector>;
 
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.LoggerGlobal;

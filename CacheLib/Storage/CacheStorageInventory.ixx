@@ -1,17 +1,17 @@
 ﻿module;
 
 #include <cstddef>
-#include <tuple>
-#include <memory>
-#include <functional>
-#include <array>
-#include <vector>
-#include <iomanip>
-#include <sstream>
-#include <utility>
-#include <unordered_map>
 
 export module Cache.Storage.Inventory;
+import <tuple>;
+import <memory>;
+import <functional>;
+import <array>;
+import <vector>;
+import <iomanip>;
+import <sstream>;
+import <utility>;
+import <unordered_map>;
 import Cache.Storage;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;

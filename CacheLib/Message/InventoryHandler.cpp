@@ -1,9 +1,9 @@
 ﻿module;
 
 #include <cstdint>
-#include <tuple>
 
 module Cache.InventoryHandler;
+import <tuple>;
 import Cache.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Config;

@@ -1,11 +1,11 @@
 module;
-#include <optional>
 #include <cstdint>
-#include <memory>
-#include <thread>
-#include <atomic>
 
 module Core.Response.ServerResponseWorker;
+import <optional>;
+import <memory>;
+import <thread>;
+import <atomic>;
 
 import Core.Interface.INetworkSender;
 import Core.World.Interface.IZoneRequestQueue;

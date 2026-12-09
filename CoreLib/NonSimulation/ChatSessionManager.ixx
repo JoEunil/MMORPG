@@ -1,11 +1,11 @@
 ﻿module;
 #include <cstdint>
-#include <optional>
-#include <set>
-#include <unordered_map>
-#include <vector>
 
 export module Core.NonSimulation.ChatSessionManager;
+import <optional>;
+import <set>;
+import <unordered_map>;
+import <vector>;
 
 export namespace Core {
     struct ChatUserInfo {

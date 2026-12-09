@@ -1,12 +1,12 @@
 ﻿module;
-#include <variant>
 #include <windows.h>
-#include <thread>
-#include <atomic>
-#include <chrono>
-#include <sstream>
 
 module Core.World.Runtime.ZoneEventRouter;
+import <variant>;
+import <thread>;
+import <atomic>;
+import <chrono>;
+import <sstream>;
 
 import Core.World.Runtime.ZoneHandler;
 import Core.World.Runtime.ZoneTickRunner;

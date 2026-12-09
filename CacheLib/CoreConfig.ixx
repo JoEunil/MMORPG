@@ -1,9 +1,9 @@
 ﻿module;
 
 #include <cstdint>
-#include <optional>
 
 export module Cache.CoreConfig;
+import <optional>;
 import Core.Data.ItemData;
 
 export namespace Cache {

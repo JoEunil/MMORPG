@@ -1,8 +1,8 @@
 module;
 #include <cstdint>
-#include <functional>
 
 export module Core.Interface.IInventoryOperations;
+import <functional>;
 
 export namespace Core {
     enum class ItemOperationStatus : uint8_t { Success, Missing, Busy, Full, StorageFailure };

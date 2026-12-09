@@ -1,16 +1,16 @@
 ﻿module;
 
 #include <winsock2.h>
-#include <condition_variable>
-#include <mutex>
-#include <atomic>
 #include <conio.h>
 #include <cstdlib>
-#include <filesystem>
-#include <memory>
-#include <chrono>
 
 module Net.Initializer;
+import <condition_variable>;
+import <mutex>;
+import <atomic>;
+import <filesystem>;
+import <memory>;
+import <chrono>;
 
 import Net.OverlappedExPool;
 import Net.Handler;

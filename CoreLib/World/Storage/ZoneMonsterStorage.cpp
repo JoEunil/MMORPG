@@ -1,9 +1,9 @@
 module;
-#include <algorithm>
-#include <span>
 #include <cstdint>
 
 module Core.World.Storage.ZoneMonsterStorage;
+import <algorithm>;
+import <span>;
 import Core.Packet.PacketConfig;
 import Core.World.Cell;
 

@@ -1,22 +1,22 @@
 ﻿module;
 
 #include <cstring>
-#include <stdexcept>
-#include <utility>
 
 #include <hiredis/include/hiredis.h>
 #include <hiredis/include/adapters/libevent.h>
 
 #include <event2/event.h>
 #include <event2/thread.h>
-#include <string>
-#include <thread>
-#include <memory>
-#include <mutex>
-#include <vector>
 #include <cstdint>
 
 module External.SessionAuth;
+import <stdexcept>;
+import <utility>;
+import <string>;
+import <thread>;
+import <memory>;
+import <mutex>;
+import <vector>;
 import External.Config;
 import Core.LoggerGlobal;
 

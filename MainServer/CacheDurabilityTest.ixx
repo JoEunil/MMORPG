@@ -1,10 +1,10 @@
 ﻿module;
 
-#include <iostream>
-#include <stdexcept>
 #include <cstdint>
 
 export module MainServer.CacheDurabilityTest;
+import <iostream>;
+import <stdexcept>;
 import MainServer.IntegrationTestCache;
 import External.CachedClock;
 import Core.Interface.IMessageQueue;

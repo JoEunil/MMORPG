@@ -1,11 +1,11 @@
 module;
 
 #include <cstdint>
-#include <initializer_list>
-#include <limits>
-#include <stdexcept>
 
 export module Cache.Bazaar.Result;
+import <initializer_list>;
+import <limits>;
+import <stdexcept>;
 import Cache.Config;
 import Cache.Storage;
 import Cache.Storage.Inventory;

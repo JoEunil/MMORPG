@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstdint>
-#include <utility>
-#include <vector>
 
 export module Core.World.Character.ZoneMovementProcessor;
+import <utility>;
+import <vector>;
 
 import Core.World.Cell;
 import Core.World.Storage.ZoneCharacterStorage;

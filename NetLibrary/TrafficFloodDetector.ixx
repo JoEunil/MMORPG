@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstdint>
-#include <algorithm>
 
 export module Net.TrafficFloodDetector;
+import <algorithm>;
 import Net.Config;
 export namespace Net {
 	class TrafficFloodDetector {

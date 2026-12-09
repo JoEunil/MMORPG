@@ -1,10 +1,10 @@
 ﻿module;
 
 #include <cstdint>
-#include <vector>
-#include <memory>
 
 module Core.World.Snapshot.ZoneSnapshotPublisher;
+import <vector>;
+import <memory>;
 
 import Core.World.Character.CharacterLifecycle;
 import Core.World.Storage.ZoneMonsterStorage;

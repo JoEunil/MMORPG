@@ -1,12 +1,12 @@
 ﻿module;
 
-#include <algorithm>
 #include <cstring>
-#include <mutex>
-#include <shared_mutex>
-#include <utility>
 
 module Cache.ProfileCache;
+import <algorithm>;
+import <mutex>;
+import <shared_mutex>;
+import <utility>;
 import Cache.DB.Worker;
 import Cache.DB.Config;
 import Cache.DB.Queries;

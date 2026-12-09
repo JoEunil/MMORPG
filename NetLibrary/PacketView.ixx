@@ -1,10 +1,10 @@
 ﻿module;
 
 #include <cstddef>
-#include <vector>
 #include <cstdint>
 
 export module Net.PacketView;
+import <vector>;
 import Net.Config;
 import Core.Interface.IPacketView;
 

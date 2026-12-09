@@ -1,8 +1,8 @@
 ﻿module;
-#include <initializer_list>
-#include <string>
 
 export module Core.Interface.ILogger;
+import <initializer_list>;
+import <string>;
 
 import Core.Interface.LogRecord;
 

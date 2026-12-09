@@ -1,12 +1,12 @@
 module;
 
 #include <cstdint>
-#include <istream>
-#include <memory>
-#include <string>
-#include <string_view>
 
 export module Cache.DB.IResultReader;
+import <istream>;
+import <memory>;
+import <string>;
+import <string_view>;
 
 export namespace Cache {
     // Consume the reader before its connection/statement is reused or returned to the pool.

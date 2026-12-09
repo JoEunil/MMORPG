@@ -1,10 +1,10 @@
 ﻿module;
 #include <cstddef>
-#include <string>
-#include <utility>
 #include <cstdint>
 
 module Core.NonSimulation.ChatRequestHandler;
+import <string>;
+import <utility>;
 
 import Core.Packet.PacketTypes;
 import Core.World.Session.SessionManager;

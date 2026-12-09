@@ -1,10 +1,10 @@
 ﻿module;
-#include <string>
-#include <thread>
-#include <functional>
-#include <array>
 
 export module Core.Interface.ISessionAuth;
+import <string>;
+import <thread>;
+import <functional>;
+import <array>;
 
 export namespace Core {
     struct SessionCallbackData {

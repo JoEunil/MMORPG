@@ -1,8 +1,8 @@
 module;
 #include <cstdint>
-#include <memory>
 
 export module Core.Response.Interface.IServerResponseQueue;
+import <memory>;
 
 import Core.Interface.IPacket;
 

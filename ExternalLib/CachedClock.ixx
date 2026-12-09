@@ -1,9 +1,9 @@
 ﻿module;
-#include <atomic>
-#include <chrono>
-#include <thread>
 
 export module External.CachedClock;
+import <atomic>;
+import <chrono>;
+import <thread>;
 import Core.Interface.ICachedClock;
 
 export namespace External {

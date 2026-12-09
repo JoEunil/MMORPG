@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstdint>
-#include <memory>
-#include <variant>
 
 export module Core.NonSimulation.NonSimulationEvent;
+import <memory>;
+import <variant>;
 
 import Core.Interface.IPacketView;
 import Core.World.Session.ZoneTransfer;

@@ -1,14 +1,14 @@
 ﻿module;
-#include <bit>
-#include <limits>
 #include <cstdint>
-#include <stdexcept>
-#include <string>
-#include <vector>
-#include <unordered_map>
-#include <filesystem>
 
 module Core.Data.MonsterData;
+import <bit>;
+import <limits>;
+import <stdexcept>;
+import <string>;
+import <vector>;
+import <unordered_map>;
+import <filesystem>;
 
 import Core.Data.SkillData;
 import Core.Data.CsvReader;

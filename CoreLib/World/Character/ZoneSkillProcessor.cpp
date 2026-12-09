@@ -1,13 +1,13 @@
 ﻿module;
-#include <limits>
 #include <cmath>
-#include <utility>
-#include <functional>
 #include <cstdint>
-#include <optional>
-#include <vector>
 
 module Core.World.Character.ZoneSkillProcessor;
+import <limits>;
+import <utility>;
+import <functional>;
+import <optional>;
+import <vector>;
 
 import Core.World.Storage.ZoneMonsterStorage;
 import Core.World.WorldConfig;

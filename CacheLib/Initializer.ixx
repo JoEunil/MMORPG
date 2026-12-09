@@ -1,10 +1,10 @@
 ﻿module;
 
-#include <chrono>
-#include <memory>
-#include <string>
 
 export module Cache.Initializer;
+import <chrono>;
+import <memory>;
+import <string>;
 import Cache.Config;
 import Core.Interface.IMessagePool;
 import Core.Interface.ICacheResponseWriter;

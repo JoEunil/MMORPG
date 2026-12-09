@@ -1,10 +1,10 @@
 ﻿module;
-#include <limits>
-#include <bit>
-#include <chrono>
 #include <cstdint>
 
 export module Core.World.WorldConfig;
+import <limits>;
+import <bit>;
+import <chrono>;
 
 import Core.World.WorldMap;
 import Core.Config;

@@ -1,10 +1,10 @@
 module;
-#include <type_traits>
-#include <utility>
-#include <span>
 #include <cstdint>
 
 module Core.World.Storage.ZoneCharacterStorage;
+import <type_traits>;
+import <utility>;
+import <span>;
 import Core.Packet.PacketConfig;
 
 namespace Core {

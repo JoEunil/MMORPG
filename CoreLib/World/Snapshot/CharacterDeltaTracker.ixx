@@ -1,9 +1,9 @@
 ﻿module;
-#include <array>
-#include <memory>
-#include <vector>
 
 export module Core.World.Snapshot.CharacterDeltaTracker;
+import <array>;
+import <memory>;
+import <vector>;
 
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.Interface.IPacket;

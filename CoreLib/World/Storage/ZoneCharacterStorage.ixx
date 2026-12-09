@@ -1,10 +1,10 @@
 module;
-#include <array>
-#include <span>
-#include <unordered_map>
-#include <vector>
 
 export module Core.World.Storage.ZoneCharacterStorage;
+import <array>;
+import <span>;
+import <unordered_map>;
+import <vector>;
 
 import Core.World.Cell;
 import Core.World.Character.CharacterState;

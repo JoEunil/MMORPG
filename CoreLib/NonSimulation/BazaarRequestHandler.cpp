@@ -1,8 +1,8 @@
 ﻿module;
-#include <optional>
 #include <cstdint>
 
 module Core.NonSimulation.BazaarRequestHandler;
+import <optional>;
 
 import Core.Cache.CacheCommandSender;
 import Core.Packet.PacketTypes;

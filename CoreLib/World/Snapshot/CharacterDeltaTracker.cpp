@@ -1,9 +1,9 @@
 ﻿module;
-#include <algorithm>
 #include <cstdint>
-#include <memory>
 
 module Core.World.Snapshot.CharacterDeltaTracker;
+import <algorithm>;
+import <memory>;
 
 import Core.Packet.PacketWriter;
 import Core.Interface.IPacket;

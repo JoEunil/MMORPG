@@ -1,9 +1,9 @@
 ﻿module;
 
 #include <cstdint>
-#include <optional>
 
 module Core.World.Character.CharacterEquipmentProcessor;
+import <optional>;
 
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.Interface.IInventoryOperations;

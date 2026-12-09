@@ -1,14 +1,14 @@
 ﻿module;
 
 #include <cstdint>
-#include <optional>
-#include <shared_mutex>
-#include <vector>
-#include <memory>
-#include <mutex>
-#include <atomic>
 
 module Core.World.Session.SessionManager;
+import <optional>;
+import <shared_mutex>;
+import <vector>;
+import <memory>;
+import <mutex>;
+import <atomic>;
 
 import Core.World.Interface.ISessionLifecycleListener;
 

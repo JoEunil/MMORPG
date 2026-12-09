@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstdint>
-#include <optional>
 
 export module Core.World.Character.CharacterEquipmentProcessor;
+import <optional>;
 
 import Core.Packet.PacketTypes;
 import Core.Interface.IInventoryOperations;

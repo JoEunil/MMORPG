@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstdint>
-#include <memory>
 
 export module Core.World.Interface.IZonePacketQueue;
+import <memory>;
 
 import Core.Interface.IPacketView;
 

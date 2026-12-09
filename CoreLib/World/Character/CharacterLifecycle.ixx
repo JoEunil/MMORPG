@@ -1,11 +1,11 @@
 ﻿module;
-#include <atomic>
 #include <cstdint>
-#include <memory>
-#include <new>
-#include <optional>
 
 export module Core.World.Character.CharacterLifecycle;
+import <atomic>;
+import <memory>;
+import <new>;
+import <optional>;
 
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.World.Interface.ISessionZoneTransfer;

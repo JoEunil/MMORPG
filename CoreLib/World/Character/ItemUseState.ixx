@@ -1,9 +1,9 @@
 module;
-#include <array>
 #include <cstdint>
 #include <cstddef>
 
 export module Core.World.Character.ItemUseState;
+import <array>;
 
 import Core.Data.PotionType;
 import Core.Packet.PacketTypes;

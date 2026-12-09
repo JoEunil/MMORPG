@@ -1,15 +1,15 @@
 ﻿module;
-#include <limits>
-#include <set>
-#include <tuple>
 #include <cstdint>
-#include <stdexcept>
-#include <string>
-#include <vector>
-#include <array>
-#include <filesystem>
 
 module Core.HuntingZoneData;
+import <limits>;
+import <set>;
+import <tuple>;
+import <stdexcept>;
+import <string>;
+import <vector>;
+import <array>;
+import <filesystem>;
 
 import Core.Data.CsvReader;
 import Core.Data.SkillData;

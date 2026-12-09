@@ -1,13 +1,13 @@
 ﻿module;
 
 #include <cstdint>
-#include <string>
-#include <functional>
-#include <unordered_map>
-#include <shared_mutex>
-#include <mutex>
 
 export module Cache.ProfileCache;
+import <string>;
+import <functional>;
+import <unordered_map>;
+import <shared_mutex>;
+import <mutex>;
 import Cache.Initializer;
 import Cache.DB.Worker;
 import Cache.DB.Config;

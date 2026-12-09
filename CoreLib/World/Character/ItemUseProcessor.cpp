@@ -1,10 +1,10 @@
 ﻿module;
-#include <algorithm>
-#include <variant>
 #include <cstdint>
-#include <optional>
 
 module Core.World.Character.ItemUseProcessor;
+import <algorithm>;
+import <variant>;
+import <optional>;
 
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.Interface.IInventoryOperations;

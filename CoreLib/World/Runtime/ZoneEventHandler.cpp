@@ -1,9 +1,9 @@
 ﻿module;
 
 #include <cstdint>
-#include <memory>
 
 module Core.World.Runtime.ZoneEventHandler;
+import <memory>;
 
 import Core.World.ZoneState;
 import Core.World.Session.SessionManager;

@@ -1,8 +1,8 @@
 module;
 #include <cstdint>
-#include <memory>
 
 export module Core.Interface.IPacketPoolManager;
+import <memory>;
 
 import Core.Interface.IPacket;
 

@@ -1,6 +1,6 @@
 ﻿#include <gtest/gtest.h>
-#include <algorithm>
-#include <vector>
+import <algorithm>;
+import <vector>;
 
 import Base.BlockingBackPressureQueue;
 import Base.BackPressurePolicy;

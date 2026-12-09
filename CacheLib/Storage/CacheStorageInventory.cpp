@@ -1,21 +1,21 @@
 ﻿module;
 
-#include <limits>
-#include <algorithm>
-#include <iterator>
-#include <memory>
-#include <utility>
 #include <cstring>
-#include <istream>
-#include <ranges>
-#include <mutex>
-#include <shared_mutex>
-#include <tuple>
-#include <array>
 #include <cstdint>
-#include <functional>
 
 module Cache.Storage.Inventory;
+import <limits>;
+import <algorithm>;
+import <iterator>;
+import <memory>;
+import <utility>;
+import <istream>;
+import <ranges>;
+import <mutex>;
+import <shared_mutex>;
+import <tuple>;
+import <array>;
+import <functional>;
 import Cache.DB.Worker;
 import Cache.DB.Config;
 import Cache.DB.Queries;

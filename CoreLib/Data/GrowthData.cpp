@@ -1,11 +1,11 @@
 module;
-#include <limits>
 #include <cstdint>
-#include <stdexcept>
-#include <vector>
-#include <filesystem>
 
 module Core.Data.GrowthData;
+import <limits>;
+import <stdexcept>;
+import <vector>;
+import <filesystem>;
 
 import Core.Data.CsvReader;
 

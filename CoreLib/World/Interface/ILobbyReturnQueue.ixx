@@ -1,7 +1,7 @@
 module;
-#include <memory>
 
 export module Core.World.Interface.ILobbyReturnQueue;
+import <memory>;
 
 import Core.World.Session.ZoneTransfer;
 

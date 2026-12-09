@@ -1,9 +1,9 @@
 ﻿module;
-#include <numbers>
 #include <cstdint>
 #include <cmath>
 
 module Core.Data.SkillData;
+import <numbers>;
 
 namespace Data {
     bool SkillRange::InRangeAngle(float aimAngle, float cx, float cy, float mx, float my) const {

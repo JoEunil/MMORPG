@@ -1,10 +1,10 @@
 ﻿module;
 
-#include <atomic>
-#include <memory>
 #include <cstdint>
 
 module Cache.CurrencyHandler;
+import <atomic>;
+import <memory>;
 import Cache.ResponseSender;
 import Cache.Storage.Currency;
 import Cache.Storage;

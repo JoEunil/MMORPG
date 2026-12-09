@@ -1,9 +1,9 @@
 ﻿module;
 
 #include <winsock2.h>
-#include <memory>
 
 export module Net.Initializer;
+import <memory>;
 
 import Core.Interface.ILogger;
 import Core.Interface.INetworkSender;

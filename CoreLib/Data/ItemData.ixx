@@ -1,12 +1,12 @@
 ﻿module;
 #include <cstdint>
-#include <filesystem>
-#include <optional>
-#include <string>
-#include <unordered_map>
-#include <variant>
 
 export module Core.Data.ItemData;
+import <filesystem>;
+import <optional>;
+import <string>;
+import <unordered_map>;
+import <variant>;
 
 import Core.Data.PotionType;
 

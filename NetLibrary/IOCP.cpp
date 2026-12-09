@@ -1,18 +1,18 @@
 ﻿module;
 
-#include <limits>
 #include <Ws2tcpip.h>
-#include <charconv>
 #include <winsock2.h>
 #include <windows.h>
 #include <mswsock.h>
-#include <algorithm>
-#include <sstream>
-#include <string>
-#include <mutex>
-#include <thread>
 
 module Net.IOCP;
+import <limits>;
+import <charconv>;
+import <algorithm>;
+import <sstream>;
+import <string>;
+import <mutex>;
+import <thread>;
 import Net.OverlappedExPool;
 import Net.Handler;
 import Net.PerfCollector;

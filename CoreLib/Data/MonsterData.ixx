@@ -1,10 +1,10 @@
 ﻿module;
 #include <cstdint>
-#include <filesystem>
-#include <stdexcept>
-#include <vector>
 
 export module Core.Data.MonsterData;
+import <filesystem>;
+import <stdexcept>;
+import <vector>;
 
 export namespace Data {
     inline constexpr int MAX_STEPS_PER_PHASE = 16;

@@ -1,8 +1,8 @@
 module;
-#include <chrono>
 #include <cstdint>
 
 export module Core.World.Interface.ICheatReporter;
+import <chrono>;
 
 export namespace Core {
     class ICheatReporter {

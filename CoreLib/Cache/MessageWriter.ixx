@@ -1,9 +1,9 @@
 module;
 #include <cstddef>
 #include <cstring>
-#include <span>
 
 export module Core.Cache.MessageWriter;
+import <span>;
 
 import Core.Interface.ICacheResponseWriter;
 import Core.Cache.MessageTypes;

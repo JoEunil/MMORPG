@@ -1,9 +1,9 @@
 ﻿module;
 
 #include <cstdint>
-#include <memory>
 
 module Core.NonSimulation.SessionLifecycleHandler;
+import <memory>;
 
 import Core.World.Session.SessionManager;
 import Core.World.Session.LobbyZone;

@@ -1,8 +1,8 @@
 ﻿module;
-#include <bit>
 #include <cstdint>
 
 export module Core.NonSimulation.NonSimulationConfig;
+import <bit>;
 
 import Core.Config;
 

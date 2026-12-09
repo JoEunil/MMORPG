@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstddef>
 #include <cstdint>
-#include <vector>
 
 export module Net.RingBuffer;
+import <vector>;
 import Net.Config;
 export namespace Net {
 

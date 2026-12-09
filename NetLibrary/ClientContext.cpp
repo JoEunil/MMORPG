@@ -1,12 +1,12 @@
 ﻿module;
 
 #include <cstddef>
-#include <mutex>
-#include <optional>
-#include <utility>
-#include <memory>
 
 module Net.ClientContext;
+import <mutex>;
+import <optional>;
+import <utility>;
+import <memory>;
 import Net.PacketFilter;
 import Net.Config;
 import Net.PacketView;

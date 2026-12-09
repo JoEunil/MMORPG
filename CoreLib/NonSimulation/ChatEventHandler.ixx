@@ -1,8 +1,8 @@
 ﻿module;
-#include <memory>
-#include <unordered_map>
 
 export module Core.NonSimulation.ChatEventHandler;
+import <memory>;
+import <unordered_map>;
 
 import Core.NonSimulation.ChatEvent;
 import Core.NonSimulation.ChatSessionManager;

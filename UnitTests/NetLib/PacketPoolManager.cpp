@@ -1,8 +1,8 @@
 ﻿#include <gtest/gtest.h>
 
-#include <array>
-#include <memory>
-#include <utility>
+import <array>;
+import <memory>;
+import <utility>;
 
 import Net.PacketPool;
 import Net.Config;

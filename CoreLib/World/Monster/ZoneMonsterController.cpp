@@ -1,11 +1,11 @@
 ﻿module;
 #include "../../Data/Generated/MonsterSpawns.inc"
-#include <algorithm>
 #include <cmath>
-#include <stdexcept>
 #include <cstdint>
 
 module Core.World.Monster.ZoneMonsterController;
+import <algorithm>;
+import <stdexcept>;
 
 import Core.World.Storage.ZoneMonsterStorage;
 import Core.World.Character.ZoneSkillProcessor;

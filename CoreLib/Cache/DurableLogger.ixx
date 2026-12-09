@@ -1,10 +1,10 @@
 ﻿module;
 #include <cstddef>
 #include <cstdint>
-#include <memory>
-#include <string>
 
 export module Core.Cache.DurableLogger;
+import <memory>;
+import <string>;
 
 import Core.Interface.IDurableLog;
 

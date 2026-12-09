@@ -1,12 +1,12 @@
 module;
-#include <limits>
 #include <cstdint>
-#include <stdexcept>
-#include <string>
-#include <vector>
-#include <filesystem>
 
 module Core.Data.SkillData;
+import <limits>;
+import <stdexcept>;
+import <string>;
+import <vector>;
+import <filesystem>;
 
 import Core.Data.CsvReader;
 

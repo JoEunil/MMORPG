@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstdint>
-#include <memory>
 
 export module Core.World.Snapshot.ZoneSnapshotPublisher;
+import <memory>;
 
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.World.Interface.ISessionSnapshotReader;

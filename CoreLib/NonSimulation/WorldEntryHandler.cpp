@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstring>
-#include <memory>
 #include <cstdint>
 
 module Core.NonSimulation.WorldEntryHandler;
+import <memory>;
 
 import Core.Cache.CacheCommandSender;
 import Core.NonSimulation.NonSimulationConfig;

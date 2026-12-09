@@ -1,6 +1,6 @@
 ﻿#include <gtest/gtest.h>
 
-#include <chrono>
+import <chrono>;
 
 import External.CachedClock;
 

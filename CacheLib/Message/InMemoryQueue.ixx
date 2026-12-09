@@ -1,10 +1,10 @@
 module;
 
-#include <atomic>
-#include <thread>
-#include <vector>
 
 export module Cache.InMemoryQueue;
+import <atomic>;
+import <thread>;
+import <vector>;
 import Cache.Initializer;
 import Base.BlockingBackPressureQueue;
 import Base.BackPressurePolicy;

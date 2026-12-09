@@ -4,17 +4,17 @@
 #pragma comment(lib, "mswsock.lib")
 #include <winsock2.h>
 #include <mswsock.h>
-#include <thread>
-#include <atomic>
 #include <cstdint>
-#include <condition_variable>
-#include <memory>
-#include <shared_mutex>
-#include <vector>
-#include <mutex>
 #include <windows.h>
 
 export module Net.IOCP;
+import <thread>;
+import <atomic>;
+import <condition_variable>;
+import <memory>;
+import <shared_mutex>;
+import <vector>;
+import <mutex>;
 import Net.Initializer;
 import Net.Config;
 import Net.IAbortSocket;

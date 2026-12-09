@@ -1,10 +1,10 @@
 ﻿module;
 #include <WinSock2.h>
-#include <memory>
 #include <cstdint>
-#include <vector>
 
 export module Core.Interface.INetworkSender;
+import <memory>;
+import <vector>;
 
 import Core.Interface.IPacket;
 

@@ -2,10 +2,10 @@
 
 #include <winsock2.h>
 #include <cstdint>
-#include <memory>
-#include <vector>
 
 export module Net.STOverlappedEx;
+import <memory>;
+import <vector>;
 import Net.Config;
 import Net.IReceiveContext;
 import Core.Interface.IPacket;

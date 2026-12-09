@@ -1,7 +1,7 @@
 ﻿module;
-#include <memory>
 
 export module Core.Interface.IPacketDispatcher;
+import <memory>;
 
 import Core.Interface.IPacketView;
 

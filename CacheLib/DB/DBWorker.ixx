@@ -1,19 +1,19 @@
 ﻿module;
 
-#include <mutex>
-#include <vector>
-#include <memory>
-#include <atomic>
 #include <cstdint>
-#include <functional>
-#include <thread>
-#include <condition_variable>
-#include <sstream>
 #include <cstddef>
-#include <exception>
-#include <utility>
 
 export module Cache.DB.Worker;
+import <mutex>;
+import <vector>;
+import <memory>;
+import <atomic>;
+import <functional>;
+import <thread>;
+import <condition_variable>;
+import <sstream>;
+import <exception>;
+import <utility>;
 import Cache.Initializer;
 import Cache.DB.Config;
 import Base.RingQueue;

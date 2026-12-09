@@ -1,10 +1,10 @@
 ﻿module;
 #include <cmath>
-#include <variant>
 #include <cstdint>
-#include <optional>
 
 module Core.World.Runtime.ZoneHandler;
+import <variant>;
+import <optional>;
 
 import Core.World.Runtime.ZoneEventHandler;
 import Core.Response.Interface.IServerResponseQueue;

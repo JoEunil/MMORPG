@@ -1,8 +1,8 @@
 ﻿#include <gtest/gtest.h>
-#include <thread>
-#include <set>
-#include <mutex>
-#include <memory>
+import <thread>;
+import <set>;
+import <mutex>;
+import <memory>;
 
 import Base.MPMCQueue;
 

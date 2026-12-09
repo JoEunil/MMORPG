@@ -1,11 +1,11 @@
 ﻿module;
 #include <nlohmann/json.hpp>
-#include <chrono>
-#include <functional>
-#include <thread>
-#include <variant>
 
 export module External.JsonUtility;
+import <chrono>;
+import <functional>;
+import <thread>;
+import <variant>;
 import Core.Interface.ILogFormatter;
 import Core.Interface.LogRecord;
 

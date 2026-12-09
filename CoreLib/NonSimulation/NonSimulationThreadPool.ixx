@@ -1,10 +1,10 @@
 ﻿module;
-#include <atomic>
-#include <memory>
-#include <thread>
-#include <vector>
 
 export module Core.NonSimulation.NonSimulationThreadPool;
+import <atomic>;
+import <memory>;
+import <thread>;
+import <vector>;
 import Core.Initializer;
 import Base.BlockingBackPressureQueue;
 

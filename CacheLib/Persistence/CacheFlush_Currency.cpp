@@ -1,10 +1,10 @@
 module;
 
-#include <any>
-#include <utility>
-#include <vector>
 
 module Cache.Persistence.Flush;
+import <any>;
+import <utility>;
+import <vector>;
 import Cache.Storage;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;

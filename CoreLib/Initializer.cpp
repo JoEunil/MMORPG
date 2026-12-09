@@ -1,7 +1,7 @@
 ﻿module;
-#include <memory>
 
 module Core.Initializer;
+import <memory>;
 
 import Core.Cache.CacheCommandSender;
 import Core.Response.ServerResponseWorker;

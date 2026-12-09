@@ -1,6 +1,6 @@
 ﻿#include <gtest/gtest.h>
 
-#include <thread>
+import <thread>;
 
 import Net.TrafficFloodDetector;
 import Net.Config;

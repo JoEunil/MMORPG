@@ -1,18 +1,18 @@
 module;
-#include <charconv>
-#include <concepts>
 #include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <initializer_list>
-#include <limits>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <unordered_map>
-#include <vector>
 
 export module Core.Data.CsvReader;
+import <charconv>;
+import <concepts>;
+import <filesystem>;
+import <fstream>;
+import <initializer_list>;
+import <limits>;
+import <stdexcept>;
+import <string>;
+import <string_view>;
+import <unordered_map>;
+import <vector>;
 
 export namespace Data {
     class CsvReader {

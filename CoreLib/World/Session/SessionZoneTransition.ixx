@@ -1,9 +1,9 @@
 module;
 #include <cstdint>
-#include <memory>
-#include <optional>
 
 export module Core.World.Session.SessionZoneTransition;
+import <memory>;
+import <optional>;
 
 import Core.World.Session.ZoneTransfer;
 

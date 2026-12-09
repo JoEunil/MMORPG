@@ -1,9 +1,9 @@
 ﻿module;
-#include <utility>
 #include <cstdint>
-#include <memory>
 
 module Core.NonSimulation.ZoneRequestHandler;
+import <utility>;
+import <memory>;
 
 import Core.World.Session.LobbyZone;
 import Core.World.Session.SessionManager;

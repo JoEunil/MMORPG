@@ -1,8 +1,8 @@
 ﻿module;
-#include <memory>
 #include <cstdint>
 
 export module Core.Cache.CacheResponseHandler;
+import <memory>;
 import Core.Initializer;
 
 import Core.Interface.IPacket;

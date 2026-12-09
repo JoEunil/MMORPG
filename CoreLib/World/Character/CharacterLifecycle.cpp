@@ -1,15 +1,15 @@
 ﻿module;
-#include <algorithm>
 #include <cmath>
-#include <limits>
-#include <utility>
 #include <cstdint>
-#include <new>
-#include <optional>
-#include <memory>
-#include <atomic>
 
 module Core.World.Character.CharacterLifecycle;
+import <algorithm>;
+import <limits>;
+import <utility>;
+import <new>;
+import <optional>;
+import <memory>;
+import <atomic>;
 
 import Core.World.Session.ZoneTransfer;
 import Core.World.WorldConfig;

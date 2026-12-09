@@ -1,13 +1,13 @@
 module;
 
-#include <tuple>
-#include <memory>
-#include <array>
-#include <vector>
-#include <functional>
-#include <string>
 
 export module Cache.Storage.Currency;
+import <tuple>;
+import <memory>;
+import <array>;
+import <vector>;
+import <functional>;
+import <string>;
 import Cache.Config;
 import Cache.Storage;
 import Cache.Persistence.FlushCommand;

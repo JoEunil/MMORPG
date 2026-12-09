@@ -1,27 +1,27 @@
 ﻿module;
 #include <cstddef>
-#include <limits>
-#include <filesystem>
-#include <functional>
-#include <vector>
 #include <cstring>
-#include <iterator>
 #include <cctype>
-#include <stdexcept>
-#include <type_traits>
-#include <fstream>
-#include <string>
-#include <mutex>
 #include <cstdint>
-#include <array>
-#include <algorithm>
-#include <atomic>
-#include <chrono>
 #include <Windows.h>
 #include <io.h>      // _chsize_s, _get_osfhandle
 #include <cstdio>    // FILE*, fopen_s
 
 export module Base.WAL;
+import <limits>;
+import <filesystem>;
+import <functional>;
+import <vector>;
+import <iterator>;
+import <stdexcept>;
+import <type_traits>;
+import <fstream>;
+import <string>;
+import <mutex>;
+import <array>;
+import <algorithm>;
+import <atomic>;
+import <chrono>;
 
 export namespace Base {
 #pragma pack(push ,1)

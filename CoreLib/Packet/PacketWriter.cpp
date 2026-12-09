@@ -1,14 +1,14 @@
 ﻿module;
-#include <bit>
 #include <cstring>
-#include <limits>
-#include <type_traits>
 #include <cstddef>
 #include <cstdint>
-#include <string>
-#include <memory>
 
 module Core.Packet.PacketWriter;
+import <bit>;
+import <limits>;
+import <type_traits>;
+import <string>;
+import <memory>;
 
 import Core.HuntingZoneData;
 import Core.Interface.IPacket;

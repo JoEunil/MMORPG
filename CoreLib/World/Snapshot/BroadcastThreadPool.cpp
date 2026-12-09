@@ -1,13 +1,13 @@
 ﻿module;
-#include <algorithm>
 #include <cstdint>
-#include <vector>
-#include <memory>
-#include <thread>
-#include <atomic>
-#include <sstream>
 
 module Core.World.Snapshot.BroadcastThreadPool;
+import <algorithm>;
+import <vector>;
+import <memory>;
+import <thread>;
+import <atomic>;
+import <sstream>;
 
 import Core.CorePerfCollector;
 import Core.Interface.IPacket;

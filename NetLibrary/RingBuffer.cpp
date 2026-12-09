@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstddef>
 #include <cstdint>
-#include <algorithm>
 
 module Net.RingBuffer;
+import <algorithm>;
 import Net.Config;
 namespace Net {
 	uint16_t RingBuffer::AdvancePosition(uint16_t origin, uint16_t change) const {

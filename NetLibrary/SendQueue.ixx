@@ -1,9 +1,9 @@
 ﻿module;
 
-#include <mutex>
-#include <optional>
 
 export module Net.SendQueue;
+import <mutex>;
+import <optional>;
 import Base.RingQueue;
 import Net.Config;
 import Net.OverlappedExPool;

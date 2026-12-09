@@ -1,9 +1,9 @@
 module;
 #include <cstdint>
-#include <memory>
-#include <vector>
 
 export module Core.World.Snapshot.ZoneSnapshotBuilder;
+import <memory>;
+import <vector>;
 
 import Core.Interface.IPacket;
 import Core.Packet.PacketWriter;

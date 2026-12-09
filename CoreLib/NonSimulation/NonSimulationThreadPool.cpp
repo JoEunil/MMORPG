@@ -1,12 +1,12 @@
 ﻿module;
 
 #include <cstdint>
-#include <memory>
-#include <thread>
-#include <atomic>
-#include <sstream>
 
 module Core.NonSimulation.NonSimulationThreadPool;
+import <memory>;
+import <thread>;
+import <atomic>;
+import <sstream>;
 
 import Core.Interface.IPacketView;
 import Base.BackPressurePolicy;

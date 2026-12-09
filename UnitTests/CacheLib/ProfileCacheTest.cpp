@@ -1,13 +1,13 @@
 ﻿#include <gtest/gtest.h>
 
-#include <queue>
-#include <mutex>
-#include <condition_variable>
-#include <chrono>
-#include <thread>
-#include <memory>
-#include <vector>
 #include <cstring>
+import <queue>;
+import <mutex>;
+import <condition_variable>;
+import <chrono>;
+import <thread>;
+import <memory>;
+import <vector>;
 
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message;

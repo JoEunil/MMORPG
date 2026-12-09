@@ -1,13 +1,13 @@
 ﻿module;
 
-#include <algorithm>
-#include <memory>
-#include <optional>
-#include <utility>
-#include <tuple>
-#include <functional>
 
 module Cache.Bazaar.Registration;
+import <algorithm>;
+import <memory>;
+import <optional>;
+import <utility>;
+import <tuple>;
+import <functional>;
 import Cache.Config;
 import Cache.CoreConfig;
 import Cache.Storage;

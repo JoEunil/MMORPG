@@ -1,15 +1,15 @@
 ﻿module;
 #include <cstddef>
 #include <cstdint>
-#include <span>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include <utility>
-#include <variant>
-#include <vector>
 
 export module Core.Interface.LogRecord;
+import <span>;
+import <string>;
+import <string_view>;
+import <type_traits>;
+import <utility>;
+import <variant>;
+import <vector>;
 
 export namespace Core {
     enum class LogLevel { Info, Warning, Error };

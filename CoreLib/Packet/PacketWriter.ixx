@@ -1,9 +1,9 @@
 ﻿module;
-#include <memory>
-#include <chrono>
-#include <string>
 
 export module Core.Packet.PacketWriter;
+import <memory>;
+import <chrono>;
+import <string>;
 import Core.Initializer;
 
 import Core.Cache.MessageTypes;

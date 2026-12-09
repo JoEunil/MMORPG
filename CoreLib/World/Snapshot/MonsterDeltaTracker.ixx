@@ -1,9 +1,9 @@
 ﻿module;
-#include <array>
-#include <memory>
-#include <vector>
 
 export module Core.World.Snapshot.MonsterDeltaTracker;
+import <array>;
+import <memory>;
+import <vector>;
 
 import Core.World.Storage.ZoneMonsterStorage;
 import Core.Interface.IPacket;

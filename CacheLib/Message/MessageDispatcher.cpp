@@ -1,9 +1,9 @@
 ﻿module;
 
-#include <memory>
-#include <utility>
 
 module Cache.MessageDispatcher;
+import <memory>;
+import <utility>;
 import Cache.Config;
 import Cache.Bazaar.Handler;
 import Cache.CurrencyHandler;

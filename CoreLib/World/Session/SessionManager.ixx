@@ -1,17 +1,17 @@
 ﻿module;
-#include <vector>
-#include <mutex>
-#include <shared_mutex>
-#include <unordered_map>
-#include <thread>
-#include <atomic>
-#include <array>
-#include <chrono>
-#include <memory>
-#include <new>
-#include <optional>
 
 export module Core.World.Session.SessionManager;
+import <vector>;
+import <mutex>;
+import <shared_mutex>;
+import <unordered_map>;
+import <thread>;
+import <atomic>;
+import <array>;
+import <chrono>;
+import <memory>;
+import <new>;
+import <optional>;
 import Core.Initializer;
 
 import Core.World.Session.ZoneTransfer;

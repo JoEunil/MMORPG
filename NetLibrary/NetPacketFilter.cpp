@@ -1,13 +1,13 @@
 ﻿module;
 
 #include <cstddef>
-#include <algorithm>
 #include <cstring>
-#include <memory>
-#include <optional>
-#include <utility>
 
 module Net.PacketFilter;
+import <algorithm>;
+import <memory>;
+import <optional>;
+import <utility>;
 import Net.Config;
 import Net.Jitter;
 import Net.AccumulatedBuffer;

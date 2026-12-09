@@ -1,7 +1,7 @@
 ﻿module;
-#include <memory>
 
 export module Core.LoggerGlobal;
+import <memory>;
 
 import Core.Interface.ILogger;
 

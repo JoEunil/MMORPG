@@ -3,16 +3,16 @@
 #include <winsock2.h>
 #include <cstdint>
 #include <cassert>
-#include <mutex>
-#include <atomic>
-#include <new>
-#include <unordered_map>
-#include <functional>
-#include <utility>
-#include <array>
-#include <vector>
 
 export module Net.SessionManager;
+import <mutex>;
+import <atomic>;
+import <new>;
+import <unordered_map>;
+import <functional>;
+import <utility>;
+import <array>;
+import <vector>;
 import Net.Initializer;
 import Net.SessionState;
 import Net.ClientContext;

@@ -1,6 +1,6 @@
 ﻿#include <gtest/gtest.h>
 
-#include <memory>
+import <memory>;
 
 import Base.BlockingQueue;
 

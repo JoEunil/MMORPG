@@ -1,11 +1,11 @@
 ﻿module;
-#include <mutex>
-#include <atomic>
-#include <condition_variable>
-#include <thread>
-#include <vector>
 
 export module Core.Cache.InMemoryQueue;
+import <mutex>;
+import <atomic>;
+import <condition_variable>;
+import <thread>;
+import <vector>;
 import Core.Initializer;
 import Base.RingQueue;
 

@@ -1,7 +1,7 @@
 ﻿module;
-#include <memory>
 
 export module Core.Packet.PacketDispatcher;
+import <memory>;
 import Core.Initializer;
 
 import Core.NonSimulation.Interface.INonSimulationQueue;

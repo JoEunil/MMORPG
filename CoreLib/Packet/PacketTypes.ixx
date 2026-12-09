@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstddef>
 #include <cstdint>
-#include <string_view>
 
 export module Core.Packet.PacketTypes;
+import <string_view>;
 
 import Core.Packet.PacketConfig;
 import Core.Packet.PacketHeader;

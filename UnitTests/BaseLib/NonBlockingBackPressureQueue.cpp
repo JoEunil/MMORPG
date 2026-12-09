@@ -1,8 +1,8 @@
 ﻿#include <gtest/gtest.h>
 
-#include <vector>
-#include <algorithm>
-#include <memory>
+import <vector>;
+import <algorithm>;
+import <memory>;
 
 import Base.NonBlockingBackPressureQueue;
 import Base.BackPressurePolicy;

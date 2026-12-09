@@ -1,9 +1,9 @@
 module;
-#include <atomic>
-#include <memory>
-#include <thread>
 
 export module Core.Response.ServerResponseWorker;
+import <atomic>;
+import <memory>;
+import <thread>;
 import Core.Initializer;
 import Base.DrainableSemaphore;
 

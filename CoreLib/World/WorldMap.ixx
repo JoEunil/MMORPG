@@ -1,12 +1,12 @@
 module;
-#include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 
 export module Core.World.WorldMap;
+import <algorithm>;
+import <array>;
+import <limits>;
 
 export namespace Core::WorldMap {
 #include "../Data/Generated/WorldMap.inc"

@@ -1,12 +1,12 @@
 ﻿module;
 
-#include <chrono>
 #include <cstdint>
-#include <memory>
-#include <string>
-#include <utility>
 
 module Cache.Initializer;
+import <chrono>;
+import <memory>;
+import <string>;
+import <utility>;
 
 import Cache.Persistence.Dispatcher;
 import Cache.Persistence.Flush;

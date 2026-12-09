@@ -1,13 +1,13 @@
 ﻿module;
-#include <array>
 #include <cstddef>
 #include <cstdint>
-#include <algorithm>
-#include <optional>
-#include <utility>
-#include <vector>
 
 export module Core.World.Cell;
+import <array>;
+import <algorithm>;
+import <optional>;
+import <utility>;
+import <vector>;
 
 import Core.Packet.PacketConfig;
 import Core.World.WorldMap;

@@ -1,19 +1,19 @@
 ﻿module;
 
-#include <unordered_map>
-#include <list>
 #include <cstdint>
-#include <mutex>
-#include <set>
-#include <shared_mutex>
-#include <algorithm>
-#include <chrono>
-#include <functional>
-#include <deque>
-#include <iterator>
-#include <new>
 
 export module Cache.Storage;
+import <unordered_map>;
+import <list>;
+import <mutex>;
+import <set>;
+import <shared_mutex>;
+import <algorithm>;
+import <chrono>;
+import <functional>;
+import <deque>;
+import <iterator>;
+import <new>;
 import Cache.Initializer;
 import Cache.DB.Config;
 import Cache.DB.Worker;

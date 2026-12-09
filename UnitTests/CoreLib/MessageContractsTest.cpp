@@ -1,9 +1,9 @@
 #include <gtest/gtest.h>
 
-#include <array>
 #include <cstddef>
 #include <cstring>
-#include <utility>
+import <array>;
+import <utility>;
 
 import Core.Cache.Message;
 import Core.Cache.MessagePool;

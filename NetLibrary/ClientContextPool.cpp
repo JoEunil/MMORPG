@@ -1,11 +1,11 @@
 ﻿module;
 
 #include <cassert>
-#include <memory>
-#include <mutex>
-#include <vector>
 
 module Net.ClientContextPool;
+import <memory>;
+import <mutex>;
+import <vector>;
 import Net.ClientContext;
 import Net.Config;
 

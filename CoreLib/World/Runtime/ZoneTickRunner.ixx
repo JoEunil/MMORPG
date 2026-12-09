@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstddef>
-#include <concepts>
 
 export module Core.World.Runtime.ZoneTickRunner;
+import <concepts>;
 
 import Core.World.ZoneState;
 import Core.World.Runtime.ZoneHandler;

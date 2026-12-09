@@ -1,10 +1,10 @@
 module;
 
-#include <bit>
 #include <cstddef>
 #include <cstdint>
 
 export module Cache.DB.Config;
+import <bit>;
 import Cache.DB.Connection;
 import Cache.DB.Queries;
 import Cache.DB.StatementId;

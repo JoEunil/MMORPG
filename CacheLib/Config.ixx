@@ -1,13 +1,13 @@
 ﻿module;
-#include <bit>
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstdio>
-#include <string>
 
 export module Cache.Config;
+import <bit>;
+import <chrono>;
+import <string>;
 
 export namespace Cache {
     inline std::string GetEnvVar(const char* name) {

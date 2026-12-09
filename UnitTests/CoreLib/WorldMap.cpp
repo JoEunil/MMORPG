@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
-#include <array>
 #include <cstdint>
-#include <limits>
+import <array>;
+import <limits>;
 
 import Core.World.Cell;
 import Core.World.WorldMap;

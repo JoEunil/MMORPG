@@ -1,9 +1,9 @@
 ﻿module;
 
 #include <cstdint>
-#include <memory>
 
 module Core.Packet.PacketDispatcher;
+import <memory>;
 
 import Core.Packet.PacketTypes;
 import Core.LoggerGlobal;

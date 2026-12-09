@@ -1,9 +1,9 @@
 ﻿module;
 #include <cmath>
-#include <utility>
 #include <cstdint>
 
 module Core.World.Character.ZoneMovementProcessor;
+import <utility>;
 
 import Core.World.Storage.ZoneCharacterStorage;
 import Core.World.WorldConfig;

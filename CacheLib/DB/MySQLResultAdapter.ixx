@@ -1,12 +1,12 @@
 module;
 #include <cstdint>
-#include <istream>
-#include <memory>
-#include <string>
-#include <string_view>
 #include <mysqlconn/include/jdbc/cppconn/resultset.h>
 
 export module Cache.DB.MySQLResultAdapter;
+import <istream>;
+import <memory>;
+import <string>;
+import <string_view>;
 import Cache.DB.IResultReader;
 export namespace Cache {
     class MySQLResultAdapter final : public IResultReader {

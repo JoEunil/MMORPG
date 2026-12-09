@@ -4,13 +4,13 @@
 
 #include <event2/event.h>
 #include <event2/thread.h>
-#include <string>
-#include <thread>
-#include <memory>
-#include <mutex>
-#include <vector>
 
 export module External.SessionAuth;
+import <string>;
+import <thread>;
+import <memory>;
+import <mutex>;
+import <vector>;
 import Core.Interface.ISessionAuth;
 
 export namespace External {

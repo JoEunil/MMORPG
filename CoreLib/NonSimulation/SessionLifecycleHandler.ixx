@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstdint>
-#include <memory>
 
 export module Core.NonSimulation.SessionLifecycleHandler;
+import <memory>;
 import Core.Initializer;
 
 import Core.LoggerGlobal;

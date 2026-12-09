@@ -1,13 +1,13 @@
 ﻿module;
 #include <cstddef>
-#include <mutex>
-#include <thread>
-#include <atomic>
-#include <new>
-#include <unordered_map>
-#include <vector>
 
 export module Core.NonSimulation.ChatThreadPool;
+import <mutex>;
+import <thread>;
+import <atomic>;
+import <new>;
+import <unordered_map>;
+import <vector>;
 import Core.Initializer;
 import Base.NonBlockingBackPressureQueue;
 

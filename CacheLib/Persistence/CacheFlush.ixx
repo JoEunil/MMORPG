@@ -1,18 +1,18 @@
 ﻿module;
 
-#include <mutex>
-#include <atomic>
 #include <cstdint>
-#include <memory>
-#include <any>
-#include <condition_variable>
-#include <functional>
-#include <thread>
-#include <vector>
 #include <External/mysqlconn/include/mysql/jdbc.h>
-#include <utility>
 
 export module Cache.Persistence.Flush;
+import <mutex>;
+import <atomic>;
+import <memory>;
+import <any>;
+import <condition_variable>;
+import <functional>;
+import <thread>;
+import <vector>;
+import <utility>;
 import Cache.Initializer;
 import Base.RingQueue;
 import Cache.DB.Worker;

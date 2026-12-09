@@ -1,7 +1,7 @@
 ﻿module;
-#include <memory>
 
 export module Core.Initializer;
+import <memory>;
 
 import Core.Interface.INetworkSender;
 import Core.Interface.IPacketPoolManager;

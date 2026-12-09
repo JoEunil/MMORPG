@@ -1,9 +1,9 @@
 module;
-#include <utility>
 #include <cstdint>
-#include <memory>
 
 module Core.World.Snapshot.ZoneSnapshotBuilder;
+import <utility>;
+import <memory>;
 
 import Core.World.Snapshot.BroadcastThreadPool;
 import Core.World.Cell;

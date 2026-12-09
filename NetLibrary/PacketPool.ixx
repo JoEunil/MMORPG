@@ -1,11 +1,11 @@
 ﻿module;
 
-#include <atomic>
-#include <vector>
-#include <mutex>
 #include <cstdint>
 
 export module Net.PacketPool;
+import <atomic>;
+import <vector>;
+import <mutex>;
 import Net.Initializer;
 import Net.Config;
 import Net.Packet;

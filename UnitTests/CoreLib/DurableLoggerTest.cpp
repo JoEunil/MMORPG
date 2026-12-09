@@ -1,9 +1,9 @@
-#include <algorithm>
-#include <array>
 #include <cstddef>
 #include <cstdint>
-#include <filesystem>
 #include <gtest/gtest.h>
+import <algorithm>;
+import <array>;
+import <filesystem>;
 
 import Base.WAL;
 import Core.Cache.DurableLogger;

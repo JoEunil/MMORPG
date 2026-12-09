@@ -1,14 +1,14 @@
 ﻿module;
-#include <type_traits>
-#include <variant>
 #include <cstdint>
-#include <mutex>
-#include <thread>
-#include <atomic>
-#include <chrono>
-#include <sstream>
 
 module Core.NonSimulation.ChatThreadPool;
+import <type_traits>;
+import <variant>;
+import <mutex>;
+import <thread>;
+import <atomic>;
+import <chrono>;
+import <sstream>;
 
 namespace Core {
     uint64_t ChatThreadPool::OnSessionEnteredWorld(uint64_t sessionID, uint16_t zoneID, uint32_t profileID) {

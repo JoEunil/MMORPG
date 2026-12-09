@@ -1,8 +1,8 @@
 ﻿#include <gtest/gtest.h>
-#include <set>
-#include <thread>
-#include <mutex>
-#include <stdexcept>
+import <set>;
+import <thread>;
+import <mutex>;
+import <stdexcept>;
 
 import Base.FixedObjectPool;
 

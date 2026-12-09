@@ -2,11 +2,11 @@
 
 #include <cstddef>
 #include <External/mysqlconn/include/mysql/jdbc.h>
-#include <any>
-#include <utility>
-#include <vector>
 
 module Cache.Persistence.Flush;
+import <any>;
+import <utility>;
+import <vector>;
 import Cache.Storage;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;

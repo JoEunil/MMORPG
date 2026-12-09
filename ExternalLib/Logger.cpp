@@ -1,17 +1,17 @@
 ﻿module;
 
-#include <fstream>
 #include <spdlog/spdlog.h>
 #include <spdlog/async.h>
 #include <spdlog/sinks/basic_file_sink.h>
-#include <string>
-#include <memory>
-#include <atomic>
-#include <thread>
-#include <stdexcept>
-#include <utility>
 
 module External.Logger;
+import <fstream>;
+import <string>;
+import <memory>;
+import <atomic>;
+import <thread>;
+import <stdexcept>;
+import <utility>;
 
 namespace External {
     void Logger::CreateSink(const std::string& logFileName) {

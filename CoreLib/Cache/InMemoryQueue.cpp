@@ -1,12 +1,12 @@
 ﻿module;
-#include <condition_variable>
 #include <cstring>
-#include <mutex>
-#include <thread>
-#include <atomic>
-#include <sstream>
 
 module Core.Cache.InMemoryQueue;
+import <condition_variable>;
+import <mutex>;
+import <thread>;
+import <atomic>;
+import <sstream>;
 
 import Core.Cache.CacheResponseHandler;
 import Base.BackPressurePolicy;

@@ -2,14 +2,14 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/async.h>
 #include <spdlog/sinks/basic_file_sink.h>
-#include <string>
-#include <memory>
-#include <atomic>
-#include <thread>
-#include <stdexcept>
-#include <utility>
 
 export module External.Logger;
+import <string>;
+import <memory>;
+import <atomic>;
+import <thread>;
+import <stdexcept>;
+import <utility>;
 import External.Config;
 import Core.Interface.ILogger;
 import Core.Interface.ILogFormatter;

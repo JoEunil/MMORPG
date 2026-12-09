@@ -2,16 +2,16 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <exception>
-#include <iostream>
-#include <string_view>
-#include <map>
-#include <memory>
-#include <sstream>
 
 #include <External/mysqlconn/include/mysql/jdbc.h>
 
 export module Cache.DB.Connection;
+import <exception>;
+import <iostream>;
+import <string_view>;
+import <map>;
+import <memory>;
+import <sstream>;
 import Cache.DB.StatementId;
 import Cache.DB.MySQLResultAdapter;
 import Core.LoggerGlobal;

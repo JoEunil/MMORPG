@@ -1,9 +1,9 @@
 ﻿#include <gtest/gtest.h>
 
-#include <atomic>
-#include <chrono>
-#include <thread>
-#include <vector>
+import <atomic>;
+import <chrono>;
+import <thread>;
+import <vector>;
 
 import Base.DrainableSemaphore;
 

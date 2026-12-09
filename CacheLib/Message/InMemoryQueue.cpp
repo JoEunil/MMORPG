@@ -1,13 +1,13 @@
 ﻿module;
 
-#include <memory>
-#include <utility>
-#include <thread>
-#include <sstream>
-#include <atomic>
-#include <vector>
 
 module Cache.InMemoryQueue;
+import <memory>;
+import <utility>;
+import <thread>;
+import <sstream>;
+import <atomic>;
+import <vector>;
 import Base.BackPressurePolicy;
 import Base.BlockingBackPressureQueue;
 import Cache.Config;

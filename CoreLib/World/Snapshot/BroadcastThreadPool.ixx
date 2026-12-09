@@ -1,12 +1,12 @@
 ﻿module;
 #include <cstddef>
-#include <atomic>
-#include <array>
-#include <memory>
-#include <thread>
-#include <vector>
 
 export module Core.World.Snapshot.BroadcastThreadPool;
+import <atomic>;
+import <array>;
+import <memory>;
+import <thread>;
+import <vector>;
 import Core.Initializer;
 import Base.BlockingQueue;
 

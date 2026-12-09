@@ -1,14 +1,14 @@
 module;
 #include <cmath>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <vector>
-#include <ios>
-#include <filesystem>
-#include <charconv>
 
 module Core.Data.CsvReader;
+import <stdexcept>;
+import <string>;
+import <string_view>;
+import <vector>;
+import <ios>;
+import <filesystem>;
+import <charconv>;
 
 namespace Data {
     CsvReader::CsvReader(const std::filesystem::path& path, std::initializer_list<std::string_view> columns)

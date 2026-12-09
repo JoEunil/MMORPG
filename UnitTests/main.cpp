@@ -1,6 +1,6 @@
 ﻿#include <gtest/gtest.h>
-#include <iostream>
-#include <filesystem>
+import <iostream>;
+import <filesystem>;
 
 import Core.Data.ItemData;
 import Core.Data.GrowthData;

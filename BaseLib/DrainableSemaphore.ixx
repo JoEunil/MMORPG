@@ -1,9 +1,9 @@
 ﻿module;
-#include <atomic>
 #include <cstdint>
-#include <new>
 
 export module Base.DrainableSemaphore;
+import <atomic>;
+import <new>;
 
 export namespace Base {
 	// closing 상태, publish가 끝난 permit을 하나의 protocol로 관리한다.

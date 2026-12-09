@@ -1,8 +1,8 @@
 module;
 #include <cstdint>
-#include <memory>
 
 export module Core.World.Interface.IZoneTransfer;
+import <memory>;
 
 import Core.World.Session.ZoneTransfer;
 

@@ -1,8 +1,8 @@
 ﻿module;
 #include <cstddef>
-#include <memory>
 
 export module Core.Cache.MessagePool;
+import <memory>;
 import Core.Initializer;
 import Base.FixedObjectPool;
 

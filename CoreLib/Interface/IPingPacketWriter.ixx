@@ -1,7 +1,7 @@
 ﻿module;
-#include <memory>
 
 export module Core.Interface.IPingPacketWriter;
+import <memory>;
 
 import Core.Interface.IPacket;
 

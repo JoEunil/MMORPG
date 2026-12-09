@@ -1,9 +1,9 @@
 ﻿module;
 #include <cstdint>
-#include <string>
-#include <variant>
 
 export module Core.NonSimulation.ChatEvent;
+import <string>;
+import <variant>;
 
 import Core.Packet.PacketTypes;
 

@@ -1,12 +1,12 @@
 ﻿module;
 #include <cstdint>
-#include <memory>
-#include <mutex>
-#include <optional>
-#include <unordered_map>
-#include <utility>
 
 export module Core.World.Session.LobbyZone;
+import <memory>;
+import <mutex>;
+import <optional>;
+import <unordered_map>;
+import <utility>;
 import Core.Initializer;
 
 import Core.Config;

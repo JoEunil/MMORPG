@@ -1,25 +1,25 @@
 ﻿module;
 
-#include <memory>
-#include <iostream>
-#include <format>
-#include <thread>
-#include <mutex>
-#include <condition_variable>
-#include <queue>
-#include <atomic>
-#include <vector>
 #include <cstdint>
 #include <mysqlconn/include/mysql/jdbc.h>
 
-#include <stdexcept>
-#include <chrono>
 #include <cstddef>
 #include <cstring>
-#include <string>
-#include <utility>
 
 export module MainServer.IntegrationTestBazaar;
+import <memory>;
+import <iostream>;
+import <format>;
+import <thread>;
+import <mutex>;
+import <condition_variable>;
+import <queue>;
+import <atomic>;
+import <vector>;
+import <stdexcept>;
+import <chrono>;
+import <string>;
+import <utility>;
 import Cache.Initializer;
 import External.CachedClock;
 import Core.Cache.Message;

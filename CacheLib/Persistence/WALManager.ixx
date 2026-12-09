@@ -1,20 +1,20 @@
 ﻿module;
 
 #include <cstddef>
-#include <thread>
-#include <atomic>
-#include <chrono>
-#include <map>
-#include <optional>
-#include <stdexcept>
-#include <functional>
-#include <mutex>
-#include <unordered_map>
-#include <string>
-#include <utility>
 #include <cstdint>
 
 export module Cache.WALManager;
+import <thread>;
+import <atomic>;
+import <chrono>;
+import <map>;
+import <optional>;
+import <stdexcept>;
+import <functional>;
+import <mutex>;
+import <unordered_map>;
+import <string>;
+import <utility>;
 import Cache.Initializer;
 import Base.WAL;
 import Cache.Storage.Inventory;

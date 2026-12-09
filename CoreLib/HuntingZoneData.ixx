@@ -1,10 +1,10 @@
 ﻿module;
-#include <array>
-#include <filesystem>
-#include <string>
-#include <vector>
 
 export module Core.HuntingZoneData;
+import <array>;
+import <filesystem>;
+import <string>;
+import <vector>;
 
 import Core.Data.MonsterData;
 

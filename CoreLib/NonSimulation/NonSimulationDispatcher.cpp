@@ -1,9 +1,9 @@
 ﻿module;
-#include <utility>
-#include <variant>
-#include <memory>
 
 module Core.NonSimulation.NonSimulationDispatcher;
+import <utility>;
+import <variant>;
+import <memory>;
 
 import Core.NonSimulation.SessionLifecycleHandler;
 import Core.NonSimulation.WorldEntryHandler;

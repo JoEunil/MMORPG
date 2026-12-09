@@ -1,8 +1,8 @@
 ﻿module;
 
-#include <atomic>
 
 module Net.OverlappedExPool;
+import <atomic>;
 
 namespace Net {
 	OverlappedExPool::~OverlappedExPool() = default;

@@ -1,14 +1,14 @@
 ﻿module;
 
 #include <winsock2.h>
-#include <algorithm>
-#include <bit>
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 
 export module Net.Config;
+import <algorithm>;
+import <bit>;
+import <chrono>;
+import <limits>;
 import Core.Config;
 import Core.Packet.PacketTypes;
 import Core.Packet.PacketConfig;

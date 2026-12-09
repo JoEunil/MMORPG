@@ -1,9 +1,9 @@
 module;
 #include <cstdint>
-#include <optional>
-#include <vector>
 
 export module Core.World.Interface.ISessionSnapshotReader;
+import <optional>;
+import <vector>;
 import Base.TripleBuffer;
 
 export namespace Core {

@@ -1,14 +1,14 @@
 ﻿module;
 
-#include <limits>
-#include <memory>
-#include <utility>
-#include <mutex>
-#include <shared_mutex>
-#include <tuple>
-#include <functional>
 
 module Cache.Storage.Currency;
+import <limits>;
+import <memory>;
+import <utility>;
+import <mutex>;
+import <shared_mutex>;
+import <tuple>;
+import <functional>;
 import Cache.DB.Worker;
 import Cache.DB.Config;
 import Cache.DB.Queries;
