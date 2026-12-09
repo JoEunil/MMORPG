@@ -1,10 +1,13 @@
-﻿#include "pch.h"
-#include "ClientContextPool.h"
-
-#include "ClientContext.h"
-#include "Config.h"
+﻿module;
 
 #include <cassert>
+#include <memory>
+#include <mutex>
+#include <vector>
+
+module Net.ClientContextPool;
+import Net.ClientContext;
+import Net.Config;
 
 namespace Net {
     ClientContextPool::ClientContextPool() = default;

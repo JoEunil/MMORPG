@@ -1,8 +1,10 @@
-﻿#include "pch.h"
-#include "ChatSessionManager.h"
-#include "../World/WorldConfig.h"
-#include "../LoggerGlobal.h"
+﻿module;
+#include "pch.h"
 
+module Core.NonSimulation.ChatSessionManager;
+
+import Core.World.WorldConfig;
+import Core.LoggerGlobal;
 import Core.Config;
 
 namespace Core {

@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include <BaseLib/RingQueue.h>
+import Base.RingQueue;
 
 TEST(RingQueueTest, InitStatus) {
 	Base::RingQueue<int, 4> q;

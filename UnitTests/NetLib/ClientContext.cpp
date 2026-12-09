@@ -1,8 +1,9 @@
 ﻿#include <cstddef>
 #include <gtest/gtest.h>
 
-#include <NetLibrary/ClientContext.h>
-#include <CoreLib/Packet/PacketTypes.h>
+import Net.ClientContext;
+import Net.Config;
+import Core.Packet.PacketTypes;
 
 namespace {
 	Core::PacketStruct<Core::EnterWorldRequestBody> GetTestPacket() {

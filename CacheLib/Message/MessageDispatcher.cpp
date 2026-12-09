@@ -1,15 +1,16 @@
-﻿#include "pch.h"
-#include "MessageDispatcher.h"
-#include "BazaarHandler.h"
-#include "CurrencyHandler.h"
-#include "DiamondHandler.h"
-#include "InventoryHandler.h"
-#include "CharacterHandler.h"
+﻿module;
 
-#include <CoreLib/Interface/IMessage.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CoreLib/LoggerGlobal.h>
+#include <memory>
+#include <utility>
 
+module Cache.MessageDispatcher;
+import Cache.Config;
+import Cache.Bazaar.Handler;
+import Cache.CurrencyHandler;
+import Cache.DiamondHandler;
+import Cache.InventoryHandler;
+import Cache.CharacterHandler;
+import Core.Interface.IMessage;
 
 namespace Cache {
     void MessageDispatcher::Process(ScopedMessage msg) {

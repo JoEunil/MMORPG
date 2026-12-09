@@ -18,7 +18,6 @@ namespace ClientCore
         internal const int MAX_INVENTORY_ITEMS = 10;
         internal const int MAX_INVENTORY = 64;
         internal const int MAX_CHAT_PACKET = 10;
-        // 서버(CoreLib/Config.h)와 값을 일치시킨다.
         // 스냅샷은 DeserializeVariablePacket이 count만큼만 읽으므로 이 값들은 실제 파싱에 쓰이지 않지만,
         // 프로토콜 상수가 서버와 어긋나 있으면 나중에 참조할 때 조용히 틀린다.
         internal const int MAX_ZONE_CAPACITY = 2000;

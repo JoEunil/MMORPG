@@ -1,7 +1,8 @@
-﻿#include "pch.h"
-#include "OverlappedExPool.h"
-#include "PacketPool.h"
-#include <CoreLib/LoggerGlobal.h>
+﻿module;
+
+#include <atomic>
+
+module Net.OverlappedExPool;
 
 namespace Net {
 	OverlappedExPool::~OverlappedExPool() = default;

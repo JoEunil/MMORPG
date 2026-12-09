@@ -1,15 +1,18 @@
+module;
 #include "pch.h"
-#include "ZoneThread.h"
-#include "ZoneHandler.h"
-#include "ZoneTickRunner.h"
-
+#include <variant>
 #include <windows.h>
+
+module Core.World.Runtime.ZoneEventRouter;
+
+import Core.World.Runtime.ZoneHandler;
+import Core.World.Runtime.ZoneTickRunner;
+import Core.CorePerfCollector;
+import Core.LoggerGlobal;
+import Core.World.ZoneState;
+
 #undef min                  // Windows 매크로 제거
 #undef max                  // Windows 매크로 제거
-
-#include "../../CorePerfCollector.h"
-#include "../../LoggerGlobal.h"
-#include "../ZoneState.h"
 
 namespace Core {
     ZoneThread::~ZoneThread() {

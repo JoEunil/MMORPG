@@ -1,9 +1,9 @@
-#include "MySQLResultAdapter.h"
-
+module;
 #include <stdexcept>
 #include <utility>
 #include <mysqlconn/include/jdbc/cppconn/resultset.h>
 
+module Cache.DB.MySQLResultAdapter;
 namespace Cache {
     MySQLResultAdapter::MySQLResultAdapter(std::unique_ptr<sql::ResultSet> result)
         : result_(std::move(result)) {

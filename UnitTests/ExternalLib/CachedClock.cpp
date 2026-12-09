@@ -1,7 +1,8 @@
 #include <gtest/gtest.h>
 
 #include <chrono>
-#include <ExternalLib/CachedClock.h>
+
+import External.CachedClock;
 
 class CachedClockTest : public ::testing::Test {
 protected:

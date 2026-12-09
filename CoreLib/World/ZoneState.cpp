@@ -1,11 +1,15 @@
-﻿#include "pch.h"
-#include "ZoneState.h"
-#include "../Packet/PacketTypes.h"
-#include "Interface/ICheatReporter.h"
-#include "Interface/IZoneTransfer.h"
+﻿module;
+#include "pch.h"
 #include <chrono>
 #include <limits>
 #include <memory>
+#include <utility>
+
+module Core.World.ZoneState;
+
+import Core.Packet.PacketTypes;
+import Core.World.Interface.ICheatReporter;
+import Core.World.Interface.IZoneTransfer;
 
 namespace Core {
     void ZoneState::BeginTick() {

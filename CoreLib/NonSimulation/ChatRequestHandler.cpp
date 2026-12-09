@@ -1,11 +1,14 @@
-﻿#include "pch.h"
+﻿module;
+#include "pch.h"
 #include <cstddef>
-#include "ChatRequestHandler.h"
-#include "../Packet/PacketTypes.h"
-#include "../World/Session/SessionManager.h"
-#include "ChatThreadPool.h"
 #include <string>
 #include <utility>
+
+module Core.NonSimulation.ChatRequestHandler;
+
+import Core.Packet.PacketTypes;
+import Core.World.Session.SessionManager;
+import Core.NonSimulation.ChatThreadPool;
 
 namespace Core {
     bool ChatRequestHandler::Chat(IPacketView* p) {

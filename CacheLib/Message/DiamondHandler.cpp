@@ -1,12 +1,13 @@
-﻿#include "pch.h"
-#include "DiamondHandler.h"
-#include "CacheResponseSender.h"
+﻿module;
 
-#include <CoreLib/Interface/IMessage.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CoreLib/LoggerGlobal.h>
+#include <cstdint>
 
-#include "../DB/DBWorker.h"
+module Cache.DiamondHandler;
+import Cache.ResponseSender;
+import Cache.DB.Config;
+import Cache.DB.Worker;
+import Cache.DB.StatementId;
+import Core.Interface.IMessage;
 
 namespace Cache {
     void DiamondHandler::Request(uint64_t sessionID, Core::MsgDiamondReqBody request) {

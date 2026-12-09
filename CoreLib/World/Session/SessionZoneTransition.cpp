@@ -1,9 +1,12 @@
+module;
 #include "pch.h"
-#include "SessionZoneTransition.h"
-#include "ZoneTransfer.h"
-#include "../WorldConfig.h"
 #include <limits>
 #include <utility>
+
+module Core.World.Session.SessionZoneTransition;
+
+import Core.World.Session.ZoneTransfer;
+import Core.World.WorldConfig;
 
 namespace Core {
     void SessionZoneTransition::UpdateOwnership(uint16_t destinationID) {

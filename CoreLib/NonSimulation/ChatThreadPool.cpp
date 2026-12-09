@@ -1,6 +1,9 @@
-﻿#include "pch.h"
-#include "ChatThreadPool.h"
+﻿module;
+#include "pch.h"
 #include <type_traits>
+#include <variant>
+
+module Core.NonSimulation.ChatThreadPool;
 
 namespace Core {
     uint64_t ChatThreadPool::OnSessionEnteredWorld(uint64_t sessionID, uint16_t zoneID, uint32_t profileID) {

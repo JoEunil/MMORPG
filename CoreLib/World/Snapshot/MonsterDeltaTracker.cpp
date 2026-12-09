@@ -1,8 +1,11 @@
-﻿#include "pch.h"
-#include "MonsterDeltaTracker.h"
-#include "../../Packet/PacketWriter.h"
-#include "../../Interface/IPacket.h"
+﻿module;
+#include "pch.h"
 #include <algorithm>
+
+module Core.World.Snapshot.MonsterDeltaTracker;
+
+import Core.Packet.PacketWriter;
+import Core.Interface.IPacket;
 
 namespace Core {
     MonsterDeltaTracker::MonsterDeltaTracker(ZoneCells& zoneCells, ZoneMonsterStorage& storage)

@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <vector>
 
-#include <BaseLib/BlockingBackPressureQueue.h>
+import Base.BlockingBackPressureQueue;
 
 TEST(BlockingBackPressureQueueTest, DropsDroppableAndDefersImportant) {
 	Base::BlockingBackPressureQueue<int, 2, 4, true> queue;

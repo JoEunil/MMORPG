@@ -4,8 +4,7 @@
 #include <mutex>
 #include <memory>
 
-#include <BaseLib/MPMCQueue.h>
-
+import Base.MPMCQueue;
 
 constexpr int QUEUE_SIZE1 = 1024;
 constexpr int QUEUE_SIZE2 = 1024;

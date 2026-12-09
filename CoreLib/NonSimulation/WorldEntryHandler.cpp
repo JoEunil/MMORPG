@@ -1,14 +1,17 @@
-﻿#include "pch.h"
-#include "WorldEntryHandler.h"
-#include "../Cache/CacheCommandSender.h"
-#include "NonSimulationConfig.h"
-#include "../Packet/PacketTypes.h"
-#include "../Response/Interface/IServerResponseQueue.h"
-#include "../Packet/PacketWriter.h"
-#include "../World/Session/SessionManager.h"
-#include "../Interface/ISessionAuth.h"
+﻿module;
+#include "pch.h"
 #include <cstring>
 #include <memory>
+
+module Core.NonSimulation.WorldEntryHandler;
+
+import Core.Cache.CacheCommandSender;
+import Core.NonSimulation.NonSimulationConfig;
+import Core.Packet.PacketTypes;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
+import Core.World.Session.SessionManager;
+import Core.Interface.ISessionAuth;
 
 namespace Core {
     void WorldEntryHandler::ResponseSession(uint64_t sessionID, uint8_t resStatus, uint64_t userID) {

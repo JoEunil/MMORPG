@@ -1,7 +1,10 @@
-﻿#include "pch.h"
-#include "PacketDispatcher.h"
-#include "PacketTypes.h"
-#include "../LoggerGlobal.h"
+﻿module;
+#include "pch.h"
+
+module Core.Packet.PacketDispatcher;
+
+import Core.Packet.PacketTypes;
+import Core.LoggerGlobal;
 
 namespace Core {
     void PacketDispatcher::Process(std::unique_ptr<IPacketView, PacketViewDeleter> pv) {

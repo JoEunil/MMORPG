@@ -9,14 +9,14 @@
 #include <vector>
 #include <cstring>
 
-#include <CoreLib/Interface/IMessageQueue.h>
-#include <CoreLib/Cache/Message.h>
-#include <CoreLib/Cache/MessagePool.h>
-#include <CoreLib/Cache/MessageWriter.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CacheLib/Initializer.h>
-#include <CacheLib/Storage/ProfileCache.h>
-#include <CacheLib/Config.h>
+import Core.Interface.IMessageQueue;
+import Core.Cache.Message;
+import Core.Cache.MessagePool;
+import Core.Cache.MessageWriter;
+import Core.Cache.MessageTypes;
+import Cache.Initializer;
+import Cache.ProfileCache;
+import Cache.Config;
 
 // Profile Cache 통합테스트
 // GAME_TEST_DATABASE=1일 때만 실행한다. 전용 테스트 DB와 Resources/DB/createCharacter.sql 시딩 필요.

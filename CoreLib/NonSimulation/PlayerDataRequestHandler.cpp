@@ -1,12 +1,15 @@
-﻿#include "pch.h"
-#include "PlayerDataRequestHandler.h"
-#include "../Cache/CacheCommandSender.h"
-#include "../Packet/PacketTypes.h"
-#include "../Cache/MessageTypes.h"
-#include "../Response/Interface/IServerResponseQueue.h"
-#include "../Packet/PacketWriter.h"
-#include "../World/Session/SessionManager.h"
-#include "../Interface/IProfileCache.h"
+﻿module;
+#include "pch.h"
+
+module Core.NonSimulation.PlayerDataRequestHandler;
+
+import Core.Cache.CacheCommandSender;
+import Core.Packet.PacketTypes;
+import Core.Cache.MessageTypes;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
+import Core.World.Session.SessionManager;
+import Core.Interface.IProfileCache;
 
 namespace Core {
     void PlayerDataRequestHandler::RequestProfileRename(uint64_t sessionID, uint32_t profileId, const char* name, uint16_t nameLen) {

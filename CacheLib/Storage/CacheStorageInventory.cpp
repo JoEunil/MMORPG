@@ -1,14 +1,33 @@
-﻿#include "pch.h"
-#include <limits>
-#include "CacheStorageInventory.h"
+﻿module;
 
+#include <limits>
 #include <algorithm>
 #include <iterator>
-#include <CoreLib/Interface/IMessage.h>
-#include "../DB/DBWorker.h"
-#include "../Persistence/CacheFlush.h"
-#include "InventoryCodec.h"
-#include "../CoreConfig.h"
+#include <memory>
+#include <utility>
+#include <cstring>
+#include <istream>
+#include <ranges>
+#include <mutex>
+#include <shared_mutex>
+#include <tuple>
+#include <array>
+#include <cstdint>
+#include <functional>
+
+module Cache.Storage.Inventory;
+import Cache.DB.Worker;
+import Cache.DB.Config;
+import Cache.DB.Queries;
+import Cache.DB.StatementId;
+import Cache.DB.IResultReader;
+import Cache.Config;
+import Cache.CoreConfig;
+import Cache.Storage;
+import Cache.Storage.Inventory;
+import Cache.Storage.Currency;
+import Cache.Persistence.FlushCommand;
+import Cache.Storage.InventoryCodec;
 
 namespace Cache {
     bool CacheStorageInventory::RestoreEntry(uint64_t characterID, InventoryData& rec) {

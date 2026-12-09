@@ -1,6 +1,9 @@
+module;
 #include "pch.h"
-#include "ZoneMonsterStorage.h"
 #include <algorithm>
+#include <span>
+
+module Core.World.Storage.ZoneMonsterStorage;
 
 namespace Core {
     ZoneMonsterStorage::ZoneMonsterStorage(ZoneCells& cells, const ZoneArea& area)

@@ -11,16 +11,17 @@
 #include <cstdint>
 #include <mysqlconn/include/mysql/jdbc.h>
 
-#include <CacheLib/Initializer.h>
-#include <ExternalLib/CachedClock.h>
-#include <CoreLib/Cache/Message.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CoreLib/Cache/MessagePool.h>
-#include <CoreLib/Cache/MessageWriter.h>
-#include <CoreLib/Data/ItemData.h>
-#include <CacheLib/Config.h>
-#include <CacheLib/DB/DBConfig.h>
 #include <stdexcept>
+
+import Cache.Initializer;
+import External.CachedClock;
+import Core.Cache.Message;
+import Core.Cache.MessageTypes;
+import Core.Cache.MessagePool;
+import Core.Cache.MessageWriter;
+import Core.Data.ItemData;
+import Cache.Config;
+import Cache.DB.Config;
 
 // ================================================================
 // 크래시 테스트 — 재빌드 불필요, 환경변수로 제어 (Cache::CrashPoint)

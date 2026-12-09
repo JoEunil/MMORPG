@@ -1,16 +1,18 @@
-﻿#include "pch.h"
-#include "CharacterLifecycle.h"
-#include "../Session/ZoneTransfer.h"
-#include "../WorldConfig.h"
-#include "../Interface/ISessionZoneTransfer.h"
-
-#include "../Interface/IZoneTransfer.h"
-#include "../Session/ZoneChangeResult.h"
-#include "../WorldMap.h"
+﻿module;
+#include "pch.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <utility>
+
+module Core.World.Character.CharacterLifecycle;
+
+import Core.World.Session.ZoneTransfer;
+import Core.World.WorldConfig;
+import Core.World.Interface.ISessionZoneTransfer;
+import Core.World.Interface.IZoneTransfer;
+import Core.World.Session.ZoneChangeResult;
+import Core.World.WorldMap;
 
 namespace Core {
     namespace {

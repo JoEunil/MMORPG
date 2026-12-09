@@ -1,11 +1,14 @@
-﻿#include "pch.h"
-#include "BazaarRequestHandler.h"
-#include "../Cache/CacheCommandSender.h"
-#include "../Packet/PacketTypes.h"
-#include "../Response/Interface/IServerResponseQueue.h"
-#include "../Packet/PacketWriter.h"
-#include "../World/Session/SessionManager.h"
+﻿module;
+#include "pch.h"
 #include <optional>
+
+module Core.NonSimulation.BazaarRequestHandler;
+
+import Core.Cache.CacheCommandSender;
+import Core.Packet.PacketTypes;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
+import Core.World.Session.SessionManager;
 
 namespace Core {
     namespace {

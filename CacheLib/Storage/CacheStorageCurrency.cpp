@@ -1,10 +1,25 @@
-﻿#include "pch.h"
-#include <limits>
-#include "CacheStorageCurrency.h"
+﻿module;
 
-#include <CoreLib/Interface/IMessage.h>
-#include "../DB/DBWorker.h"
-#include "../Persistence/CacheFlush.h"
+#include <limits>
+#include <memory>
+#include <utility>
+#include <mutex>
+#include <shared_mutex>
+#include <tuple>
+#include <functional>
+
+module Cache.Storage.Currency;
+import Cache.DB.Worker;
+import Cache.DB.Config;
+import Cache.DB.Queries;
+import Cache.DB.StatementId;
+import Cache.DB.IResultReader;
+import Cache.Config;
+import Cache.CoreConfig;
+import Cache.Storage;
+import Cache.Storage.Inventory;
+import Cache.Storage.Currency;
+import Cache.Persistence.FlushCommand;
 
 namespace Cache {
     CACHE_STATUS CacheStorageCurrency::LoadFromDB(uint16_t shardIndex, const Key& key, bool claimed) {

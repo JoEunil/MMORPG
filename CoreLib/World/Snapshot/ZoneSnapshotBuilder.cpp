@@ -1,11 +1,13 @@
+module;
 #include "pch.h"
-#include "ZoneSnapshotBuilder.h"
 #include <utility>
 
-#include "BroadcastThreadPool.h"
-#include "../Cell.h"
-#include "../../Packet/PacketWriter.h"
-#include "../../LoggerGlobal.h"
+module Core.World.Snapshot.ZoneSnapshotBuilder;
+
+import Core.World.Snapshot.BroadcastThreadPool;
+import Core.World.Cell;
+import Core.Packet.PacketWriter;
+import Core.LoggerGlobal;
 
 namespace Core {
     ZoneSnapshotBuilder::ZoneSnapshotBuilder(PacketWriter& packetWriter, BroadcastThreadPool& broadcastPool,

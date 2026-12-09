@@ -104,7 +104,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir)\External;$(ProjectDir)\vcpkg_installed\x64-windows\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\vcpkg_installed\x64-windows\include</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -122,7 +122,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir);$(SolutionDir)\External;$(ProjectDir)\vcpkg_installed\x64-windows\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\vcpkg_installed\x64-windows\include</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
@@ -133,19 +133,15 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <None Include="WorkerQueue.cpp" />
+    <None Include="TripleBufferThroughput.cpp" />
+    <None Include="WAL.cpp" />
+    <None Include="WALWriteLatency.cpp" />
     <None Include="vcpkg.json" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="ZoneTick.cpp">
-      <!-- Legacy fixture uses pre-refactoring APIs; its registration is already disabled. -->
-      <ExcludedFromBuild>true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="WorkerQueue.cpp" />
     <ClCompile Include="TripleBufferSpin.cpp" />
-    <ClCompile Include="TripleBufferThroughput.cpp" />
-    <ClCompile Include="WAL.cpp" />
-    <ClCompile Include="WALWriteLatency.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Percentile.h" />
@@ -157,14 +153,6 @@
     <Text Include="WAL_Result.txt" />
     <Text Include="WorkQueue_Result.txt" />
     <Text Include="ZoneTick_Result.txt" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\NetLibrary\NetLibrary.vcxproj">
-      <Project>{d91a3769-546e-45f8-bd72-e17af6f571f3}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\CoreLib\CoreLib.vcxproj">
-      <Project>{38477bea-387b-4a18-b6ca-8dce0a9cfea7}</Project>
-    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

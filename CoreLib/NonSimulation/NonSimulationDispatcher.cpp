@@ -1,14 +1,18 @@
-﻿#include "pch.h"
-#include "NonSimulationDispatcher.h"
-#include "SessionLifecycleHandler.h"
-#include "WorldEntryHandler.h"
-#include "BazaarRequestHandler.h"
-#include "ZoneRequestHandler.h"
-#include "PlayerDataRequestHandler.h"
-#include "ChatRequestHandler.h"
-#include "../Packet/PacketTypes.h"
-#include "../LoggerGlobal.h"
+﻿module;
+#include "pch.h"
 #include <utility>
+#include <variant>
+
+module Core.NonSimulation.NonSimulationDispatcher;
+
+import Core.NonSimulation.SessionLifecycleHandler;
+import Core.NonSimulation.WorldEntryHandler;
+import Core.NonSimulation.BazaarRequestHandler;
+import Core.NonSimulation.ZoneRequestHandler;
+import Core.NonSimulation.PlayerDataRequestHandler;
+import Core.NonSimulation.ChatRequestHandler;
+import Core.Packet.PacketTypes;
+import Core.LoggerGlobal;
 
 namespace Core {
     void NonSimulationDispatcher::Process(NonSimulationEvent& event) {

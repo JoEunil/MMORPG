@@ -5,9 +5,9 @@
 #include <cstring>
 #include <utility>
 
-#include <CoreLib/Cache/Message.h>
-#include <CoreLib/Cache/MessagePool.h>
-#include <CoreLib/Cache/MessageWriter.h>
+import Core.Cache.Message;
+import Core.Cache.MessagePool;
+import Core.Cache.MessageWriter;
 
 TEST(MessageContractsTest, ScopedMessagesMoveAndReturnToTheirOriginalPool) {
     Core::MessagePool<1, 64> firstPool;

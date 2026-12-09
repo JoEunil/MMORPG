@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include <BaseLib/BlockingQueue.h>
+import Base.BlockingQueue;
 
 struct TestItem {
 	int item1;

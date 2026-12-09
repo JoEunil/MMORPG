@@ -18,27 +18,24 @@
     <None Include="vcpkg.json" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="ZoneTick.cpp">
+    <None Include="WorkerQueue.cpp">
       <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="WorkerQueue.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
+    </None>
     <ClCompile Include="main.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="TripleBufferSpin.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="TripleBufferThroughput.cpp">
+    <None Include="TripleBufferThroughput.cpp">
       <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="WALWriteLatency.cpp">
+    </None>
+    <None Include="WALWriteLatency.cpp">
       <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="WAL.cpp">
+    </None>
+    <None Include="WAL.cpp">
       <Filter>소스 파일</Filter>
-    </ClCompile>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Percentile.h">

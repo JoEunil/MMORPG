@@ -6,30 +6,15 @@
 #include <crtdbg.h>
 #endif
 
-#include <NetLibrary/Initializer.h>
+#include <winsock2.h>
 #include <Windows.h>
 
 #include <memory>
 #include <iostream>
+#include <filesystem>
 #include <format>
 #include <stdexcept>
 
-#include <CoreLib/Initializer.h>
-#include <CoreLib/Cache/DurableLogger.h>
-#include <CoreLib/Cache/MessagePool.h>
-#include <CoreLib/Cache/MessageWriter.h>
-#include <CoreLib/Data/ItemData.h>
-#include <CoreLib/Data/GrowthData.h>
-#include <CoreLib/Data/SkillData.h>
-#include <CoreLib/HuntingZoneData.h>
-#include <CacheLib/Initializer.h>
-
-#include <CoreLib/LoggerGlobal.h>
-
-#include <ExternalLib/Logger.h>
-#include <ExternalLib/JsonUtility.h>
-#include <ExternalLib/SessionAuth.h>
-#include <ExternalLib/CachedClock.h>
 #include <External/spdlog/spdlog.h>
 
 #include <event2/event.h>
@@ -38,6 +23,22 @@
 #include "IntegrationTestBazaar.h"
 #include "CacheDurabilityTest.h"
 #include "IntegrationTestCache.h"
+
+import Net.Initializer;
+import Core.Initializer;
+import Core.Cache.DurableLogger;
+import Core.Cache.MessagePool;
+import Core.Cache.MessageWriter;
+import Core.Data.ItemData;
+import Core.Data.GrowthData;
+import Core.Data.SkillData;
+import Core.HuntingZoneData;
+import Cache.Initializer;
+import Core.LoggerGlobal;
+import External.Logger;
+import External.JsonUtility;
+import External.SessionAuth;
+import External.CachedClock;
 
 namespace {
     struct ServerRunResult {

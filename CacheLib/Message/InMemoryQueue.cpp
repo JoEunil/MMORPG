@@ -1,6 +1,17 @@
-﻿#include "pch.h"
-#include "InMemoryQueue.h"
-#include "MessageDispatcher.h"
+﻿module;
+
+#include <memory>
+#include <utility>
+#include <thread>
+#include <sstream>
+#include <atomic>
+#include <vector>
+
+module Cache.InMemoryQueue;
+import Base.BackPressurePolicy;
+import Base.BlockingBackPressureQueue;
+import Cache.Config;
+import Cache.MessageDispatcher;
 
 namespace Cache {
     namespace {

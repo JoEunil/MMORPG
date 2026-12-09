@@ -5,7 +5,7 @@
 #include <thread>
 #include <vector>
 
-#include <BaseLib/DrainableSemaphore.h>
+import Base.DrainableSemaphore;
 
 TEST(DrainableSemaphoreTest, BasicOperation) {
 	Base::DrainableSemaphore<true> drainableSemaphore;

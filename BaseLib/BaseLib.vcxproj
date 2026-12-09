@@ -27,26 +27,26 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
-    <ConfigurationType>Utility</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
-    <ConfigurationType>Utility</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
-    <ConfigurationType>Utility</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
-    <ConfigurationType>Utility</ConfigurationType>
+    <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
@@ -135,19 +135,25 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="BackPressurePolicy.h" />
-    <ClInclude Include="BlockingBackPressureQueue.h" />
-    <ClInclude Include="BlockingQueue.h" />
-    <ClInclude Include="DrainableSemaphore.h" />
-    <ClInclude Include="Exception.h" />
-    <ClInclude Include="MPMCQueue.h" />
-    <ClInclude Include="NonBlockingBackPressureQueue.h" />
-    <ClInclude Include="FixedObjectPool.h" />
-    <ClInclude Include="RingQueue.h" />
-    <ClInclude Include="SpinLockGuard.h" />
-    <ClInclude Include="TripleBuffer.h" />
-    <ClInclude Include="WAL.h" />
+    <ClCompile Include="BackPressurePolicy.ixx" />
+    <ClCompile Include="BlockingBackPressureQueue.ixx" />
+    <ClCompile Include="BlockingQueue.ixx" />
+    <ClCompile Include="DrainableSemaphore.ixx" />
+    <ClCompile Include="Exception.ixx" />
+    <ClCompile Include="FixedObjectPool.ixx" />
+    <ClCompile Include="MPMCQueue.ixx" />
+    <ClCompile Include="NonBlockingBackPressureQueue.ixx" />
+    <ClCompile Include="RingQueue.ixx" />
+    <ClCompile Include="SpinLockGuard.ixx" />
+    <ClCompile Include="TripleBuffer.ixx" />
+    <ClCompile Include="WAL.ixx" />
   </ItemGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <ScanSourceForModuleDependencies>true</ScanSourceForModuleDependencies>
+      <ExceptionHandling>Sync</ExceptionHandling>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

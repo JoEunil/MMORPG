@@ -1,8 +1,11 @@
+module;
 #include "pch.h"
-#include "ChatEventHandler.h"
-#include "../Interface/INetworkSender.h"
-#include "../Packet/PacketWriter.h"
-#include "../CorePerfCollector.h"
+
+module Core.NonSimulation.ChatEventHandler;
+
+import Core.Interface.INetworkSender;
+import Core.Packet.PacketWriter;
+import Core.CorePerfCollector;
 
 namespace Core {
     void ChatEventHandler::Process(const ChatSessionAddEvent& event) {

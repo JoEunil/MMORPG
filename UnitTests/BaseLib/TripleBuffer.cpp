@@ -2,7 +2,8 @@
 
 #include <thread>
 #include <chrono>
-#include <BaseLib/TripleBuffer.h>
+
+import Base.TripleBuffer;
 
 namespace {
 	struct Dummy {

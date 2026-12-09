@@ -1,7 +1,9 @@
-﻿#include "pch.h"
-#include "NonSimulationThreadPool.h"
-#include "../Interface/IPacketView.h"
+﻿module;
+#include "pch.h"
 
+module Core.NonSimulation.NonSimulationThreadPool;
+
+import Core.Interface.IPacketView;
 
 namespace Core {
     void NonSimulationThreadPool::Start() {
@@ -71,6 +73,3 @@ namespace Core {
         }
     }
 }
-
-
-

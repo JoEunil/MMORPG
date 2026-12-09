@@ -21,95 +21,21 @@
     <None Include="NetLibrary.vcxproj.user" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Packet.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="pch.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="IOCP.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="ClientContext.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="ClientContextPool.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="PacketView.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IBufferRelease.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IPongReceiver.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IReceiveContext.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="RingBuffer.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="OverlappedExPool.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Initializer.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Config.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="CoreConfig.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="SessionManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="NetHandler.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="PacketPool.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="PacketPoolManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="STOverlappedEx.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="PingManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="NetPacketFilter.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IAbortSocket.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\ISessionSocketCloser.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="TrafficFloodDetector.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="SessionState.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="NetPerfCollector.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Jitter.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="AccumulatedBuffer.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="SendQueue.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="InitializerDeclaration.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="IOCP.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PingManager.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="NetHandler.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="NetPacketFilter.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="NetPerfCollector.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="SessionManager.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ClientContextPool.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ClientContext.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -143,6 +69,34 @@
     <ClCompile Include="Packet.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Jitter.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Interface\IAbortSocket.ixx"><Filter>Interface</Filter></ClCompile>
+    <ClCompile Include="Interface\IPongReceiver.ixx"><Filter>Interface</Filter></ClCompile>
+    <ClCompile Include="Interface\IReceiveContext.ixx"><Filter>Interface</Filter></ClCompile>
+    <ClCompile Include="Interface\ISessionSocketCloser.ixx"><Filter>Interface</Filter></ClCompile>
+    <ClCompile Include="Config.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="TrafficFloodDetector.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="SessionState.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="PacketView.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="STOverlappedEx.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SendQueue.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="PacketPool.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="OverlappedExPool.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Packet.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="RingBuffer.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="AccumulatedBuffer.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="AccumulatedBuffer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

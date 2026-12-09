@@ -1,8 +1,10 @@
-﻿#include "pch.h"
+﻿module;
 #include <cstddef>
-#include "RingBuffer.h"
-
+#include <cstdint>
 #include <algorithm>
+
+module Net.RingBuffer;
+import Net.Config;
 namespace Net {
 	uint16_t RingBuffer::AdvancePosition(uint16_t origin, uint16_t change) const {
 		origin += change;

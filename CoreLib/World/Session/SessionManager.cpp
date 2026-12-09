@@ -1,6 +1,9 @@
-﻿#include "pch.h"
-#include "SessionManager.h"
-#include "../Interface/ISessionLifecycleListener.h"
+﻿module;
+#include "pch.h"
+
+module Core.World.Session.SessionManager;
+
+import Core.World.Interface.ISessionLifecycleListener;
 
 namespace Core {
     std::optional<uint16_t> SessionManager::RouteProfileVersion(const ProfileVersionUpdate& update) {

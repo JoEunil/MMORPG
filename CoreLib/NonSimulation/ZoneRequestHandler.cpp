@@ -1,14 +1,17 @@
-﻿#include "pch.h"
-#include "ZoneRequestHandler.h"
-#include "../World/Session/LobbyZone.h"
-#include "../World/Session/SessionManager.h"
-#include "../World/Interface/IZonePacketQueue.h"
-#include "../World/Interface/IZoneRequestQueue.h"
-#include "../Packet/PacketTypes.h"
-#include "../Response/Interface/IServerResponseQueue.h"
-#include "../Packet/PacketWriter.h"
-#include "../Data/ItemData.h"
+﻿module;
+#include "pch.h"
 #include <utility>
+
+module Core.NonSimulation.ZoneRequestHandler;
+
+import Core.World.Session.LobbyZone;
+import Core.World.Session.SessionManager;
+import Core.World.Interface.IZonePacketQueue;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.Packet.PacketTypes;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
+import Core.Data.ItemData;
 
 namespace Core {
     void ZoneRequestHandler::Resync(IPacketView* p) {

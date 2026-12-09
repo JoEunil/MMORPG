@@ -1,12 +1,18 @@
-﻿#include "pch.h"
+﻿module;
+
 #include <cstddef>
-#include "ClientContext.h"
+#include <mutex>
+#include <optional>
+#include <utility>
+#include <memory>
 
-#include "Config.h"
-
-#include <CoreLib/Interface/IPacketView.h>
-#include <CoreLib/LoggerGlobal.h>
-
+module Net.ClientContext;
+import Net.PacketFilter;
+import Net.Config;
+import Net.PacketView;
+import Net.SendQueue;
+import Core.Interface.IPacketView;
+import Core.LoggerGlobal;
 
 namespace Net {
     void ClientContext::BuildPacketViewLocked(PacketView* packet, uint32_t packetLen, uint8_t opcode) {

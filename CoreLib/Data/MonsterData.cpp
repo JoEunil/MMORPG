@@ -1,9 +1,12 @@
-﻿#include "pch.h"
+﻿module;
+#include "pch.h"
 #include <bit>
 #include <limits>
-#include "MonsterData.h"
-#include "SkillData.h"
-#include "CsvReader.h"
+
+module Core.Data.MonsterData;
+
+import Core.Data.SkillData;
+import Core.Data.CsvReader;
 
 namespace Data {
     namespace {

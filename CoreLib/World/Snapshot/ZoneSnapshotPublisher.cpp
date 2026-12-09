@@ -1,16 +1,19 @@
-﻿#include "pch.h"
-#include "ZoneSnapshotPublisher.h"
-#include "../Character/CharacterLifecycle.h"
-#include "../Storage/ZoneMonsterStorage.h"
-#include "CharacterDeltaTracker.h"
-#include "MonsterDeltaTracker.h"
-#include "../WorldConfig.h"
-#include "../../CorePerfCollector.h"
-#include "ZoneSnapshotBuilder.h"
-#include "BroadcastThreadPool.h"
-#include "../../Interface/IPacket.h"
-#include "../../Interface/ILogger.h"
-#include "../../Packet/PacketWriter.h"
+﻿module;
+#include "pch.h"
+
+module Core.World.Snapshot.ZoneSnapshotPublisher;
+
+import Core.World.Character.CharacterLifecycle;
+import Core.World.Storage.ZoneMonsterStorage;
+import Core.World.Snapshot.CharacterDeltaTracker;
+import Core.World.Snapshot.MonsterDeltaTracker;
+import Core.World.WorldConfig;
+import Core.CorePerfCollector;
+import Core.World.Snapshot.ZoneSnapshotBuilder;
+import Core.World.Snapshot.BroadcastThreadPool;
+import Core.Interface.IPacket;
+import Core.Interface.ILogger;
+import Core.Packet.PacketWriter;
 
 namespace Core {
     namespace {

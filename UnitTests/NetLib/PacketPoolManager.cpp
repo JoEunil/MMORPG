@@ -4,7 +4,8 @@
 #include <memory>
 #include <utility>
 
-#include <NetLibrary/PacketPoolManager.h>
+import Net.PacketPool;
+import Net.Config;
 
 TEST(PacketPoolManagerTest, ReturnToOriginPool) {
     auto manager = std::make_unique<Net::PacketPoolManager>();

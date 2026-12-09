@@ -1,15 +1,18 @@
+module;
 #include "pch.h"
-#include "ZoneMonsterController.h"
-#include "../Storage/ZoneMonsterStorage.h"
-#include "../Character/ZoneSkillProcessor.h"
-#include "../Snapshot/MonsterDeltaTracker.h"
-#include "../WorldConfig.h"
-#include "../WorldMap.h"
-#include "../../HuntingZoneData.h"
 #include "../../Data/Generated/MonsterSpawns.inc"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+
+module Core.World.Monster.ZoneMonsterController;
+
+import Core.World.Storage.ZoneMonsterStorage;
+import Core.World.Character.ZoneSkillProcessor;
+import Core.World.Snapshot.MonsterDeltaTracker;
+import Core.World.WorldConfig;
+import Core.World.WorldMap;
+import Core.HuntingZoneData;
 
 namespace Core {
     namespace {

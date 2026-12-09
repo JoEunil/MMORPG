@@ -1,8 +1,11 @@
-﻿#include "pch.h"
-#include "CharacterDeltaTracker.h"
-#include "../../Packet/PacketWriter.h"
-#include "../../Interface/IPacket.h"
+﻿module;
+#include "pch.h"
 #include <algorithm>
+
+module Core.World.Snapshot.CharacterDeltaTracker;
+
+import Core.Packet.PacketWriter;
+import Core.Interface.IPacket;
 
 namespace Core {
     CharacterDeltaTracker::CharacterDeltaTracker(ZoneCells& zoneCells, ZoneCharacterStorage& storage)

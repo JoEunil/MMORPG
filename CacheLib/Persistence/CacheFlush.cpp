@@ -1,11 +1,29 @@
-﻿#include "pch.h"
-#include "CacheFlush.h"
+﻿module;
 
-#include "../DB/DBConnectionPool.h"
-
-#include "../Config.h"
 #include <format>
 #include <chrono>
+#include <any>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+#include <memory>
+#include <sstream>
+#include <exception>
+#include <utility>
+#include <vector>
+
+module Cache.Persistence.Flush;
+import Cache.Storage;
+import Cache.Config;
+import Cache.Persistence.FlushCommand;
+import Cache.Storage.Inventory;
+import Cache.Storage.Currency;
+import Cache.DB.Worker;
+import Cache.DB.Config;
+import Cache.DB.Queries;
+import Cache.DB.StatementId;
+import Cache.DB.IResultReader;
+import Core.LoggerGlobal;
 
 namespace Cache {
     void CacheFlush::ExecuteWrite(FlushCommand* command) {

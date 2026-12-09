@@ -1,7 +1,10 @@
+module;
 #include "pch.h"
-#include "CharacterParryProcessor.h"
-#include "../../Packet/PacketTypes.h"
-#include "../../Data/SkillData.h"
+
+module Core.World.Character.CharacterParryProcessor;
+
+import Core.Packet.PacketTypes;
+import Core.Data.SkillData;
 
 namespace Core {
     ParryResponseBody CharacterParryProcessor::Process(uint64_t sessionID, const ParryRequestBody& request) {

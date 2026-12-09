@@ -1,5 +1,4 @@
-﻿#include "pch.h"
-#include "PacketView.h"
+﻿module Net.PacketView;
 
 namespace Net {
 	void PacketView:: Release() {

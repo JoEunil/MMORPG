@@ -1,16 +1,27 @@
-﻿#include "pch.h"
-#include "BazaarRegistration.h"
+﻿module;
 
 #include <algorithm>
 #include <memory>
 #include <optional>
 #include <utility>
-#include "BazaarResult.h"
-#include "../Storage/CacheStorageInventory.h"
-#include "../Storage/CacheStorageCurrency.h"
-#include "../DB/DBWorker.h"
-#include "../CoreConfig.h"
-#include <CoreLib/LoggerGlobal.h>
+#include <tuple>
+#include <functional>
+
+module Cache.Bazaar.Registration;
+import Cache.Config;
+import Cache.CoreConfig;
+import Cache.Storage;
+import Cache.Storage.Inventory;
+import Cache.Storage.Currency;
+import Cache.Persistence.FlushCommand;
+import Cache.DB.Worker;
+import Cache.DB.Config;
+import Cache.DB.Queries;
+import Cache.DB.StatementId;
+import Cache.DB.IResultReader;
+import Cache.Bazaar.Result;
+import Core.Interface.IMessage;
+import Core.Cache.MessageTypes;
 
 namespace Cache {
     namespace {

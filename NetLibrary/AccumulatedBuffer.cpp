@@ -1,7 +1,9 @@
-﻿#include "pch.h"
+﻿module;
 #include <cstddef>
-#include "AccumulatedBuffer.h"
+#include <cstdint>
 
+module Net.AccumulatedBuffer;
+import Net.Config;
 namespace Net {
 
     uint16_t AccumulatedBuffer::AdvancePosition(uint16_t origin, uint16_t change) const {

@@ -1,15 +1,19 @@
+module;
 #include "pch.h"
 #include <limits>
-#include "ZoneSkillProcessor.h"
-#include "../Storage/ZoneMonsterStorage.h"
-#include "../WorldConfig.h"
-#include "../../CorePerfCollector.h"
-#include "../../Data/SkillData.h"
-#include "../../Cache/CacheCommandSender.h"
-#include "../../Response/Interface/IServerResponseQueue.h"
-#include "../../Packet/PacketWriter.h"
 #include <cmath>
 #include <utility>
+#include <functional>
+
+module Core.World.Character.ZoneSkillProcessor;
+
+import Core.World.Storage.ZoneMonsterStorage;
+import Core.World.WorldConfig;
+import Core.CorePerfCollector;
+import Core.Data.SkillData;
+import Core.Cache.CacheCommandSender;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
 
 namespace Core {
     static const uint8_t NONE_SKILL = 255;

@@ -1,12 +1,14 @@
-﻿#include "pch.h"
-#include "InventoryHandler.h"
-#include "CacheResponseSender.h"
+﻿module;
 
-#include <CoreLib/Interface/IMessage.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CoreLib/LoggerGlobal.h>
+#include <cstdint>
+#include <tuple>
 
-#include "../Storage/CacheStorageInventory.h"
+module Cache.InventoryHandler;
+import Cache.ResponseSender;
+import Cache.Storage.Inventory;
+import Cache.Config;
+import Cache.Storage;
+import Core.Interface.IMessage;
 
 namespace Cache {
     void InventoryHandler::Request(uint64_t sessionID, Core::MsgInventoryReqBody request) {

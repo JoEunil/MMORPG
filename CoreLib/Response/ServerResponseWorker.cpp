@@ -1,10 +1,12 @@
+module;
 #include "pch.h"
-#include "ServerResponseWorker.h"
-
 #include <optional>
-#include "../Interface/INetworkSender.h"
-#include "../World/Interface/IZoneRequestQueue.h"
-#include "../LoggerGlobal.h"
+
+module Core.Response.ServerResponseWorker;
+
+import Core.Interface.INetworkSender;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.LoggerGlobal;
 
 namespace Core {
     struct ServerResponseWorker::Work {

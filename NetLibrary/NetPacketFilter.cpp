@@ -1,11 +1,18 @@
-#include "pch.h"
-#include <cstddef>
-#include "NetPacketFilter.h"
-#include "AccumulatedBuffer.h"
+module;
 
-#include <CoreLib/Interface/IPacketView.h>
-#include <CoreLib/Interface/IPacketDispatcher.h>
-#include "NetPerfCollector.h"
+#include <cstddef>
+#include <algorithm>
+#include <cstring>
+#include <memory>
+#include <optional>
+#include <utility>
+
+module Net.PacketFilter;
+import Net.Config;
+import Net.Jitter;
+import Net.AccumulatedBuffer;
+import Net.PerfCollector;
+import Core.Interface.IPacketView;
 
 namespace Net {
     PacketHeader NetPacketFilter::ParseHeader(AccumulatedBuffer& accBuf) {

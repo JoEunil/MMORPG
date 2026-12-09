@@ -1,12 +1,15 @@
-﻿#include "pch.h"
-#include "ZoneHandler.h"
-#include "ZoneEventHandler.h"
-
-#include "../../Response/Interface/IServerResponseQueue.h"
-#include "../../Packet/PacketWriter.h"
-#include "../ZoneState.h"
-#include "../../LoggerGlobal.h"
+﻿module;
+#include "pch.h"
 #include <cmath>
+#include <variant>
+
+module Core.World.Runtime.ZoneHandler;
+
+import Core.World.Runtime.ZoneEventHandler;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
+import Core.World.ZoneState;
+import Core.LoggerGlobal;
 
 namespace Core {
     size_t ZoneHandler::ProcessEvent(ZoneState& zone, ZoneEvent& event) {

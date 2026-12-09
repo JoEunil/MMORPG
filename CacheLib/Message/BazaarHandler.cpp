@@ -1,19 +1,22 @@
-﻿#include "pch.h"
-#include "BazaarHandler.h"
-#include "../Storage/CacheStorageInventory.h"
-#include "CacheResponseSender.h"
+﻿module;
 
 #include <exception>
 #include <atomic>
 #include <memory>
+#include <utility>
+#include <cstdint>
 
-#include <CoreLib/Interface/IMessage.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CoreLib/LoggerGlobal.h>
-
-#include "../DB/DBWorker.h"
-#include "../Bazaar/BazaarResult.h"
-#include "../Bazaar/BazaarRegistration.h"
+module Cache.Bazaar.Handler;
+import Cache.ResponseSender;
+import Cache.Storage.Inventory;
+import Cache.Bazaar.Registration;
+import Cache.Config;
+import Cache.Storage;
+import Cache.Bazaar.Result;
+import Cache.DB.Config;
+import Cache.DB.Worker;
+import Cache.DB.StatementId;
+import Core.Interface.IMessage;
 
 namespace Cache {
     template <typename Response, typename Work>

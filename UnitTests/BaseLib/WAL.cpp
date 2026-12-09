@@ -1,11 +1,13 @@
 ﻿#include <cstddef>
 #include <gtest/gtest.h>
 
-#include <BaseLib/WAL.h>
-
 #include <algorithm>
 #include <atomic>
 #include <thread>
+#include <filesystem>
+#include <fstream>
+
+import Base.WAL;
 
 namespace {
 #pragma pack(push,1)

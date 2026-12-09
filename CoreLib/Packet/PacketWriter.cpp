@@ -1,18 +1,22 @@
-﻿#include "pch.h"
+﻿module;
+#include "pch.h"
 #include <bit>
 #include <cstring>
 #include <limits>
 #include <type_traits>
-#include "../HuntingZoneData.h"
-#include "PacketWriter.h"
-#include "../Interface/IPacket.h"
-#include "PacketConfig.h"
-#include "../LoggerGlobal.h"
-#include "../World/Session/ZoneChangeResult.h"
-#include "../World/Character/CharacterState.h"
-#include "../World/Monster/MonsterState.h"
-#include "../World/Cell.h"
 #include <cstddef>
+
+module Core.Packet.PacketWriter;
+
+import Core.HuntingZoneData;
+import Core.Interface.IPacket;
+import Core.Packet.PacketConfig;
+import Core.LoggerGlobal;
+import Core.World.Session.ZoneChangeResult;
+import Core.World.Character.CharacterState;
+import Core.World.Monster.MonsterState;
+import Core.World.Cell;
+
 namespace Core {
     void PacketWriter::Initialize(IPacketPoolManager* poolManager) {
         packetPoolManager = poolManager;

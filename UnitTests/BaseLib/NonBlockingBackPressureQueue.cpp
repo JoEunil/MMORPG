@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <memory>
 
-#include <BaseLib/NonBlockingBackPressureQueue.h>
+import Base.NonBlockingBackPressureQueue;
 
 TEST(NonBlockingBackPressureQueueTest, DegradedPathDropsDroppableAndDefersImportant) {
 	Base::NonBlockingBackPressureQueue<int, 2, 4> queue;

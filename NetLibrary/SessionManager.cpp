@@ -1,8 +1,25 @@
-﻿#include "pch.h"
-#include "SessionManager.h"
-#include "PingManager.h"
-#include "ClientContextPool.h"
+﻿module;
 
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <winsock2.h>
+#include <windows.h>
+#include <mswsock.h>
+#include <mutex>
+#include <cassert>
+#include <vector>
+#include <utility>
+
+module Net.SessionManager;
+import Net.Config;
+import Net.ClientContextPool;
+import Net.ClientContext;
+import Net.SessionState;
+import Core.LoggerGlobal;
 
 namespace Net {
     void SessionManager::CloseSockets() {

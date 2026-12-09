@@ -1,5 +1,7 @@
-﻿#include "pch.h"
-#include "LoggerGlobal.h"
+﻿module;
+#include "pch.h"
+
+module Core.LoggerGlobal;
 
 namespace Core {
     class NullLogger : public ILogger {

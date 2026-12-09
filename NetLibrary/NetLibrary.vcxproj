@@ -229,50 +229,65 @@
     <None Include="NetLibrary.vcxproj.user" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AccumulatedBuffer.h" />
-    <ClInclude Include="Jitter.h" />
-    <ClInclude Include="NetPerfCollector.h" />
-    <ClInclude Include="SendQueue.h" />
-    <ClInclude Include="SessionState.h" />
-    <ClInclude Include="TrafficFloodDetector.h" />
-    <ClInclude Include="PingManager.h" />
-    <ClInclude Include="Interface\IAbortSocket.h" />
-    <ClInclude Include="Interface\IBufferRelease.h" />
-    <ClInclude Include="Interface\IPongReceiver.h" />
-    <ClInclude Include="Interface\IReceiveContext.h" />
-    <ClInclude Include="Interface\ISessionSocketCloser.h" />
-    <ClInclude Include="NetPacketFilter.h" />
-    <ClInclude Include="SessionManager.h" />
-    <ClInclude Include="ClientContext.h" />
-    <ClInclude Include="ClientContextPool.h" />
-    <ClInclude Include="Config.h" />
-    <ClInclude Include="CoreConfig.h" />
-    <ClInclude Include="IOCP.h" />
-    <ClInclude Include="Initializer.h" />
-    <ClInclude Include="OverlappedExPool.h" />
-    <ClInclude Include="Packet.h" />
-    <ClInclude Include="PacketView.h" />
     <ClInclude Include="pch.h" />
-    <ClInclude Include="RingBuffer.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="AccumulatedBuffer.cpp" />
-    <ClCompile Include="ClientContext.cpp" />
-    <ClCompile Include="ClientContextPool.cpp" />
-    <ClCompile Include="IOCP.cpp" />
-    <ClCompile Include="IOCP_Accept.cpp" />
-    <ClCompile Include="IOCP_Recv.cpp" />
-    <ClCompile Include="IOCP_Send.cpp" />
-    <ClCompile Include="Packet.cpp" />
-    <ClCompile Include="PacketView.cpp" />
-    <ClCompile Include="SessionManager.cpp" />
-    <ClInclude Include="NetHandler.h" />
-    <ClCompile Include="NetPacketFilter.cpp" />
-    <ClCompile Include="OverlappedExPool.cpp" />
-    <ClCompile Include="PingManager.cpp" />
-    <ClCompile Include="RingBuffer.cpp" />
-    <ClInclude Include="PacketPool.h" />
-    <ClInclude Include="PacketPoolManager.h" />
+    <ClCompile Include="InitializerDeclaration.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="Initializer.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="IOCP.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="PingManager.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="NetHandler.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="NetPacketFilter.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="NetPerfCollector.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="SessionManager.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="ClientContextPool.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="ClientContext.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="Jitter.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="Interface\IAbortSocket.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="Interface\IPongReceiver.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="Interface\IReceiveContext.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="Interface\ISessionSocketCloser.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="Config.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="TrafficFloodDetector.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="SessionState.ixx">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="PacketView.ixx">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="STOverlappedEx.ixx">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SendQueue.ixx">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="PacketPool.ixx">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="OverlappedExPool.ixx">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Packet.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="RingBuffer.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="AccumulatedBuffer.ixx"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="AccumulatedBuffer.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="ClientContext.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="ClientContextPool.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="IOCP.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="IOCP_Accept.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="IOCP_Recv.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="IOCP_Send.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="Packet.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="PacketView.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="SessionManager.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="NetPacketFilter.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="OverlappedExPool.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="PingManager.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="RingBuffer.cpp"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">Create</PrecompiledHeader>
@@ -281,7 +296,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClInclude Include="STOverlappedEx.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BaseLib\BaseLib.vcxproj">

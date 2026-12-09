@@ -1,12 +1,15 @@
-﻿#include "pch.h"
-#include "CacheCommandSender.h"
-#include "../World/Character/CharacterState.h"
-#include "../Interface/IMessageQueue.h"
-#include "../LoggerGlobal.h"
-#include "Message.h"
-#include "MessageTypes.h"
-#include "MessageWriter.h"
+﻿module;
+#include "pch.h"
 #include <cstring>
+
+module Core.Cache.CacheCommandSender;
+
+import Core.World.Character.CharacterState;
+import Core.Interface.IMessageQueue;
+import Core.LoggerGlobal;
+import Core.Cache.Message;
+import Core.Cache.MessageTypes;
+import Core.Cache.MessageWriter;
 
 namespace Core {
     bool CacheCommandSender::IsReady() const {

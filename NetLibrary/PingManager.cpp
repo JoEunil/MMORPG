@@ -1,10 +1,24 @@
-﻿#include "pch.h"
-#include "PingManager.h"
-#include "SessionManager.h"
-#include "ClientContext.h"
-#include "Config.h"
+﻿module;
 
-#include <CoreLib/Interface/IPacket.h>
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <winsock2.h>
+#include <windows.h>
+#include <mswsock.h>
+#include <sstream>
+#include <thread>
+#include <utility>
+#include <vector>
+
+module Net.PingManager;
+import Net.Config;
+import Net.SessionManager;
+import Core.Interface.IPacket;
+import Core.LoggerGlobal;
 
 namespace Net {
     void PingManager::PingFunc() {

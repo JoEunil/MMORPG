@@ -1,17 +1,25 @@
-﻿#include "pch.h"
-#include "CharacterHandler.h"
-#include "CacheResponseSender.h"
-#include "../Storage/CacheStorageInventory.h"
-#include "../Storage/ProfileCache.h"
-#include "../DB/DBWorker.h"
-#include "../DB/IResultReader.h"
+﻿module;
 
 #include <algorithm>
 #include <atomic>
+#include <cstddef>
 #include <cstring>
 #include <memory>
 #include <string>
 #include <vector>
+#include <cstdint>
+
+module Cache.CharacterHandler;
+import Cache.ResponseSender;
+import Cache.Storage.Inventory;
+import Cache.ProfileCache;
+import Cache.DB.IResultReader;
+import Cache.Config;
+import Cache.CoreConfig;
+import Cache.DB.Config;
+import Cache.DB.Worker;
+import Cache.DB.StatementId;
+import Core.Interface.IMessage;
 
 namespace Cache {
     Core::MsgCharacterListResBody CharacterHandler::ReadCharacterList(IResultReader* result) {

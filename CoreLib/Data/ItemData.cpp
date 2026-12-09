@@ -1,9 +1,12 @@
-﻿#include "pch.h"
+﻿module;
+#include "pch.h"
 #include <limits>
-#include "ItemData.h"
-#include "CsvReader.h"
-
 #include <stdexcept>
+#include <variant>
+
+module Core.Data.ItemData;
+
+import Core.Data.CsvReader;
 
 namespace Data {
     ItemType ItemData::GetType() const {

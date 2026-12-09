@@ -1,6 +1,8 @@
-﻿#include "pch.h"
-#include "SkillData.h"
+﻿module;
+#include "pch.h"
 #include <numbers>
+
+module Core.Data.SkillData;
 
 namespace Data {
     bool SkillRange::InRangeAngle(float aimAngle, float cx, float cy, float mx, float my) const {

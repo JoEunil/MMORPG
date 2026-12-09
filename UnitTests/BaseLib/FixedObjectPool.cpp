@@ -3,7 +3,8 @@
 #include <thread>
 #include <mutex>
 #include <stdexcept>
-#include <BaseLib/FixedObjectPool.h>
+
+import Base.FixedObjectPool;
 
 namespace {
     struct Dummy { int v = 0; };

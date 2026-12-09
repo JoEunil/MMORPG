@@ -1,10 +1,11 @@
-﻿#include "pch.h"
+﻿module;
+#include "pch.h"
 #include <cstddef>
-#include "DurableLogger.h"
 
-#include <BaseLib/WAL.h>
+module Core.Cache.DurableLogger;
 
-#include "../LoggerGlobal.h"
+import Core.LoggerGlobal;
+import Base.WAL;
 
 namespace Core {
     DurableLogger::DurableLogger() = default;

@@ -1,6 +1,18 @@
-﻿#include "pch.h"
-#include "Logger.h"
+﻿module;
+#include "pch.h"
+
 #include <fstream>
+#include <spdlog/spdlog.h>
+#include <spdlog/async.h>
+#include <spdlog/sinks/basic_file_sink.h>
+#include <string>
+#include <memory>
+#include <atomic>
+#include <thread>
+#include <stdexcept>
+#include <utility>
+
+module External.Logger;
 
 namespace External {
     void Logger::CreateSink(const std::string& logFileName) {

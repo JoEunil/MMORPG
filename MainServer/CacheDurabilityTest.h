@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <ExternalLib/CachedClock.h>
 #include <iostream>
 #include <stdexcept>
 #include <queue>
@@ -7,15 +6,16 @@
 #include <condition_variable>
 #include <chrono>
 
-#include <CoreLib/Interface/IMessageQueue.h>
-#include <CoreLib/Cache/Message.h>
-#include <CoreLib/Cache/MessagePool.h>
-#include <CoreLib/Cache/MessageWriter.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CacheLib/Initializer.h>
-#include <CacheLib/Config.h>
-
 #include "IntegrationTestCache.h"
+
+import External.CachedClock;
+import Core.Interface.IMessageQueue;
+import Core.Cache.Message;
+import Core.Cache.MessagePool;
+import Core.Cache.MessageWriter;
+import Core.Cache.MessageTypes;
+import Cache.Initializer;
+import Cache.Config;
 
 // ================================================================
 // Cache Durability (WAL) 테스트 — 재빌드 불필요, 환경변수 2단계

@@ -1,7 +1,16 @@
-﻿#include "pch.h"
-#include "ProfileCache.h"
+﻿module;
 
-#include <CoreLib/LoggerGlobal.h>
+#include <algorithm>
+#include <cstring>
+#include <mutex>
+#include <shared_mutex>
+#include <utility>
+
+module Cache.ProfileCache;
+import Cache.DB.Worker;
+import Cache.DB.Config;
+import Cache.DB.Queries;
+import Core.LoggerGlobal;
 
 namespace Cache {
 

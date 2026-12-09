@@ -1,7 +1,24 @@
-#include "pch.h"
+module;
+
 #include <cstddef>
-#include "CacheFlush.h"
-#include "../Storage/InventoryCodec.h"
+#include <External/mysqlconn/include/mysql/jdbc.h>
+#include <any>
+#include <utility>
+#include <vector>
+
+module Cache.Persistence.Flush;
+import Cache.Storage;
+import Cache.Config;
+import Cache.Persistence.FlushCommand;
+import Cache.Storage.Inventory;
+import Cache.Storage.Currency;
+import Cache.DB.Worker;
+import Cache.DB.Config;
+import Cache.DB.Queries;
+import Cache.DB.StatementId;
+import Cache.DB.IResultReader;
+import Cache.Storage.InventoryCodec;
+import Core.LoggerGlobal;
 
 namespace Cache {
     void CacheFlush::FlushInventory(FlushCommand* command) {

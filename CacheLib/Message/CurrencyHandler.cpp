@@ -1,13 +1,14 @@
-﻿#include "pch.h"
-#include "CurrencyHandler.h"
-#include "CacheResponseSender.h"
+﻿module;
 
-#include <CoreLib/Interface/IMessage.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CoreLib/LoggerGlobal.h>
-
-#include "../Storage/CacheStorageCurrency.h"
 #include <atomic>
+#include <memory>
+#include <cstdint>
+
+module Cache.CurrencyHandler;
+import Cache.ResponseSender;
+import Cache.Storage.Currency;
+import Cache.Storage;
+import Core.Interface.IMessage;
 
 namespace Cache {
     void CurrencyHandler::Request(uint64_t sessionID, Core::MsgCurrencyReqBody request) {

@@ -1,7 +1,10 @@
-﻿#include "pch.h"
-#include "InMemoryQueue.h"
+﻿module;
+#include "pch.h"
+#include <condition_variable>
 
-#include "CacheResponseHandler.h"
+module Core.Cache.InMemoryQueue;
+
+import Core.Cache.CacheResponseHandler;
 
 namespace Core {
     void InMemoryQueue::ThreadFunc() {

@@ -1,8 +1,11 @@
+module;
 #include "pch.h"
 #include <limits>
-#include "Equipment.h"
+#include <variant>
 
-#include "../../Data/ItemData.h"
+module Core.World.Character.Equipment;
+
+import Core.Data.ItemData;
 
 namespace Core {
     uint16_t Equipment::AttackBonus() const {

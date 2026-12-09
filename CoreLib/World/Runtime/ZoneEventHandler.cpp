@@ -1,12 +1,15 @@
-﻿#include "pch.h"
-#include "ZoneEventHandler.h"
-#include "../ZoneState.h"
-#include "../Session/SessionManager.h"
-#include "../Session/LobbyZone.h"
-#include "../Interface/IZoneTransfer.h"
-#include "../../Cache/CacheCommandSender.h"
-#include "../../Response/Interface/IServerResponseQueue.h"
-#include "../../Packet/PacketWriter.h"
+﻿module;
+#include "pch.h"
+
+module Core.World.Runtime.ZoneEventHandler;
+
+import Core.World.ZoneState;
+import Core.World.Session.SessionManager;
+import Core.World.Session.LobbyZone;
+import Core.World.Interface.IZoneTransfer;
+import Core.Cache.CacheCommandSender;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
 
 namespace Core {
     void ZoneEventHandler::ProcessLobbyEntry(ZoneState& zone, const ZoneLobbyEntryEvent& request) {

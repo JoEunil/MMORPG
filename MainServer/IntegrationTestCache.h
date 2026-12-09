@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <ExternalLib/CachedClock.h>
 #include <stdexcept>
 #include <string>
 
@@ -13,16 +12,17 @@
  #include <algorithm>
  #include <thread>
 
-#include <CoreLib/Interface/IMessageQueue.h>
-#include <CoreLib/Cache/Message.h>
-#include <CoreLib/Cache/MessagePool.h>
-#include <CoreLib/Cache/MessageWriter.h>
-#include <CoreLib/Cache/MessageTypes.h>
-#include <CacheLib/Initializer.h>
-#include <CacheLib/Config.h>
+import External.CachedClock;
+import Core.Interface.IMessageQueue;
+import Core.Cache.Message;
+import Core.Cache.MessagePool;
+import Core.Cache.MessageWriter;
+import Core.Cache.MessageTypes;
+import Cache.Initializer;
+import Cache.Config;
 
 // 전제 조건:
-//   - CacheLib/Config.h의 DB 환경변수에 해당하는 테스트 DB 실행 중
+//   - DB 환경변수에 해당하는 테스트 DB 실행 중
 //   - characters 테이블에 TEST_CHAR_ID 및 LRU 테스트용 캐릭터 존재
 
 namespace Cache {

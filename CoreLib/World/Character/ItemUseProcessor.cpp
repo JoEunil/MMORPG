@@ -1,9 +1,13 @@
-﻿#include "pch.h"
-#include "ItemUseProcessor.h"
-#include "../Storage/ZoneCharacterStorage.h"
-#include "../../Interface/IInventoryOperations.h"
-#include "../../Data/ItemData.h"
+﻿module;
+#include "pch.h"
 #include <algorithm>
+#include <variant>
+
+module Core.World.Character.ItemUseProcessor;
+
+import Core.World.Storage.ZoneCharacterStorage;
+import Core.Interface.IInventoryOperations;
+import Core.Data.ItemData;
 
 namespace Core {
     std::optional<ItemUseResponseBody> ItemUseProcessor::Process(uint64_t sessionID, const ItemUseRequestBody& request) {

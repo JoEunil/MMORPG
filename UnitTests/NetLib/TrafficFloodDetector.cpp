@@ -1,8 +1,11 @@
 ﻿#include <gtest/gtest.h>
 
 #include <thread>
-#include <NetLibrary/TrafficFloodDetector.h>
-#include <ExternalLib/CachedClock.h>
+
+import Net.TrafficFloodDetector;
+import Net.Config;
+
+import External.CachedClock;
 
 class FloodDetectTest : public::testing::Test {
 public:

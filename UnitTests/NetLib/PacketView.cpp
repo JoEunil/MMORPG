@@ -3,8 +3,11 @@
 
 #include <cstdint>
 
-#include <NetLibrary/PacketView.h>
-#include <NetLibrary/OverlappedExPool.h>
+import Core.Interface.IPacketView;
+import Net.PacketView;
+import Net.Config;
+
+import Net.OverlappedExPool;
 
 TEST(PacketViewReleaseTest, ReturnsToInjectedReleaserAndClearsOwner) {
 	class Releaser : public Net::IBufferRelease {

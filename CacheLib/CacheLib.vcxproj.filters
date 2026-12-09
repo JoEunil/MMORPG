@@ -33,92 +33,25 @@
     <ClInclude Include="pch.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="Initializer.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="DB\DBConnection.h">
-      <Filter>DB</Filter>
-    </ClInclude>
-    <ClInclude Include="DB\IResultReader.h">
-      <Filter>DB</Filter>
-    </ClInclude>
-    <ClInclude Include="DB\MySQLResultAdapter.h">
-      <Filter>DB</Filter>
-    </ClInclude>
-    <ClInclude Include="DB\DBConfig.h">
-      <Filter>DB</Filter>
-    </ClInclude>
-    <ClInclude Include="DB\StatementId.h">
-      <Filter>DB</Filter>
-    </ClInclude>
-    <ClInclude Include="Storage\CacheStorage.h">
-      <Filter>Storage</Filter>
-    </ClInclude>
-    <ClInclude Include="Config.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="CoreConfig.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="DB\Queries.h">
-      <Filter>DB</Filter>
-    </ClInclude>
-    <ClInclude Include="DB\DBConnectionPool.h">
-      <Filter>DB</Filter>
-    </ClInclude>
-    <ClInclude Include="Message\MessageDispatcher.h">
-      <Filter>Message</Filter>
-    </ClInclude>
-    <ClInclude Include="Message\BazaarHandler.h">
-      <Filter>Message</Filter>
-    </ClInclude>
-    <ClInclude Include="Message\DiamondHandler.h">
-      <Filter>Message</Filter>
-    </ClInclude>
-    <ClInclude Include="Message\CurrencyHandler.h">
-      <Filter>Message</Filter>
-    </ClInclude>
-    <ClInclude Include="Message\InventoryHandler.h">
-      <Filter>Message</Filter>
-    </ClInclude>
-    <ClInclude Include="Message\CharacterHandler.h">
-      <Filter>Message</Filter>
-    </ClInclude>
-    <ClInclude Include="Message\CacheResponseSender.h">
-      <Filter>Message</Filter>
-    </ClInclude>
-    <ClInclude Include="Bazaar\BazaarRegistration.h">
-      <Filter>Bazaar</Filter>
-    </ClInclude>
-    <ClInclude Include="Persistence\CacheFlush.h">
-      <Filter>Persistence</Filter>
-    </ClInclude>
-    <ClInclude Include="Persistence\FlushDispatcher.h">
-      <Filter>Persistence</Filter>
-    </ClInclude>
-    <ClInclude Include="Storage\CacheStorageInventory.h">
-      <Filter>Storage</Filter>
-    </ClInclude>
-    <ClInclude Include="DB\DBWorker.h">
-      <Filter>DB</Filter>
-    </ClInclude>
-    <ClInclude Include="Storage\CacheStorageCurrency.h">
-      <Filter>Storage</Filter>
-    </ClInclude>
-    <ClInclude Include="Persistence\WALManager.h">
-      <Filter>Persistence</Filter>
-    </ClInclude>
-    <ClInclude Include="Storage\ProfileCache.h">
-      <Filter>Storage</Filter>
-    </ClInclude>
-    <ClInclude Include="Message\InMemoryQueue.h">
-      <Filter>Message</Filter>
-    </ClInclude>
-    <ClInclude Include="Storage\InventoryCodec.h">
-      <Filter>Storage</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="InitializerDeclaration.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Message\InMemoryQueue.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Message\MessageDispatcher.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Message\CharacterHandler.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Message\InventoryHandler.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Message\DiamondHandler.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Message\CurrencyHandler.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Message\BazaarHandler.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Bazaar\BazaarRegistration.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Persistence\WALManager.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Persistence\FlushDispatcher.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Persistence\CacheFlush.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Storage\CacheStorageCurrency.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Storage\CacheStorageInventory.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Persistence\FlushCommand.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Storage\ProfileCache.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -155,6 +88,31 @@
     <ClCompile Include="Message\InventoryHandler.cpp">
       <Filter>Message</Filter>
     </ClCompile>
+    <ClCompile Include="Config.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="DB\StatementId.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\IResultReader.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\Queries.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\MySQLResultAdapter.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\DBConnection.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\DBConfig.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="CoreConfig.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Bazaar\BazaarResult.ixx">
+      <Filter>Bazaar</Filter>
+    </ClCompile>
+    <ClCompile Include="Storage\InventoryCodec.ixx">
+      <Filter>Storage</Filter>
+    </ClCompile>
+    <ClCompile Include="DB\DBWorker.ixx">
+      <Filter>DB</Filter>
+    </ClCompile>
+    <ClCompile Include="Storage\CacheStorage.ixx">
+      <Filter>Storage</Filter>
+    </ClCompile>
+    <ClCompile Include="Message\CacheResponseSender.ixx">
+      <Filter>Message</Filter>
+    </ClCompile>
     <ClCompile Include="Message\CharacterHandler.cpp">
       <Filter>Message</Filter>
     </ClCompile>
@@ -172,10 +130,5 @@
     <None Include="Storage\CacheStorage.inl">
       <Filter>Storage</Filter>
     </None>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="Bazaar\BazaarResult.h">
-      <Filter>Bazaar</Filter>
-    </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,11 +1,14 @@
-﻿#include "pch.h"
-#include "SessionLifecycleHandler.h"
-#include "../World/Session/SessionManager.h"
-#include "../World/Session/LobbyZone.h"
-#include "../World/Interface/IZoneRequestQueue.h"
-#include "../Cache/CacheCommandSender.h"
-#include "../Response/Interface/IServerResponseQueue.h"
-#include "../Packet/PacketWriter.h"
+﻿module;
+#include "pch.h"
+
+module Core.NonSimulation.SessionLifecycleHandler;
+
+import Core.World.Session.SessionManager;
+import Core.World.Session.LobbyZone;
+import Core.World.Interface.IZoneRequestQueue;
+import Core.Cache.CacheCommandSender;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
 
 namespace Core {
     void SessionLifecycleHandler::Disconnect(uint64_t sessionID) {

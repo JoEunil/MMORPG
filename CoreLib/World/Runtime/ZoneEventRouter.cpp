@@ -1,11 +1,13 @@
+module;
 #include "pch.h"
-#include "ZoneEventRouter.h"
 
-#include "../WorldMap.h"
-#include "../Interface/ILobbyReturnQueue.h"
-#include "../../LoggerGlobal.h"
-#include "../ZoneState.h"
-#include "ZoneTickRunner.h"
+module Core.World.Runtime.ZoneEventRouter;
+
+import Core.World.WorldMap;
+import Core.World.Interface.ILobbyReturnQueue;
+import Core.LoggerGlobal;
+import Core.World.ZoneState;
+import Core.World.Runtime.ZoneTickRunner;
 
 namespace Core {
     ZoneEventRouter::ZoneEventRouter() = default;

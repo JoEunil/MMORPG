@@ -1,6 +1,8 @@
 ﻿#include <cstddef>
 #include <gtest/gtest.h>
-#include <NetLibrary/AccumulatedBuffer.h>
+
+import Net.AccumulatedBuffer;
+import Net.Config;
 
 std::vector<std::byte> testPtr(100000);
 

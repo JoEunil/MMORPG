@@ -1,10 +1,21 @@
-﻿#include "pch.h"
-#include "IOCP.h"
+﻿module;
 
-#include <CoreLib/LoggerGlobal.h>
-#include "OverlappedExPool.h"
-#include "NetHandler.h"
-#include "SessionManager.h"
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <winsock2.h>
+#include <windows.h>
+#include <mswsock.h>
+#include <shared_mutex>
+
+module Net.IOCP;
+import Net.OverlappedExPool;
+import Net.Handler;
+import Net.SessionManager;
+import Net.Config;
 
 namespace Net {
     void IOCP::HandleAcceptCompletion(STOverlappedEx* work) {

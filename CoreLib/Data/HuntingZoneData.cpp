@@ -1,12 +1,15 @@
-﻿#include "pch.h"
+﻿module;
+#include "pch.h"
 #include <limits>
-#include "../HuntingZoneData.h"
-#include "CsvReader.h"
-#include "SkillData.h"
-#include "GrowthData.h"
-#include "../World/WorldConfig.h"
 #include <set>
 #include <tuple>
+
+module Core.HuntingZoneData;
+
+import Core.Data.CsvReader;
+import Core.Data.SkillData;
+import Core.Data.GrowthData;
+import Core.World.WorldConfig;
 
 namespace Data {
     namespace {

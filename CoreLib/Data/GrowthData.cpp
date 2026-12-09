@@ -1,7 +1,10 @@
+module;
 #include "pch.h"
 #include <limits>
-#include "GrowthData.h"
-#include "CsvReader.h"
+
+module Core.Data.GrowthData;
+
+import Core.Data.CsvReader;
 
 namespace Data {
     namespace {

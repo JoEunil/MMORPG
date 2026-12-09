@@ -1,13 +1,16 @@
-﻿#include "pch.h"
-#include "CacheResponseHandler.h"
-#include "../Interface/IMessage.h"
-#include "MessageTypes.h"
-#include "../Response/Interface/IServerResponseQueue.h"
-#include "../Packet/PacketWriter.h"
-#include "../World/Session/LobbyZone.h"
-#include "../World/Session/SessionManager.h"
-#include "../LoggerGlobal.h"
-#include "../World/Interface/IZoneRequestQueue.h"
+﻿module;
+#include "pch.h"
+
+module Core.Cache.CacheResponseHandler;
+
+import Core.Interface.IMessage;
+import Core.Cache.MessageTypes;
+import Core.Response.Interface.IServerResponseQueue;
+import Core.Packet.PacketWriter;
+import Core.World.Session.LobbyZone;
+import Core.World.Session.SessionManager;
+import Core.LoggerGlobal;
+import Core.World.Interface.IZoneRequestQueue;
 
 namespace Core {
     namespace {

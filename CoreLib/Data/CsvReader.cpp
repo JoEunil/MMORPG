@@ -1,6 +1,8 @@
+module;
 #include "pch.h"
-#include "CsvReader.h"
 #include <cmath>
+
+module Core.Data.CsvReader;
 
 namespace Data {
     CsvReader::CsvReader(const std::filesystem::path& path, std::initializer_list<std::string_view> columns)

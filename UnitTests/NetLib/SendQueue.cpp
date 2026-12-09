@@ -1,6 +1,9 @@
 ﻿#include <gtest/gtest.h>
 
-#include <NetLibrary/SendQueue.h>
+import Net.OverlappedExPool;
+import Base.RingQueue;
+import Net.SendQueue;
+import Net.Config;
 
 TEST(SendQueueTest, SendQueueFull) {
 	Net::SendQueue sendQueue;

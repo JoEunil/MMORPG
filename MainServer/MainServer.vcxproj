@@ -225,6 +225,9 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
     <None Include="editorconifg" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\BaseLib\BaseLib.vcxproj">
+      <Project>{1ebfc4a8-22e7-4752-bc34-b968f89dc757}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\CacheLib\CacheLib.vcxproj">
       <Project>{c76d26f8-548e-4af9-bdd3-e4e7657ecd50}</Project>
     </ProjectReference>

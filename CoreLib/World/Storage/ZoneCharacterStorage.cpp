@@ -1,7 +1,10 @@
+module;
 #include "pch.h"
-#include "ZoneCharacterStorage.h"
 #include <type_traits>
 #include <utility>
+#include <span>
+
+module Core.World.Storage.ZoneCharacterStorage;
 
 namespace Core {
     ZoneCharacterStorage::ZoneCharacterStorage(ZoneCells& cells, const ZoneArea& area)

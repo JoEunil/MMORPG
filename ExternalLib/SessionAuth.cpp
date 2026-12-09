@@ -1,11 +1,24 @@
-﻿#include "pch.h"
-#include "SessionAuth.h"
+﻿module;
+#include "pch.h"
+
 #include <cstring>
 #include <stdexcept>
 #include <utility>
-#include "Config.h"
 
-#include <CoreLib/LoggerGlobal.h>
+#include <hiredis/include/hiredis.h>
+#include <hiredis/include/adapters/libevent.h>
+
+#include <event2/event.h>
+#include <event2/thread.h>
+#include <string>
+#include <thread>
+#include <memory>
+#include <mutex>
+#include <vector>
+
+module External.SessionAuth;
+import External.Config;
+import Core.LoggerGlobal;
 
 namespace External {
     namespace {

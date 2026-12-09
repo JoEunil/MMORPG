@@ -50,329 +50,15 @@
     <ClInclude Include="pch.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="Packet\PacketWriter.h">
-      <Filter>Packet</Filter>
-    </ClInclude>
-    <ClInclude Include="Packet\PacketTypes.h">
-      <Filter>Packet</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\CacheConfig.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\CacheCommandSender.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\CharacterRequestContext.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\NonSimulationConfig.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="Packet\PacketConfig.h">
-      <Filter>Packet</Filter>
-    </ClInclude>
-    <ClInclude Include="Packet\PacketHeader.h">
-      <Filter>Packet</Filter>
-    </ClInclude>
-    <ClInclude Include="World\WorldConfig.h">
-      <Filter>World</Filter>
-    </ClInclude>
-    <ClInclude Include="Config.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\DurableLogger.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Initializer.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Snapshot\ZoneSnapshotBuilder.h">
-      <Filter>World\Snapshot</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Storage\ZoneCharacterStorage.h">
-      <Filter>World\Storage</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\CharacterLifecycle.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\CharacterEquipmentProcessor.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\CharacterParryProcessor.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Snapshot\ZoneSnapshotPublisher.h">
-      <Filter>World\Snapshot</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Monster\ZoneMonsterController.h">
-      <Filter>World\Monster</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\ZoneSkillProcessor.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\ZoneMovementProcessor.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Storage\ZoneMonsterStorage.h">
-      <Filter>World\Storage</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Snapshot\CharacterDeltaTracker.h">
-      <Filter>World\Snapshot</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Snapshot\MonsterDeltaTracker.h">
-      <Filter>World\Snapshot</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Session\ZoneTransfer.h">
-      <Filter>World\Session</Filter>
-    </ClInclude>
-    <ClInclude Include="World\ZoneState.h">
-      <Filter>World</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\INetworkSender.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\ILogFormatter.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\ILogger.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\LogRecord.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\ISessionAuth.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IPacket.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IPacketPool.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IPacketPoolManager.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\ICachedClock.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IPacketView.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\Message.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\MessageTypes.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\MessageWriter.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\InMemoryQueue.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\CacheResponseHandler.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Cache\MessagePool.h">
-      <Filter>Cache</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IMessage.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IMessagePool.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\ICacheResponseWriter.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IDurableLog.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IMessageQueue.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Session\SessionManager.h">
-      <Filter>World\Session</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Session\ZoneChangeResult.h">
-      <Filter>World\Session</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Session\SessionZoneTransition.h">
-      <Filter>World\Session</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Snapshot\BroadcastThreadPool.h">
-      <Filter>World\Snapshot</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Runtime\ZoneEventRouter.h">
-      <Filter>World\Runtime</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\IZonePacketQueue.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\IZoneRequestQueue.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\ILobbyReturnQueue.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\Interface\INonSimulationQueue.h">
-      <Filter>NonSimulation\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\ISessionStatusReader.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\ISessionZoneTransfer.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\ICheatReporter.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\ISessionLifecycleListener.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\ISessionSnapshotReader.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Interface\IZoneTransfer.h">
-      <Filter>World\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Runtime\ZoneThread.h">
-      <Filter>World\Runtime</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Runtime\ZoneHandler.h">
-      <Filter>World\Runtime</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Runtime\ZoneTickRunner.h">
-      <Filter>World\Runtime</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Runtime\ZoneEventHandler.h">
-      <Filter>World\Runtime</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Session\LobbyZone.h">
-      <Filter>World\Session</Filter>
-    </ClInclude>
-    <ClInclude Include="Packet\PacketDispatcher.h">
-      <Filter>Packet</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\NonSimulationDispatcher.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\WorldEntryHandler.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\BazaarRequestHandler.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\ZoneRequestHandler.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\PlayerDataRequestHandler.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\ChatRequestHandler.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\SessionLifecycleHandler.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\NonSimulationEvent.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\ChatEvent.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Runtime\ZoneEvent.h">
-      <Filter>World\Runtime</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\NonSimulationThreadPool.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IPacketDispatcher.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IPingPacketWriter.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\ChatEventHandler.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\ChatThreadPool.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Monster\MonsterState.h">
-      <Filter>World\Monster</Filter>
-    </ClInclude>
-    <ClInclude Include="Response\ServerResponseWorker.h">
-      <Filter>Response</Filter>
-    </ClInclude>
-    <ClInclude Include="Response\Interface\IServerResponseQueue.h">
-      <Filter>Response\Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\Equipment.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\ItemUseState.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\ItemUseProcessor.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Character\CharacterState.h">
-      <Filter>World\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="Data\GrowthData.h">
-      <Filter>Data</Filter>
-    </ClInclude>
-    <ClInclude Include="Data\SkillData.h">
-      <Filter>Data</Filter>
-    </ClInclude>
-    <ClInclude Include="Data\MonsterData.h">
-      <Filter>Data</Filter>
-    </ClInclude>
-    <ClInclude Include="HuntingZoneData.h">
-      <Filter>Data</Filter>
-    </ClInclude>
-    <ClInclude Include="World\Cell.h">
-      <Filter>World</Filter>
-    </ClInclude>
-    <ClInclude Include="World\WorldMap.h">
-      <Filter>World</Filter>
-    </ClInclude>
     <ClInclude Include="Data\Generated\MonsterSpawns.inc">
       <Filter>Data</Filter>
     </ClInclude>
     <ClInclude Include="Data\Generated\WorldMap.inc">
       <Filter>Data</Filter>
     </ClInclude>
-    <ClInclude Include="LoggerGlobal.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="CorePerfCollector.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Data\PotionType.h">
-      <Filter>Data</Filter>
-    </ClInclude>
-    <ClInclude Include="Data\ItemData.h">
-      <Filter>Data</Filter>
-    </ClInclude>
-    <ClInclude Include="Data\CsvReader.h">
-      <Filter>Data</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IInventoryOperations.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\IProfileCache.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Interface\ProfileEntry.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="NonSimulation\ChatSessionManager.h">
-      <Filter>NonSimulation</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="InitializerDeclaration.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="pch.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -522,6 +208,318 @@
     </ClCompile>
     <ClCompile Include="Config.ixx">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Initializer.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="World\ZoneState.ixx">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Session\LobbyZone.ixx">
+      <Filter>World\Session</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\CacheResponseHandler.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\SessionLifecycleHandler.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\ZoneRequestHandler.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Runtime\ZoneEventHandler.ixx">
+      <Filter>World\Runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\InMemoryQueue.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\NonSimulationDispatcher.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Runtime\ZoneHandler.ixx">
+      <Filter>World\Runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\NonSimulationThreadPool.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Runtime\ZoneTickRunner.ixx">
+      <Filter>World\Runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Runtime\ZoneThread.ixx">
+      <Filter>World\Runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Runtime\ZoneEventRouter.ixx">
+      <Filter>World\Runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\ChatThreadPool.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\CharacterLifecycle.ixx">
+      <Filter>World\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\ZoneSkillProcessor.ixx">
+      <Filter>World\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Session\SessionManager.ixx">
+      <Filter>World\Session</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Snapshot\MonsterDeltaTracker.ixx">
+      <Filter>World\Snapshot</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Snapshot\ZoneSnapshotBuilder.ixx">
+      <Filter>World\Snapshot</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\BazaarRequestHandler.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\ChatRequestHandler.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\PlayerDataRequestHandler.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\WorldEntryHandler.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Monster\ZoneMonsterController.ixx">
+      <Filter>World\Monster</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Snapshot\ZoneSnapshotPublisher.ixx">
+      <Filter>World\Snapshot</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\ChatEventHandler.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\NonSimulationEvent.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\CharacterEquipmentProcessor.ixx">
+      <Filter>World\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\CharacterParryProcessor.ixx">
+      <Filter>World\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\ItemUseProcessor.ixx">
+      <Filter>World\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\ZoneMovementProcessor.ixx">
+      <Filter>World\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\ILobbyReturnQueue.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\ISessionZoneTransfer.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\IZoneTransfer.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Runtime\ZoneEvent.ixx">
+      <Filter>World\Runtime</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Session\SessionZoneTransition.ixx">
+      <Filter>World\Session</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Snapshot\BroadcastThreadPool.ixx">
+      <Filter>World\Snapshot</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Snapshot\CharacterDeltaTracker.ixx">
+      <Filter>World\Snapshot</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Storage\ZoneMonsterStorage.ixx">
+      <Filter>World\Storage</Filter>
+    </ClCompile>
+    <ClCompile Include="CorePerfCollector.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\ICacheResponseWriter.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\ChatEvent.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="Packet\PacketDispatcher.ixx">
+      <Filter>Packet</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\ItemUseState.ixx">
+      <Filter>World\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\MessageWriter.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\CharacterState.ixx">
+      <Filter>World\Character</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\CacheCommandSender.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Packet\PacketWriter.ixx">
+      <Filter>Packet</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Session\ZoneTransfer.ixx">
+      <Filter>World\Session</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Storage\ZoneCharacterStorage.ixx">
+      <Filter>World\Storage</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\ILogger.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\ILogFormatter.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="LoggerGlobal.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\Message.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IMessagePool.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IMessageQueue.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\INetworkSender.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IPacketDispatcher.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IPacketPool.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IPacketPoolManager.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IPingPacketWriter.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\ProfileEntry.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IProfileCache.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\Interface\INonSimulationQueue.ixx">
+      <Filter>NonSimulation\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\NonSimulationConfig.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="Packet\PacketConfig.ixx">
+      <Filter>Packet</Filter>
+    </ClCompile>
+    <ClCompile Include="Response\Interface\IServerResponseQueue.ixx">
+      <Filter>Response\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\IZonePacketQueue.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\WorldConfig.ixx">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Monster\MonsterState.ixx">
+      <Filter>World\Monster</Filter>
+    </ClCompile>
+    <ClCompile Include="HuntingZoneData.ixx">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\DurableLogger.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\MessagePool.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\MessageTypes.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Packet\PacketTypes.ixx">
+      <Filter>Packet</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Cell.ixx">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="Response\ServerResponseWorker.ixx">
+      <Filter>Response</Filter>
+    </ClCompile>
+    <ClCompile Include="NonSimulation\ChatSessionManager.ixx">
+      <Filter>NonSimulation</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\CacheConfig.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Cache\CharacterRequestContext.ixx">
+      <Filter>Cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\PotionType.ixx">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Packet\PacketHeader.ixx">
+      <Filter>Packet</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IMessage.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IPacket.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IPacketView.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\ICachedClock.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IDurableLog.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\IInventoryOperations.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\LogRecord.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\ISessionAuth.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\ICheatReporter.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\ISessionLifecycleListener.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\ISessionSnapshotReader.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\ISessionStatusReader.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Interface\IZoneRequestQueue.ixx">
+      <Filter>World\Interface</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Session\ZoneChangeResult.ixx">
+      <Filter>World\Session</Filter>
+    </ClCompile>
+    <ClCompile Include="World\WorldMap.ixx">
+      <Filter>World</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\CsvReader.ixx">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\GrowthData.ixx">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\SkillData.ixx">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\MonsterData.ixx">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\ItemData.ixx">
+      <Filter>Data</Filter>
+    </ClCompile>
+    <ClCompile Include="World\Character\Equipment.ixx">
+      <Filter>World\Character</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

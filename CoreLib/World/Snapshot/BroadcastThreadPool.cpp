@@ -1,12 +1,16 @@
-﻿#include "pch.h"
-#include "BroadcastThreadPool.h"
-#include "../../CorePerfCollector.h"
-#include "../../Interface/IPacket.h"
-#include "../Interface/ISessionSnapshotReader.h"
-#include "../../Interface/INetworkSender.h"
-#include "../../Packet/PacketWriter.h"
-#include "../Cell.h"
+﻿module;
+#include "pch.h"
 #include <algorithm>
+
+module Core.World.Snapshot.BroadcastThreadPool;
+
+import Core.CorePerfCollector;
+import Core.Interface.IPacket;
+import Core.World.Interface.ISessionSnapshotReader;
+import Core.Interface.INetworkSender;
+import Core.Packet.PacketWriter;
+import Core.World.Cell;
+
 namespace Core {
     void BroadcastThreadPool::ThreadFunc(size_t workerIndex) {
         auto tid = std::this_thread::get_id();
