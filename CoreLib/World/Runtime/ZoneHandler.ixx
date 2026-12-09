@@ -79,7 +79,6 @@ export namespace Core {
             size_t operator()(const ZoneBootstrapEvent& event) const;
             size_t operator()(const ZoneLobbyEntryEvent& event) const;
             size_t operator()(const ZoneRespawnEvent& event) const;
-            size_t operator()(const ZoneDisconnectEvent& event) const;
         };
 
         friend class Initializer;

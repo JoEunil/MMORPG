@@ -338,7 +338,7 @@ namespace Core {
     void ZoneSkillProcessor::GrantMonsterReward(const CharacterState& character, uint64_t gold) {
         const auto sessionID = character.sessionID;
         if (cacheCommands->EnqueueGoldDeposit(sessionID, character.characterID, gold) == Base::EnqueueResult::Rejected) {
-            errorLogger->LogError("ZoneSkillProcessor", "gold deposit queue rejected", {{"func", __func__}, {"characterID", character.characterID}});
+            errorLogger->LogError("ZoneSkillProcessor", "gold deposit queue rejected", {{"func", __func__}, {"sessionID", sessionID}, {"characterID", character.characterID}, {"gold", gold}});
             responses->Enqueue(sessionID, writer->WriteGoldReward(0));
         }
     }

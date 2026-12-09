@@ -38,9 +38,10 @@ namespace Cache {
             case Core::MSG_PROFILE_RENAME:
             case Core::MSG_INVENTORY_UPDATE:
                 return Base::Priority::Droppable;
+            // 버려지면 사라지는 상태 저장. 상태를 저장하는 메시지 타입을 추가하면 여기에 넣는다.
             case Core::MSG_CURRENCY_DEPOSIT:
             case Core::MSG_CHARACTER_STATE_UPDATE:
-                return Base::Priority::Important;
+                return Base::Priority::DurableOnOverflow;
             default:
                 Core::errorLogger->LogWarn("InMemoryQueue", "unknown message priority", {{"func", __func__}, {"messageType", Core::parseMsgHeader(message->GetBuffer())->messageType}});
                 return Base::Priority::Important;
@@ -48,7 +49,7 @@ namespace Cache {
         }
     }
 
-    bool InMemoryQueue::WriteDurable(const Core::IMessage* message) {
+    bool InMemoryQueue::AppendRecoveryLog(const Core::IMessage* message) {
         if (message == nullptr || message->GetLength() < sizeof(Core::MsgHeader)) {
             Core::errorLogger->LogError("InMemoryQueue", "durable write failed - invalid message", {{"func", __func__}});
             return false;
@@ -57,14 +58,14 @@ namespace Cache {
         const auto header = Core::parseMsgHeader(message->GetBuffer());
         if (durableLogger != nullptr && durableLogger->Write(Core::DurableLogType::CacheMessage, message->GetBuffer(), message->GetLength())) return true;
 
-        if (header->messageType == Core::MSG_CHARACTER_STATE_UPDATE) {
-            std::vector<std::byte> binary(message->GetLength());
-            std::memcpy(binary.data(), message->GetBuffer(), message->GetLength());
-            Core::errorLogger->LogError("InMemoryQueue", "disconnect durable write failed", {{"func", __func__}, {"sessionID", header->sessionID}, {"character state", binary}});
-        } else {
-            Core::errorLogger->LogError("InMemoryQueue", "durable write failed", {{"func", __func__}, {"sessionID", header->sessionID}, {"messageType", header->messageType}});
-        }
+        // 캐릭터 상태 바이트는 CacheCommandSender가 남기므로 여기서는 실패만 기록한다.
+        Core::errorLogger->LogError("InMemoryQueue", "durable write failed", {{"func", __func__}, {"sessionID", header->sessionID}, {"messageType", header->messageType}});
         return false;
+    }
+
+    Base::EnqueueResult InMemoryQueue::AppendIfDurable(const Core::IMessage* message, Base::Priority priority) {
+        return priority == Base::Priority::DurableOnOverflow && AppendRecoveryLog(message)
+            ? Base::EnqueueResult::AppendedToRecoveryLog : Base::EnqueueResult::Rejected;
     }
 
     void InMemoryQueue::ThreadFunc() {
@@ -102,34 +103,37 @@ namespace Cache {
     }
 
     Base::EnqueueResult InMemoryQueue::EnqueueMessage(const Core::IMessage* msg) {
-        if (!m_running.load(std::memory_order_relaxed))
-            return Base::EnqueueResult::Rejected;
+        // 깨진 메시지는 복구해도 쓸 수 없으므로 복구 로그에 남기지 않는다.
         if (msg == nullptr || msg->GetLength() < sizeof(Core::MsgHeader) || msg->GetLength() > msg->GetCapacity()) {
             Core::errorLogger->LogWarn("InMemoryQueue", "invalid message", {{"func", __func__}});
             return Base::EnqueueResult::Rejected;
         }
         const Base::Priority priority = GetMessagePriority(msg);
+        // 종료 순서상 core가 먼저 멈추므로 늦게 온 요청만 여기에 온다.
+        if (!m_running.load(std::memory_order_relaxed))
+            return AppendIfDurable(msg, priority);
         auto cacheMsg = messagePool->AcquireScoped();
         if (!cacheMsg) {
-            if (priority == Base::Priority::Important && WriteDurable(msg))
-                return Base::EnqueueResult::RecordedForRecovery;
-            Core::errorLogger->LogError("InMemoryQueue", "message pool exhausted", {{"func", __func__}});
-            return Base::EnqueueResult::Rejected;
+            const auto result = AppendIfDurable(msg, priority);
+            if (result == Base::EnqueueResult::Rejected)
+                Core::errorLogger->LogError("InMemoryQueue", "message pool exhausted", {{"func", __func__}});
+            return result;
         }
         if (cacheMsg->GetCapacity() < msg->GetLength()) {
-            if (priority == Base::Priority::Important && WriteDurable(msg))
-                return Base::EnqueueResult::RecordedForRecovery;
-            Core::errorLogger->LogError("InMemoryQueue", "message exceeds receiver capacity", {{"func", __func__}});
-            return Base::EnqueueResult::Rejected;
+            const auto result = AppendIfDurable(msg, priority);
+            if (result == Base::EnqueueResult::Rejected)
+                Core::errorLogger->LogError("InMemoryQueue", "message exceeds receiver capacity", {{"func", __func__}});
+            return result;
         }
         std::memcpy(cacheMsg->GetBuffer(), msg->GetBuffer(), msg->GetLength());
         cacheMsg->SetLength(msg->GetLength());
 
-        const auto result = m_running.load(std::memory_order_relaxed)
-            ? m_workQueue.Enqueue(cacheMsg, priority) : Base::EnqueueResult::Rejected;
+        if (!m_running.load(std::memory_order_relaxed))
+            return AppendIfDurable(msg, priority);
+        const auto result = m_workQueue.Enqueue(cacheMsg, priority);
         if (result == Base::EnqueueResult::Rejected) {
             const auto messageType = Core::parseMsgHeader(cacheMsg->GetBuffer())->messageType;
-            if (priority == Base::Priority::Important)
+            if (priority != Base::Priority::Droppable)
                 Core::errorLogger->LogError("InMemoryQueue", "queue rejected important message", {{"func", __func__}, {"messageType", messageType}});
             else
                 Core::errorLogger->LogWarn("InMemoryQueue", "queue rejected message", {{"func", __func__}, {"messageType", messageType}});

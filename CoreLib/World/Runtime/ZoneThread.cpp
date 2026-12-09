@@ -62,7 +62,7 @@ namespace Core {
 
         zone->InitializeMonster();
         while (running) {
-            tickRunner->RunTick(workQueue, 2000, [&] {
+            tickRunner->RunTick(workQueue, disconnects, 2000, [&] {
                 const auto now = std::chrono::steady_clock::now();
                 if (now - lastFullSnapshot >= FULL_SNAPSHOT_TICK) {
                     lastFullSnapshot = now;
@@ -89,11 +89,12 @@ namespace Core {
 
             lastTick += GAME_TICK; // 틱 지연 보정
         }
+        // 남은 일반 이벤트는 버리고, Disconnect는 처리해 캐릭터를 저장한다.
         ZoneEvent event;
-        while (workQueue.Dequeue(event)) {
-            if (const auto* disconnect = std::get_if<ZoneDisconnectEvent>(&event))
-                handler->ProcessDisconnect(*zone, *disconnect);
-        }
+        while (workQueue.Dequeue(event)) {}
+        ZoneDisconnectEvent disconnect;
+        while (disconnects.pop(disconnect))
+            handler->ProcessDisconnect(*zone, disconnect);
         handler->SaveRemainingCharacters(*zone);
     }
 
@@ -132,6 +133,15 @@ namespace Core {
         if (!CanEnqueue(event))
             return false;
         const bool accepted = workQueue.Enqueue(event) != Base::EnqueueResult::Rejected;
+        if (!accepted)
+            perfCollector->AddZoneDropCnt(zoneID);
+        return accepted;
+    }
+
+    bool ZoneThread::EnqueueDisconnect(ZoneDisconnectEvent event) {
+        if (perfCollector == nullptr || !running.load(std::memory_order_acquire))
+            return false;
+        const bool accepted = disconnects.push(event);
         if (!accepted)
             perfCollector->AddZoneDropCnt(zoneID);
         return accepted;

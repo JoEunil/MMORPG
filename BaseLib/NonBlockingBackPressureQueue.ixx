@@ -14,11 +14,12 @@ export namespace Base {
 	class NonBlockingBackPressureQueue {
 		MPMCQueue<T, Size> m_queue;
 		MPMCQueue<T, DeferSize> m_deferQueue;
-		std::function<bool(const T&)> m_durableLog;
+		std::function<EnqueueResult(const T&)> m_durableLog;
 		std::atomic<bool> m_degraded{ false };
 
 	public:
-		void SetDurableLog(std::function<bool(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
+		// 두 큐가 모두 거절한 DurableOnOverflow 작업에만 호출된다.
+		void SetDurableLog(std::function<EnqueueResult(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
 
 		// Use primary capacity first; preserve this work in defer under congestion.
 		EnqueueResult EnqueueDeferred(T& item) { return Enqueue(item, Priority::Important); }
@@ -40,8 +41,8 @@ export namespace Base {
 				return EnqueueResult::Rejected;
 			}
 			if (!m_deferQueue.push(item)) {
-				return m_durableLog && m_durableLog(item)
-					? EnqueueResult::RecordedForRecovery : EnqueueResult::Rejected;
+				return priority == Priority::DurableOnOverflow && m_durableLog
+					? m_durableLog(item) : EnqueueResult::Rejected;
 			}
 			return EnqueueResult::Queued;
 		}

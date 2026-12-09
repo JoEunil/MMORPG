@@ -116,8 +116,9 @@ namespace Core {
 
     bool ZoneEventRouter::TryEnqueueDisconnect(const ZoneSessionContext& context) {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
-        ZoneEvent event = ZoneDisconnectEvent{.sessionID = sessionID, .ownershipEpoch = ownershipEpoch};
-        return TryEnqueueDeferred(zoneID, event);
+        if (zoneID == 0 || zoneID > zones.size())
+            return false;
+        return zones[zoneID - 1].worker.EnqueueDisconnect(ZoneDisconnectEvent{.sessionID = sessionID, .ownershipEpoch = ownershipEpoch});
     }
 
     bool ZoneEventRouter::TryEnqueueTransfer(uint16_t destinationID, const std::shared_ptr<ZoneTransfer>& transfer) {

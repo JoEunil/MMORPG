@@ -7,13 +7,13 @@
 export module Core.Cache.DurableLogger;
 
 import Core.Interface.IDurableLog;
-import Base.WAL;
 
 export namespace Core {
     class DurableLogger : public IDurableLog {
         static constexpr uint32_t SEGMENT_SIZE = 1000000;
 
-        std::unique_ptr<Base::WAL> m_wal;
+        struct State;
+        std::unique_ptr<State> m_state;
 
     public:
         DurableLogger();

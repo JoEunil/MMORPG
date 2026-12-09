@@ -70,24 +70,29 @@ TEST(NonBlockingBackPressureQueueTest, DurableLog) {
 	Base::NonBlockingBackPressureQueue<int, 2, 2> queue;
 	queue.SetDurableLog([&](const int& item) {
 			logged = item;
-			return true;
+			return Base::EnqueueResult::AppendedToRecoveryLog;
 	});
 
 	int one = 1;
 	int two = 2;
 	int three = 3;
 	int four = 4;
-	int five = 5;
 	EXPECT_EQ(queue.Enqueue(one, Base::Priority::Important), Base::EnqueueResult::Queued);
-	EXPECT_EQ(queue.Enqueue(two, Base::Priority::Important), Base::EnqueueResult::Queued);
+	EXPECT_EQ(queue.Enqueue(two, Base::Priority::DurableOnOverflow), Base::EnqueueResult::Queued);
 	EXPECT_EQ(queue.Enqueue(three, Base::Priority::Important), Base::EnqueueResult::Queued);
-	EXPECT_EQ(queue.Enqueue(four, Base::Priority::Important), Base::EnqueueResult::Queued);
-	EXPECT_EQ(queue.Enqueue(five, Base::Priority::Important), Base::EnqueueResult::RecordedForRecovery);
-	EXPECT_EQ(logged, 5);
-	queue.SetDurableLog([](const int&) { return false; });
-	EXPECT_EQ(queue.Enqueue(6, Base::Priority::Important), Base::EnqueueResult::Rejected);
+	EXPECT_EQ(queue.Enqueue(four, Base::Priority::DurableOnOverflow), Base::EnqueueResult::Queued);
+	EXPECT_EQ(logged, 0);
+
+	// 복구 로그가 있어도 Important는 defer에서 멈춘다.
+	EXPECT_EQ(queue.Enqueue(5, Base::Priority::Important), Base::EnqueueResult::Rejected);
+	EXPECT_EQ(logged, 0);
+	EXPECT_EQ(queue.Enqueue(6, Base::Priority::DurableOnOverflow), Base::EnqueueResult::AppendedToRecoveryLog);
+	EXPECT_EQ(logged, 6);
+
+	queue.SetDurableLog([](const int&) { return Base::EnqueueResult::Rejected; });
+	EXPECT_EQ(queue.Enqueue(7, Base::Priority::DurableOnOverflow), Base::EnqueueResult::Rejected);
 	queue.SetDurableLog({});
-	EXPECT_EQ(queue.Enqueue(7, Base::Priority::Important), Base::EnqueueResult::Rejected);
+	EXPECT_EQ(queue.Enqueue(8, Base::Priority::DurableOnOverflow), Base::EnqueueResult::Rejected);
 	std::vector<int> received;
 	int out = 0;
 	while (queue.Dequeue(out)) received.push_back(out);

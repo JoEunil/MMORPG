@@ -161,6 +161,7 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CoreLib\CharacterGrowth.cpp" />
     <ClCompile Include="CoreLib\ZoneEventQueue.cpp" />
+    <ClCompile Include="CoreLib\DurableLoggerTest.cpp" />
     <ClCompile Include="CoreLib\MessageContractsTest.cpp" />
     <ClCompile Include="CoreLib\WorldMap.cpp" />
     <ClCompile Include="BaseLib\FixedObjectPool.cpp" />

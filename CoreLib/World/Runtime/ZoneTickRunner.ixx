@@ -19,9 +19,12 @@ export namespace Core {
         ZoneTickRunner(ZoneState& state, ZoneHandler& eventHandler, CorePerfCollector& collector)
             : zone(state), handler(eventHandler), perf(collector) {}
 
-        template <class Queue, class SelectSnapshot>
-        size_t RunTick(Queue& queue, size_t maxEvents, SelectSnapshot selectSnapshot)
-            requires requires(ZoneEvent& event) {{ queue.Dequeue(event) } -> std::same_as<bool>;}
+        template <class Queue, class DisconnectQueue, class SelectSnapshot>
+        size_t RunTick(Queue& queue, DisconnectQueue& disconnects, size_t maxEvents, SelectSnapshot selectSnapshot)
+            requires requires(ZoneEvent& event, ZoneDisconnectEvent& disconnect) {
+                { queue.Dequeue(event) } -> std::same_as<bool>;
+                { disconnects.pop(disconnect) } -> std::same_as<bool>;
+            }
         {
             zone.BeginTick();
             size_t processed = 0;
@@ -32,6 +35,12 @@ export namespace Core {
                     ++processed;
                     packets += handler.ProcessEvent(zone, event);
                 }
+            }
+            {
+                // 이번 틱 이벤트 뒤에 모두 처리하고 다음 틱으로 미루지 않는다.
+                ZoneDisconnectEvent disconnect;
+                while (disconnects.pop(disconnect))
+                    handler.ProcessDisconnect(zone, disconnect);
             }
             perf.AddPacketProcessCnt(zone.GetZoneID(), packets);
             zone.EndTick();

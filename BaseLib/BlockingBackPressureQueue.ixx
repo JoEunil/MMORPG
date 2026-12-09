@@ -14,17 +14,18 @@ export namespace Base
 {
 	// 별도 degraded 상태를 추적하지 않는다.
 	// Primary queue가 full인 순간의 중요 작업만 defer queue에 넣는다.
-	// Important 작업의 처리 우선권을 보장하기 위해 defer queue를 먼저 소비하며,
+	// 중요 작업의 처리 우선권을 보장하기 위해 defer queue를 먼저 소비하며,
 	// 따라서 전체 FIFO는 보장하지 않는다.
 	template <typename T, size_t Size, size_t DeferSize, bool Drain>
 	class BlockingBackPressureQueue {
 		MPMCQueue<T, Size> m_queue;
 		MPMCQueue<T, DeferSize> m_deferQueue;
 		DrainableSemaphore<Drain> m_semaphore;
-		std::function<bool(const T&)> m_durableLog;
+		std::function<EnqueueResult(const T&)> m_durableLog;
 
 	public:
-		void SetDurableLog(std::function<bool(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
+		// 두 큐가 모두 거절한 DurableOnOverflow 작업에만 호출된다.
+		void SetDurableLog(std::function<EnqueueResult(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
 
 		void Stop() {
 			m_semaphore.Close();
@@ -44,8 +45,8 @@ export namespace Base
 				return EnqueueResult::Rejected;
 			}
 			if (!m_deferQueue.push(item)) {
-				return m_durableLog && m_durableLog(item)
-					? EnqueueResult::RecordedForRecovery : EnqueueResult::Rejected;
+				return priority == Priority::DurableOnOverflow && m_durableLog
+					? m_durableLog(item) : EnqueueResult::Rejected;
 			}
 			m_semaphore.Release();
 			return EnqueueResult::Queued;

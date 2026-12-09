@@ -40,7 +40,7 @@ export namespace Cache {
 
         friend class Initializer;
     public:
-        enum class Result { Queued, RecordedForRecovery, PoolExhausted, Rejected };
+        enum class Result { Queued, PoolExhausted, Rejected, AppendedToRecoveryLog };
 
         template<typename Body>
             requires requires(const Core::ICacheResponseWriter& responseWriter, Core::IMessage& message,
@@ -55,8 +55,8 @@ export namespace Cache {
                 return Result::Rejected;
             switch (messageQ->EnqueueMessage(message.get())) {
             case Base::EnqueueResult::Queued: return Result::Queued;
-            case Base::EnqueueResult::RecordedForRecovery: return Result::RecordedForRecovery;
             case Base::EnqueueResult::Rejected: return Result::Rejected;
+            case Base::EnqueueResult::AppendedToRecoveryLog: return Result::AppendedToRecoveryLog;
             }
             return Result::Rejected;
         }

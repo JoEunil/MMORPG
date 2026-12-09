@@ -92,7 +92,7 @@ BackPressure 정책은 Blocking/Non-Blocking 방식으로 나눠 적용한다.
 - `BlockingBackPressureQueue`: Primary/defer queue + `DrainableSemaphore`
 - `NonBlockingBackPressureQueue`: Primary/defer queue, tick 또는 batch polling
 
-Zone의 프로필 전파·Disconnect는 `EnqueueDeferred()`를 통해 Zone당 8,192칸의 고정 지연 큐를 사용한다. 지연 큐까지 차면 `false`를 반환하고 호출부에서 오류를 기록한다. 일반 이벤트와 Transfer는 기본 큐가 혼잡하면 `false`를 반환해 호출부의 거절·복구 경로를 사용한다.
+Zone의 프로필 전파는 `EnqueueDeferred()`를 통해 Zone당 8,192칸의 고정 지연 큐를 사용한다. 지연 큐까지 차면 `false`를 반환하고 호출부에서 오류를 기록한다. Disconnect는 Zone당 `MAX_USER_CAPACITY` 이상(8,192칸)의 전용 큐를 사용하고, Zone 워커가 틱마다 일반 이벤트 뒤에 모두 처리한다. 일반 이벤트와 Transfer는 기본 큐가 혼잡하면 `false`를 반환해 호출부의 거절·복구 경로를 사용한다.
 
 [Back Pressure Queue](BackPressure.md)
 
@@ -104,7 +104,7 @@ Cache 측 worker는 DB와 외부 I/O 대기가 처리 시간을 지배한다. Ho
 
 | Worker | Queue / Wake-up | 포화 정책 | Stop | 적용 이유 |
 | --- | --- | --- | --- | --- |
-| Zone | `NonBlockingBackPressureQueue<ZoneEvent>` + game tick | 일반 이벤트·Transfer 거절, ProfileVersion·Disconnect 고정 defer, 지연 큐 포화 시 거절 | 틱 정지 후 남은 Disconnect 처리 | 공통 queue가 기본·지연 작업을 소비한다. 다른 Zone 워커를 기다리지 않고 접수 결과를 반환한다. |
+| Zone | `NonBlockingBackPressureQueue<ZoneEvent>` + game tick | 일반 이벤트·Transfer 거절, ProfileVersion 고정 defer, 지연 큐 포화 시 거절. Disconnect는 전용 큐 | 틱 정지 후 남은 Disconnect 처리 | 공통 queue가 기본·지연 작업을 소비한다. 다른 Zone 워커를 기다리지 않고 접수 결과를 반환한다. |
 | Chat | `NonBlockingBackPressureQueue` + 15ms batch loop | Chat·Lifecycle drop, Zone Join·Leave defer | HardStop | Batch window 동안 dequeue가 block되면 안 된다. |
 | Broadcast | 워커별 `BlockingQueue` + Semaphore | 전체 대기 작업 512개 초과 시 drop | HardStop | 같은 Zone은 같은 워커 큐로 보내 송신 순서를 유지한다. 워커 수는 Zone 수와 독립적이다. Producer는 대기하지 않는다. |
 | NonSimulation | `BlockingBackPressureQueue` + Semaphore | Packet drop, Disconnect·LobbyReturn defer | Drain | Idle worker는 block한다. 접속 종료와 로비 복귀 요청을 지연 큐에 보관한다. |
@@ -116,7 +116,7 @@ Cache 측 worker는 DB와 외부 I/O 대기가 처리 시간을 지배한다. Ho
 
 CacheFlush와 DBWorker는 외부 DB가 막혔을 때 작업이 무한히 쌓이지 않도록 bounded `RingQueue`를 사용한다.
 
-- Zone의 프로필 갱신·Disconnect는 기본 큐가 가득 차면 별도 지연 목록에 등록한다. 지연 항목 할당이 실패하면 등록 실패를 반환한다. Zone 종료 시 남은 Disconnect를 처리하고 다른 이벤트는 해제한 뒤, 남은 캐릭터 저장을 요청한다. 아이템 사용·장비 변경도 Zone 워커에서 처리한다.
+- Zone의 프로필 갱신은 기본 큐가 가득 차면 지연 큐에 등록한다. 지연 큐까지 차면 등록 실패를 반환한다. Disconnect는 전용 큐에 등록한다. Zone 종료 시 다른 이벤트는 해제하고 전용 큐의 Disconnect를 처리한 뒤, 남은 캐릭터 저장을 요청한다. 아이템 사용·장비 변경도 Zone 워커에서 처리한다.
 - Zone 이동은 출발·도착 워커에 이벤트를 전달한다. 도착 이벤트가 거절되면 출발 상태를 유지하고, 진입 실패는 출발 Zone 복귀나 로비 반환으로 처리한다. 다른 Zone 워커의 완료를 동기 대기하지 않는다.
 - ServerResponse는 응답별로 동적 작업 노드를 할당한다. 접수한 작업은 종료 시에도 소비하며, Zone 변경 ACK를 네트워크에 넘긴 뒤 Zone에 bootstrap을 요청한다. 작업 큐 포화로 ACK를 drop하지 않는 대신 고정된 메모리 상한은 두지 않았다.
 - NonSimulation의 Disconnect·LobbyReturn은 기본 큐와 지연 큐가 모두 가득 차면 호출 스레드에서 핸들러를 실행한다.

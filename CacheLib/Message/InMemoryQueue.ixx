@@ -27,14 +27,16 @@ export namespace Cache {
         Core::IMessagePool* messagePool = nullptr;
         Core::IDurableLog* durableLogger = nullptr;
 
-        bool WriteDurable(const Core::IMessage* message);
+        bool AppendRecoveryLog(const Core::IMessage* message);
+        Base::EnqueueResult AppendIfDurable(const Core::IMessage* message, Base::Priority priority);
 
         void Initialize(MessageDispatcher* h, Core::IMessagePool* m, Core::IDurableLog* d) {
             messageDispatcher = h;
             messagePool = m;
             durableLogger = d;
             m_workQueue.SetDurableLog([this](const Core::ScopedMessage& message) {
-                return WriteDurable(message.get());
+                return AppendRecoveryLog(message.get())
+                    ? Base::EnqueueResult::AppendedToRecoveryLog : Base::EnqueueResult::Rejected;
             });
         }
 
@@ -45,6 +47,10 @@ export namespace Cache {
             }
             if (messagePool == nullptr) {
                 Core::sysLogger->LogError("InMemoryQueue", "messagePool not initialized", {{"func", __func__}});
+                return false;
+            }
+            if (durableLogger == nullptr) {
+                Core::sysLogger->LogError("InMemoryQueue", "durable logger not initialized", {{"func", __func__}});
                 return false;
             }
             return true;

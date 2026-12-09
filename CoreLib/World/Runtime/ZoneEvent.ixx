@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <cstdint>
 #include <memory>
 #include <variant>
@@ -42,12 +42,13 @@ export namespace Core {
         uint64_t ownershipEpoch = 0;
     };
 
+    // ZoneEvent가 아니다. Zone마다 둔 Disconnect 전용 큐로 보낸다.
     struct ZoneDisconnectEvent {
         uint64_t sessionID = 0;
         uint64_t ownershipEpoch = 0;
     };
 
     using ZoneEvent = std::variant<ZonePacketEvent, ZoneTransferEvent, ZoneTransferRejectedEvent,
-        ZoneProfileVersionEvent, ZoneBootstrapEvent, ZoneLobbyEntryEvent, ZoneRespawnEvent, ZoneDisconnectEvent>;
+        ZoneProfileVersionEvent, ZoneBootstrapEvent, ZoneLobbyEntryEvent, ZoneRespawnEvent>;
 
 }

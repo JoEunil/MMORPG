@@ -22,6 +22,8 @@ export namespace Core {
     inline constexpr uint16_t BROADCAST_QUEUE_SIZE = 512;
     inline constexpr uint32_t ZONE_QUEUE_SIZE = 16384;
     inline constexpr uint32_t ZONE_DEFER_QUEUE_SIZE = 8192;
+    // 세션마다 Disconnect는 한 번만 생기므로 이 크기면 정상 운영에서 넘치지 않는다.
+    inline constexpr uint32_t ZONE_DISCONNECT_QUEUE_SIZE = std::bit_ceil(uint32_t{MAX_USER_CAPACITY});
     inline constexpr uint16_t SHARD_SIZE = 8; // stateManager의 session - zone 매핑 샤드, 접근하는 스레드풀 크기의 2~4배 정도
     inline constexpr uint16_t SHARD_SIZE_MASK = SHARD_SIZE - 1;
     inline constexpr uint64_t INVALID_CHARACTER_ID = 0;
@@ -49,4 +51,5 @@ export namespace Core {
     static_assert(std::has_single_bit(SHARD_SIZE), "SHARD_SIZE must be a power of two");
     static_assert(std::has_single_bit(BROADCAST_QUEUE_SIZE), "BROADCAST_QUEUE_SIZE must be a power of two");
     static_assert(std::has_single_bit(ZONE_QUEUE_SIZE), "ZONE_QUEUE_SIZE must be a power of two");
+    static_assert(ZONE_DISCONNECT_QUEUE_SIZE >= MAX_USER_CAPACITY, "every session must fit in one zone's disconnect queue");
 }

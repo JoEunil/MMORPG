@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <atomic>
 #include <cstdint>
 #include <thread>
@@ -14,15 +14,19 @@ import Core.World.Runtime.ZoneHandler;
 import Core.World.ZoneState;
 import Core.World.Runtime.ZoneTickRunner;
 import Base.NonBlockingBackPressureQueue;
+import Base.MPMCQueue;
 
 export namespace Core {
     using ZoneEventQueue = Base::NonBlockingBackPressureQueue<ZoneEvent, ZONE_QUEUE_SIZE, ZONE_DEFER_QUEUE_SIZE>;
+    // 이벤트 큐가 혼잡해도 접속 종료한 캐릭터를 저장하도록 Disconnect는 따로 받는다.
+    using ZoneDisconnectQueue = Base::MPMCQueue<ZoneDisconnectEvent, ZONE_DISCONNECT_QUEUE_SIZE>;
 }
 
 namespace Core {
     class alignas(std::hardware_destructive_interference_size) ZoneThread {
         std::thread thread;
         ZoneEventQueue workQueue;
+        ZoneDisconnectQueue disconnects;
         std::atomic<bool> running = false;
         uint16_t zoneID = 0;
         ZoneHandler* handler = nullptr;
@@ -40,5 +44,6 @@ namespace Core {
         void Stop();
         bool Enqueue(ZoneEvent& event);
         bool EnqueueDeferred(ZoneEvent& event);
+        bool EnqueueDisconnect(ZoneDisconnectEvent event);
     };
 }

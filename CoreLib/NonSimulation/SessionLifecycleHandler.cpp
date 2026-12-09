@@ -19,8 +19,10 @@ namespace Core {
         if (!request)
             return;
         if (request->zoneID != 0) {
+            // 실패하면 캐릭터가 Zone에 남아 종료 때에만 저장된다.
             if (!zoneRequests->TryEnqueueDisconnect(ZoneSessionContext{.sessionID = sessionID, .zoneID = request->zoneID, .ownershipEpoch = request->ownershipEpoch}))
-                errorLogger->LogError("SessionLifecycleHandler", "could not queue zone disconnect", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", request->zoneID}});
+                errorLogger->LogError("SessionLifecycleHandler", "could not queue zone disconnect", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", request->zoneID},
+                    {"ownershipEpoch", request->ownershipEpoch}});
             return;
         }
         CharacterState character;

@@ -27,6 +27,7 @@ export namespace Cache {
         ~Initializer();
 
         void Initialize(Core::ICachedClock* clock);
+        // durableLogger가 없으면 CheckReady()가 실패한다. CheckReady()를 부르지 않는 테스트만 생략한다.
         void InjectDependencies(Core::IMessageQueue* sendMQ, Core::IMessagePool& messagePool,
             const Core::ICacheResponseWriter& responseWriter, Core::IDurableLog* durableLogger = nullptr);
         void Start();

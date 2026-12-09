@@ -124,7 +124,8 @@ static ServerRunResult RunServer(const char* executablePath) {
         auth.Initialize();
 
         Core::DurableLogger durableLogger;
-        durableLogger.Initialize();
+        // 복구 로그를 열지 못하면 cache.CheckReady()가 실패해 서버가 뜨지 않는다.
+        const bool durableLogReady = durableLogger.Initialize();
         Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> cacheMessagePool;
         Core::MessageWriter cacheResponseWriter;
         Net::Initializer net;
@@ -160,7 +161,7 @@ static ServerRunResult RunServer(const char* executablePath) {
         net.Initialize(&clock);
 
         core.InjectDependencies1(net.GetNetworkSender(), net.GetPacketPoolManager());
-        cache.InjectDependencies(core.GetMessageQueue(), cacheMessagePool, cacheResponseWriter, &durableLogger);
+        cache.InjectDependencies(core.GetMessageQueue(), cacheMessagePool, cacheResponseWriter, durableLogReady ? &durableLogger : nullptr);
         core.InjectDependencies2(net.GetNetworkSender(), &auth, cache.GetMessageQueue(), cache.GetProfileCache(), cache.GetInventoryOperations());
         net.InjectDependencies(core.GetPacketDispatcher(), core.GetPingPacketWriter());
 

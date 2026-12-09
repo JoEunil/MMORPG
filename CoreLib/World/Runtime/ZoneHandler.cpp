@@ -56,11 +56,6 @@ namespace Core {
         return 0;
     }
 
-    size_t ZoneHandler::EventVisitor::operator()(const ZoneDisconnectEvent& event) const {
-        handler.events->ProcessDisconnect(zone, event);
-        return 0;
-    }
-
     void ZoneHandler::ProcessAction(ZoneState& zone, const ActionRequestBody& action, uint64_t sessionID) {
         if (!std::isfinite(action.aimAngle) || action.aimAngle < 0 || action.aimAngle >= 360)
             return;
