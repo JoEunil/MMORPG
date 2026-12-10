@@ -61,7 +61,7 @@ namespace Data {
                     if (type != static_cast<uint8_t>(PotionType::HP) && type != static_cast<uint8_t>(PotionType::MP))
                         csv.Fail("potionType", "expected 0 (HP) or 1 (MP)");
                     const auto recovery = csv.GetUnsigned<uint32_t>("recovery");
-                    if (recovery == 0 || recovery > std::numeric_limits<int32_t>::max())
+                    if (recovery == 0 || recovery > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
                         csv.Fail("recovery", "expected a positive recovery no greater than INT32_MAX");
                     const auto cooldown = csv.GetUnsigned<uint32_t>("cooldownTicks");
                     if (cooldown == 0)

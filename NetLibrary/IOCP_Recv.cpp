@@ -28,7 +28,7 @@ namespace Net {
         if (work->receiveContext != nullptr && work->receiveContext->IsSessionAlive(work->sessionID)) {
             perfCollector->AddRecvCnt(index);
             netHandler->OnRecv(work->receiveContext, work->sessionID, clientSocket,
-                reinterpret_cast<std::byte*>(work->wsaBuf[0].buf), bytesTransferred);
+                reinterpret_cast<std::byte*>(work->wsaBuf[0].buf), static_cast<uint16_t>(bytesTransferred));
 
             if (work->receiveContext->IsSessionAlive(work->sessionID) && !PostRecv(clientSocket, work->sessionID)) {
                 Core::errorLogger->LogWarn("IOCP", "Post Receive Failed(recv)", {{"func", __func__}, {"socket", clientSocket}});

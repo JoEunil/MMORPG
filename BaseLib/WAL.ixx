@@ -51,7 +51,7 @@ export namespace Base {
 		std::mutex m_syncMutex; // fsync 중 handle이 닫히는것 방지
 		std::mutex m_fsyncMutex; // concurrent Fsync 호출의 완료 순서를 직렬화
 		std::mutex m_mutex;
-		uint64_t m_segment = 1;
+		uint32_t m_segment = 1; // LSN 상위 32비트
 		uint32_t m_offset = 0; // 현재 byte offset
 		std::vector<std::byte> m_writeBuf;
 
@@ -244,7 +244,7 @@ export namespace Base {
 			}
 
 
-			uint32_t nextSegment = std::max(static_cast<uint32_t>(m_segment) + 1, minimumSegment);
+			uint32_t nextSegment = std::max(m_segment + 1, minimumSegment);
 
 			if (!OpenSegment(nextSegment))
 				return false;
@@ -293,7 +293,7 @@ export namespace Base {
 		bool ReplayDegraded() const { return m_degraded; }
 		uint32_t CurrentSegment() {
 			std::lock_guard<std::mutex> lock(m_mutex);
-			return static_cast<uint32_t>(m_segment);
+			return m_segment;
 		}
 
 		bool Fsync() {
@@ -365,7 +365,7 @@ export namespace Base {
                 return 0;
             }
 
-			m_offset += recordSize;
+			m_offset += static_cast<uint32_t>(recordSize); // len을 uint16_t 범위로 검사했다
 			dirty.store(true, std::memory_order_release);
 			return header->lsn;
 		}

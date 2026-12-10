@@ -63,7 +63,7 @@ namespace Core {
             if (!chunk)
                 continue;
             length += chunk->GetLength();
-            count += chunk->GetCount();
+            count += static_cast<uint16_t>(chunk->GetCount());
             chunks.push_back(chunk);
         }
         if (count == 0)

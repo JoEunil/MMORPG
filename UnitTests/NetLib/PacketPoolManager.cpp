@@ -15,7 +15,7 @@ TEST(PacketPoolManagerTest, ReturnToOriginPool) {
         {Core::PacketPoolType::Big, Net::BIG_PACKET_LENGTH},
         {Core::PacketPoolType::Giant, Net::GIANT_PACKET_LENGTH}
     }};
-    std::array<uint32_t, 3> poolCapacity{};
+    std::array<size_t, 3> poolCapacity{};
 
     for (int i = 0; i < cases.size(); i++) {
         const auto [type, capacity] = cases[i];

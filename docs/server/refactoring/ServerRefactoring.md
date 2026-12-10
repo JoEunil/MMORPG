@@ -99,12 +99,9 @@
 
 ### Pimpl — Initializer 모듈의 순환 의존 끊기
 
-- **기존 문제.** C++20 모듈로 옮기면서 라이브러리별 `Initializer` 모듈 인터페이스가 컴포넌트를 값 멤버로 갖기 위해 모든 컴포넌트 모듈을 import했다. 컴포넌트는 초기화 함수(`Initialize`·`IsReady`)를 `Initializer`에만 열어 두려고 `friend class Initializer;`를 선언하는데, 이 이름을 쓰려면 Initializer 모듈을 import해야 해서 모듈 인터페이스 사이에 순환이 생겼다. 처음에는 선언 전용 모듈을 두고 `extern "C++"`로 Initializer를 전역 모듈에 붙여 우회했지만, Initializer가 자기 모듈에 소속되지 않았다.
-- **목적.** 생성과 의존성 연결은 Initializer 한곳에 유지하고, 컴포넌트가 Initializer 모듈을 직접 import하도록 의존 방향을 정리한다.
-- **적용.** Initializer 인터페이스에는 공개 API와 `std::unique_ptr<Components>`만 두고, 컴포넌트 값 멤버와 의존성 연결 코드는 모듈 구현 단위(`Initializer.cpp`)로 옮겼다. 인터페이스는 공개 API에 쓰이는 인터페이스 모듈만 import하고, 컴포넌트 모듈은 구현 단위에서 import한다. 다른 모듈은 구현 단위를 import하지 않으므로 순환이 생기지 않는다.
-- **효과.** 선언 전용 모듈 3개와 `extern "C++"`를 제거하고 Initializer를 각 모듈에 소속시켰다. 서버 시작 코드는 Initializer를 거쳐 컴포넌트 모듈에 의존하지 않는다. 멤버 선언 순서로 맞춘 소멸 순서는 `Components` 안에서 유지했고, 추가 비용은 기동 시 힙 할당 한 번이다.
-
-**선택하지 않은 구조.** `Initialize`·`IsReady`를 public으로 바꾸면 friend와 선언 전용 모듈이 모두 필요 없지만, 컴포넌트를 import하는 어느 코드에서나 이 초기화 함수를 호출할 수 있게 된다. `extern "C++"` 선언을 유지하는 방식도 표준이 허용하지만, Initializer만 모듈에 소속되지 않은 채 남는다.
+- **기존 문제.** 헤더 구조에서는 컴포넌트가 `friend class Initializer;`만 선언하면 됐고 Initializer에 의존하지 않았다. 모듈로 옮기면서 다른 모듈의 클래스를 전방 선언하거나 friend로 지정하려면 그 모듈을 직접 import해야 했다. Initializer 인터페이스는 컴포넌트를 멤버로 갖기 위해 컴포넌트 모듈을 import하므로, 컴포넌트가 Initializer를 import하면 모듈 인터페이스 사이에 순환이 생긴다. 모듈 인터페이스의 순환 의존은 금지된다.
+- **적용.** Pimpl 패턴으로 컴포넌트 멤버를 `Initializer.cpp`(모듈 구현 단위)의 `Components`로 옮기고, 인터페이스에는 공개 API와 `std::unique_ptr<Components>`만 남겼다. 컴포넌트 모듈은 구현 단위에서만 import하므로 모듈 인터페이스의 의존은 컴포넌트 → Initializer 단방향이 된다.
+- **효과.** 컴포넌트는 Initializer 모듈을 import해 friend로 지정하고, 초기화 함수(`Initialize`·`IsReady`)는 계속 Initializer에만 열어 둔다. 추가 비용은 기동 시 힙 할당 한 번이다.
 
 [Initializer.ixx](../../../CoreLib/Initializer.ixx) · [Initializer.cpp](../../../CoreLib/Initializer.cpp)
 
@@ -180,11 +177,12 @@
 - 스킬의 action과 flag에도 이름을 부여해 숫자의 의미를 호출부에서 해석해야 하는 부담을 줄였다.
 - 아이템·성장·스킬·몬스터 정의를 CSV로 옮기고 시작 시 읽어 검증하도록 바꿨다. 데이터 정의와 런타임 처리 코드를 분리하되, 필드·값 범위·참조 ID가 유효한지 확인한 뒤 사용한다.
 
-#### private 멤버 테스트
+#### 모듈과 표준 라이브러리
 
-- `public` 전환, `protected` 전환 후 테스트에서 상속, 테스트용 매크로, `friend`를 비교했다. 필요한 내부 상태를 만들 때 접근 범위를 테스트에 한정할 수 있어 `friend`를 골랐다.
-- 책에서 제안한 별도 클래스 추출은 로직 자체에 독립된 책임이 있을 때 검토한다. 공개 동작으로 검증할 수 있는지 먼저 확인하고, `friend`가 필요하면 내부 구조 변경과 테스트가 함께 바뀔 수 있음을 고려한다.
-- 이후 C++20 모듈로 옮기면서 테스트용 `friend`를 모두 제거했다. 모듈에서는 운영 모듈이 테스트 클래스를 `extern "C++"`로 따로 선언해야 해서, 운영 코드가 테스트 코드를 아는 구조가 됐다. 지금은 공개 동작으로 검증하고, 내부 상태가 필요하면 그 부분을 독립된 클래스로 나눠 직접 테스트한다.
+- 서버 라이브러리를 헤더에서 C++20 모듈로 옮겼다. 표준 C++ 라이브러리는 header unit(`import <memory>;`)으로 가져오고, C 라이브러리 헤더(`<cstdint>` 등)와 서드파티 헤더(spdlog, nlohmann/json, MySQL Connector, gtest)는 `#include`로 둔다. `import std;`는 C++23 기능이라 사용하지 않는다.
+- 모듈 단위에서는 `#include`를 전역 모듈 조각(`module;`)에 두고, header unit은 모듈 선언 뒤에서 import한다. 일반 소스 파일은 모든 `#include` 뒤에 import한다. MSVC에서는 header unit을 가져온 뒤 같은 표준 헤더를 `#include`하면 재정의 오류가 난다.
+- 모든 서버 라이브러리를 `/utf-8`로 컴파일하고, 한글 주석이 있는 소스는 BOM을 붙인 UTF-8로 저장한다.
+
 
 ## 리팩터링 기록 목록
 

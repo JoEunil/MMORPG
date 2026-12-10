@@ -17,6 +17,9 @@ namespace {
         uint16_t c;
         uint8_t  d;
     };
+    WalRecordTestA MakeRecordA(uint64_t i) {
+        return { i, static_cast<uint32_t>(i), static_cast<uint16_t>(i), static_cast<uint8_t>(i) };
+    }
     struct WalRecordTestB {
         uint64_t c;
         uint32_t b;
@@ -90,7 +93,7 @@ TEST(WALTest, Replay) {
         Base::WAL wal(filename, 3500, ApplyEmpty);
         for (unsigned long long i = 1; i <= 100; i++) {
             // record 1개 15byte + header 20byte = 35byte
-            WalRecordTestA record1 = { i, i, i, i };
+            WalRecordTestA record1 = MakeRecordA(i);
             wal.Write(reinterpret_cast<std::byte*>(&record1), sizeof(WalRecordTestA), typeA);
         }
     }
@@ -139,7 +142,7 @@ TEST(WALTest, Segment)
 
         for (uint64_t i = 1; i <= 15; ++i)
         {
-            WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
+            WalRecordTestA rec = MakeRecordA(i);
             wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
@@ -151,7 +154,7 @@ TEST(WALTest, Segment)
 
         for (uint64_t i = 16; i <= 29; ++i)
         {
-            WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
+            WalRecordTestA rec = MakeRecordA(i);
             wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
@@ -213,7 +216,7 @@ TEST(WALTest, CorruptedCrcRecovery)
 
         for (uint64_t i = 1; i <= 5; ++i)
         {
-            WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
+            WalRecordTestA rec = MakeRecordA(i);
             wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
@@ -257,7 +260,7 @@ TEST(WALTest, TruncateAndAppend)
 
         for (uint64_t i = 1; i <= 5; ++i)
         {
-            WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
+            WalRecordTestA rec = MakeRecordA(i);
             wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
@@ -341,7 +344,7 @@ TEST(WALTest, MultiTypeDispatch)
 
         for (uint64_t i = 1; i <= 10; ++i)
         {
-            WalRecordTestA recA = { i,i,(uint16_t)i,(uint8_t)i };
+            WalRecordTestA recA = MakeRecordA(i);
             wal.Write(reinterpret_cast<std::byte*>(&recA),
                 sizeof(recA),
                 typeA);
@@ -381,7 +384,7 @@ TEST(WALTest, TruncateBefore)
         // 35byte × 10 = 350, seg3(활성): 21~25
         for (uint64_t i = 1; i <= 25; ++i)
         {
-            WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
+            WalRecordTestA rec = MakeRecordA(i);
             wal.Write(reinterpret_cast<std::byte*>(&rec),
                 sizeof(rec),
                 typeA);
@@ -447,7 +450,7 @@ TEST(WALTest, QuarantineCorruptedClosedSegment)
     {
         Base::WAL wal(filename, 350, ApplyEmpty); // 35 * 10 = 350 → 세그먼트당 10개
         for (uint64_t i = 1; i <= 25; ++i) {
-            WalRecordTestA rec = { i,i,(uint16_t)i,(uint8_t)i };
+            WalRecordTestA rec = MakeRecordA(i);
             wal.Write(reinterpret_cast<std::byte*>(&rec), sizeof(rec), typeA);
         }
     }

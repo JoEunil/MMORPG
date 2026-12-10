@@ -114,7 +114,7 @@ namespace Core {
             character.x = x;
             character.y = y;
             auto [cellX, cellY] = GetCell(x, y, area);
-            characters.AddToCell(character, static_cast<uint8_t>(cellX), static_cast<uint8_t>(cellY));
+            characters.AddToCell(character, cellX, cellY);
         }
         character.dir = dir;
         character.moveBudget = moveBudget;

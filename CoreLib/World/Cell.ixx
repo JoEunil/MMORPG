@@ -157,13 +157,13 @@ export namespace Core {
         }
     }
 
-    inline std::pair<uint16_t, uint16_t> GetCell(float x, float y, const ZoneArea& area) {
-        int cx = (x - area.x_min) / CELL_SIZE;
-        int cy = (y - area.y_min) / CELL_SIZE;
+    inline std::pair<uint8_t, uint8_t> GetCell(float x, float y, const ZoneArea& area) {
+        int cx = static_cast<int>((x - area.x_min) / CELL_SIZE);
+        int cy = static_cast<int>((y - area.y_min) / CELL_SIZE);
 
         cx = std::clamp(cx, 0, CELLS_X - 1);
         cy = std::clamp(cy, 0, CELLS_Y - 1);
 
-        return { (uint16_t)cx, (uint16_t)cy };
+        return { static_cast<uint8_t>(cx), static_cast<uint8_t>(cy) };
     }
 }

@@ -45,7 +45,7 @@ namespace Core {
         }
         const Data::SkillData& skillInfo = Data::skillList[skill.skillID];
 
-        if (skill.skillCoolDownTick != 0 || character.mp < skillInfo.mana) // 스킬 시전 불가능한 상태
+        if (skill.skillCoolDownTick != 0 || std::cmp_less(character.mp, skillInfo.mana)) // 스킬 시전 불가능한 상태
             return;
         character.mp -= skillInfo.mana;
         if (skillInfo.mana != 0) {

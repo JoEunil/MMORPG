@@ -22,7 +22,7 @@ namespace Data {
                 GrowthLevelData row{.level = csv.GetUnsigned<uint16_t>("level"), .requiredTotalExp = csv.GetUnsigned<uint32_t>("requiredTotalExp"), .maxHpIncrease = csv.GetUnsigned<uint32_t>("maxHpIncrease")};
                 if (row.level != result.size() + 1 || row.level > growthMaxLevel)
                     csv.Fail("level", "levels must be consecutive from 1 through 100");
-                if (row.maxHpIncrease > std::numeric_limits<int32_t>::max())
+                if (row.maxHpIncrease > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
                     csv.Fail("maxHpIncrease", "HP increase must not exceed INT32_MAX");
                 if (result.empty()) {
                     if (row.requiredTotalExp != 0)

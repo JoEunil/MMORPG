@@ -74,7 +74,7 @@ namespace Data {
                 if (found == phases.end() || found->second.empty())
                     csv.Fail("monsterID", "monster requires at least one phase");
                 const auto hp = csv.GetUnsigned<uint32_t>("maxHp");
-                if (hp == 0 || hp > std::numeric_limits<int32_t>::max())
+                if (hp == 0 || hp > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
                     csv.Fail("maxHp", "HP must be positive and fit INT32_MAX");
                 const auto respawn = csv.GetUnsigned<uint32_t>("respawn");
                 if (respawn == 0) csv.Fail("respawn", "respawn ticks must be positive");

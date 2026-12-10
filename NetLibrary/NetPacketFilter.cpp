@@ -113,12 +113,7 @@ namespace Net {
             }
         }
 
-        switch (op)
-        {
-        default:
-            packetDispatcher->Process(std::move(pv));
-            break;
-        }
+        packetDispatcher->Process(std::move(pv));
 
         return true;
         

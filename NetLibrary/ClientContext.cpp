@@ -100,7 +100,7 @@ namespace Net {
         if (!IsValidEnqueueLocked(expectedSessionID, ptr, len))
             return false;
 
-        uint16_t rear = m_accBuf.Push(len);
+        uint16_t rear = m_accBuf.Push(static_cast<uint32_t>(len));
         m_buffer.ReleaseLeftOver(rear + 1, len != 0);
 
         std::optional<uint64_t> pongRTT;

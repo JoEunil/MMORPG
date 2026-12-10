@@ -42,11 +42,11 @@ public:
 
         uint32_t GetFlushQueueSize() const {
             std::lock_guard<std::mutex> lock(m_mutex);
-            return m_flushQ.size();
+            return static_cast<uint32_t>(m_flushQ.size());
         }
         uint32_t GetContextPoolSize() const  {
             std::lock_guard<std::mutex> lock(m_mutex);
-            return m_contexts.size();
+            return static_cast<uint32_t>(m_contexts.size());
         }
         ClientContext* Acquire(uint64_t session);
         void Return(ClientContext* context);

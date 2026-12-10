@@ -32,7 +32,7 @@ namespace Net {
     }
 
     bool AccumulatedBuffer::IsNextPos(std::byte* pos) const {
-        uint16_t front = pos - m_startPtr;
+        const auto front = static_cast<uint16_t>(pos - m_startPtr);
         if (front != AdvancePosition(m_rear, 1))
             return false;
         return true;

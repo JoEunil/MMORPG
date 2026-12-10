@@ -76,15 +76,15 @@ namespace Cache {
             cache_profile->Load(response.profileId, response.profileVersion, name);
             response.attack = res->getUInt("attack");
             response.level = res->getUInt("level");
-            response.exp = res->getInt64("exp");
+            response.exp = res->getUInt("exp");
             response.hp = res->getInt("hp");
             response.mp = res->getInt("mp");
             response.maxHp = res->getInt("max_hp");
             response.maxMp = res->getInt("max_mp");
             response.dir = res->getInt("dir");
             response.currentZone = res->getUInt("zone_id");
-            response.startX = res->getDouble("last_pos_x");
-            response.startY = res->getDouble("last_pos_y");
+            response.startX = static_cast<float>(res->getDouble("last_pos_x"));
+            response.startY = static_cast<float>(res->getDouble("last_pos_y"));
             cache_inventory->LoadEquipmentState(response.charID, [finish, response](Core::EquipmentStateResult equipment) mutable {
                 if (equipment.status != Core::EquipmentOperationStatus::Success
                     || (equipment.weaponID != 0 && equipment.weaponID != 3)

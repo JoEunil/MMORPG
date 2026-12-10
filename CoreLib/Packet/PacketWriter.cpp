@@ -481,7 +481,7 @@ namespace Core {
 
     void PacketWriter::AddChunk(std::shared_ptr<IPacket> packetPtr, size_t len, uint16_t count) {
         auto header = reinterpret_cast<PacketHeader*>(packetPtr->GetBuffer());
-        header->length += len;
+        header->length += static_cast<uint32_t>(len);
         uint16_t* countPtr = reinterpret_cast<uint16_t*>(packetPtr->GetBuffer() + sizeof(PacketHeader));
         *countPtr += count;
 
