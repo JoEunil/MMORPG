@@ -1,11 +1,11 @@
 ﻿module;
 
-export module Core.NonSimulation.ChatEventHandler;
+export module Core.Chat.ChatEventHandler;
 import <memory>;
 import <unordered_map>;
 
-import Core.NonSimulation.ChatEvent;
-import Core.NonSimulation.ChatSessionManager;
+import Core.Chat.ChatEvent;
+import Core.Chat.ChatSessionManager;
 import Core.Interface.IPacket;
 import Core.LoggerGlobal;
 import Core.Interface.INetworkSender;

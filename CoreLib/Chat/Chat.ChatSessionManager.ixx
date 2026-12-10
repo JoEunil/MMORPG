@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-export module Core.NonSimulation.ChatSessionManager;
+export module Core.Chat.ChatSessionManager;
 import <optional>;
 import <set>;
 import <unordered_map>;

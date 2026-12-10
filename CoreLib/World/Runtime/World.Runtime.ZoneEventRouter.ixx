@@ -7,12 +7,12 @@ import <memory>;
 import <optional>;
 import Core.Initializer;
 
-import Core.World.Interface.ISessionSnapshotReader;
-import Core.World.Interface.IZonePacketQueue;
-import Core.World.Interface.IZoneRequestQueue;
-import Core.World.Interface.IZoneTransfer;
+import Core.World.Runtime.ZoneEventRouter.ISessionSnapshotReader;
+import Core.World.Runtime.ZoneEventRouter.IZonePacketQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneTransfer;
 export import :ZoneThread;
-import Core.World.Interface.ILobbyReturnQueue;
+import Core.NonSimulation.NonSimulationThreadPool.ILobbyReturnQueue;
 import Core.World.Runtime.ZoneTickRunner;
 import Core.CorePerfCollector;
 import Core.Interface.IPacketView;

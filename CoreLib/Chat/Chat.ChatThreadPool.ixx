@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstddef>
 
-export module Core.NonSimulation.ChatThreadPool;
+export module Core.Chat.ChatThreadPool;
 import <mutex>;
 import <thread>;
 import <atomic>;
@@ -11,12 +11,12 @@ import <vector>;
 import Core.Initializer;
 import Base.Queue.NonBlockingBackPressure;
 
-import Core.NonSimulation.ChatEvent;
+import Core.Chat.ChatEvent;
 import Core.LoggerGlobal;
-import Core.NonSimulation.ChatEventHandler;
+import Core.Chat.ChatEventHandler;
 import Core.Config;
 import Core.NonSimulation.NonSimulationConfig;
-import Core.World.Interface.ISessionLifecycleListener;
+import Core.Chat.ChatThreadPool.ISessionLifecycleListener;
 import Core.Interface.INetworkSender;
 import Core.Packet.PacketWriter;
 import Core.CorePerfCollector;

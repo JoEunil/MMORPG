@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-export module Core.NonSimulation.Interface.INonSimulationQueue;
+export module Core.NonSimulation.NonSimulationThreadPool.INonSimulationQueue;
 import <memory>;
 
 import Core.Interface.IPacketView;

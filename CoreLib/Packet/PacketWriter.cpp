@@ -10,7 +10,7 @@ import <type_traits>;
 import <string>;
 import <memory>;
 
-import Core.HuntingZoneData;
+import Core.Data.HuntingZone;
 import Core.Interface.IPacket;
 import Core.Packet.PacketConfig;
 import Core.LoggerGlobal;

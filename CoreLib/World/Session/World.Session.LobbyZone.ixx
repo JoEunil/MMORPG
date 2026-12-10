@@ -16,7 +16,7 @@ import Core.World.Session.SessionManager;
 import Core.LoggerGlobal;
 import Core.Packet.PacketTypes;
 import Core.World.Character.CharacterState;
-import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 import Core.World.Session.ZoneChangeResult;
 import Core.World.Session.ZoneTransfer;
 

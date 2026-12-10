@@ -8,8 +8,8 @@ import <new>;
 import <optional>;
 
 import Core.World.Storage.ZoneCharacterStorage;
-import Core.World.Interface.ISessionZoneTransfer;
-import Core.World.Interface.IZoneTransfer;
+import Core.World.Session.SessionManager.ISessionZoneTransfer;
+import Core.World.Runtime.ZoneEventRouter.IZoneTransfer;
 import Core.World.Session.ZoneTransfer;
 import Core.World.Session.ZoneChangeResult;
 import Core.World.Cell;

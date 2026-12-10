@@ -8,7 +8,7 @@ import <memory>;
 import <atomic>;
 
 import Core.World.WorldMap;
-import Core.World.Interface.ILobbyReturnQueue;
+import Core.NonSimulation.NonSimulationThreadPool.ILobbyReturnQueue;
 import Core.LoggerGlobal;
 import Core.World.ZoneState;
 import Core.World.Runtime.ZoneTickRunner;

@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-export module Core.World.Interface.ISessionSnapshotReader;
+export module Core.World.Runtime.ZoneEventRouter.ISessionSnapshotReader;
 import <optional>;
 import <vector>;
 import Base.TripleBuffer;

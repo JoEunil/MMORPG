@@ -13,8 +13,8 @@ import <atomic>;
 
 import Core.World.Session.ZoneTransfer;
 import Core.World.WorldConfig;
-import Core.World.Interface.ISessionZoneTransfer;
-import Core.World.Interface.IZoneTransfer;
+import Core.World.Session.SessionManager.ISessionZoneTransfer;
+import Core.World.Runtime.ZoneEventRouter.IZoneTransfer;
 import Core.World.Session.ZoneChangeResult;
 import Core.World.WorldMap;
 import Core.Packet.PacketConfig;

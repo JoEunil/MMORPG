@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-export module Core.World.Interface.ISessionLifecycleListener;
+export module Core.Chat.ChatThreadPool.ISessionLifecycleListener;
 
 export namespace Core {
     // Notifications run synchronously under the session shard lock.

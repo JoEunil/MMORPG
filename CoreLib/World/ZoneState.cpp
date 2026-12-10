@@ -8,8 +8,8 @@ import <memory>;
 import <utility>;
 
 import Core.Packet.PacketTypes;
-import Core.World.Interface.ICheatReporter;
-import Core.World.Interface.IZoneTransfer;
+import Core.World.Session.SessionManager.ICheatReporter;
+import Core.World.Runtime.ZoneEventRouter.IZoneTransfer;
 
 namespace Core {
     void ZoneState::BeginTick() {

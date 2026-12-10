@@ -7,7 +7,7 @@ import Core.Initializer;
 
 import Core.Interface.IPacketView;
 import Core.LoggerGlobal;
-import Core.NonSimulation.ChatThreadPool;
+import Core.Chat.ChatThreadPool;
 import Core.World.Session.SessionManager;
 
 export namespace Core {

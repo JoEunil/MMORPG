@@ -2,7 +2,7 @@ module;
 
 #include <cstdint>
 
-module Core.NonSimulation.ChatEventHandler;
+module Core.Chat.ChatEventHandler;
 import <memory>;
 
 import Core.Interface.INetworkSender;

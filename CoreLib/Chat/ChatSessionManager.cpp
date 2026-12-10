@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-module Core.NonSimulation.ChatSessionManager;
+module Core.Chat.ChatSessionManager;
 import <optional>;
 import <set>;
 

@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-export module Core.World.Interface.ICheatReporter;
+export module Core.World.Session.SessionManager.ICheatReporter;
 import <chrono>;
 
 export namespace Core {

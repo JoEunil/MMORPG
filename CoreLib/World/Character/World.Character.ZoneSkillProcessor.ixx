@@ -12,7 +12,7 @@ import Core.LoggerGlobal;
 import Core.Data.SkillData;
 import Core.World.Storage.ZoneMonsterStorage;
 import Core.Cache.CacheCommandSender;
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.CorePerfCollector;
 import Core.World.Monster.MonsterState;

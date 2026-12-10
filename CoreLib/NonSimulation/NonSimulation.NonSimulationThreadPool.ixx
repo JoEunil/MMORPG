@@ -10,8 +10,8 @@ import Base.Queue.BlockingBackPressure;
 
 import Core.NonSimulation.NonSimulationDispatcher;
 import Core.NonSimulation.NonSimulationEvent;
-import Core.World.Interface.ILobbyReturnQueue;
-import Core.NonSimulation.Interface.INonSimulationQueue;
+import Core.NonSimulation.NonSimulationThreadPool.ILobbyReturnQueue;
+import Core.NonSimulation.NonSimulationThreadPool.INonSimulationQueue;
 import Core.Interface.IPacketView;
 import Core.NonSimulation.NonSimulationConfig;
 import Core.LoggerGlobal;

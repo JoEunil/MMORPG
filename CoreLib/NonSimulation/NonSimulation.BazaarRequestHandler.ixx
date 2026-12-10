@@ -8,7 +8,7 @@ import Core.Initializer;
 import Core.Interface.IPacketView;
 import Core.LoggerGlobal;
 import Core.Cache.CacheCommandSender;
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Session.SessionManager;
 

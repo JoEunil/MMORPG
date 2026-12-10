@@ -7,9 +7,9 @@ import <thread>;
 import Core.Initializer;
 import Base.DrainableSemaphore;
 
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Interface.INetworkSender;
-import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 import Core.Interface.IPacket;
 
 export namespace Core {

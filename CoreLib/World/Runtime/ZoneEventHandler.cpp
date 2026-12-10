@@ -8,12 +8,12 @@ import <memory>;
 import Core.World.ZoneState;
 import Core.World.Session.SessionManager;
 import Core.World.Session.LobbyZone;
-import Core.World.Interface.IZoneTransfer;
+import Core.World.Runtime.ZoneEventRouter.IZoneTransfer;
 import Core.Cache.CacheCommandSender;
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Character.CharacterState;
-import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 import Core.World.Session.SessionZoneTransition;
 import Core.World.Session.ZoneTransfer;
 

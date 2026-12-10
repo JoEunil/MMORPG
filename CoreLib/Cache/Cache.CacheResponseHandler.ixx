@@ -9,11 +9,11 @@ import Core.Interface.IPacket;
 import Core.Cache.MessageTypes;
 import Core.LoggerGlobal;
 import Core.Interface.IMessage;
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Session.LobbyZone;
 import Core.World.Session.SessionManager;
-import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 
 export namespace Core {
     class CacheResponseHandler {

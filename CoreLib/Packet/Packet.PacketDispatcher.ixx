@@ -4,11 +4,11 @@ export module Core.Packet.PacketDispatcher;
 import <memory>;
 import Core.Initializer;
 
-import Core.NonSimulation.Interface.INonSimulationQueue;
-import Core.World.Interface.ISessionStatusReader;
+import Core.NonSimulation.NonSimulationThreadPool.INonSimulationQueue;
+import Core.World.Session.SessionManager.ISessionStatusReader;
 import Core.Interface.IPacketView;
 import Core.Interface.IPacketDispatcher;
-import Core.World.Interface.IZonePacketQueue;
+import Core.World.Runtime.ZoneEventRouter.IZonePacketQueue;
 import Core.LoggerGlobal;
 import Core.Interface.ILogger;
 

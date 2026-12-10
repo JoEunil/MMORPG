@@ -1,6 +1,6 @@
 module;
 
-export module Core.World.Interface.ISessionZoneTransfer;
+export module Core.World.Session.SessionManager.ISessionZoneTransfer;
 import <memory>;
 
 import Core.World.Session.ZoneTransfer;

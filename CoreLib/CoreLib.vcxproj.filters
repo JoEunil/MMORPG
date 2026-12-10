@@ -17,9 +17,6 @@
     <Filter Include="Interface">
       <UniqueIdentifier>{78a706b3-8ee5-412f-9ccd-6af5f0d8ca90}</UniqueIdentifier>
     </Filter>
-    <Filter Include="World\Interface">
-      <UniqueIdentifier>{82E29BFE-26FD-400B-9CE8-CA56CFB9500A}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Data">
       <UniqueIdentifier>{412850a0-70ca-4b69-9a40-dbf019f24972}</UniqueIdentifier>
     </Filter>
@@ -45,6 +42,10 @@
     <Filter Include="World\Runtime" />
     <Filter Include="World\Snapshot" />
     <Filter Include="World\Storage" />
+    <Filter Include="Chat" />
+    <Filter Include="Chat\Interface" />
+    <Filter Include="World\Session\Interface" />
+    <Filter Include="World\Runtime\Interface" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Data\Generated\MonsterSpawns.inc">
@@ -154,11 +155,11 @@
     <ClCompile Include="World\Snapshot\BroadcastThreadPool.cpp">
       <Filter>World\Snapshot</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\ChatEventHandler.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="Chat\ChatEventHandler.cpp">
+      <Filter>Chat</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\ChatThreadPool.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="Chat\ChatThreadPool.cpp">
+      <Filter>Chat</Filter>
     </ClCompile>
     <ClCompile Include="Response\ServerResponseWorker.cpp">
       <Filter>Response</Filter>
@@ -196,8 +197,8 @@
     <ClCompile Include="LoggerGlobal.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\ChatSessionManager.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="Chat\ChatSessionManager.cpp">
+      <Filter>Chat</Filter>
     </ClCompile>
     <ClCompile Include="Config.ixx">
       <Filter>소스 파일</Filter>
@@ -245,8 +246,8 @@
     <ClCompile Include="World\Runtime\World.Runtime.ZoneEventRouter.ixx">
       <Filter>World\Runtime</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.ChatThreadPool.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="Chat\Chat.ChatThreadPool.ixx">
+      <Filter>Chat</Filter>
     </ClCompile>
     <ClCompile Include="World\Character\World.Character.CharacterLifecycle.ixx">
       <Filter>World\Character</Filter>
@@ -281,8 +282,8 @@
     <ClCompile Include="World\Snapshot\World.Snapshot.ZoneSnapshotPublisher.ixx">
       <Filter>World\Snapshot</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.ChatEventHandler.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="Chat\Chat.ChatEventHandler.ixx">
+      <Filter>Chat</Filter>
     </ClCompile>
     <ClCompile Include="NonSimulation\NonSimulation.NonSimulationEvent.ixx">
       <Filter>NonSimulation</Filter>
@@ -299,14 +300,14 @@
     <ClCompile Include="World\Character\World.Character.ZoneMovementProcessor.ixx">
       <Filter>World\Character</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.ILobbyReturnQueue.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="NonSimulation\Interface\NonSimulation.NonSimulationThreadPool.ILobbyReturnQueue.ixx">
+      <Filter>NonSimulation\Interface</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.ISessionZoneTransfer.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="World\Session\Interface\World.Session.SessionManager.ISessionZoneTransfer.ixx">
+      <Filter>World\Session\Interface</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.IZoneTransfer.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="World\Runtime\Interface\World.Runtime.ZoneEventRouter.IZoneTransfer.ixx">
+      <Filter>World\Runtime\Interface</Filter>
     </ClCompile>
     <ClCompile Include="World\Runtime\World.Runtime.ZoneEvent.ixx">
       <Filter>World\Runtime</Filter>
@@ -329,8 +330,8 @@
     <ClCompile Include="Interface\Interface.ICacheResponseWriter.ixx">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.ChatEvent.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="Chat\Chat.ChatEvent.ixx">
+      <Filter>Chat</Filter>
     </ClCompile>
     <ClCompile Include="Packet\Packet.PacketDispatcher.ixx">
       <Filter>Packet</Filter>
@@ -395,7 +396,7 @@
     <ClCompile Include="Interface\Interface.IProfileCache.ixx">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\Interface\NonSimulation.Interface.INonSimulationQueue.ixx">
+    <ClCompile Include="NonSimulation\Interface\NonSimulation.NonSimulationThreadPool.INonSimulationQueue.ixx">
       <Filter>NonSimulation\Interface</Filter>
     </ClCompile>
     <ClCompile Include="NonSimulation\NonSimulation.NonSimulationConfig.ixx">
@@ -404,11 +405,11 @@
     <ClCompile Include="Packet\Packet.PacketConfig.ixx">
       <Filter>Packet</Filter>
     </ClCompile>
-    <ClCompile Include="Response\Interface\Response.Interface.IServerResponseQueue.ixx">
+    <ClCompile Include="Response\Interface\Response.ServerResponseWorker.IServerResponseQueue.ixx">
       <Filter>Response\Interface</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.IZonePacketQueue.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="World\Runtime\Interface\World.Runtime.ZoneEventRouter.IZonePacketQueue.ixx">
+      <Filter>World\Runtime\Interface</Filter>
     </ClCompile>
     <ClCompile Include="World\World.WorldConfig.ixx">
       <Filter>World</Filter>
@@ -416,7 +417,7 @@
     <ClCompile Include="World\Monster\World.Monster.MonsterState.ixx">
       <Filter>World\Monster</Filter>
     </ClCompile>
-    <ClCompile Include="HuntingZoneData.ixx">
+    <ClCompile Include="Data\Data.HuntingZone.ixx">
       <Filter>Data</Filter>
     </ClCompile>
     <ClCompile Include="Cache\Cache.DurableLogger.ixx">
@@ -437,8 +438,8 @@
     <ClCompile Include="Response\Response.ServerResponseWorker.ixx">
       <Filter>Response</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.ChatSessionManager.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="Chat\Chat.ChatSessionManager.ixx">
+      <Filter>Chat</Filter>
     </ClCompile>
     <ClCompile Include="Cache\Cache.CacheConfig.ixx">
       <Filter>Cache</Filter>
@@ -476,20 +477,20 @@
     <ClCompile Include="Interface\Interface.ISessionAuth.ixx">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.ICheatReporter.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="World\Session\Interface\World.Session.SessionManager.ICheatReporter.ixx">
+      <Filter>World\Session\Interface</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.ISessionLifecycleListener.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="Chat\Interface\Chat.ChatThreadPool.ISessionLifecycleListener.ixx">
+      <Filter>Chat\Interface</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.ISessionSnapshotReader.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="World\Runtime\Interface\World.Runtime.ZoneEventRouter.ISessionSnapshotReader.ixx">
+      <Filter>World\Runtime\Interface</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.ISessionStatusReader.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="World\Session\Interface\World.Session.SessionManager.ISessionStatusReader.ixx">
+      <Filter>World\Session\Interface</Filter>
     </ClCompile>
-    <ClCompile Include="World\Interface\World.Interface.IZoneRequestQueue.ixx">
-      <Filter>World\Interface</Filter>
+    <ClCompile Include="World\Runtime\Interface\World.Runtime.ZoneEventRouter.IZoneRequestQueue.ixx">
+      <Filter>World\Runtime\Interface</Filter>
     </ClCompile>
     <ClCompile Include="World\Session\World.Session.ZoneChangeResult.ixx">
       <Filter>World\Session</Filter>

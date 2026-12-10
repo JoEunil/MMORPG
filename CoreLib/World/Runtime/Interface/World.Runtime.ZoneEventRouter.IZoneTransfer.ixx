@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-export module Core.World.Interface.IZoneTransfer;
+export module Core.World.Runtime.ZoneEventRouter.IZoneTransfer;
 import <memory>;
 
 import Core.World.Session.ZoneTransfer;

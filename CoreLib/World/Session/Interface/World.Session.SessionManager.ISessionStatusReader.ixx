@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-export module Core.World.Interface.ISessionStatusReader;
+export module Core.World.Session.SessionManager.ISessionStatusReader;
 
 export namespace Core {
     class ISessionStatusReader {

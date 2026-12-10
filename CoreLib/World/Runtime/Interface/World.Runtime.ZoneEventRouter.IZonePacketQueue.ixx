@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-export module Core.World.Interface.IZonePacketQueue;
+export module Core.World.Runtime.ZoneEventRouter.IZonePacketQueue;
 import <memory>;
 
 import Core.Interface.IPacketView;

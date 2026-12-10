@@ -8,8 +8,8 @@ import <utility>;
 
 import Core.Packet.PacketTypes;
 import Core.World.Session.SessionManager;
-import Core.NonSimulation.ChatThreadPool;
-import Core.NonSimulation.ChatEvent;
+import Core.Chat.ChatThreadPool;
+import Core.Chat.ChatEvent;
 
 namespace Core {
     bool ChatRequestHandler::Chat(IPacketView* p) {

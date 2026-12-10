@@ -20,13 +20,13 @@ import Core.World.WorldConfig;
 import Core.World.Session.SessionZoneTransition;
 import Core.Packet.PacketConfig;
 import Core.Interface.IPacket;
-import Core.World.Interface.ISessionStatusReader;
-import Core.World.Interface.ICheatReporter;
-import Core.World.Interface.ISessionZoneTransfer;
+import Core.World.Session.SessionManager.ISessionStatusReader;
+import Core.World.Session.SessionManager.ICheatReporter;
+import Core.World.Session.SessionManager.ISessionZoneTransfer;
 import Core.World.Session.ZoneChangeResult;
-import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 import Core.Packet.PacketTypes;
-import Core.World.Interface.ISessionLifecycleListener;
+import Core.Chat.ChatThreadPool.ISessionLifecycleListener;
 import Core.Config;
 
 export namespace Core {

@@ -15,7 +15,7 @@ import Core.World.WorldConfig;
 import Core.World.Cell;
 import Core.Interface.INetworkSender;
 import Core.Interface.IPacket;
-import Core.World.Interface.ISessionSnapshotReader;
+import Core.World.Runtime.ZoneEventRouter.ISessionSnapshotReader;
 import Core.CorePerfCollector;
 import Core.Packet.PacketWriter;
 

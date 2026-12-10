@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-export module Core.NonSimulation.ChatEvent;
+export module Core.Chat.ChatEvent;
 import <string>;
 import <variant>;
 

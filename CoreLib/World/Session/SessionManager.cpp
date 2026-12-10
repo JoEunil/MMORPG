@@ -10,7 +10,7 @@ import <memory>;
 import <mutex>;
 import <atomic>;
 
-import Core.World.Interface.ISessionLifecycleListener;
+import Core.Chat.ChatThreadPool.ISessionLifecycleListener;
 
 namespace Core {
     std::optional<uint16_t> SessionManager::RouteProfileVersion(const ProfileVersionUpdate& update) {

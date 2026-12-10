@@ -29,7 +29,7 @@ import Core.Cache.MessageWriter;
 import Core.Data.ItemData;
 import Core.Data.GrowthData;
 import Core.Data.SkillData;
-import Core.HuntingZoneData;
+import Core.Data.HuntingZone;
 import Cache.Initializer;
 import Core.LoggerGlobal;
 import External.Logger;

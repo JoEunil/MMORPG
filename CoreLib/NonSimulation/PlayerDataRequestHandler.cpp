@@ -7,7 +7,7 @@ module Core.NonSimulation.PlayerDataRequestHandler;
 import Core.Cache.CacheCommandSender;
 import Core.Packet.PacketTypes;
 import Core.Cache.MessageTypes;
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Session.SessionManager;
 import Core.Interface.IProfileCache;

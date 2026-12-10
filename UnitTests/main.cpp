@@ -5,7 +5,7 @@ import <filesystem>;
 import Core.Data.ItemData;
 import Core.Data.GrowthData;
 import Core.Data.SkillData;
-import Core.HuntingZoneData;
+import Core.Data.HuntingZone;
 import Core.Data.MonsterData;
 
 int main(int argc, char** argv) {

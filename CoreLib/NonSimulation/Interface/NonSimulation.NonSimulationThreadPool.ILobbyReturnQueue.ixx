@@ -1,6 +1,6 @@
 module;
 
-export module Core.World.Interface.ILobbyReturnQueue;
+export module Core.NonSimulation.NonSimulationThreadPool.ILobbyReturnQueue;
 import <memory>;
 
 import Core.World.Session.ZoneTransfer;

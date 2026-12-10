@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-export module Core.World.Interface.IZoneRequestQueue;
+export module Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 
 export namespace Core {
     // Request target and expected epoch; this is not proof of current ownership.

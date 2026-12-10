@@ -5,7 +5,7 @@ export module Core.World.Snapshot.ZoneSnapshotPublisher;
 import <memory>;
 
 import Core.World.Storage.ZoneCharacterStorage;
-import Core.World.Interface.ISessionSnapshotReader;
+import Core.World.Runtime.ZoneEventRouter.ISessionSnapshotReader;
 import Core.LoggerGlobal;
 import Core.World.Storage.ZoneMonsterStorage;
 import Core.World.Character.CharacterLifecycle;

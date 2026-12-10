@@ -8,9 +8,9 @@ import Core.Initializer;
 import Core.LoggerGlobal;
 import Core.World.Session.SessionManager;
 import Core.World.Session.LobbyZone;
-import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 import Core.Cache.CacheCommandSender;
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Session.ZoneTransfer;
 

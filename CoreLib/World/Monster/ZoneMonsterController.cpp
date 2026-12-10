@@ -12,7 +12,7 @@ import Core.World.Character.ZoneSkillProcessor;
 import Core.World.Snapshot.MonsterDeltaTracker;
 import Core.World.WorldConfig;
 import Core.World.WorldMap;
-import Core.HuntingZoneData;
+import Core.Data.HuntingZone;
 import Core.Data.MonsterData;
 import Core.Data.SkillData;
 import Core.Packet.PacketConfig;

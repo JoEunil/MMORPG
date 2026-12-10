@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-module Core.HuntingZoneData;
+module Core.Data.HuntingZone;
 import <limits>;
 import <set>;
 import <tuple>;

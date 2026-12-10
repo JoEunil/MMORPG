@@ -8,7 +8,7 @@ import <thread>;
 import <atomic>;
 
 import Core.Interface.INetworkSender;
-import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 import Core.LoggerGlobal;
 import Core.Interface.IPacket;
 

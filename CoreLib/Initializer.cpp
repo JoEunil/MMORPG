@@ -26,7 +26,7 @@ import Core.NonSimulation.ChatRequestHandler;
 import Core.NonSimulation.NonSimulationThreadPool;
 import Core.Packet.PacketDispatcher;
 import Core.World.Session.LobbyZone;
-import Core.NonSimulation.ChatThreadPool;
+import Core.Chat.ChatThreadPool;
 import Core.CorePerfCollector;
 import Core.World.Character.CharacterState;
 

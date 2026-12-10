@@ -1,6 +1,6 @@
 ﻿module;
 
-export module Core.HuntingZoneData;
+export module Core.Data.HuntingZone;
 import <array>;
 import <filesystem>;
 import <string>;

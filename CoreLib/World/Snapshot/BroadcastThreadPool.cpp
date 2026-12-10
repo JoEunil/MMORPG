@@ -11,7 +11,7 @@ import <sstream>;
 
 import Core.CorePerfCollector;
 import Core.Interface.IPacket;
-import Core.World.Interface.ISessionSnapshotReader;
+import Core.World.Runtime.ZoneEventRouter.ISessionSnapshotReader;
 import Core.Interface.INetworkSender;
 import Core.Packet.PacketWriter;
 import Core.World.Cell;

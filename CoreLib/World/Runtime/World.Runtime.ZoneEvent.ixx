@@ -6,7 +6,7 @@ import <memory>;
 import <variant>;
 
 import Core.Interface.IPacketView;
-import Core.World.Interface.IZoneRequestQueue;
+import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
 import Core.World.Session.ZoneTransfer;
 
 export namespace Core {

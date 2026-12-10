@@ -14,7 +14,7 @@ import Core.World.WorldConfig;
 import Core.CorePerfCollector;
 import Core.Data.SkillData;
 import Core.Cache.CacheCommandSender;
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Base.Queue.BackPressurePolicy;
 import Core.Data.MonsterData;

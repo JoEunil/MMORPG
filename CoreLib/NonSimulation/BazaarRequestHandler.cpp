@@ -6,7 +6,7 @@ import <optional>;
 
 import Core.Cache.CacheCommandSender;
 import Core.Packet.PacketTypes;
-import Core.Response.Interface.IServerResponseQueue;
+import Core.Response.ServerResponseWorker.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Session.SessionManager;
 import Base.Queue.BackPressurePolicy;
