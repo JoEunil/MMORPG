@@ -139,15 +139,15 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="BackPressurePolicy.ixx" />
-    <ClCompile Include="BlockingBackPressureQueue.ixx" />
-    <ClCompile Include="BlockingQueue.ixx" />
+    <ClCompile Include="Queue.BackPressurePolicy.ixx" />
+    <ClCompile Include="Queue.BlockingBackPressure.ixx" />
+    <ClCompile Include="Queue.Blocking.ixx" />
     <ClCompile Include="DrainableSemaphore.ixx" />
     <ClCompile Include="Exception.ixx" />
     <ClCompile Include="FixedObjectPool.ixx" />
-    <ClCompile Include="MPMCQueue.ixx" />
-    <ClCompile Include="NonBlockingBackPressureQueue.ixx" />
-    <ClCompile Include="RingQueue.ixx" />
+    <ClCompile Include="Queue.MPMC.ixx" />
+    <ClCompile Include="Queue.NonBlockingBackPressure.ixx" />
+    <ClCompile Include="Queue.Ring.ixx" />
     <ClCompile Include="SpinLockGuard.ixx" />
     <ClCompile Include="TripleBuffer.ixx" />
     <ClCompile Include="WAL.ixx" />

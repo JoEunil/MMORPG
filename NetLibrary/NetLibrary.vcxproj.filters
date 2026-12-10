@@ -24,12 +24,12 @@
     <ClCompile Include="Initializer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="IOCP.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="PingManager.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="NetHandler.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="NetPacketFilter.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="NetPerfCollector.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="SessionManager.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="ClientContextPool.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Session.Ping.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="IOCP.Handler.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PacketFilter.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PerfCollector.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Session.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ClientContext.Pool.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="ClientContext.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="IOCP.cpp">
       <Filter>소스 파일</Filter>
@@ -61,37 +61,37 @@
     <ClCompile Include="Packet.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Jitter.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Interface\IAbortSocket.ixx"><Filter>Interface</Filter></ClCompile>
-    <ClCompile Include="Interface\IPongReceiver.ixx"><Filter>Interface</Filter></ClCompile>
-    <ClCompile Include="Interface\IReceiveContext.ixx"><Filter>Interface</Filter></ClCompile>
-    <ClCompile Include="Interface\ISessionSocketCloser.ixx"><Filter>Interface</Filter></ClCompile>
+    <ClCompile Include="ClientContext.Jitter.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Interface\IOCP.IAbortSocket.ixx"><Filter>Interface</Filter></ClCompile>
+    <ClCompile Include="Interface\Session.IPongReceiver.ixx"><Filter>Interface</Filter></ClCompile>
+    <ClCompile Include="Interface\ClientContext.IReceiveContext.ixx"><Filter>Interface</Filter></ClCompile>
+    <ClCompile Include="Interface\Session.ISessionSocketCloser.ixx"><Filter>Interface</Filter></ClCompile>
     <ClCompile Include="Config.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="TrafficFloodDetector.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="SessionState.ixx">
+    <ClCompile Include="Session.FloodDetect.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Session-State.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="PacketView.ixx">
+    <ClCompile Include="ClientContext.PacketView.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="STOverlappedEx.ixx">
+    <ClCompile Include="IOCP.Overlapped.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="SendQueue.ixx">
+    <ClCompile Include="ClientContext.SendQueue.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="PacketPool-Pool.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="PacketPool.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="PacketPoolManager.ixx">
+    <ClCompile Include="IOCP.Overlapped.Pool.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="OverlappedExPool.ixx">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="Packet.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="RingBuffer.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="AccumulatedBuffer.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PacketPool-Packet.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ClientContext.RingBuffer.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="ClientContext.AccumulatedBuffer.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="AccumulatedBuffer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

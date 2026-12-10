@@ -15,13 +15,13 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="BackPressurePolicy.ixx">
+    <ClCompile Include="Queue.BackPressurePolicy.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="BlockingBackPressureQueue.ixx">
+    <ClCompile Include="Queue.BlockingBackPressure.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="BlockingQueue.ixx">
+    <ClCompile Include="Queue.Blocking.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="DrainableSemaphore.ixx">
@@ -33,13 +33,13 @@
     <ClCompile Include="FixedObjectPool.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="MPMCQueue.ixx">
+    <ClCompile Include="Queue.MPMC.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="NonBlockingBackPressureQueue.ixx">
+    <ClCompile Include="Queue.NonBlockingBackPressure.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="RingQueue.ixx">
+    <ClCompile Include="Queue.Ring.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="SpinLockGuard.ixx">
