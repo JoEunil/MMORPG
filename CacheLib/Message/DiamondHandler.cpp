@@ -2,8 +2,8 @@
 
 #include <cstdint>
 
-module Cache.DiamondHandler;
-import Cache.ResponseSender;
+module Cache.Handler.Diamond;
+import Cache.Message.ResponseSender;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.DB.StatementId;

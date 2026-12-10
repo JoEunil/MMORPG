@@ -1,7 +1,7 @@
 ﻿module;
 
 
-module Cache.InMemoryQueue;
+module Cache.Message.Queue;
 import <memory>;
 import <utility>;
 import <thread>;
@@ -11,7 +11,7 @@ import <vector>;
 import Base.Queue.BackPressurePolicy;
 import Base.Queue.BlockingBackPressure;
 import Cache.Config;
-import Cache.MessageDispatcher;
+import Cache.Message.Dispatcher;
 
 namespace Cache {
     namespace {

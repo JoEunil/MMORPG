@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-export module Cache.ProfileCache;
+export module Cache.Profile;
 import <string>;
 import <functional>;
 import <unordered_map>;

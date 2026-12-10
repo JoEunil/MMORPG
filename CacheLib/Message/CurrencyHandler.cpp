@@ -2,10 +2,10 @@
 
 #include <cstdint>
 
-module Cache.CurrencyHandler;
+module Cache.Handler.Currency;
 import <atomic>;
 import <memory>;
-import Cache.ResponseSender;
+import Cache.Message.ResponseSender;
 import Cache.Storage.Currency;
 import Cache.Storage;
 import Core.Interface.IMessage;

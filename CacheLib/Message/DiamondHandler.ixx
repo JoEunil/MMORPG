@@ -1,6 +1,6 @@
-export module Cache.DiamondHandler;
+export module Cache.Handler.Diamond;
 import Cache.Initializer;
-import Cache.ResponseSender;
+import Cache.Message.ResponseSender;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Core.Cache.MessageTypes;

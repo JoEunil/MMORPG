@@ -2,17 +2,17 @@ module;
 
 #include <cstdint>
 
-export module Cache.MessageDispatcher;
+export module Cache.Message.Dispatcher;
 import <memory>;
 import <optional>;
 import <utility>;
 import Cache.Initializer;
 import Cache.Config;
-import Cache.Bazaar.Handler;
-import Cache.CurrencyHandler;
-import Cache.DiamondHandler;
-import Cache.InventoryHandler;
-import Cache.CharacterHandler;
+import Cache.Handler.Bazaar;
+import Cache.Handler.Currency;
+import Cache.Handler.Diamond;
+import Cache.Handler.Inventory;
+import Cache.Handler.Character;
 import Core.Cache.MessageTypes;
 import Core.Interface.IMessagePool;
 import Core.LoggerGlobal;

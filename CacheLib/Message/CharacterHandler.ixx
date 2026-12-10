@@ -1,8 +1,8 @@
-export module Cache.CharacterHandler;
+export module Cache.Handler.Character;
 import Cache.Initializer;
-import Cache.ResponseSender;
+import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
-import Cache.ProfileCache;
+import Cache.Profile;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.DB.IResultReader;

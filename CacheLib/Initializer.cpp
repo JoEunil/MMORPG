@@ -15,17 +15,17 @@ import Cache.DB.Worker;
 import Cache.Storage;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
-import Cache.ProfileCache;
-import Cache.InMemoryQueue;
-import Cache.MessageDispatcher;
-import Cache.ResponseSender;
+import Cache.Profile;
+import Cache.Message.Queue;
+import Cache.Message.Dispatcher;
+import Cache.Message.ResponseSender;
 import Cache.Bazaar.Registration;
-import Cache.Bazaar.Handler;
-import Cache.CurrencyHandler;
-import Cache.DiamondHandler;
-import Cache.InventoryHandler;
-import Cache.CharacterHandler;
-import Cache.WALManager;
+import Cache.Handler.Bazaar;
+import Cache.Handler.Currency;
+import Cache.Handler.Diamond;
+import Cache.Handler.Inventory;
+import Cache.Handler.Character;
+import Cache.Persistence.WAL;
 
 namespace Cache {
     struct Initializer::Components {

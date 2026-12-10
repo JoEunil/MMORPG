@@ -2,9 +2,9 @@
 
 #include <cstdint>
 
-module Cache.InventoryHandler;
+module Cache.Handler.Inventory;
 import <tuple>;
-import Cache.ResponseSender;
+import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Config;
 import Cache.Storage;

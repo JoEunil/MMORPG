@@ -2,9 +2,9 @@ module;
 
 #include <cstdint>
 
-export module Cache.CurrencyHandler;
+export module Cache.Handler.Currency;
 import Cache.Initializer;
-import Cache.ResponseSender;
+import Cache.Message.ResponseSender;
 import Cache.Storage.Currency;
 import Core.Cache.MessageTypes;
 import Core.LoggerGlobal;

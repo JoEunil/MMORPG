@@ -1,4 +1,4 @@
-﻿export module Cache.ResponseSender;
+﻿export module Cache.Message.ResponseSender;
 import Cache.Initializer;
 import Cache.Config;
 import Base.Queue.BackPressurePolicy;

@@ -1,15 +1,15 @@
 ﻿module;
 
 
-module Cache.MessageDispatcher;
+module Cache.Message.Dispatcher;
 import <memory>;
 import <utility>;
 import Cache.Config;
-import Cache.Bazaar.Handler;
-import Cache.CurrencyHandler;
-import Cache.DiamondHandler;
-import Cache.InventoryHandler;
-import Cache.CharacterHandler;
+import Cache.Handler.Bazaar;
+import Cache.Handler.Currency;
+import Cache.Handler.Diamond;
+import Cache.Handler.Inventory;
+import Cache.Handler.Character;
 import Core.Interface.IMessage;
 
 namespace Cache {

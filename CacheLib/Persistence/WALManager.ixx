@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-export module Cache.WALManager;
+export module Cache.Persistence.WAL;
 import <thread>;
 import <atomic>;
 import <chrono>;

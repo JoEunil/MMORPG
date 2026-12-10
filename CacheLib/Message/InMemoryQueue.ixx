@@ -1,7 +1,7 @@
 module;
 
 
-export module Cache.InMemoryQueue;
+export module Cache.Message.Queue;
 import <atomic>;
 import <thread>;
 import <vector>;
@@ -9,7 +9,7 @@ import Cache.Initializer;
 import Base.Queue.BlockingBackPressure;
 import Base.Queue.BackPressurePolicy;
 import Cache.Config;
-import Cache.MessageDispatcher;
+import Cache.Message.Dispatcher;
 import Core.Interface.IMessageQueue;
 import Core.Interface.IMessage;
 import Core.Cache.MessageTypes;

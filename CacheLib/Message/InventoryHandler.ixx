@@ -2,9 +2,9 @@ module;
 
 #include <cstdint>
 
-export module Cache.InventoryHandler;
+export module Cache.Handler.Inventory;
 import Cache.Initializer;
-import Cache.ResponseSender;
+import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Core.Cache.MessageTypes;
 import Core.LoggerGlobal;

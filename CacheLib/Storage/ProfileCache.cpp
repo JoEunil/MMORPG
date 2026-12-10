@@ -2,7 +2,7 @@
 
 #include <cstring>
 
-module Cache.ProfileCache;
+module Cache.Profile;
 import <algorithm>;
 import <mutex>;
 import <shared_mutex>;

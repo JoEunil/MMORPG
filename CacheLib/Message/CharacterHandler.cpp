@@ -4,15 +4,15 @@
 #include <cstring>
 #include <cstdint>
 
-module Cache.CharacterHandler;
+module Cache.Handler.Character;
 import <algorithm>;
 import <atomic>;
 import <memory>;
 import <string>;
 import <vector>;
-import Cache.ResponseSender;
+import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
-import Cache.ProfileCache;
+import Cache.Profile;
 import Cache.DB.IResultReader;
 import Cache.Config;
 import Cache.CoreConfig;

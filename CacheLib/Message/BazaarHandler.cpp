@@ -2,12 +2,12 @@
 
 #include <cstdint>
 
-module Cache.Bazaar.Handler;
+module Cache.Handler.Bazaar;
 import <exception>;
 import <atomic>;
 import <memory>;
 import <utility>;
-import Cache.ResponseSender;
+import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Bazaar.Registration;
 import Cache.Config;
