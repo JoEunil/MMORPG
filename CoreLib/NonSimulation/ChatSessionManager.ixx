@@ -23,6 +23,8 @@ export namespace Core {
 
     public:
         ChatSessionManager();
+        ChatSessionManager(const ChatSessionManager&) = delete;
+        ChatSessionManager& operator=(const ChatSessionManager&) = delete;
         void AddSession(uint64_t sessionID, uint64_t chatID, uint32_t profileId);
         void DeleteSession(uint64_t sessionID);
         void JoinZone(uint64_t sessionID, uint16_t zoneID);

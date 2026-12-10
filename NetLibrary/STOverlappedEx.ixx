@@ -36,6 +36,8 @@ export namespace Net {
             wsaBuf.reserve(SEND_BUFFER_RESERVE);
             packetChunks.reserve(SEND_BUFFER_RESERVE);
         }
+        STOverlappedEx(const STOverlappedEx&) = delete;
+        STOverlappedEx& operator=(const STOverlappedEx&) = delete;
 
         void Reset()
         {
