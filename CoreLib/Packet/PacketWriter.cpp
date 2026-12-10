@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-module Core.Packet.PacketWriter;
+module Core.Packet.Writer;
 import <bit>;
 import <limits>;
 import <type_traits>;
@@ -12,16 +12,16 @@ import <memory>;
 
 import Core.Data.HuntingZone;
 import Core.Interface.IPacket;
-import Core.Packet.PacketConfig;
+import Core.Packet.Config;
 import Core.LoggerGlobal;
 import Core.World.Session.ZoneChangeResult;
-import Core.World.Character.CharacterState;
-import Core.World.Monster.MonsterState;
+import Core.World.Character.State;
+import Core.World.Monster.State;
 import Core.World.Cell;
 import Core.Config;
-import Core.Data.MonsterData;
+import Core.Data.Monster;
 import Core.Interface.ProfileEntry;
-import Core.Packet.PacketHeader;
+import Core.Packet.Header;
 
 namespace Core {
     void PacketWriter::Initialize(IPacketPoolManager* poolManager) {

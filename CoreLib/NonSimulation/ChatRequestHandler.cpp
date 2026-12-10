@@ -2,14 +2,14 @@
 #include <cstddef>
 #include <cstdint>
 
-module Core.NonSimulation.ChatRequestHandler;
+module Core.NonSimulation.Handler.Chat;
 import <string>;
 import <utility>;
 
-import Core.Packet.PacketTypes;
-import Core.World.Session.SessionManager;
-import Core.Chat.ChatThreadPool;
-import Core.Chat.ChatEvent;
+import Core.Packet.Types;
+import Core.World.Session.Manager;
+import Core.Chat;
+import Core.Chat.Event;
 
 namespace Core {
     bool ChatRequestHandler::Chat(IPacketView* p) {

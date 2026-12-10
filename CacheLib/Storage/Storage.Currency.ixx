@@ -11,7 +11,7 @@ import <string>;
 import Cache.Config;
 import Cache.Storage;
 import Cache.Persistence.FlushCommand;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Types;
 import Core.Interface.IMessage;
 import Core.LoggerGlobal;
 

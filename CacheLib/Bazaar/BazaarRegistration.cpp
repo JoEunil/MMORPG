@@ -21,7 +21,7 @@ import Cache.DB.StatementId;
 import Cache.DB.IResultReader;
 import Cache.Bazaar.Result;
 import Core.Interface.IMessage;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Types;
 
 namespace Cache {
     namespace {

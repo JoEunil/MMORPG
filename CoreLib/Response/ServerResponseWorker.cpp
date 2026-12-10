@@ -1,14 +1,14 @@
 module;
 #include <cstdint>
 
-module Core.Response.ServerResponseWorker;
+module Core.Response.Worker;
 import <optional>;
 import <memory>;
 import <thread>;
 import <atomic>;
 
 import Core.Interface.INetworkSender;
-import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
+import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 import Core.LoggerGlobal;
 import Core.Interface.IPacket;
 

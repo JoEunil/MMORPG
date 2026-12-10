@@ -2,11 +2,11 @@
 
 #include <cstdint>
 
-module Core.Chat.ChatSessionManager;
+module Core.Chat;
 import <optional>;
 import <set>;
 
-import Core.World.WorldConfig;
+import Core.World.Config;
 import Core.LoggerGlobal;
 import Core.Config;
 

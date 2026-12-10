@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-module Core.Data.SkillData;
+module Core.Data.Skill;
 import <limits>;
 import <stdexcept>;
 import <string>;

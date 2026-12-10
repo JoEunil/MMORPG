@@ -11,7 +11,7 @@ import <vector>;
 import Cache.Config;
 import Cache.CoreConfig;
 import Cache.Storage.Inventory;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Types;
 
 export namespace Cache {
     // Persisted DB blob sizes, from the oldest layout to the current one.

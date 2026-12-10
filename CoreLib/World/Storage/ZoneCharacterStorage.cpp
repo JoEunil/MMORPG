@@ -1,11 +1,11 @@
 module;
 #include <cstdint>
 
-module Core.World.Storage.ZoneCharacterStorage;
+module Core.World.Storage.Character;
 import <type_traits>;
 import <utility>;
 import <span>;
-import Core.Packet.PacketConfig;
+import Core.Packet.Config;
 
 namespace Core {
     ZoneCharacterStorage::ZoneCharacterStorage(ZoneCells& cells, const ZoneArea& area)

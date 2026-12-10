@@ -9,11 +9,11 @@ import <thread>;
 import <atomic>;
 import <sstream>;
 
-import Core.CorePerfCollector;
+import Core.PerfCollector;
 import Core.Interface.IPacket;
-import Core.World.Runtime.ZoneEventRouter.ISessionSnapshotReader;
+import Core.World.Runtime.EventRouter.ISessionSnapshotReader;
 import Core.Interface.INetworkSender;
-import Core.Packet.PacketWriter;
+import Core.Packet.Writer;
 import Core.World.Cell;
 
 namespace Core {

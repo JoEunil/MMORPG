@@ -3,16 +3,16 @@
 #include <cstddef>
 #include <cstdint>
 
-module Core.Cache.CacheCommandSender;
+module Core.Cache.CommandSender;
 import <string_view>;
 import <vector>;
 
-import Core.World.Character.CharacterState;
+import Core.World.Character.State;
 import Core.Interface.IMessageQueue;
 import Core.LoggerGlobal;
 import Core.Cache.Message;
-import Core.Cache.MessageTypes;
-import Core.Cache.MessageWriter;
+import Core.Cache.Message.Types;
+import Core.Cache.Message.Writer;
 
 namespace Core {
     bool CacheCommandSender::IsReady() const {

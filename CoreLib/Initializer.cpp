@@ -3,32 +3,32 @@
 module Core.Initializer;
 import <memory>;
 
-import Core.Cache.CacheCommandSender;
-import Core.Response.ServerResponseWorker;
-import Core.Cache.InMemoryQueue;
-import Core.Cache.MessagePool;
-import Core.Cache.CacheResponseHandler;
-import Core.Cache.MessageWriter;
+import Core.Cache.CommandSender;
+import Core.Response.Worker;
+import Core.Cache.Queue;
+import Core.Cache.Message.Pool;
+import Core.Cache.ResponseHandler;
+import Core.Cache.Message.Writer;
 import Core.World.ZoneState;
-import Core.Packet.PacketWriter;
-import Core.World.Session.SessionManager;
+import Core.Packet.Writer;
+import Core.World.Session.Manager;
 import Core.World.Snapshot.BroadcastThreadPool;
-import Core.World.Runtime.ZoneEventRouter;
-import Core.World.Runtime.ZoneHandler;
-import Core.World.Runtime.ZoneEventHandler;
-import Core.NonSimulation.NonSimulationDispatcher;
-import Core.NonSimulation.SessionLifecycleHandler;
-import Core.NonSimulation.WorldEntryHandler;
-import Core.NonSimulation.BazaarRequestHandler;
-import Core.NonSimulation.ZoneRequestHandler;
-import Core.NonSimulation.PlayerDataRequestHandler;
-import Core.NonSimulation.ChatRequestHandler;
-import Core.NonSimulation.NonSimulationThreadPool;
-import Core.Packet.PacketDispatcher;
+import Core.World.Runtime.EventRouter;
+import Core.World.Runtime.Handler;
+import Core.World.Runtime.EventHandler;
+import Core.NonSimulation.Dispatcher;
+import Core.NonSimulation.Handler.SessionLifecycle;
+import Core.NonSimulation.Handler.WorldEntry;
+import Core.NonSimulation.Handler.Bazaar;
+import Core.NonSimulation.Handler.Zone;
+import Core.NonSimulation.Handler.PlayerData;
+import Core.NonSimulation.Handler.Chat;
+import Core.NonSimulation.ThreadPool;
+import Core.Packet.Dispatcher;
 import Core.World.Session.LobbyZone;
-import Core.Chat.ChatThreadPool;
-import Core.CorePerfCollector;
-import Core.World.Character.CharacterState;
+import Core.Chat;
+import Core.PerfCollector;
+import Core.World.Character.State;
 
 namespace Core {
     struct Initializer::Components {

@@ -3,7 +3,7 @@
 
 import Net.ClientContext;
 import Net.Config;
-import Core.Packet.PacketTypes;
+import Core.Packet.Types;
 
 namespace {
 	Core::PacketStruct<Core::EnterWorldRequestBody> GetTestPacket() {

@@ -6,7 +6,7 @@ import <filesystem>;
 import <string>;
 import <vector>;
 
-import Core.Data.MonsterData;
+import Core.Data.Monster;
 
 export namespace Data {
     struct HuntingZoneData {

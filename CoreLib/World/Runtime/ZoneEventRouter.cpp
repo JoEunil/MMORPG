@@ -2,20 +2,20 @@ module;
 
 #include <cstdint>
 
-module Core.World.Runtime.ZoneEventRouter;
+module Core.World.Runtime.EventRouter;
 import <optional>;
 import <memory>;
 import <atomic>;
 
 import Core.World.WorldMap;
-import Core.NonSimulation.NonSimulationThreadPool.ILobbyReturnQueue;
+import Core.NonSimulation.ThreadPool.ILobbyReturnQueue;
 import Core.LoggerGlobal;
 import Core.World.ZoneState;
-import Core.World.Runtime.ZoneTickRunner;
-import Core.CorePerfCollector;
+import :TickRunner;
+import Core.PerfCollector;
 import Core.Interface.IPacketView;
-import Core.World.Runtime.ZoneEvent;
-import Core.World.Runtime.ZoneHandler;
+import Core.World.Runtime.Event;
+import Core.World.Runtime.Handler;
 import Core.World.Session.ZoneTransfer;
 
 namespace Core {

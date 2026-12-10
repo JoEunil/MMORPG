@@ -10,9 +10,9 @@ import <bit>;
 import <chrono>;
 import <limits>;
 import Core.Config;
-import Core.Packet.PacketTypes;
-import Core.Packet.PacketConfig;
-import Core.Packet.PacketHeader;
+import Core.Packet.Types;
+import Core.Packet.Config;
+import Core.Packet.Header;
 export namespace Net {
     // Net에서 사용하는 Core 계약(타입·상수·프로토콜 규칙·용량)을 모아 연결하는 곳.
     using PacketHeader = Core::PacketHeader;

@@ -2,24 +2,24 @@
 #include <cmath>
 #include <cstdint>
 
-module Core.World.Character.ZoneSkillProcessor;
+module Core.World.Character.Skill;
 import <limits>;
 import <utility>;
 import <functional>;
 import <optional>;
 import <vector>;
 
-import Core.World.Storage.ZoneMonsterStorage;
-import Core.World.WorldConfig;
-import Core.CorePerfCollector;
-import Core.Data.SkillData;
-import Core.Cache.CacheCommandSender;
-import Core.Response.ServerResponseWorker.IServerResponseQueue;
-import Core.Packet.PacketWriter;
+import Core.World.Storage.Monster;
+import Core.World.Config;
+import Core.PerfCollector;
+import Core.Data.Skill;
+import Core.Cache.CommandSender;
+import Core.Response.Worker.IServerResponseQueue;
+import Core.Packet.Writer;
 import Base.Queue.BackPressurePolicy;
-import Core.Data.MonsterData;
+import Core.Data.Monster;
 import Core.World.Cell;
-import Core.World.Character.CharacterState;
+import Core.World.Character.State;
 
 namespace Core {
     static const uint8_t NONE_SKILL = 255;

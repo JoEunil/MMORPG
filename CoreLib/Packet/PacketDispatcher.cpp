@@ -2,12 +2,12 @@
 
 #include <cstdint>
 
-module Core.Packet.PacketDispatcher;
+module Core.Packet.Dispatcher;
 import <memory>;
 
-import Core.Packet.PacketTypes;
+import Core.Packet.Types;
 import Core.LoggerGlobal;
-import Core.Packet.PacketHeader;
+import Core.Packet.Header;
 
 namespace Core {
     void PacketDispatcher::Process(std::unique_ptr<IPacketView, PacketViewDeleter> pv) {

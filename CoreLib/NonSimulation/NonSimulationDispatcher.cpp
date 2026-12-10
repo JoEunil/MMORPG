@@ -1,19 +1,19 @@
 ﻿module;
 
-module Core.NonSimulation.NonSimulationDispatcher;
+module Core.NonSimulation.Dispatcher;
 import <utility>;
 import <variant>;
 import <memory>;
 
-import Core.NonSimulation.SessionLifecycleHandler;
-import Core.NonSimulation.WorldEntryHandler;
-import Core.NonSimulation.BazaarRequestHandler;
-import Core.NonSimulation.ZoneRequestHandler;
-import Core.NonSimulation.PlayerDataRequestHandler;
-import Core.NonSimulation.ChatRequestHandler;
-import Core.Packet.PacketTypes;
+import Core.NonSimulation.Handler.SessionLifecycle;
+import Core.NonSimulation.Handler.WorldEntry;
+import Core.NonSimulation.Handler.Bazaar;
+import Core.NonSimulation.Handler.Zone;
+import Core.NonSimulation.Handler.PlayerData;
+import Core.NonSimulation.Handler.Chat;
+import Core.Packet.Types;
 import Core.LoggerGlobal;
-import Core.Packet.PacketHeader;
+import Core.Packet.Header;
 
 namespace Core {
     void NonSimulationDispatcher::Process(NonSimulationEvent& event) {

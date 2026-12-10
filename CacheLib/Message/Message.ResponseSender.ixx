@@ -6,7 +6,7 @@ import Core.Interface.ICacheResponseWriter;
 import Core.Interface.IMessagePool;
 import Core.Interface.IMessageQueue;
 import Core.LoggerGlobal;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Types;
 import Core.Interface.IMessage;
 
 export namespace Cache {

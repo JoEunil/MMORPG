@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-import Core.World.Character.CharacterState;
-import Core.Data.GrowthData;
+import Core.World.Character.State;
+import Core.Data.Growth;
 
 namespace Core {
     TEST(CharacterGrowthTest, RewardCrossesOnlyNewBoundariesAndPreservesMissingHp) {

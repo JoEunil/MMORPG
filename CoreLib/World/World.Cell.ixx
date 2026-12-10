@@ -9,7 +9,7 @@ import <optional>;
 import <utility>;
 import <vector>;
 
-import Core.Packet.PacketConfig;
+import Core.Packet.Config;
 import Core.World.WorldMap;
 
 export namespace Core {

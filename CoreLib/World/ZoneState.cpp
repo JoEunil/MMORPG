@@ -7,9 +7,9 @@ import <limits>;
 import <memory>;
 import <utility>;
 
-import Core.Packet.PacketTypes;
-import Core.World.Session.SessionManager.ICheatReporter;
-import Core.World.Runtime.ZoneEventRouter.IZoneTransfer;
+import Core.Packet.Types;
+import Core.World.Session.Manager.ICheatReporter;
+import Core.World.Runtime.EventRouter.IZoneTransfer;
 
 namespace Core {
     void ZoneState::BeginTick() {

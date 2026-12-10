@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-module Core.NonSimulation.NonSimulationThreadPool;
+module Core.NonSimulation.ThreadPool;
 import <memory>;
 import <thread>;
 import <atomic>;

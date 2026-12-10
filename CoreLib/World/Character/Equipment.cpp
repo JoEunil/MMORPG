@@ -5,7 +5,7 @@ module Core.World.Character.Equipment;
 import <limits>;
 import <variant>;
 
-import Core.Data.ItemData;
+import Core.Data.Item;
 
 namespace Core {
     uint16_t Equipment::AttackBonus() const {

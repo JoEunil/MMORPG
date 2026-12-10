@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-module Core.Data.MonsterData;
+module Core.Data.Monster;
 import <bit>;
 import <limits>;
 import <stdexcept>;
@@ -10,7 +10,7 @@ import <vector>;
 import <unordered_map>;
 import <filesystem>;
 
-import Core.Data.SkillData;
+import Core.Data.Skill;
 import Core.Data.CsvReader;
 
 namespace Data {

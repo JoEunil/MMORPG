@@ -3,7 +3,7 @@
 
 export module Core.World.Session.ZoneTransfer;
 
-import Core.World.Character.CharacterState;
+import Core.World.Character.State;
 
 export namespace Core {
     struct ZoneTransfer {

@@ -1,19 +1,19 @@
 ﻿module;
 #include <cstdint>
 
-module Core.NonSimulation.ZoneRequestHandler;
+module Core.NonSimulation.Handler.Zone;
 import <utility>;
 import <memory>;
 
 import Core.World.Session.LobbyZone;
-import Core.World.Session.SessionManager;
-import Core.World.Runtime.ZoneEventRouter.IZonePacketQueue;
-import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
-import Core.Packet.PacketTypes;
-import Core.Response.ServerResponseWorker.IServerResponseQueue;
-import Core.Packet.PacketWriter;
-import Core.Data.ItemData;
-import Core.Packet.PacketHeader;
+import Core.World.Session.Manager;
+import Core.World.Runtime.EventRouter.IZonePacketQueue;
+import Core.World.Runtime.EventRouter.IZoneRequestQueue;
+import Core.Packet.Types;
+import Core.Response.Worker.IServerResponseQueue;
+import Core.Packet.Writer;
+import Core.Data.Item;
+import Core.Packet.Header;
 
 namespace Core {
     void ZoneRequestHandler::Resync(IPacketView* p) {

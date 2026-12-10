@@ -6,8 +6,8 @@ import <span>;
 import <type_traits>;
 
 import Core.Interface.IMessage;
-import Core.Cache.MessageTypes;
-import Core.Cache.CacheConfig;
+import Core.Cache.Message.Types;
+import Core.Cache.Config;
 
 export namespace Core {
     class ICacheResponseWriter {

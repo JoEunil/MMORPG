@@ -21,14 +21,14 @@ import <utility>;
 import External.CachedClock;
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message;
-import Core.Cache.MessagePool;
-import Core.Cache.MessageWriter;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Pool;
+import Core.Cache.Message.Writer;
+import Core.Cache.Message.Types;
 import Cache.Initializer;
 import Cache.Config;
 import Base.Queue.BackPressurePolicy;
 import Core.Interface.IMessage;
-import Core.Packet.PacketConfig;
+import Core.Packet.Config;
 
 // 전제 조건:
 //   - DB 환경변수에 해당하는 테스트 DB 실행 중

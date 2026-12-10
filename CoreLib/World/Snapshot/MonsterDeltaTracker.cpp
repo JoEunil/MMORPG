@@ -1,17 +1,17 @@
 ﻿module;
 #include <cstdint>
 
-module Core.World.Snapshot.MonsterDeltaTracker;
+module Core.World.Snapshot.MonsterDelta;
 import <algorithm>;
 import <memory>;
 
-import Core.Packet.PacketWriter;
+import Core.Packet.Writer;
 import Core.Interface.IPacket;
-import Core.Packet.PacketConfig;
-import Core.Packet.PacketTypes;
+import Core.Packet.Config;
+import Core.Packet.Types;
 import Core.World.Cell;
-import Core.World.Monster.MonsterState;
-import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Monster.State;
+import Core.World.Storage.Character;
 
 namespace Core {
     MonsterDeltaTracker::MonsterDeltaTracker(ZoneCells& zoneCells, ZoneMonsterStorage& storage)

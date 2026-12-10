@@ -3,21 +3,21 @@
 #include <cmath>
 #include <cstdint>
 
-module Core.World.Monster.ZoneMonsterController;
+module Core.World.Monster.Controller;
 import <algorithm>;
 import <stdexcept>;
 
-import Core.World.Storage.ZoneMonsterStorage;
-import Core.World.Character.ZoneSkillProcessor;
-import Core.World.Snapshot.MonsterDeltaTracker;
-import Core.World.WorldConfig;
+import Core.World.Storage.Monster;
+import Core.World.Character.Skill;
+import Core.World.Snapshot.MonsterDelta;
+import Core.World.Config;
 import Core.World.WorldMap;
 import Core.Data.HuntingZone;
-import Core.Data.MonsterData;
-import Core.Data.SkillData;
-import Core.Packet.PacketConfig;
+import Core.Data.Monster;
+import Core.Data.Skill;
+import Core.Packet.Config;
 import Core.World.Cell;
-import Core.World.Character.CharacterState;
+import Core.World.Character.State;
 
 namespace Core {
     namespace {

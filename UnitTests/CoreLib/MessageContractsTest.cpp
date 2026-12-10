@@ -6,9 +6,9 @@ import <array>;
 import <utility>;
 
 import Core.Cache.Message;
-import Core.Cache.MessagePool;
-import Core.Cache.MessageWriter;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Pool;
+import Core.Cache.Message.Writer;
+import Core.Cache.Message.Types;
 import Core.Interface.ICacheResponseWriter;
 import Core.Interface.IMessage;
 import Core.Interface.IMessagePool;

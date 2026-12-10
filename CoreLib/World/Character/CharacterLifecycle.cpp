@@ -2,7 +2,7 @@
 #include <cmath>
 #include <cstdint>
 
-module Core.World.Character.CharacterLifecycle;
+module Core.World.Character.Lifecycle;
 import <algorithm>;
 import <limits>;
 import <utility>;
@@ -12,14 +12,14 @@ import <memory>;
 import <atomic>;
 
 import Core.World.Session.ZoneTransfer;
-import Core.World.WorldConfig;
-import Core.World.Session.SessionManager.ISessionZoneTransfer;
-import Core.World.Runtime.ZoneEventRouter.IZoneTransfer;
+import Core.World.Config;
+import Core.World.Session.Manager.ISessionZoneTransfer;
+import Core.World.Runtime.EventRouter.IZoneTransfer;
 import Core.World.Session.ZoneChangeResult;
 import Core.World.WorldMap;
-import Core.Packet.PacketConfig;
+import Core.Packet.Config;
 import Core.World.Cell;
-import Core.World.Character.CharacterState;
+import Core.World.Character.State;
 
 namespace Core {
     namespace {

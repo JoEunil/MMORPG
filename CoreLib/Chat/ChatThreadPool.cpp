@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-module Core.Chat.ChatThreadPool;
+module Core.Chat;
 import <type_traits>;
 import <variant>;
 import <mutex>;

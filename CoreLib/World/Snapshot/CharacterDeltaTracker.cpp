@@ -1,16 +1,16 @@
 ﻿module;
 #include <cstdint>
 
-module Core.World.Snapshot.CharacterDeltaTracker;
+module Core.World.Snapshot.CharacterDelta;
 import <algorithm>;
 import <memory>;
 
-import Core.Packet.PacketWriter;
+import Core.Packet.Writer;
 import Core.Interface.IPacket;
-import Core.Packet.PacketConfig;
-import Core.Packet.PacketTypes;
+import Core.Packet.Config;
+import Core.Packet.Types;
 import Core.World.Cell;
-import Core.World.Character.CharacterState;
+import Core.World.Character.State;
 
 namespace Core {
     CharacterDeltaTracker::CharacterDeltaTracker(ZoneCells& zoneCells, ZoneCharacterStorage& storage)

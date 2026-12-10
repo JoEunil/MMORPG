@@ -2,21 +2,21 @@
 
 #include <cstdint>
 
-module Core.NonSimulation.PlayerDataRequestHandler;
+module Core.NonSimulation.Handler.PlayerData;
 
-import Core.Cache.CacheCommandSender;
-import Core.Packet.PacketTypes;
-import Core.Cache.MessageTypes;
-import Core.Response.ServerResponseWorker.IServerResponseQueue;
-import Core.Packet.PacketWriter;
-import Core.World.Session.SessionManager;
+import Core.Cache.CommandSender;
+import Core.Packet.Types;
+import Core.Cache.Message.Types;
+import Core.Response.Worker.IServerResponseQueue;
+import Core.Packet.Writer;
+import Core.World.Session.Manager;
 import Core.Interface.IProfileCache;
 import Base.Queue.BackPressurePolicy;
 import Core.Cache.CharacterRequestContext;
 import Core.Config;
 import Core.Interface.ProfileEntry;
-import Core.Packet.PacketConfig;
-import Core.Packet.PacketHeader;
+import Core.Packet.Config;
+import Core.Packet.Header;
 
 namespace Core {
     void PlayerDataRequestHandler::RequestProfileRename(uint64_t sessionID, uint32_t profileId, const char* name, uint16_t nameLen) {

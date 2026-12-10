@@ -12,9 +12,9 @@ import <array>;
 import <filesystem>;
 
 import Core.Data.CsvReader;
-import Core.Data.SkillData;
-import Core.Data.GrowthData;
-import Core.World.WorldConfig;
+import Core.Data.Skill;
+import Core.Data.Growth;
+import Core.World.Config;
 
 namespace Data {
     namespace {

@@ -4,7 +4,7 @@
 
 export module Cache.CoreConfig;
 import <optional>;
-import Core.Data.ItemData;
+import Core.Data.Item;
 
 export namespace Cache {
     // Cache가 사용하는 Core의 아이템 조회·장비 규칙을 연결한다.

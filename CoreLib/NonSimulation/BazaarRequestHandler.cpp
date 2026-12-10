@@ -1,19 +1,19 @@
 ﻿module;
 #include <cstdint>
 
-module Core.NonSimulation.BazaarRequestHandler;
+module Core.NonSimulation.Handler.Bazaar;
 import <optional>;
 
-import Core.Cache.CacheCommandSender;
-import Core.Packet.PacketTypes;
-import Core.Response.ServerResponseWorker.IServerResponseQueue;
-import Core.Packet.PacketWriter;
-import Core.World.Session.SessionManager;
+import Core.Cache.CommandSender;
+import Core.Packet.Types;
+import Core.Response.Worker.IServerResponseQueue;
+import Core.Packet.Writer;
+import Core.World.Session.Manager;
 import Base.Queue.BackPressurePolicy;
 import Core.Cache.CharacterRequestContext;
-import Core.Cache.MessageTypes;
-import Core.Packet.PacketConfig;
-import Core.Packet.PacketHeader;
+import Core.Cache.Message.Types;
+import Core.Packet.Config;
+import Core.Packet.Header;
 
 namespace Core {
     namespace {

@@ -1,21 +1,21 @@
 ﻿module;
 #include <windows.h>
 
-module Core.World.Runtime.ZoneEventRouter;
+module Core.World.Runtime.EventRouter;
 import <variant>;
 import <thread>;
 import <atomic>;
 import <chrono>;
 import <sstream>;
 
-import Core.World.Runtime.ZoneHandler;
-import Core.World.Runtime.ZoneTickRunner;
-import Core.CorePerfCollector;
+import Core.World.Runtime.Handler;
+import :TickRunner;
+import Core.PerfCollector;
 import Core.LoggerGlobal;
 import Core.World.ZoneState;
 import Base.Queue.BackPressurePolicy;
-import Core.World.Runtime.ZoneEvent;
-import Core.World.WorldConfig;
+import Core.World.Runtime.Event;
+import Core.World.Config;
 
 namespace Core {
     ZoneThread::~ZoneThread() {

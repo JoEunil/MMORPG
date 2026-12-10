@@ -1,7 +1,7 @@
 module;
 #include <cstdint>
 
-module Core.Data.GrowthData;
+module Core.Data.Growth;
 import <limits>;
 import <stdexcept>;
 import <vector>;

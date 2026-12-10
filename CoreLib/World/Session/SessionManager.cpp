@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-module Core.World.Session.SessionManager;
+module Core.World.Session.Manager;
 import <optional>;
 import <shared_mutex>;
 import <vector>;
@@ -10,7 +10,7 @@ import <memory>;
 import <mutex>;
 import <atomic>;
 
-import Core.Chat.ChatThreadPool.ISessionLifecycleListener;
+import Core.Chat.ISessionLifecycleListener;
 
 namespace Core {
     std::optional<uint16_t> SessionManager::RouteProfileVersion(const ProfileVersionUpdate& update) {

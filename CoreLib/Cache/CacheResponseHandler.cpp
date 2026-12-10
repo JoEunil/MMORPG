@@ -2,17 +2,17 @@
 
 #include <cstdint>
 
-module Core.Cache.CacheResponseHandler;
+module Core.Cache.ResponseHandler;
 
 import Core.Interface.IMessage;
-import Core.Cache.MessageTypes;
-import Core.Response.ServerResponseWorker.IServerResponseQueue;
-import Core.Packet.PacketWriter;
+import Core.Cache.Message.Types;
+import Core.Response.Worker.IServerResponseQueue;
+import Core.Packet.Writer;
 import Core.World.Session.LobbyZone;
-import Core.World.Session.SessionManager;
+import Core.World.Session.Manager;
 import Core.LoggerGlobal;
-import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
-import Core.World.Character.CharacterState;
+import Core.World.Runtime.EventRouter.IZoneRequestQueue;
+import Core.World.Character.State;
 import Core.World.Character.Equipment;
 
 namespace Core {

@@ -1,14 +1,14 @@
 module;
 #include <cstdint>
 
-module Core.World.Session.SessionZoneTransition;
+module Core.World.Session.Transition;
 import <limits>;
 import <utility>;
 import <optional>;
 import <memory>;
 
 import Core.World.Session.ZoneTransfer;
-import Core.World.WorldConfig;
+import Core.World.Config;
 
 namespace Core {
     void SessionZoneTransition::UpdateOwnership(uint16_t destinationID) {

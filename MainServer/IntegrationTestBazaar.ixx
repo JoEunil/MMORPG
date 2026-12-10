@@ -23,17 +23,17 @@ import <utility>;
 import Cache.Initializer;
 import External.CachedClock;
 import Core.Cache.Message;
-import Core.Cache.MessageTypes;
-import Core.Cache.MessagePool;
-import Core.Cache.MessageWriter;
-import Core.Data.ItemData;
+import Core.Cache.Message.Types;
+import Core.Cache.Message.Pool;
+import Core.Cache.Message.Writer;
+import Core.Data.Item;
 import Cache.Config;
 import Cache.DB.Config;
 import Base.Queue.BackPressurePolicy;
 import Core.Interface.IMessage;
 import Core.Interface.IMessagePool;
 import Core.Interface.IMessageQueue;
-import Core.Packet.PacketConfig;
+import Core.Packet.Config;
 
 // ================================================================
 // 크래시 테스트 — 재빌드 불필요, 환경변수로 제어 (Cache::CrashPoint)

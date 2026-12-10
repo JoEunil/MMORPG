@@ -2,12 +2,12 @@
 
 #include <cstdint>
 
-module Core.World.Character.CharacterEquipmentProcessor;
+module Core.World.Character.Equipment.Processor;
 import <optional>;
 
-import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Storage.Character;
 import Core.Interface.IInventoryOperations;
-import Core.Data.ItemData;
+import Core.Data.Item;
 import Core.World.Character.Equipment;
 
 namespace Core {

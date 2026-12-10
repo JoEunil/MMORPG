@@ -1,0 +1,52 @@
+﻿module;
+#include <cstddef>
+
+export module Core.World.Runtime.EventRouter:TickRunner;
+import <concepts>;
+
+import Core.World.ZoneState;
+import Core.World.Runtime.Handler;
+import Core.PerfCollector;
+import Core.World.Runtime.Event;
+
+namespace Core {
+    class ZoneTickRunner {
+        ZoneState& zone;
+        ZoneHandler& handler;
+        CorePerfCollector& perf;
+
+    public:
+        ZoneTickRunner(ZoneState& state, ZoneHandler& eventHandler, CorePerfCollector& collector)
+            : zone(state), handler(eventHandler), perf(collector) {}
+
+        template <class Queue, class DisconnectQueue, class SelectSnapshot>
+        size_t RunTick(Queue& queue, DisconnectQueue& disconnects, size_t maxEvents, SelectSnapshot selectSnapshot)
+            requires requires(ZoneEvent& event, ZoneDisconnectEvent& disconnect) {
+                { queue.Dequeue(event) } -> std::same_as<bool>;
+                { disconnects.pop(disconnect) } -> std::same_as<bool>;
+            }
+        {
+            zone.BeginTick();
+            size_t processed = 0;
+            size_t packets = 0;
+            {
+                ZoneEvent event;
+                while (processed < maxEvents && queue.Dequeue(event)) {
+                    ++processed;
+                    packets += handler.ProcessEvent(zone, event);
+                }
+            }
+            {
+                // 이번 틱 이벤트 뒤에 모두 처리하고 다음 틱으로 미루지 않는다.
+                ZoneDisconnectEvent disconnect;
+                while (disconnects.pop(disconnect))
+                    handler.ProcessDisconnect(zone, disconnect);
+            }
+            perf.AddPacketProcessCnt(zone.GetZoneID(), packets);
+            zone.EndTick();
+            zone.Publish(selectSnapshot());
+            return processed;
+        }
+
+    };
+}

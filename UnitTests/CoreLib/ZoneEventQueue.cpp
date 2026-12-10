@@ -2,10 +2,10 @@
 
 import <memory>;
 
-import Core.World.Runtime.ZoneEventRouter;
+import Core.World.Runtime.EventRouter;
 import Core.World.Session.ZoneTransfer;
-import Core.World.Runtime.ZoneEvent;
-import Core.World.WorldConfig;
+import Core.World.Runtime.Event;
+import Core.World.Config;
 import Core.Config;
 
 TEST(ZoneEventQueueTest, FullQueueRejectsTransferButDefersProfile) {

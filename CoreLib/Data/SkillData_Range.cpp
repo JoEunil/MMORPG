@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <cmath>
 
-module Core.Data.SkillData;
+module Core.Data.Skill;
 import <numbers>;
 
 namespace Data {

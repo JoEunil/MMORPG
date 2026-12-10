@@ -1,10 +1,10 @@
 module;
 #include <cstdint>
 
-module Core.World.Storage.ZoneMonsterStorage;
+module Core.World.Storage.Monster;
 import <algorithm>;
 import <span>;
-import Core.Packet.PacketConfig;
+import Core.Packet.Config;
 import Core.World.Cell;
 
 namespace Core {

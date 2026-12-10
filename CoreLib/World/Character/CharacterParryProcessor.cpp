@@ -2,10 +2,10 @@ module;
 
 #include <cstdint>
 
-module Core.World.Character.CharacterParryProcessor;
+module Core.World.Character.Parry;
 
-import Core.Packet.PacketTypes;
-import Core.Data.SkillData;
+import Core.Packet.Types;
+import Core.Data.Skill;
 
 namespace Core {
     ParryResponseBody CharacterParryProcessor::Process(uint64_t sessionID, const ParryRequestBody& request) {

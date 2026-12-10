@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-module Core.Data.ItemData;
+module Core.Data.Item;
 import <limits>;
 import <stdexcept>;
 import <variant>;

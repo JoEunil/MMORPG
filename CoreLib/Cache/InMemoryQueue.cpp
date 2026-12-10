@@ -1,16 +1,16 @@
 ﻿module;
 #include <cstring>
 
-module Core.Cache.InMemoryQueue;
+module Core.Cache.Queue;
 import <condition_variable>;
 import <mutex>;
 import <thread>;
 import <atomic>;
 import <sstream>;
 
-import Core.Cache.CacheResponseHandler;
+import Core.Cache.ResponseHandler;
 import Base.Queue.BackPressurePolicy;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Types;
 import Core.Interface.IMessage;
 import Core.Interface.IMessagePool;
 

@@ -1,15 +1,14 @@
 ﻿module;
 #include <cstdint>
 
-module Core.World.Character.ItemUseProcessor;
+module Core.World.Character.ItemUse;
 import <algorithm>;
 import <variant>;
 import <optional>;
 
-import Core.World.Storage.ZoneCharacterStorage;
+import Core.World.Storage.Character;
 import Core.Interface.IInventoryOperations;
-import Core.Data.ItemData;
-import Core.Data.PotionType;
+import Core.Data.Item;
 
 namespace Core {
     std::optional<ItemUseResponseBody> ItemUseProcessor::Process(uint64_t sessionID, const ItemUseRequestBody& request) {

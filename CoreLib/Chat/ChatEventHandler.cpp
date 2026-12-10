@@ -2,14 +2,14 @@ module;
 
 #include <cstdint>
 
-module Core.Chat.ChatEventHandler;
+module Core.Chat;
 import <memory>;
 
 import Core.Interface.INetworkSender;
-import Core.Packet.PacketWriter;
-import Core.CorePerfCollector;
-import Core.Packet.PacketConfig;
-import Core.Packet.PacketTypes;
+import Core.Packet.Writer;
+import Core.PerfCollector;
+import Core.Packet.Config;
+import Core.Packet.Types;
 
 namespace Core {
     void ChatEventHandler::Process(const ChatSessionAddEvent& event) {

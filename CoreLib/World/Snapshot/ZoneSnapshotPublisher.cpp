@@ -2,24 +2,24 @@
 
 #include <cstdint>
 
-module Core.World.Snapshot.ZoneSnapshotPublisher;
+module Core.World.Snapshot.Publisher;
 import <vector>;
 import <memory>;
 
-import Core.World.Character.CharacterLifecycle;
-import Core.World.Storage.ZoneMonsterStorage;
-import Core.World.Snapshot.CharacterDeltaTracker;
-import Core.World.Snapshot.MonsterDeltaTracker;
-import Core.World.WorldConfig;
-import Core.CorePerfCollector;
-import Core.World.Snapshot.ZoneSnapshotBuilder;
+import Core.World.Character.Lifecycle;
+import Core.World.Storage.Monster;
+import Core.World.Snapshot.CharacterDelta;
+import Core.World.Snapshot.MonsterDelta;
+import Core.World.Config;
+import Core.PerfCollector;
+import :Builder;
 import Core.World.Snapshot.BroadcastThreadPool;
 import Core.Interface.IPacket;
 import Core.Interface.ILogger;
-import Core.Packet.PacketWriter;
-import Core.Packet.PacketTypes;
+import Core.Packet.Writer;
+import Core.Packet.Types;
 import Core.World.Cell;
-import Core.World.Monster.MonsterState;
+import Core.World.Monster.State;
 
 namespace Core {
     namespace {

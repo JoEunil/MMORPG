@@ -12,7 +12,7 @@ import Cache.Config;
 import Cache.Message.Dispatcher;
 import Core.Interface.IMessageQueue;
 import Core.Interface.IMessage;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Types;
 import Core.LoggerGlobal;
 import Core.Interface.IDurableLog;
 import Core.Interface.IMessagePool;

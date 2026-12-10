@@ -11,9 +11,9 @@ import <vector>;
 
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message;
-import Core.Cache.MessagePool;
-import Core.Cache.MessageWriter;
-import Core.Cache.MessageTypes;
+import Core.Cache.Message.Pool;
+import Core.Cache.Message.Writer;
+import Core.Cache.Message.Types;
 import Cache.Initializer;
 import Cache.Profile;
 import Cache.Config;

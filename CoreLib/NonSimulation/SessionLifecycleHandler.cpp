@@ -2,16 +2,16 @@
 
 #include <cstdint>
 
-module Core.NonSimulation.SessionLifecycleHandler;
+module Core.NonSimulation.Handler.SessionLifecycle;
 import <memory>;
 
-import Core.World.Session.SessionManager;
+import Core.World.Session.Manager;
 import Core.World.Session.LobbyZone;
-import Core.World.Runtime.ZoneEventRouter.IZoneRequestQueue;
-import Core.Cache.CacheCommandSender;
-import Core.Response.ServerResponseWorker.IServerResponseQueue;
-import Core.Packet.PacketWriter;
-import Core.World.Character.CharacterState;
+import Core.World.Runtime.EventRouter.IZoneRequestQueue;
+import Core.Cache.CommandSender;
+import Core.Response.Worker.IServerResponseQueue;
+import Core.Packet.Writer;
+import Core.World.Character.State;
 
 namespace Core {
     void SessionLifecycleHandler::Disconnect(uint64_t sessionID) {

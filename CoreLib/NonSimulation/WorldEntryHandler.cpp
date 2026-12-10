@@ -2,15 +2,15 @@
 #include <cstring>
 #include <cstdint>
 
-module Core.NonSimulation.WorldEntryHandler;
+module Core.NonSimulation.Handler.WorldEntry;
 import <memory>;
 
-import Core.Cache.CacheCommandSender;
-import Core.NonSimulation.NonSimulationConfig;
-import Core.Packet.PacketTypes;
-import Core.Response.ServerResponseWorker.IServerResponseQueue;
-import Core.Packet.PacketWriter;
-import Core.World.Session.SessionManager;
+import Core.Cache.CommandSender;
+import Core.NonSimulation.Config;
+import Core.Packet.Types;
+import Core.Response.Worker.IServerResponseQueue;
+import Core.Packet.Writer;
+import Core.World.Session.Manager;
 import Core.Interface.ISessionAuth;
 
 namespace Core {

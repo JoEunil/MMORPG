@@ -1,13 +1,13 @@
 module;
 #include <cstdint>
 
-module Core.World.Snapshot.ZoneSnapshotBuilder;
+module Core.World.Snapshot.Publisher;
 import <utility>;
 import <memory>;
 
 import Core.World.Snapshot.BroadcastThreadPool;
 import Core.World.Cell;
-import Core.Packet.PacketWriter;
+import Core.Packet.Writer;
 import Core.LoggerGlobal;
 
 namespace Core {
