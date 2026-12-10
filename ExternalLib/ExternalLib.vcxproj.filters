@@ -27,7 +27,7 @@
     <ClCompile Include="CachedClock.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="JsonUtility.ixx">
+    <ClCompile Include="Logger.JsonFormatter.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="Logger.ixx">

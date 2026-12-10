@@ -1,7 +1,7 @@
 ﻿module;
 #include <nlohmann/json.hpp>
 
-export module External.JsonUtility;
+export module External.Logger.JsonFormatter;
 import <chrono>;
 import <functional>;
 import <thread>;

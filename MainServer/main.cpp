@@ -33,7 +33,7 @@ import Core.HuntingZoneData;
 import Cache.Initializer;
 import Core.LoggerGlobal;
 import External.Logger;
-import External.JsonUtility;
+import External.Logger.JsonFormatter;
 import External.SessionAuth;
 import External.CachedClock;
 import Core.Cache.CacheConfig;

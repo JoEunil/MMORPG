@@ -143,7 +143,7 @@
   <ItemGroup>
     <ClCompile Include="Config.ixx" />
     <ClCompile Include="CachedClock.ixx" />
-    <ClCompile Include="JsonUtility.ixx" />
+    <ClCompile Include="Logger.JsonFormatter.ixx" />
     <ClCompile Include="Logger.ixx" />
     <ClCompile Include="SessionAuth.ixx" />
     <ClCompile Include="Logger.cpp" />
