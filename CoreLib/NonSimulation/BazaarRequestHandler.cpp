@@ -9,7 +9,7 @@ import Core.Packet.PacketTypes;
 import Core.Response.Interface.IServerResponseQueue;
 import Core.Packet.PacketWriter;
 import Core.World.Session.SessionManager;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 import Core.Cache.CharacterRequestContext;
 import Core.Cache.MessageTypes;
 import Core.Packet.PacketConfig;

@@ -4,7 +4,7 @@
 export module Net.ClientContext.SendQueue;
 import <mutex>;
 import <optional>;
-import Base.RingQueue;
+import Base.Queue.Ring;
 import Net.Config;
 import Net.IOCP.Overlapped.Pool;
 import Net.IOCP.Overlapped;

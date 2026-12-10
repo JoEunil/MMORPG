@@ -13,8 +13,8 @@ import Core.CorePerfCollector;
 import Core.World.Runtime.ZoneHandler;
 import Core.World.ZoneState;
 import Core.World.Runtime.ZoneTickRunner;
-import Base.NonBlockingBackPressureQueue;
-import Base.MPMCQueue;
+import Base.Queue.NonBlockingBackPressure;
+import Base.Queue.MPMC;
 
 export namespace Core {
     using ZoneEventQueue = Base::NonBlockingBackPressureQueue<ZoneEvent, ZONE_QUEUE_SIZE, ZONE_DEFER_QUEUE_SIZE>;

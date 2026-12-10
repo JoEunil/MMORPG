@@ -6,7 +6,7 @@ import <memory>;
 import <thread>;
 import <vector>;
 import Core.Initializer;
-import Base.BlockingBackPressureQueue;
+import Base.Queue.BlockingBackPressure;
 
 import Core.NonSimulation.NonSimulationDispatcher;
 import Core.NonSimulation.NonSimulationEvent;

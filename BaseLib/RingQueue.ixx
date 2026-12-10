@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-export module Base.RingQueue;
+export module Base.Queue.Ring;
 import <array>;
 import <bit>;
 

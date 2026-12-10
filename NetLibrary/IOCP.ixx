@@ -22,7 +22,7 @@ import Net.Session.ISessionSocketCloser;
 import Net.IOCP.Overlapped;
 import Net.ClientContext.SendQueue;
 import Net.IOCP.Overlapped.Pool;
-import Net.Handler;
+import Net.IOCP.Handler;
 import Net.Session;
 import Net.PerfCollector;
 import Core.Interface.INetworkSender;

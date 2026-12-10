@@ -14,7 +14,7 @@ import Core.Cache.MessageWriter;
 import Core.Cache.MessageTypes;
 import Cache.Initializer;
 import Cache.Config;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 
 // ================================================================
 // Cache Durability (WAL) 테스트 — 재빌드 불필요, 환경변수 2단계

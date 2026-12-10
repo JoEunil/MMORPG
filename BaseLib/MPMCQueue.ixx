@@ -2,7 +2,7 @@
 #include <cstdint>
 #include <cassert>
 
-export module Base.MPMCQueue;
+export module Base.Queue.MPMC;
 import <array>;
 import <bit>;
 import <atomic>;

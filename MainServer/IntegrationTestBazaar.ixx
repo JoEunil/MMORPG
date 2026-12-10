@@ -29,7 +29,7 @@ import Core.Cache.MessageWriter;
 import Core.Data.ItemData;
 import Cache.Config;
 import Cache.DB.Config;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 import Core.Interface.IMessage;
 import Core.Interface.IMessagePool;
 import Core.Interface.IMessageQueue;

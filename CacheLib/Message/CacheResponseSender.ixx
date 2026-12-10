@@ -1,7 +1,7 @@
 ﻿export module Cache.ResponseSender;
 import Cache.Initializer;
 import Cache.Config;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 import Core.Interface.ICacheResponseWriter;
 import Core.Interface.IMessagePool;
 import Core.Interface.IMessageQueue;

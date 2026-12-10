@@ -26,7 +26,7 @@ import Core.Cache.MessageWriter;
 import Core.Cache.MessageTypes;
 import Cache.Initializer;
 import Cache.Config;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 import Core.Interface.IMessage;
 import Core.Packet.PacketConfig;
 

@@ -4,7 +4,7 @@ module;
 export module Core.Cache.CacheCommandSender;
 import <string_view>;
 import Core.Initializer;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 
 import Core.Cache.MessagePool;
 import Core.Cache.CharacterRequestContext;

@@ -8,7 +8,7 @@ import <memory>;
 import <thread>;
 import <vector>;
 import Core.Initializer;
-import Base.BlockingQueue;
+import Base.Queue.Blocking;
 
 import Core.LoggerGlobal;
 import Core.World.WorldConfig;

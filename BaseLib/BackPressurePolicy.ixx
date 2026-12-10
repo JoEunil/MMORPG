@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-export module Base.BackPressurePolicy;
+export module Base.Queue.BackPressurePolicy;
 
 export namespace Base {
 	// 큐가 넘칠 때 어디까지 시도하는지: Droppable은 기본 큐, Important는 defer 큐, DurableOnOverflow는 복구 로그까지.

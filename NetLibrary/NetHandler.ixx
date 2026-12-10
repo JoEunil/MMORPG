@@ -4,7 +4,7 @@ module;
 #include <winsock2.h>
 #include <cstdint>
 
-export module Net.Handler;
+export module Net.IOCP.Handler;
 import Net.Initializer;
 import Net.Session;
 import Net.IOCP.IAbortSocket;

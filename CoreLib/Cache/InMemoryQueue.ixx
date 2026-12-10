@@ -7,7 +7,7 @@ import <condition_variable>;
 import <thread>;
 import <vector>;
 import Core.Initializer;
-import Base.RingQueue;
+import Base.Queue.Ring;
 
 import Core.Interface.IMessageQueue;
 import Core.Cache.MessagePool;
@@ -15,7 +15,7 @@ import Core.Cache.Message;
 import Core.LoggerGlobal;
 import Core.Cache.CacheConfig;
 import Core.Cache.CacheResponseHandler;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 import Core.Interface.IMessage;
 import Core.Interface.IMessagePool;
 

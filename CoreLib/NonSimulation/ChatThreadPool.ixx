@@ -9,7 +9,7 @@ import <new>;
 import <unordered_map>;
 import <vector>;
 import Core.Initializer;
-import Base.NonBlockingBackPressureQueue;
+import Base.Queue.NonBlockingBackPressure;
 
 import Core.NonSimulation.ChatEvent;
 import Core.LoggerGlobal;
@@ -20,7 +20,7 @@ import Core.World.Interface.ISessionLifecycleListener;
 import Core.Interface.INetworkSender;
 import Core.Packet.PacketWriter;
 import Core.CorePerfCollector;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 
 export namespace Core {
     const uint16_t CHAT_WORKER_SIZE = 1; // 변경하려면 ChatDestKey 활용해 샤딩 적용 필요.

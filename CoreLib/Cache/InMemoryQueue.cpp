@@ -9,7 +9,7 @@ import <atomic>;
 import <sstream>;
 
 import Core.Cache.CacheResponseHandler;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 import Core.Cache.MessageTypes;
 import Core.Interface.IMessage;
 import Core.Interface.IMessagePool;

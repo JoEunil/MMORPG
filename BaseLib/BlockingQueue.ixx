@@ -1,10 +1,10 @@
 ﻿module;
 #include <cstdint>
 
-export module Base.BlockingQueue;
+export module Base.Queue.Blocking;
 import <atomic>;
 import <thread>;
-import Base.MPMCQueue;
+import Base.Queue.MPMC;
 import Base.DrainableSemaphore;
 
 // Vyukov bounded MPMC queue와 semaphore를 결합한 blocking queue 래퍼.

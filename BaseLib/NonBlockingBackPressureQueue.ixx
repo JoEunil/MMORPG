@@ -1,13 +1,13 @@
 ﻿module;
 #include <cstddef>
 
-export module Base.NonBlockingBackPressureQueue;
+export module Base.Queue.NonBlockingBackPressure;
 import <atomic>;
 import <bit>;
 import <functional>;
 import <utility>;
-import Base.BackPressurePolicy;
-import Base.MPMCQueue;
+import Base.Queue.BackPressurePolicy;
+import Base.Queue.MPMC;
 
 export namespace Base {
 	template <typename T, size_t Size, size_t DeferSize>

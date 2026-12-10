@@ -8,8 +8,8 @@ import <thread>;
 import <sstream>;
 import <atomic>;
 import <vector>;
-import Base.BackPressurePolicy;
-import Base.BlockingBackPressureQueue;
+import Base.Queue.BackPressurePolicy;
+import Base.Queue.BlockingBackPressure;
 import Cache.Config;
 import Cache.MessageDispatcher;
 

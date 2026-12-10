@@ -1,13 +1,13 @@
 ﻿module;
 #include <cstddef>
 
-export module Base.BlockingBackPressureQueue;
+export module Base.Queue.BlockingBackPressure;
 import <bit>;
 import <functional>;
 import <thread>;
 import <utility>;
-import Base.BackPressurePolicy;
-import Base.MPMCQueue;
+import Base.Queue.BackPressurePolicy;
+import Base.Queue.MPMC;
 import Base.DrainableSemaphore;
 
 export namespace Base

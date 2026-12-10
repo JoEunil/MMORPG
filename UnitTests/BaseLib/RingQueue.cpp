@@ -2,7 +2,7 @@
 
 import <memory>;
 
-import Base.RingQueue;
+import Base.Queue.Ring;
 
 TEST(RingQueueTest, InitStatus) {
 	Base::RingQueue<int, 4> q;

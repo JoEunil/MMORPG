@@ -7,7 +7,7 @@
 module Net.IOCP;
 import <shared_mutex>;
 import Net.IOCP.Overlapped.Pool;
-import Net.Handler;
+import Net.IOCP.Handler;
 import Net.Session;
 import Net.Config;
 

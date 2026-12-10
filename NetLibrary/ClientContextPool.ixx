@@ -13,7 +13,7 @@ import <vector>;
 import Net.Initializer;
 import Net.Config;
 import Net.ClientContext;
-import Base.RingQueue;
+import Base.Queue.Ring;
 import Core.LoggerGlobal;
 
 export namespace Net {

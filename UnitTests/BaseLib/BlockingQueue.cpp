@@ -2,7 +2,7 @@
 
 import <memory>;
 
-import Base.BlockingQueue;
+import Base.Queue.Blocking;
 
 struct TestItem {
 	int item1;

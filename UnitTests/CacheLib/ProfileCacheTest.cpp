@@ -17,7 +17,7 @@ import Core.Cache.MessageTypes;
 import Cache.Initializer;
 import Cache.ProfileCache;
 import Cache.Config;
-import Base.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
 import Core.Interface.ICachedClock;
 import Core.Interface.IMessage;
 import Core.Interface.IProfileCache;

@@ -22,7 +22,7 @@ import Net.ClientContext.AccumulatedBuffer;
 import Net.ClientContext.SendQueue;
 import Net.Config;
 import Base.FixedObjectPool;
-import Base.RingQueue;
+import Base.Queue.Ring;
 import Core.Interface.IPacketDispatcher;
 import Core.LoggerGlobal;
 

@@ -4,8 +4,8 @@ import <vector>;
 import <algorithm>;
 import <memory>;
 
-import Base.NonBlockingBackPressureQueue;
-import Base.BackPressurePolicy;
+import Base.Queue.NonBlockingBackPressure;
+import Base.Queue.BackPressurePolicy;
 
 TEST(NonBlockingBackPressureQueueTest, DegradedPathDropsDroppableAndDefersImportant) {
 	Base::NonBlockingBackPressureQueue<int, 2, 4> queue;

@@ -1,7 +1,7 @@
 ﻿#include <gtest/gtest.h>
 
 import Net.IOCP.Overlapped.Pool;
-import Base.RingQueue;
+import Base.Queue.Ring;
 import Net.ClientContext.SendQueue;
 import Net.Config;
 

@@ -14,7 +14,7 @@ import <thread>;
 import <vector>;
 import <utility>;
 import Cache.Initializer;
-import Base.RingQueue;
+import Base.Queue.Ring;
 import Cache.DB.Worker;
 import Cache.DB.Config;
 import Cache.Config;

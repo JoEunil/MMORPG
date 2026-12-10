@@ -4,7 +4,7 @@ import <set>;
 import <mutex>;
 import <memory>;
 
-import Base.MPMCQueue;
+import Base.Queue.MPMC;
 
 constexpr int QUEUE_SIZE1 = 1024;
 constexpr int QUEUE_SIZE2 = 1024;

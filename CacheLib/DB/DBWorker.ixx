@@ -16,7 +16,7 @@ import <exception>;
 import <utility>;
 import Cache.Initializer;
 import Cache.DB.Config;
-import Base.RingQueue;
+import Base.Queue.Ring;
 import Core.LoggerGlobal;
 
 export namespace Cache {
