@@ -9,8 +9,6 @@ import <shared_mutex>;
 import <utility>;
 import Cache.DB.Worker;
 import Cache.DB.Config;
-import Cache.DB.Queries;
-import Core.LoggerGlobal;
 import Cache.DB.StatementId;
 import Core.Interface.ProfileEntry;
 

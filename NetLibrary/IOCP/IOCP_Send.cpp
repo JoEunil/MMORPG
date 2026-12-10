@@ -14,7 +14,6 @@ import <vector>;
 import Net.IOCP.Overlapped.Pool;
 import Net.Session;
 import Net.ClientContext.SendQueue;
-import Net.Config;
 import Core.Interface.IPacket;
 
 namespace Net {

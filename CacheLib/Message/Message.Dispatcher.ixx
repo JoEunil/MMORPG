@@ -7,7 +7,6 @@ import <memory>;
 import <optional>;
 import <utility>;
 import Cache.Initializer;
-import Cache.Config;
 import Cache.Handler.Bazaar;
 import Cache.Handler.Currency;
 import Cache.Handler.Diamond;

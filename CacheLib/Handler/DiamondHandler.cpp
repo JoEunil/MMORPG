@@ -7,7 +7,6 @@ import Cache.Message.ResponseSender;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.DB.StatementId;
-import Core.Interface.IMessage;
 
 namespace Cache {
     void DiamondHandler::Request(uint64_t sessionID, Core::MsgDiamondReqBody request) {

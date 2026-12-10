@@ -12,7 +12,6 @@ import Core.Packet.Writer;
 import Core.World.ZoneState;
 import Core.LoggerGlobal;
 import Core.Packet.Header;
-import Core.World.Character.Equipment;
 import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 import Core.World.Session.Transition;
 

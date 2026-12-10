@@ -9,7 +9,6 @@ import Net.Initializer;
 import Net.Session;
 import Net.IOCP.IAbortSocket;
 import Net.ClientContext.IReceiveContext;
-import Net.Config;
 import Core.LoggerGlobal;
 
 export namespace Net {

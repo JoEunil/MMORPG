@@ -11,13 +11,11 @@ import Base.Queue.Ring;
 
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message.Pool;
-import Core.Cache.Message;
 import Core.LoggerGlobal;
 import Core.Cache.Config;
 import Core.Cache.ResponseHandler;
 import Base.Queue.BackPressurePolicy;
 import Core.Interface.IMessage;
-import Core.Interface.IMessagePool;
 
 export namespace Core {
 	// 수신 큐

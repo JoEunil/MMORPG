@@ -16,8 +16,6 @@ import Cache.Storage;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;
 import Core.Cache.Message.Types;
-import Core.Interface.IMessage;
-import Core.LoggerGlobal;
 import Core.Interface.IInventoryOperations;
 
 export namespace Cache {

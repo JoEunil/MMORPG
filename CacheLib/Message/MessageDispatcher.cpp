@@ -4,7 +4,6 @@
 module Cache.Message.Dispatcher;
 import <memory>;
 import <utility>;
-import Cache.Config;
 import Cache.Handler.Bazaar;
 import Cache.Handler.Currency;
 import Cache.Handler.Diamond;

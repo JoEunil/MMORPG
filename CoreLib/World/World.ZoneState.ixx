@@ -22,7 +22,6 @@ import Core.World.Character.ItemUse;
 import Core.World.Character.Parry;
 import Core.World.Snapshot.CharacterDelta;
 import Core.World.Snapshot.MonsterDelta;
-import Core.World.Config;
 import Core.Packet.Config;
 import Core.Packet.Types;
 import Core.World.Runtime.EventRouter.ISessionSnapshotReader;
@@ -37,7 +36,6 @@ import Core.World.Session.Manager.ICheatReporter;
 import Core.World.Session.Manager.ISessionZoneTransfer;
 import Core.PerfCollector;
 import Core.World.Session.ZoneChangeResult;
-import Core.World.Character.Equipment;
 
 export namespace Core {
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.

@@ -10,7 +10,6 @@ import <optional>;
 import <vector>;
 
 import Core.World.Storage.Monster;
-import Core.World.Config;
 import Core.PerfCollector;
 import Core.Data.Skill;
 import Core.Cache.CommandSender;

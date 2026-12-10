@@ -13,7 +13,6 @@ import Core.Interface.IMessageQueue;
 import Core.Interface.ICachedClock;
 import Core.Interface.IInventoryOperations;
 import Core.Interface.IProfileCache;
-import Core.LoggerGlobal;
 
 export namespace Cache {
     // The components are defined in the implementation unit, so they can import this module to befriend Initializer.

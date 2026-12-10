@@ -5,7 +5,6 @@
 export module Net.Initializer;
 import <memory>;
 
-import Core.Interface.ILogger;
 import Core.Interface.INetworkSender;
 import Core.Interface.IPacketPoolManager;
 import Core.Interface.ICachedClock;

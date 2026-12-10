@@ -4,7 +4,6 @@
 export module Core.World.Monster.State;
 
 import Core.Data.Monster;
-import Core.Data.Skill;
 
 export namespace Core {
     enum class MonsterBehavior : uint8_t {

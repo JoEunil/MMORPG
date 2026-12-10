@@ -10,7 +10,6 @@ import <memory>;
 import Net.PacketFilter;
 import Net.Config;
 import Net.ClientContext.PacketView;
-import Net.ClientContext.SendQueue;
 import Core.Interface.IPacketView;
 import Core.LoggerGlobal;
 

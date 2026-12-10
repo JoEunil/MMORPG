@@ -19,7 +19,6 @@ import Core.LoggerGlobal;
 import Core.World.Config;
 import Core.World.Session.Transition;
 import Core.Packet.Config;
-import Core.Interface.IPacket;
 import Core.World.Session.Manager.ISessionStatusReader;
 import Core.World.Session.Manager.ICheatReporter;
 import Core.World.Session.Manager.ISessionZoneTransfer;

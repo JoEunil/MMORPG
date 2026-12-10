@@ -12,8 +12,6 @@ import Net.IOCP.Overlapped.Pool;
 import Net.IOCP.Handler;
 import Net.Session;
 import Net.PerfCollector;
-import Net.Config;
-import Net.ClientContext;
 
 namespace Net {
     void IOCP::HandleRecvCompletion(STOverlappedEx* work, DWORD bytesTransferred, int index) {

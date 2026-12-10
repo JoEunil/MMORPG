@@ -12,6 +12,7 @@ import Base.Queue.BackPressurePolicy;
 import Base.Queue.BlockingBackPressure;
 import Cache.Config;
 import Cache.Message.Dispatcher;
+import Core.Cache.Message.Types;
 
 namespace Cache {
     namespace {

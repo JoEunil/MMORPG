@@ -8,6 +8,7 @@ import <memory>;
 import <utility>;
 
 import Core.Packet.Types;
+import Core.World.Config;
 import Core.World.Session.Manager.ICheatReporter;
 import Core.World.Runtime.EventRouter.IZoneTransfer;
 

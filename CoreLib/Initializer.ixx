@@ -11,7 +11,6 @@ import Core.Interface.IProfileCache;
 import Core.Interface.IInventoryOperations;
 import Core.Interface.IPacketDispatcher;
 import Core.Interface.IPingPacketWriter;
-import Core.LoggerGlobal;
 
 export namespace Core {
     // The components are defined in the implementation unit, so they can import this module to befriend Initializer.

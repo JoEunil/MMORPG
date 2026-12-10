@@ -16,7 +16,6 @@ import Cache.Bazaar.Result;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.DB.StatementId;
-import Core.Interface.IMessage;
 
 namespace Cache {
     template <typename Response, typename Work>

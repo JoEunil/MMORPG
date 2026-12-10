@@ -16,7 +16,6 @@ import Core.Response.Worker.IServerResponseQueue;
 import Core.Packet.Writer;
 import Core.PerfCollector;
 import Core.World.Monster.State;
-import Core.Data.Monster;
 import Core.World.Cell;
 import Core.World.Character.State;
 

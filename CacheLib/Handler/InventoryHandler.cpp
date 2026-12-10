@@ -8,7 +8,6 @@ import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Config;
 import Cache.Storage;
-import Core.Interface.IMessage;
 
 namespace Cache {
     void InventoryHandler::Request(uint64_t sessionID, Core::MsgInventoryReqBody request) {

@@ -36,7 +36,6 @@ import External.Logger;
 import External.Logger.JsonFormatter;
 import External.SessionAuth;
 import External.CachedClock;
-import Core.Cache.Config;
 import Core.Data.Monster;
 import Cache.Config;
 import MainServer.IntegrationTestBazaar;

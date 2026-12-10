@@ -4,7 +4,6 @@
 export module Core.World.Runtime.Handler;
 import Core.Initializer;
 
-import Core.World.Config;
 import Core.Interface.IPacketView;
 import Core.World.Runtime.Event;
 import Core.World.Runtime.EventRouter.IZoneTransfer;

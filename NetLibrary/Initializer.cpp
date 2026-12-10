@@ -23,7 +23,6 @@ import Net.IOCP.IAbortSocket;
 import Net.Session.Ping;
 import Net.Session;
 import Net.PerfCollector;
-import Net.Config;
 import Core.LoggerGlobal;
 
 namespace Net {

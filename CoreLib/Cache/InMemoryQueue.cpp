@@ -12,7 +12,6 @@ import Core.Cache.ResponseHandler;
 import Base.Queue.BackPressurePolicy;
 import Core.Cache.Message.Types;
 import Core.Interface.IMessage;
-import Core.Interface.IMessagePool;
 
 namespace Core {
     void InMemoryQueue::ThreadFunc() {

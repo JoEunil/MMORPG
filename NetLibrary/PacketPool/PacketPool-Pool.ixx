@@ -7,7 +7,6 @@ import <atomic>;
 import <vector>;
 import <mutex>;
 import Net.Initializer;
-import Net.Config;
 import :Packet;
 import Base.FixedObjectPool;
 import Core.Interface.IPacket;

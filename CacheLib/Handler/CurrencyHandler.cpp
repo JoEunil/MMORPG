@@ -8,7 +8,6 @@ import <memory>;
 import Cache.Message.ResponseSender;
 import Cache.Storage.Currency;
 import Cache.Storage;
-import Core.Interface.IMessage;
 
 namespace Cache {
     void CurrencyHandler::Request(uint64_t sessionID, Core::MsgCurrencyReqBody request) {

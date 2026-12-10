@@ -3,7 +3,6 @@ import Cache.Initializer;
 import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Bazaar.Registration;
-import Cache.Config;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Core.Cache.Message.Types;

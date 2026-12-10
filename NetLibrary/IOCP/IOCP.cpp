@@ -15,7 +15,6 @@ import <mutex>;
 import <thread>;
 import Net.IOCP.Overlapped.Pool;
 import Net.IOCP.Handler;
-import Net.PerfCollector;
 import Net.Config;
 
 namespace Net {

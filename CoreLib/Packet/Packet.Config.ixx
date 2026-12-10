@@ -3,8 +3,6 @@
 
 export module Core.Packet.Config;
 
-import Core.Config;
-import Core.Packet.Header;
 
 export namespace Core {
     // 패킷·내부 메시지의 필드 크기와 네트워크 검증 계약.

@@ -15,7 +15,6 @@ import Core.World.Snapshot.BroadcastThreadPool;
 import Core.Packet.Writer;
 import Core.PerfCollector;
 import Base.TripleBuffer;
-import Core.Data.Monster;
 import Core.World.Cell;
 export import :Builder;
 

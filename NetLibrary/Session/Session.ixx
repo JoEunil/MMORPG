@@ -17,7 +17,6 @@ import Net.Initializer;
 export import :State; // :State exports no declarations; SessionState stays hidden
 import Net.ClientContext;
 import Net.ClientContext.Pool;
-import Net.IOCP.Overlapped;
 import Net.Session.IPongReceiver;
 import Net.Session.ISessionSocketCloser;
 import Net.Config;

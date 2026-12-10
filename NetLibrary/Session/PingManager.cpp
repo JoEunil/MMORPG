@@ -11,7 +11,6 @@ import <utility>;
 import <vector>;
 import Net.Config;
 import Net.Session;
-import Core.Interface.IPacket;
 import Core.LoggerGlobal;
 
 namespace Net {

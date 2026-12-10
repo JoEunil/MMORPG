@@ -14,7 +14,6 @@ import <memory>;
 import <sstream>;
 import Cache.DB.StatementId;
 import :ResultAdapter;
-import Core.LoggerGlobal;
 import Cache.DB.IResultReader;
 
 namespace Cache {

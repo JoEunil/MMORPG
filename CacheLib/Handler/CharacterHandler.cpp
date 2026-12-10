@@ -15,7 +15,6 @@ import Cache.Storage.Inventory;
 import Cache.Profile;
 import Cache.DB.IResultReader;
 import Cache.Config;
-import Cache.CoreConfig;
 import Cache.DB.Config;
 import Cache.DB.Worker;
 import Cache.DB.StatementId;

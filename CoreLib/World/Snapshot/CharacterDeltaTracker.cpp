@@ -6,7 +6,6 @@ import <algorithm>;
 import <memory>;
 
 import Core.Packet.Writer;
-import Core.Interface.IPacket;
 import Core.Packet.Config;
 import Core.Packet.Types;
 import Core.World.Cell;

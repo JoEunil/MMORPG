@@ -4,7 +4,6 @@
 export module Core.NonSimulation.Config;
 import <bit>;
 
-import Core.Config;
 
 export namespace Core {
     inline constexpr uint8_t CHANNEL_ID = 1;
