@@ -1,4 +1,4 @@
-﻿export module Net.ISessionSocketCloser;
+﻿export module Net.Session.ISessionSocketCloser;
 
 export namespace Net {
     class ISessionSocketCloser {

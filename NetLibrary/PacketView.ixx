@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
-export module Net.PacketView;
+export module Net.ClientContext.PacketView;
 import <vector>;
 import Net.Config;
 import Core.Interface.IPacketView;

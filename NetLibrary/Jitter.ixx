@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-export module Net.Jitter;
+export module Net.ClientContext.Jitter;
 
 export namespace Net {
     class Jitter {

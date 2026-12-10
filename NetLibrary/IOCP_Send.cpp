@@ -11,9 +11,9 @@ import <optional>;
 import <shared_mutex>;
 import <string>;
 import <vector>;
-import Net.OverlappedExPool;
+import Net.Overlapped.Pool;
 import Net.Session;
-import Net.SendQueue;
+import Net.ClientContext.SendQueue;
 import Net.Config;
 import Core.Interface.IPacket;
 

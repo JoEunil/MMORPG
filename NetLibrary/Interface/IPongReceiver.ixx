@@ -1,7 +1,7 @@
 ﻿module;
 #include <cstdint>
 
-export module Net.IPongReceiver;
+export module Net.Session.IPongReceiver;
 
 export namespace Net {
     class IPongReceiver {

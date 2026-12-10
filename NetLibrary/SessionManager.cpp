@@ -10,7 +10,7 @@ import <mutex>;
 import <vector>;
 import <utility>;
 import Net.Config;
-import Net.ClientContextPool;
+import Net.ClientContext.Pool;
 import Net.ClientContext;
 import :State;
 import Core.LoggerGlobal;

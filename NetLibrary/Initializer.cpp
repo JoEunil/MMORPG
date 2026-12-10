@@ -12,14 +12,14 @@ import <filesystem>;
 import <memory>;
 import <chrono>;
 
-import Net.OverlappedExPool;
+import Net.Overlapped.Pool;
 import Net.Handler;
 import Net.IOCP;
 import Net.ClientContext;
-import Net.ClientContextPool;
+import Net.ClientContext.Pool;
 import Net.PacketPool;
 import Net.PacketFilter;
-import Net.IAbortSocket;
+import Net.IOCP.IAbortSocket;
 import Net.Session.Ping;
 import Net.Session;
 import Net.PerfCollector;

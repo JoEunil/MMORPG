@@ -3,7 +3,7 @@ module;
 #include <winsock2.h>
 #include <cstdint>
 
-export module Net.ClientContextPool;
+export module Net.ClientContext.Pool;
 import <atomic>;
 import <bit>;
 import <mutex>;

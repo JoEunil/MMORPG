@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 
-export module Net.IReceiveContext;
+export module Net.ClientContext.IReceiveContext;
 
 export namespace Net {
     class IReceiveContext {

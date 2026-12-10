@@ -83,6 +83,9 @@
     <ClCompile Include="PacketPool.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="PacketPoolManager.ixx">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="OverlappedExPool.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>

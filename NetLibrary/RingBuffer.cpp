@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 
-module Net.RingBuffer;
+module Net.ClientContext.RingBuffer;
 import <algorithm>;
 import Net.Config;
 namespace Net {

@@ -9,8 +9,8 @@ import <memory>;
 import <optional>;
 import <utility>;
 import Net.Config;
-import Net.Jitter;
-import Net.AccumulatedBuffer;
+import Net.ClientContext.Jitter;
+import Net.ClientContext.AccumulatedBuffer;
 import Net.PerfCollector;
 import Core.Interface.IPacketView;
 

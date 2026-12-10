@@ -7,8 +7,8 @@ module;
 export module Net.Handler;
 import Net.Initializer;
 import Net.Session;
-import Net.IAbortSocket;
-import Net.IReceiveContext;
+import Net.IOCP.IAbortSocket;
+import Net.ClientContext.IReceiveContext;
 import Net.Config;
 import Core.LoggerGlobal;
 

@@ -16,12 +16,12 @@ import <vector>;
 import Net.Initializer;
 export import :State; // :State exports no declarations; SessionState stays hidden
 import Net.ClientContext;
-import Net.ClientContextPool;
-import Net.STOverlappedEx;
-import Net.IPongReceiver;
-import Net.ISessionSocketCloser;
+import Net.ClientContext.Pool;
+import Net.Overlapped;
+import Net.Session.IPongReceiver;
+import Net.Session.ISessionSocketCloser;
 import Net.Config;
-import Net.SendQueue;
+import Net.ClientContext.SendQueue;
 import Core.Interface.ICachedClock;
 import Core.LoggerGlobal;
 

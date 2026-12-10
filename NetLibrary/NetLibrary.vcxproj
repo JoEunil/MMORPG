@@ -249,6 +249,7 @@
     <ClCompile Include="STOverlappedEx.ixx" />
     <ClCompile Include="SendQueue.ixx" />
     <ClCompile Include="PacketPool.ixx" />
+    <ClCompile Include="PacketPoolManager.ixx" />
     <ClCompile Include="OverlappedExPool.ixx" />
     <ClCompile Include="Packet.ixx" />
     <ClCompile Include="RingBuffer.ixx" />

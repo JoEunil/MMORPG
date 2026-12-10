@@ -4,10 +4,10 @@
 #include <cstdint>
 
 import Core.Interface.IPacketView;
-import Net.PacketView;
+import Net.ClientContext.PacketView;
 import Net.Config;
 
-import Net.OverlappedExPool;
+import Net.Overlapped.Pool;
 
 TEST(PacketViewReleaseTest, ReturnsToInjectedReleaserAndClearsOwner) {
 	class Releaser : public Net::IBufferRelease {

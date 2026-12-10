@@ -8,7 +8,7 @@ import <atomic>;
 import <thread>;
 import Net.Initializer;
 import Net.Session;
-import Net.IAbortSocket;
+import Net.IOCP.IAbortSocket;
 import Core.Interface.ICachedClock;
 import Core.LoggerGlobal;
 import Core.Interface.INetworkSender;

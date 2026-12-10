@@ -1,8 +1,8 @@
 ﻿#include <gtest/gtest.h>
 
-import Net.OverlappedExPool;
+import Net.Overlapped.Pool;
 import Base.RingQueue;
-import Net.SendQueue;
+import Net.ClientContext.SendQueue;
 import Net.Config;
 
 TEST(SendQueueTest, SendQueueFull) {

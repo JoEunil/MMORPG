@@ -2,7 +2,7 @@
 #include <winsock2.h>
 #include <cstdint>
 
-export module Net.IAbortSocket;
+export module Net.IOCP.IAbortSocket;
 
 export namespace Net {
 	class IAbortSocket {

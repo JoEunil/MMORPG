@@ -2,7 +2,7 @@
 
 #include <cassert>
 
-module Net.ClientContextPool;
+module Net.ClientContext.Pool;
 import <memory>;
 import <mutex>;
 import <vector>;

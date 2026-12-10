@@ -1,4 +1,4 @@
-﻿module Net.Packet;
+﻿module Net.PacketPool;
 import Core.Interface.IPacket;
 import Core.Interface.IPacketPool;
 namespace Net {

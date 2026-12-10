@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <cstdint>
 
-export module Net.AccumulatedBuffer;
+export module Net.ClientContext.AccumulatedBuffer;
 import Net.Config;
 export namespace Net {
 	class AccumulatedBuffer {

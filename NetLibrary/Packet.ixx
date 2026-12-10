@@ -2,11 +2,11 @@
 #include <cstddef>
 #include <cstdint>
 
-export module Net.Packet;
+export module Net.PacketPool:Packet;
 import <string>;
 import Core.Interface.IPacket;
 import Core.Interface.IPacketPool;
-export namespace Net {
+namespace Net {
     class Packet : public Core::IPacket {
         std::byte* m_buffer;
         uint32_t m_length; 

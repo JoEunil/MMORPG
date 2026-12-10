@@ -1,6 +1,6 @@
 ﻿#include <gtest/gtest.h>
 
-import Net.RingBuffer;
+import Net.ClientContext.RingBuffer;
 
 TEST(RingBufferTest, InitStatus) {
 	Net::RingBuffer buf{ 4 };
