@@ -7,7 +7,7 @@ import Core.Interface.IPacketView;
 import Net.ClientContext.PacketView;
 import Net.Config;
 
-import Net.Overlapped.Pool;
+import Net.IOCP.Overlapped.Pool;
 
 TEST(PacketViewReleaseTest, ReturnsToInjectedReleaserAndClearsOwner) {
 	class Releaser : public Net::IBufferRelease {

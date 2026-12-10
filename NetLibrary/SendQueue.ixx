@@ -6,8 +6,8 @@ import <mutex>;
 import <optional>;
 import Base.RingQueue;
 import Net.Config;
-import Net.Overlapped.Pool;
-import Net.Overlapped;
+import Net.IOCP.Overlapped.Pool;
+import Net.IOCP.Overlapped;
 
 export namespace Net
 {

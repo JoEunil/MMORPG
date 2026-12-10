@@ -12,7 +12,7 @@ import <sstream>;
 import Net.Initializer;
 import Net.Session;
 import Net.PacketPool;
-import Net.Overlapped.Pool;
+import Net.IOCP.Overlapped.Pool;
 import Net.ClientContext.Pool;
 import Net.Config;
 import Core.LoggerGlobal;

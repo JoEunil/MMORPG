@@ -16,7 +16,7 @@ import Net.ClientContext.RingBuffer;
 import Net.ClientContext.PacketView;
 import Net.Session.IPongReceiver;
 import Net.ClientContext.IReceiveContext;
-import Net.Overlapped.Pool;
+import Net.IOCP.Overlapped.Pool;
 import Net.ClientContext.Jitter;
 import Net.ClientContext.AccumulatedBuffer;
 import Net.ClientContext.SendQueue;

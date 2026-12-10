@@ -1,7 +1,7 @@
 ﻿module;
 
 
-module Net.Overlapped.Pool;
+module Net.IOCP.Overlapped.Pool;
 import <atomic>;
 
 namespace Net {

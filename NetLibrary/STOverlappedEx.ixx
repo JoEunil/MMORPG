@@ -3,7 +3,7 @@
 #include <winsock2.h>
 #include <cstdint>
 
-export module Net.Overlapped;
+export module Net.IOCP.Overlapped;
 import <memory>;
 import <vector>;
 import Net.Config;
