@@ -10,7 +10,7 @@ import <new>;
 import <chrono>;
 import <sstream>;
 import Net.Initializer;
-import Net.SessionManager;
+import Net.Session;
 import Net.PacketPool;
 import Net.OverlappedExPool;
 import Net.ClientContextPool;

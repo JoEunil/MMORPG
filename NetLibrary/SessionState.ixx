@@ -2,12 +2,12 @@
 
 #include <cstdint>
 
-export module Net.SessionState;
+export module Net.Session:State;
 import Net.Config;
-import Net.TrafficFloodDetector;
+import Net.Session.FloodDetect;
 import Core.LoggerGlobal;
 
-export namespace Net {
+namespace Net {
     class SessionState {
         uint64_t m_sessionID = 0;
         // 네트워크(소켓) -> 게임 로직(세션)

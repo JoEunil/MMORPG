@@ -3,11 +3,11 @@ module;
 #include <cstdint>
 #include <winsock2.h>
 
-export module Net.PingManager;
+export module Net.Session.Ping;
 import <atomic>;
 import <thread>;
 import Net.Initializer;
-import Net.SessionManager;
+import Net.Session;
 import Net.IAbortSocket;
 import Core.Interface.ICachedClock;
 import Core.LoggerGlobal;

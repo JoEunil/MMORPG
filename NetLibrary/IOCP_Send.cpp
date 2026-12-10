@@ -12,7 +12,7 @@ import <shared_mutex>;
 import <string>;
 import <vector>;
 import Net.OverlappedExPool;
-import Net.SessionManager;
+import Net.Session;
 import Net.SendQueue;
 import Net.Config;
 import Core.Interface.IPacket;

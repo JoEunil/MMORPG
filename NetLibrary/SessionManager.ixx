@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <cassert>
 
-export module Net.SessionManager;
+export module Net.Session;
 import <mutex>;
 import <atomic>;
 import <new>;
@@ -14,7 +14,7 @@ import <utility>;
 import <array>;
 import <vector>;
 import Net.Initializer;
-import Net.SessionState;
+export import :State; // :State exports no declarations; SessionState stays hidden
 import Net.ClientContext;
 import Net.ClientContextPool;
 import Net.STOverlappedEx;

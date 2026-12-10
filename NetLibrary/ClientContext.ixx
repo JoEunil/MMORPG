@@ -13,7 +13,6 @@ import <memory>;
 import <utility>;
 import Net.Initializer;
 import Net.RingBuffer;
-import Net.TrafficFloodDetector;
 import Net.PacketView;
 import Net.IPongReceiver;
 import Net.IReceiveContext;

@@ -5,14 +5,14 @@
 #include <mswsock.h>
 #include <cassert>
 
-module Net.SessionManager;
+module Net.Session;
 import <mutex>;
 import <vector>;
 import <utility>;
 import Net.Config;
 import Net.ClientContextPool;
 import Net.ClientContext;
-import Net.SessionState;
+import :State;
 import Core.LoggerGlobal;
 
 namespace Net {

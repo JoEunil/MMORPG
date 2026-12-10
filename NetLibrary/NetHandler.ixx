@@ -6,7 +6,7 @@ module;
 
 export module Net.Handler;
 import Net.Initializer;
-import Net.SessionManager;
+import Net.Session;
 import Net.IAbortSocket;
 import Net.IReceiveContext;
 import Net.Config;

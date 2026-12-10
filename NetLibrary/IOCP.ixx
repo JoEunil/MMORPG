@@ -23,7 +23,7 @@ import Net.STOverlappedEx;
 import Net.SendQueue;
 import Net.OverlappedExPool;
 import Net.Handler;
-import Net.SessionManager;
+import Net.Session;
 import Net.PerfCollector;
 import Core.Interface.INetworkSender;
 import Core.LoggerGlobal;

@@ -10,7 +10,7 @@ import <shared_mutex>;
 import <string>;
 import Net.OverlappedExPool;
 import Net.Handler;
-import Net.SessionManager;
+import Net.Session;
 import Net.PerfCollector;
 import Net.Config;
 import Net.ClientContext;

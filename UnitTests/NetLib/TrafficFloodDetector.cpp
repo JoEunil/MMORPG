@@ -2,7 +2,7 @@
 
 import <thread>;
 
-import Net.TrafficFloodDetector;
+import Net.Session.FloodDetect;
 import Net.Config;
 
 import External.CachedClock;

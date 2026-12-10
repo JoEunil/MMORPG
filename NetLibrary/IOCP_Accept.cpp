@@ -8,7 +8,7 @@ module Net.IOCP;
 import <shared_mutex>;
 import Net.OverlappedExPool;
 import Net.Handler;
-import Net.SessionManager;
+import Net.Session;
 import Net.Config;
 
 namespace Net {

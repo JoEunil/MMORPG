@@ -4,13 +4,13 @@
 #include <windows.h>
 #include <mswsock.h>
 
-module Net.PingManager;
+module Net.Session.Ping;
 import <sstream>;
 import <thread>;
 import <utility>;
 import <vector>;
 import Net.Config;
-import Net.SessionManager;
+import Net.Session;
 import Core.Interface.IPacket;
 import Core.LoggerGlobal;
 
