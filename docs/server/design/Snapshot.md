@@ -141,4 +141,4 @@ __Zone 처리 관련 주의점__
 - [ZoneSnapshotPublisher.cpp](../../../CoreLib/World/Snapshot/ZoneSnapshotPublisher.cpp)
 - [CharacterDeltaTracker.cpp](../../../CoreLib/World/Snapshot/CharacterDeltaTracker.cpp) · [MonsterDeltaTracker.cpp](../../../CoreLib/World/Snapshot/MonsterDeltaTracker.cpp)
 - [BroadcastThreadPool.cpp](../../../CoreLib/World/Snapshot/BroadcastThreadPool.cpp)
-- [PacketTypes.ixx](../../../CoreLib/Packet/PacketTypes.ixx)
+- [Packet.Types.ixx](../../../CoreLib/Packet/Packet.Types.ixx)

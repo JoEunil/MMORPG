@@ -19,7 +19,7 @@ __구조 변경__
 - overlapped 구조체를 일부 수정하고, 별도의 Send 메서드를 추가하여 Chunk 전송 처리
 
 __처리 방식__  
-[IOCP.cpp chunk 패킷 send 메서드](../../../NetLibrary/IOCP.cpp)
+[IOCP.cpp chunk 패킷 send 메서드](../../../NetLibrary/IOCP/IOCP.cpp)
 ```cpp   
 void IOCP::SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet, std::vector<std::shared_ptr<Core::IPacket>>& packetChunks)
 {
@@ -132,7 +132,7 @@ AOI는 게임 시야를 기준으로 주변 3×3 Cell에 맞췄다. 내부 Cell 
 *분홍색 선은 Cell 경계를 나타낸 것이다.
 ## 7. 참고
 - 관련 PR: [grid 기반 AOI 적용 #20](https://github.com/JoEunil/MMORPG/pull/20)
-- [Cell.ixx](../../../CoreLib/World/Cell.ixx)
+- [World.Cell.ixx](../../../CoreLib/World/World.Cell.ixx)
 - [BroadcastThreadPool.cpp](../../../CoreLib/World/Snapshot/BroadcastThreadPool.cpp)
 - [ZoneSkillProcessor.cpp](../../../CoreLib/World/Character/ZoneSkillProcessor.cpp)
 - [ZoneSnapshotPublisher.cpp](../../../CoreLib/World/Snapshot/ZoneSnapshotPublisher.cpp)

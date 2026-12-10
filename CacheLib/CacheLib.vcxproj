@@ -147,11 +147,11 @@
     <ClCompile Include="Initializer.ixx" />
     <ClCompile Include="Message\Message.Queue.ixx" />
     <ClCompile Include="Message\Message.Dispatcher.ixx" />
-    <ClCompile Include="Message\Handler.Character.ixx" />
-    <ClCompile Include="Message\Handler.Inventory.ixx" />
-    <ClCompile Include="Message\Handler.Diamond.ixx" />
-    <ClCompile Include="Message\Handler.Currency.ixx" />
-    <ClCompile Include="Message\Handler.Bazaar.ixx" />
+    <ClCompile Include="Handler\Handler.Character.ixx" />
+    <ClCompile Include="Handler\Handler.Inventory.ixx" />
+    <ClCompile Include="Handler\Handler.Diamond.ixx" />
+    <ClCompile Include="Handler\Handler.Currency.ixx" />
+    <ClCompile Include="Handler\Handler.Bazaar.ixx" />
     <ClCompile Include="Bazaar\Bazaar.Registration.ixx" />
     <ClCompile Include="Persistence\Persistence.WAL.ixx" />
     <ClCompile Include="Persistence\Persistence.Dispatcher.ixx" />
@@ -159,7 +159,7 @@
     <ClCompile Include="Storage\Storage.Currency.ixx" />
     <ClCompile Include="Storage\Storage.Inventory.ixx" />
     <ClCompile Include="Persistence\Persistence.FlushCommand.ixx" />
-    <ClCompile Include="Storage\Profile.ixx" />
+    <ClCompile Include="Profile.ixx" />
     <ClCompile Include="Config.ixx" />
     <ClCompile Include="DB\DB.StatementId.ixx" />
     <ClCompile Include="DB\DB.IResultReader.ixx" />
@@ -178,15 +178,15 @@
     <ClCompile Include="Persistence\CacheFlush_Currency.cpp" />
     <ClCompile Include="Persistence\CacheFlush_Inventory.cpp" />
     <ClCompile Include="Storage\CacheStorageCurrency.cpp" />
-    <ClCompile Include="Storage\ProfileCache.cpp" />
+    <ClCompile Include="ProfileCache.cpp" />
     <ClCompile Include="Storage\CacheStorageInventory.cpp" />
     <ClCompile Include="Message\MessageDispatcher.cpp" />
-    <ClCompile Include="Message\BazaarHandler.cpp" />
+    <ClCompile Include="Handler\BazaarHandler.cpp" />
     <ClCompile Include="Bazaar\BazaarRegistration.cpp" />
-    <ClCompile Include="Message\CurrencyHandler.cpp" />
-    <ClCompile Include="Message\DiamondHandler.cpp" />
-    <ClCompile Include="Message\InventoryHandler.cpp" />
-    <ClCompile Include="Message\CharacterHandler.cpp" />
+    <ClCompile Include="Handler\CurrencyHandler.cpp" />
+    <ClCompile Include="Handler\DiamondHandler.cpp" />
+    <ClCompile Include="Handler\InventoryHandler.cpp" />
+    <ClCompile Include="Handler\CharacterHandler.cpp" />
     <ClCompile Include="Message\InMemoryQueue.cpp" />
   </ItemGroup>
   <ItemGroup>

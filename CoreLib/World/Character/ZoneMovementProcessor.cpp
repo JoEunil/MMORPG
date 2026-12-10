@@ -8,7 +8,7 @@ import <utility>;
 import Core.World.Storage.Character;
 import Core.World.Config;
 import Core.LoggerGlobal;
-import Core.World.WorldMap;
+import Core.World.Map;
 import Core.World.Character.State;
 
 namespace Core {

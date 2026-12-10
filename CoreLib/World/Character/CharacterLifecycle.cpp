@@ -16,7 +16,7 @@ import Core.World.Config;
 import Core.World.Session.Manager.ISessionZoneTransfer;
 import Core.World.Runtime.EventRouter.IZoneTransfer;
 import Core.World.Session.ZoneChangeResult;
-import Core.World.WorldMap;
+import Core.World.Map;
 import Core.Packet.Config;
 import Core.World.Cell;
 import Core.World.Character.State;

@@ -178,4 +178,4 @@ WAL 기록에 실패하거나 일시 차단된 동안에도 인벤토리 작업�
 - [Cache Durability Test](../testing/CacheDurabilityTest.md) — Crash 복구 검증
 - [WAL 성능 벤치마크](../testing/Benchmark_WAL.md) — fsync 주기 및 writer 경합에 따른 처리량 측정, 20ms 선택 근거
 - [WAL.ixx](../../../BaseLib/WAL.ixx) 
-- [WALManager.ixx](../../../CacheLib/Persistence/WALManager.ixx)
+- [Persistence.WAL.ixx](../../../CacheLib/Persistence/Persistence.WAL.ixx)

@@ -81,13 +81,13 @@ spdlog::shutdown();
 필드의 Disconnect는 Zone의 Disconnect 전용 큐에 등록한다. Zone 워커는 세션과 `ownershipEpoch`를 확인하고 캐릭터를 이탈시킨 뒤 `CacheCommandSender`로 저장을 요청한다. 이동 중인 세션은 `ZoneTransfer`에 보관한 캐릭터 상태를 저장한다.
 
 로비 접속 종료와 서버 종료 시 남은 캐릭터도 `SessionManager → CacheCommandSender → Cache InMemoryQueue → MessageDispatcher → CharacterHandler::SaveState → DBWorker` 경로로 저장을 요청한다.
-현재 [CharacterHandler::SaveState](../../../CacheLib/Message/CharacterHandler.cpp)는 DB 작업의 접수 결과를 검사해 거절 시 오류 로그를 남긴다. DB 갱신이 실패 결과를 반환하면 작업 내부에서 로그를 남기지만 실패 콜백은 지정하지 않으며, 자동 재시도는 없다.
+현재 [CharacterHandler::SaveState](../../../CacheLib/Handler/CharacterHandler.cpp)는 DB 작업의 접수 결과를 검사해 거절 시 오류 로그를 남긴다. DB 갱신이 실패 결과를 반환하면 작업 내부에서 로그를 남기지만 실패 콜백은 지정하지 않으며, 자동 재시도는 없다.
 인벤토리·골드 캐시의 dirty 복원과 flush 재시도는 별도 경로이므로 캐릭터 상태 저장에 적용되지 않는다.
 
 Cache InMemoryQueue의 `DurableOnOverflow` 메시지(캐릭터 상태 저장, 골드 입금)는 큐에 넣을 수 없으면 [DurableLogger](../../../CoreLib/Cache/DurableLogger.cpp)에 기록한다. 큐가 멈춘 뒤 늦게 온 요청도 같다. 기록은 append 성공 기준이고, 디스크 flush는 최대 20ms 늦다.  
 정상 종료 시 로거는 워커가 마지막 flush를 시도하고 끝날 때까지 기다린 뒤 WAL을 닫는다. 
 
-따라서 정상 종료 순서, 실행 중 재시도, 재시작 복구는 구분해야 한다. 인벤토리의 재시작 복구는 별도의 [WALManager](../../../CacheLib/Persistence/WALManager.ixx)가 담당한다.
+따라서 정상 종료 순서, 실행 중 재시도, 재시작 복구는 구분해야 한다. 인벤토리의 재시작 복구는 별도의 [WALManager](../../../CacheLib/Persistence/Persistence.WAL.ixx)가 담당한다.
 
 ### Queue 종료 정책
 

@@ -101,5 +101,5 @@ DBWorker와 CacheFlush는 BackPressure queue를 사용하지 않는다. Bounded 
 
 구현:
 
-- [NonBlockingBackPressureQueue](../../../BaseLib/NonBlockingBackPressureQueue.ixx)
-- [BlockingBackPressureQueue](../../../BaseLib/BlockingBackPressureQueue.ixx)
+- [NonBlockingBackPressureQueue](../../../BaseLib/Queue/Queue.NonBlockingBackPressure.ixx)
+- [BlockingBackPressureQueue](../../../BaseLib/Queue/Queue.BlockingBackPressure.ixx)

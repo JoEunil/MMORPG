@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Queue">
+      <UniqueIdentifier>{88704499-4d0c-49ff-8ebd-ea312deb1ab6}</UniqueIdentifier>
+    </Filter>
     <Filter Include="소스 파일">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
@@ -15,14 +18,14 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Queue.BackPressurePolicy.ixx">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Queue\Queue.BackPressurePolicy.ixx">
+      <Filter>Queue</Filter>
     </ClCompile>
-    <ClCompile Include="Queue.BlockingBackPressure.ixx">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Queue\Queue.BlockingBackPressure.ixx">
+      <Filter>Queue</Filter>
     </ClCompile>
-    <ClCompile Include="Queue.Blocking.ixx">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Queue\Queue.Blocking.ixx">
+      <Filter>Queue</Filter>
     </ClCompile>
     <ClCompile Include="DrainableSemaphore.ixx">
       <Filter>소스 파일</Filter>
@@ -33,14 +36,14 @@
     <ClCompile Include="FixedObjectPool.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Queue.MPMC.ixx">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Queue\Queue.MPMC.ixx">
+      <Filter>Queue</Filter>
     </ClCompile>
-    <ClCompile Include="Queue.NonBlockingBackPressure.ixx">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Queue\Queue.NonBlockingBackPressure.ixx">
+      <Filter>Queue</Filter>
     </ClCompile>
-    <ClCompile Include="Queue.Ring.ixx">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="Queue\Queue.Ring.ixx">
+      <Filter>Queue</Filter>
     </ClCompile>
     <ClCompile Include="SpinLockGuard.ixx">
       <Filter>소스 파일</Filter>

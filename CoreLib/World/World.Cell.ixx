@@ -10,7 +10,7 @@ import <utility>;
 import <vector>;
 
 import Core.Packet.Config;
-import Core.World.WorldMap;
+import Core.World.Map;
 
 export namespace Core {
     inline constexpr float ZONE_SIZE = WorldMap::ZoneCoreSize;

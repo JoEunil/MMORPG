@@ -11,7 +11,7 @@ import Core.World.Storage.Monster;
 import Core.World.Character.Skill;
 import Core.World.Snapshot.MonsterDelta;
 import Core.World.Config;
-import Core.World.WorldMap;
+import Core.World.Map;
 import Core.Data.HuntingZone;
 import Core.Data.Monster;
 import Core.Data.Skill;

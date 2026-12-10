@@ -60,6 +60,6 @@ IOCP와 NetHandler는 `IReceiveContext`로 수신 버퍼 확보·수신 처리·
   - Session 관련 상태는 `SessionManager` 및 `SessionState`에서 관리
 
 ## 7. 참고
-- [PacketView.ixx](../../../NetLibrary/PacketView.ixx)
-- [SessionManager.ixx](../../../NetLibrary/SessionManager.ixx)
-- [RingBuffer.ixx](../../../NetLibrary/RingBuffer.ixx)
+- [ClientContext.PacketView.ixx](../../../NetLibrary/ClientContext/ClientContext.PacketView.ixx)
+- [Session.ixx](../../../NetLibrary/Session/Session.ixx)
+- [ClientContext.RingBuffer.ixx](../../../NetLibrary/ClientContext/ClientContext.RingBuffer.ixx)

@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="NonSimulation\Handler">
+      <UniqueIdentifier>{7491988d-66a1-4ba5-94ba-8d881e24d30e}</UniqueIdentifier>
+    </Filter>
     <Filter Include="헤더 파일">
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
@@ -131,23 +134,23 @@
     <ClCompile Include="NonSimulation\NonSimulationDispatcher.cpp">
       <Filter>NonSimulation</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\WorldEntryHandler.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\WorldEntryHandler.cpp">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\BazaarRequestHandler.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\BazaarRequestHandler.cpp">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\ZoneRequestHandler.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\ZoneRequestHandler.cpp">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\PlayerDataRequestHandler.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\PlayerDataRequestHandler.cpp">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\ChatRequestHandler.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\ChatRequestHandler.cpp">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\SessionLifecycleHandler.cpp">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\SessionLifecycleHandler.cpp">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
     <ClCompile Include="NonSimulation\NonSimulationThreadPool.cpp">
       <Filter>NonSimulation</Filter>
@@ -216,11 +219,11 @@
     <ClCompile Include="Cache\Cache.ResponseHandler.ixx">
       <Filter>Cache</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.Handler.SessionLifecycle.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\NonSimulation.Handler.SessionLifecycle.ixx">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.Handler.Zone.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\NonSimulation.Handler.Zone.ixx">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
     <ClCompile Include="World\Runtime\World.Runtime.EventHandler.ixx">
       <Filter>World\Runtime</Filter>
@@ -264,17 +267,17 @@
     <ClCompile Include="World\Snapshot\World.Snapshot.Publisher-Builder.ixx">
       <Filter>World\Snapshot</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.Handler.Bazaar.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\NonSimulation.Handler.Bazaar.ixx">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.Handler.Chat.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\NonSimulation.Handler.Chat.ixx">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.Handler.PlayerData.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\NonSimulation.Handler.PlayerData.ixx">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
-    <ClCompile Include="NonSimulation\NonSimulation.Handler.WorldEntry.ixx">
-      <Filter>NonSimulation</Filter>
+    <ClCompile Include="NonSimulation\Handler\NonSimulation.Handler.WorldEntry.ixx">
+      <Filter>NonSimulation\Handler</Filter>
     </ClCompile>
     <ClCompile Include="World\Monster\World.Monster.Controller.ixx">
       <Filter>World\Monster</Filter>
@@ -492,7 +495,7 @@
     <ClCompile Include="World\Session\World.Session.ZoneChangeResult.ixx">
       <Filter>World\Session</Filter>
     </ClCompile>
-    <ClCompile Include="World\World.WorldMap.ixx">
+    <ClCompile Include="World\World.Map.ixx">
       <Filter>World</Filter>
     </ClCompile>
     <ClCompile Include="Data\Data.CsvReader.ixx">

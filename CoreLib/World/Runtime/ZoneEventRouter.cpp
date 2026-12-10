@@ -7,7 +7,7 @@ import <optional>;
 import <memory>;
 import <atomic>;
 
-import Core.World.WorldMap;
+import Core.World.Map;
 import Core.NonSimulation.ThreadPool.ILobbyReturnQueue;
 import Core.LoggerGlobal;
 import Core.World.ZoneState;

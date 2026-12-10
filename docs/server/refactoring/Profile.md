@@ -65,5 +65,5 @@ __당시 Zone 갱신에 기존 락을 쓴 이유 (한계)__
 후속 변경으로 공유 ClientCore에도 Profile 패킷 처리와 버전별 이름 캐시·조회가 반영됐다([Handler](../../../ClientCore/Network/Handler.cs), [ViewModel](../../../ClientCore/ViewModel.cs)). 위 미반영·검증 범위는 당시 기록이다.
 
 ## 6. 참고
-- [ProfileCache](../../../CacheLib/Storage/ProfileCache.ixx)
+- [ProfileCache](../../../CacheLib/Profile.ixx)
 - [ProfileCache 통합테스트](../../../UnitTests/CacheLib/ProfileCacheTest.cpp)

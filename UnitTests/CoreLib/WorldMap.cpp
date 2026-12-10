@@ -4,7 +4,7 @@ import <array>;
 import <limits>;
 
 import Core.World.Cell;
-import Core.World.WorldMap;
+import Core.World.Map;
 
 namespace Core {
     TEST(WorldMapTest, ExportedLayoutDefinesZoneBoundsAndAoiCellLookup) {

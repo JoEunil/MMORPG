@@ -1,6 +1,9 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Handler">
+      <UniqueIdentifier>{0ece72d5-87d1-4539-ad38-55cc41f012bb}</UniqueIdentifier>
+    </Filter>
     <Filter Include="DB">
       <UniqueIdentifier>{B2E9A1D4-6C38-4FE5-A207-9D4C71B83F62}</UniqueIdentifier>
     </Filter>
@@ -32,21 +35,49 @@
   <ItemGroup>
     <ClCompile Include="Initializer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Message\Message.Queue.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Message\Message.Dispatcher.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Message\Handler.Character.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Message\Handler.Inventory.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Message\Handler.Diamond.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Message\Handler.Currency.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Message\Handler.Bazaar.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Bazaar\Bazaar.Registration.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Persistence\Persistence.WAL.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Persistence\Persistence.Dispatcher.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Persistence\Persistence.Flush.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Storage\Storage.Currency.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Storage\Storage.Inventory.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Persistence\Persistence.FlushCommand.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="Storage\Profile.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Message\Message.Queue.ixx">
+      <Filter>Message</Filter>
+    </ClCompile>
+    <ClCompile Include="Message\Message.Dispatcher.ixx">
+      <Filter>Message</Filter>
+    </ClCompile>
+    <ClCompile Include="Handler\Handler.Character.ixx">
+      <Filter>Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="Handler\Handler.Inventory.ixx">
+      <Filter>Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="Handler\Handler.Diamond.ixx">
+      <Filter>Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="Handler\Handler.Currency.ixx">
+      <Filter>Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="Handler\Handler.Bazaar.ixx">
+      <Filter>Handler</Filter>
+    </ClCompile>
+    <ClCompile Include="Bazaar\Bazaar.Registration.ixx">
+      <Filter>Bazaar</Filter>
+    </ClCompile>
+    <ClCompile Include="Persistence\Persistence.WAL.ixx">
+      <Filter>Persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="Persistence\Persistence.Dispatcher.ixx">
+      <Filter>Persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="Persistence\Persistence.Flush.ixx">
+      <Filter>Persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="Storage\Storage.Currency.ixx">
+      <Filter>Storage</Filter>
+    </ClCompile>
+    <ClCompile Include="Storage\Storage.Inventory.ixx">
+      <Filter>Storage</Filter>
+    </ClCompile>
+    <ClCompile Include="Persistence\Persistence.FlushCommand.ixx">
+      <Filter>Persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="Profile.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="DB\MySQLResultAdapter.cpp">
       <Filter>DB</Filter>
     </ClCompile>
@@ -68,8 +99,8 @@
     <ClCompile Include="Storage\CacheStorageInventory.cpp">
       <Filter>Storage</Filter>
     </ClCompile>
-    <ClCompile Include="Message\BazaarHandler.cpp">
-      <Filter>Message</Filter>
+    <ClCompile Include="Handler\BazaarHandler.cpp">
+      <Filter>Handler</Filter>
     </ClCompile>
     <ClCompile Include="Bazaar\BazaarRegistration.cpp">
       <Filter>Bazaar</Filter>
@@ -77,8 +108,8 @@
     <ClCompile Include="Storage\CacheStorageCurrency.cpp">
       <Filter>Storage</Filter>
     </ClCompile>
-    <ClCompile Include="Message\InventoryHandler.cpp">
-      <Filter>Message</Filter>
+    <ClCompile Include="Handler\InventoryHandler.cpp">
+      <Filter>Handler</Filter>
     </ClCompile>
     <ClCompile Include="Config.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="DB\DB.StatementId.ixx"><Filter>DB</Filter></ClCompile>
@@ -105,16 +136,16 @@
     <ClCompile Include="Message\Message.ResponseSender.ixx">
       <Filter>Message</Filter>
     </ClCompile>
-    <ClCompile Include="Message\CharacterHandler.cpp">
-      <Filter>Message</Filter>
+    <ClCompile Include="Handler\CharacterHandler.cpp">
+      <Filter>Handler</Filter>
     </ClCompile>
-    <ClCompile Include="Message\CurrencyHandler.cpp">
-      <Filter>Message</Filter>
+    <ClCompile Include="Handler\CurrencyHandler.cpp">
+      <Filter>Handler</Filter>
     </ClCompile>
-    <ClCompile Include="Message\DiamondHandler.cpp">
-      <Filter>Message</Filter>
+    <ClCompile Include="Handler\DiamondHandler.cpp">
+      <Filter>Handler</Filter>
     </ClCompile>
-    <ClCompile Include="Storage\ProfileCache.cpp">
+    <ClCompile Include="ProfileCache.cpp">
       <Filter>Storage</Filter>
     </ClCompile>
   </ItemGroup>

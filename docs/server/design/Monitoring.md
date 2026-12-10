@@ -145,7 +145,7 @@ __정확도 및 오차__
 - 이에 따라 TPS 값은 보통 19 ~ 21 범위에서 측정된다.
 
 ## 7. 참고
-- [NetPerfCollector](../../../NetLibrary/NetPerfCollector.ixx)  
-- [CorePerfCollector](../../../CoreLib/CorePerfCollector.ixx)  
+- [NetPerfCollector](../../../NetLibrary/PerfCollector.ixx)  
+- [CorePerfCollector](../../../CoreLib/PerfCollector.ixx)  
 - [Logger.ixx](../../../ExternalLib/Logger.ixx)  
-- [JsonUtility.ixx](../../../ExternalLib/JsonUtility.ixx)  
+- [Logger.JsonFormatter.ixx](../../../ExternalLib/Logger.JsonFormatter.ixx)  

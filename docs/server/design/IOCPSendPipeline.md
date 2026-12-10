@@ -43,12 +43,12 @@ Overlapped WSASend는 송신 버퍼가 가득 차면 요청을 보류했다가 �
 ### 3.2 Send Queue와 송신 담당
 `GetSendQueue(socket, sessionID)`는 현재 세션인지 검증하고, 접근 객체가 살아있는 범위 동안 세션 락을 유지한다. 큐 접수와 다음 항목 선택은 이 범위 안에서 수행하고, 실제 송신은 락을 놓은 뒤 시작한다.
 
-[SendQueue](../../../NetLibrary/SendQueue.ixx)는 진행 중인 송신 수와 송신 담당 여부를 함께 관리한다.
+[SendQueue](../../../NetLibrary/ClientContext/ClientContext.SendQueue.ixx)는 진행 중인 송신 수와 송신 담당 여부를 함께 관리한다.
 - `Enqueue`: 항상 큐에 넣는다. 담당자가 없고 빈 슬롯이 있으면 호출자가 송신 담당이 된다(`Ready`).
 - `TakeNext`: 담당자만 호출한다. 빈 슬롯이 있으면 큐 앞 항목을 꺼내고, 큐가 비었거나 슬롯이 모두 차면 담당을 놓는다.
 - `Complete`: 완료 통지가 슬롯 하나를 비운다. 담당자가 없고 대기 항목이 있으면 완료 스레드가 담당이 된다.
 
-WSASend는 담당자만 호출하므로 등록 순서가 큐 순서와 같다. 아래는 [IOCP_Send.cpp](../../../NetLibrary/IOCP_Send.cpp)의 핵심 경로다.
+WSASend는 담당자만 호출하므로 등록 순서가 큐 순서와 같다. 아래는 [IOCP_Send.cpp](../../../NetLibrary/IOCP/IOCP_Send.cpp)의 핵심 경로다.
 
 ```cpp
 void IOCP::HandleSendCompletion(STOverlappedEx* work, DWORD bytesTransferred) {

@@ -13,7 +13,7 @@
 dummy client로 테스트하던 중 클라이언트 종료 시 flushQueue가 비워지지 않는 것을 관측했다.
 flush 조건을 만족한 상태이고, 새로운 클라이언트를 접속시켜 flush가 실행되도록 하였음에도 flush가 수행되지 않았다.
 
-*[ClientContextPool](../../../NetLibrary/ClientContextPool.ixx)은 클라이언트 별로 수신 버퍼를 관리하는 ClientContext의 객체 풀이다.  
+*[ClientContextPool](../../../NetLibrary/ClientContext/ClientContext.Pool.ixx)은 클라이언트 별로 수신 버퍼를 관리하는 ClientContext의 객체 풀이다.  
 *flushQueue는 ClientContext 객체 반납 과정에서 아직 작업이 남은 context를 임시 큐에 넣고 나중에 flush 되도록 만든 것이다.
 
 ## 3. 원인 분석
@@ -94,5 +94,5 @@ ReleaseBuffer 쪽은 `lock xadd`가 풀 펜스 역할을 해 뒤따르는 load�
 ## 7. 참고
 - [C++ 표준 초안: atomic 연산의 순서](https://eel.is/c++draft/atomics.order)
 - [C++ 표준 초안: happens-before와 데이터 경쟁](https://eel.is/c++draft/intro.races)
-- [ClientContext.ixx](../../../NetLibrary/ClientContext.ixx)  
-- [ClientContextPool.ixx](../../../NetLibrary/ClientContextPool.ixx)  
+- [ClientContext.ixx](../../../NetLibrary/ClientContext/ClientContext.ixx)  
+- [ClientContext.Pool.ixx](../../../NetLibrary/ClientContext/ClientContext.Pool.ixx)  

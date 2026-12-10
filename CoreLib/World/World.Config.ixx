@@ -6,7 +6,7 @@ import <limits>;
 import <bit>;
 import <chrono>;
 
-import Core.World.WorldMap;
+import Core.World.Map;
 import Core.Config;
 
 export namespace Core {

@@ -3,7 +3,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 
-export module Core.World.WorldMap;
+export module Core.World.Map;
 import <algorithm>;
 import <array>;
 import <limits>;

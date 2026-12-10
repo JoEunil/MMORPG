@@ -38,5 +38,5 @@ PingManager를 NetLibrary에 두고 Ping/Pong과 미응답 판단을 맡겼다. 
 [초기 책임 이관 PR](https://github.com/JoEunil/MMORPG/pull/1) · [RTT 처리와 Ping 전용 경로 PR](https://github.com/JoEunil/MMORPG/pull/9)
 
 ## 6. 참고
-- [PingManager.ixx](../../../NetLibrary/PingManager.ixx)
-- [PingManager.cpp](../../../NetLibrary/PingManager.cpp)
+- [Session.Ping.ixx](../../../NetLibrary/Session/Session.Ping.ixx)
+- [PingManager.cpp](../../../NetLibrary/Session/PingManager.cpp)

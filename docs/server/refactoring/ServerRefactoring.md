@@ -67,7 +67,7 @@
 
 분리 범위는 조회 결과 읽기다. 연결·쿼리·바인딩과 SQL 예외 처리의 MySQL 의존성은 남아 있다.
 
-[IResultReader.ixx](../../../CacheLib/DB/IResultReader.ixx) · [MySQLResultAdapter.cpp](../../../CacheLib/DB/MySQLResultAdapter.cpp)
+[DB.IResultReader.ixx](../../../CacheLib/DB/DB.IResultReader.ixx) · [MySQLResultAdapter.cpp](../../../CacheLib/DB/MySQLResultAdapter.cpp)
 
 ### Modern C++ Visitor — 워커 큐 이벤트 처리
 
@@ -80,7 +80,7 @@
 
 **선택하지 않은 구조.** 이벤트 전달 구조를 정리할 당시에는 공통 이벤트 인터페이스 상속, 이벤트 풀, 이벤트별 Handler와 Facade를 고려했다. 하지만 Zone의 진입·이전·거절 등은 같은 상태 전이 흐름에 연결되어 있어 이벤트마다 독립 Handler로 나누기 애매했다. 기존 처리 진입점이 있어 별도 Facade의 필요도 작았고, 이 방향은 할당·풀 수명 관리와 호출 경로만 늘린다고 판단했다. variant는 이벤트 저장을 위한 별도 힙 할당 없이 큐 슬롯에 값을 보관한다. 내부 문자열·포인터 대상의 할당은 별개이며, 슬롯 크기는 가장 큰 이벤트와 타입 구분·정렬 공간에 따라 정해진다.
 
-[NonSimulationEvent.ixx](../../../CoreLib/NonSimulation/NonSimulationEvent.ixx) · [NonSimulationDispatcher.cpp](../../../CoreLib/NonSimulation/NonSimulationDispatcher.cpp)
+[NonSimulation.Event.ixx](../../../CoreLib/NonSimulation/NonSimulation.Event.ixx) · [NonSimulationDispatcher.cpp](../../../CoreLib/NonSimulation/NonSimulationDispatcher.cpp)
 
 ### Facade 패턴 — Zone 상태 처리
 
@@ -95,7 +95,7 @@
 
 `TransferStarted`는 이동 접수이며, 월드 상태 복원 뒤 세션 확정과 응답은 Handler가 수행한다.
 
-[ZoneState.ixx](../../../CoreLib/World/ZoneState.ixx) · [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) · [ZoneTickRunner.ixx](../../../CoreLib/World/Runtime/ZoneTickRunner.ixx)
+[World.ZoneState.ixx](../../../CoreLib/World/World.ZoneState.ixx) · [ZoneState.cpp](../../../CoreLib/World/ZoneState.cpp) · [World.Runtime.EventRouter-TickRunner.ixx](../../../CoreLib/World/Runtime/World.Runtime.EventRouter-TickRunner.ixx)
 
 ### Pimpl — Initializer 모듈의 순환 의존 끊기
 
@@ -182,6 +182,14 @@
 - 서버 라이브러리를 헤더에서 C++20 모듈로 옮겼다. 표준 C++ 라이브러리는 header unit(`import <memory>;`)으로 가져오고, C 라이브러리 헤더(`<cstdint>` 등)와 서드파티 헤더(spdlog, nlohmann/json, MySQL Connector, gtest)는 `#include`로 둔다. `import std;`는 C++23 기능이라 사용하지 않는다.
 - 모듈 단위에서는 `#include`를 전역 모듈 조각(`module;`)에 두고, header unit은 모듈 선언 뒤에서 import한다. 일반 소스 파일은 모든 `#include` 뒤에 import한다. MSVC에서는 header unit을 가져온 뒤 같은 표준 헤더를 `#include`하면 재정의 오류가 난다.
 - 모든 서버 라이브러리를 `/utf-8`로 컴파일하고, 한글 주석이 있는 소스는 BOM을 붙인 UTF-8로 저장한다.
+
+#### 모듈 구성
+
+- 모듈 이름은 `라이브러리.그룹.역할`로 짓고 그룹과 겹치는 접두어는 뺀다(`Core.Packet.Writer`, `Core.World.Session.Manager`). 상위 이름은 모듈 없이 묶음 역할만 할 수 있다(`Base.Queue.*`).
+- 한 모듈에만 쓰이고 테스트도 직접 쓰지 않는 구현은 파티션으로 숨긴다(`Net.Session:State`, `Core.Chat:EventHandler`). 파티션은 선언을 export하지 않고 주 인터페이스가 `export import :State;`로 다시 내보낸다. 표준상 인터페이스 파티션은 모두 주 인터페이스가 내보내야 하고, 내부 파티션(`module X:Y;`)은 MSBuild 17.14 스캔에서 인터페이스로 잡히지 않아 사용하지 않는다.
+- 관련은 있지만 따로 쓰이거나 단위 테스트가 있는 부분은 점으로 이은 하위 모듈로 둔다(`Net.ClientContext.RingBuffer`, `Net.Session.Ping`).
+- 라이브러리 안에서만 쓰는 인터페이스는 구현 모듈 아래에 인터페이스 이름으로 둔다(`Core.World.Session.Manager.ICheatReporter`). 다른 라이브러리와 맞닿는 계약은 의존 역전을 위해 `Core.Interface.*`에 둔다.
+- 모듈 인터페이스 파일 이름은 모듈 이름에서 라이브러리 접두어를 뺀 것이고, 파티션은 `:` 대신 `-`를 쓴다(`Session-State.ixx`). 구현 파일(`.cpp`) 이름은 클래스 이름을 유지한다. 폴더와 필터는 그룹 단위로 나누고, 내부 인터페이스는 그룹 폴더의 `Interface/`에 둔다.
 
 
 ## 리팩터링 기록 목록

@@ -150,7 +150,7 @@ push / pop 가능 여부를 판단한다.
 
 ## 6. 구현 코드
 
-[BaseLib/MPMCQueue](../../../BaseLib/MPMCQueue.ixx)는 value, `shared_ptr`, `unique_ptr`를 하나의 템플릿으로 처리한다. 구현 특성을 드러내도록 타입명을 `MPMCQueue`로 변경했다.
+[BaseLib/MPMCQueue](../../../BaseLib/Queue/Queue.MPMC.ixx)는 value, `shared_ptr`, `unique_ptr`를 하나의 템플릿으로 처리한다. 구현 특성을 드러내도록 타입명을 `MPMCQueue`로 변경했다.
 
 기존에는 원소 타입별로 `LockFreeQueue`(value) / `LockFreeQueueSP`(shared_ptr) / `LockFreeQueueUP`(unique_ptr) 3개로 나뉘어 있었다.
 코어 알고리즘(seq 기반 슬롯 상태 + CAS)은 세 버전이 완전히 동일했고, 갈라진 부분은 원소를 넣고 빼는 API뿐이었다.
