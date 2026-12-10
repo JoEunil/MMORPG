@@ -5,7 +5,7 @@
 
 #include <External/mysqlconn/include/mysql/jdbc.h>
 
-export module Cache.DB.Connection;
+export module Cache.DB.Config:Connection;
 import <exception>;
 import <iostream>;
 import <string_view>;
@@ -13,7 +13,7 @@ import <map>;
 import <memory>;
 import <sstream>;
 import Cache.DB.StatementId;
-import Cache.DB.MySQLResultAdapter;
+import :ResultAdapter;
 import Core.LoggerGlobal;
 import Cache.DB.IResultReader;
 
@@ -32,7 +32,7 @@ namespace Cache {
     }
 }
 
-export namespace Cache {
+namespace Cache {
     template<typename Config>
     class DBConnection {
         std::map<StatementId, std::unique_ptr<sql::PreparedStatement>> m_stmts;

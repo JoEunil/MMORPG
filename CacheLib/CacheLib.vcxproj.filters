@@ -84,8 +84,8 @@
     <ClCompile Include="DB\DB.StatementId.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.IResultReader.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.Queries.ixx"><Filter>DB</Filter></ClCompile>
-    <ClCompile Include="DB\DB.MySQLResultAdapter.ixx"><Filter>DB</Filter></ClCompile>
-    <ClCompile Include="DB\DB.Connection.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\DB.Config-ResultAdapter.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\DB.Config-Connection.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.Config.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="CoreConfig.ixx">
       <Filter>소스 파일</Filter>

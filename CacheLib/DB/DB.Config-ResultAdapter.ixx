@@ -2,13 +2,13 @@ module;
 #include <cstdint>
 #include <mysqlconn/include/jdbc/cppconn/resultset.h>
 
-export module Cache.DB.MySQLResultAdapter;
+export module Cache.DB.Config:ResultAdapter;
 import <istream>;
 import <memory>;
 import <string>;
 import <string_view>;
 import Cache.DB.IResultReader;
-export namespace Cache {
+namespace Cache {
     class MySQLResultAdapter final : public IResultReader {
         std::unique_ptr<sql::ResultSet> result_;
 

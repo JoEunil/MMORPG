@@ -164,8 +164,8 @@
     <ClCompile Include="DB\DB.StatementId.ixx" />
     <ClCompile Include="DB\DB.IResultReader.ixx" />
     <ClCompile Include="DB\DB.Queries.ixx" />
-    <ClCompile Include="DB\DB.MySQLResultAdapter.ixx" />
-    <ClCompile Include="DB\DB.Connection.ixx" />
+    <ClCompile Include="DB\DB.Config-ResultAdapter.ixx" />
+    <ClCompile Include="DB\DB.Config-Connection.ixx" />
     <ClCompile Include="DB\DB.Config.ixx" />
     <ClCompile Include="CoreConfig.ixx" />
     <ClCompile Include="Bazaar\Bazaar.Result.ixx" />

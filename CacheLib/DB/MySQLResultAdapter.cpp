@@ -1,7 +1,7 @@
 module;
 #include <mysqlconn/include/jdbc/cppconn/resultset.h>
 
-module Cache.DB.MySQLResultAdapter;
+module Cache.DB.Config;
 import <stdexcept>;
 import <utility>;
 namespace Cache {
