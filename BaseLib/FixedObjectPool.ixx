@@ -23,19 +23,21 @@ export namespace Base {
             freeList.reserve(Size);
             try {
                 for (size_t i = 0; i < Size; i++)
-                    freeList.push_back(::new (&m_storage[i]) T(args...)); // 주소에 생성자 호출 placement new
+                    freeList.push_back(std::construct_at(reinterpret_cast<T*>(m_storage[i].data), args...)); // 예약한 Slot 주소에 T 생성
             }
             catch (...) {
                 // 생성에 실패한 풀의 소멸자는 호출되지 않으므로 완료된 객체만 정리한다.
                 for (auto it = freeList.rbegin(); it != freeList.rend(); ++it)
-                    (*it)->~T();
+                    std::destroy_at(*it);
                 throw;
             }
         }
 
         ~FixedObjectPool() {
             for (size_t i = 0; i < Size; i++)
-                reinterpret_cast<T*>(&m_storage[i])->~T(); // 소멸자 쓰려면 Slot을 T로 캐스팅 필요.
+                std::destroy_at(std::launder(reinterpret_cast<T*>(m_storage[i].data)));
+            // Slot 주소를 cast한 포인터는 '표준상' 여전히 char 배열을 가리켜, 그대로 소멸자를 호출하면 UB다.
+            // launder로 그 자리에 생성된 T 객체를 가리키게 한다.
         }
 
         T* Allocate() {
