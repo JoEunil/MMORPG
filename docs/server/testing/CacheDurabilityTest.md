@@ -20,7 +20,7 @@ __실행 방법__ (Windows 명령 프롬프트 `cmd.exe`):
 
 이 테스트는 실제 DB의 캐릭터 19 인벤토리에 아이템 77을 추가·정리한다. 해당 데이터와 DB 접속 설정이 준비된 테스트 환경을 사용한다. 두 단계의 작업 디렉터리와 DB를 유지하고, 상대경로 `wal/cache-durable/redo.*`를 삭제하지 않는다.
 
-1단계는 캐시와 WAL 반영 후 DB flush 전에 abort한다.
+1단계는 캐시와 WAL에 변경을 반영한 뒤, DB flush 전에 abort한다.
 
 ```bat
 set TEST_BAZAAR=

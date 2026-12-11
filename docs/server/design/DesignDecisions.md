@@ -14,7 +14,10 @@
 객체별 리플리케이션은 수신자마다 관심 영역과 baseline을 관리해 보낼 상태를 조립한다.  
 여기서는 같은 Cell을 보는 유저에게 같은 상태를 보내므로, Cell당 한 번 만든 Chunk를 여러 세션이 공유하도록 했다.  
 수신자별 조립을 줄이는 대신 커넥션별 baseline과 필드 맞춤 전송은 두지 않았다.  
-캐릭터·몬스터의 Add·Remove·Update는 송신 Cell별 Chunk로 공유한다. Cell 이동의 Remove와 Add가 같은 패킷에 포함되면 클라이언트가 InternalID별로 합쳐 객체를 유지하고 필드만 갱신한다. 서버의 관찰자별 AOI 개체 목록 비교는 두지 않는다. 관찰자 자신이 Cell을 옮길 때도 별도의 진입·이탈 정보를 보내지 않는다. 새로 보이는 Cell의 대상은 다음 Full Snapshot으로 생성되고, 벗어난 Cell의 대상은 클라이언트의 관찰 만료로 정리된다. Cell 크기가 시야보다 커서 이 지연은 대부분 화면 밖에서 끝난다. 5초 주기의 Full Snapshot은 누락 보정에 사용하며, 몬스터의 Cell 이동·리스폰 때문에 Zone 전체 Full로 전환하지 않는다.
+
+캐릭터·몬스터의 Add·Remove·Update는 송신 Cell별 Chunk로 공유한다. 대상이 Cell을 옮겨 Remove와 Add가 같은 패킷에 들어오면, 클라이언트는 `InternalID`로 두 항목을 합쳐 객체를 유지하고 필드만 갱신한다.
+
+서버는 관찰자별 AOI 개체 목록을 비교하지 않는다. 관찰자가 Cell을 옮기면 클라이언트는 새 AOI에 들어온 대상을 다음 Full Snapshot에서 생성하고, AOI를 벗어난 대상은 관찰 만료 시 제거한다. Cell이 시야보다 커서 이 지연은 대부분 화면 밖에서 끝난다. Full Snapshot은 5초마다 보내 누락을 보정하며, 몬스터의 Cell 이동·리스폰은 Delta로 처리한다.
 
 ### 1.2 밀집도와 전송량
 
@@ -28,7 +31,7 @@
 ### 2.1 Zone별 틱
 
 같은 공간의 이동·전투·몬스터 갱신을 함께 처리하도록 Zone마다 전용 틱 스레드를 뒀다.  
-IOCP 워커가 받은 시뮬레이션 패킷과 진입·이동·리스폰·프로필 갱신·접속 종료 요청을 `ZoneEvent`로 전달한다.
+IOCP 워커가 받은 시뮬레이션 패킷과 진입·이동·리스폰·프로필 갱신 요청은 `ZoneEvent`로 전달한다. 필드 캐릭터의 접속 종료는 Zone의 전용 큐로 전달한다.
 `ZoneEventRouter`가 Zone별 상태와 워커를 소유한다. `ZoneThread`가 `ZoneTickRunner`를 호출하고, Runner는 틱 단계 사이에서 이벤트를 꺼내 `ZoneHandler`·`ZoneEventHandler`로 전달한다. `ZoneState`는 상태와 처리 객체를 소유하는 Facade로 요청 처리와 틱 내부 순서를 조율한다. 아이템 사용·장비 변경과 종료 시 캐릭터 저장도 담당 워커에서 수행해 `ZoneState`의 mutex를 제거했다.
 세션 인증·소속·`ownershipEpoch`는 `SessionManager`의 샤드 잠금으로, 로비의 대기 캐릭터는 `LobbyZone`의 mutex로 보호한다.
 
@@ -55,11 +58,10 @@ Actor를 적용하더라도 이 상태 공유 범위에는 엔티티 하나보�
 
 ### 2.4 작업 큐와 Triple Buffer
 
-- **작업 전달.** Zone은 틱마다 `NonBlockingBackPressureQueue<ZoneEvent>`를 확인한다. 일반 이벤트·Transfer는 혼잡 시 거절하고, 프로필 갱신·접속 종료는 `EnqueueDeferred()`로 고정 지연 큐를 사용한다. 지연 큐까지 차면 접수를 거절한다. Transfer는 기존 실패 응답·출발 상태 유지 경로를 따른다.
-- **송신 큐.** Broadcast는 워커별 큐를 사용하며 전체 대기 작업 예산을 넘으면 drop을 집계한다. 같은 Zone의 작업은 같은 워커로 보낸다.
-- **송신 순서.** 같은 Zone의 작업은 같은 Broadcast 워커 큐에서 순서대로 송신한다. Delta는 변경 필드만 담으므로 오래된 패킷을 버리면 그 패킷에만 있던 변경이 누락될 수 있다.
+- **Zone 이벤트 큐.** Zone은 틱마다 `NonBlockingBackPressureQueue<ZoneEvent>`를 확인한다. 기본 큐가 혼잡하면 일반 이벤트와 Zone 이동 요청의 접수를 거절한다. 프로필 갱신은 `EnqueueDeferred()`로 지연 큐를 사용하며, 지연 큐까지 차면 접수를 거절한다. Zone 이동 요청이 거절되면 실패 응답을 보내고 출발 Zone의 상태를 유지한다. 접속 종료는 일반 이벤트를 처리한 뒤 전용 큐에서 꺼낸다.
+- **Broadcast 큐.** 같은 Zone의 작업은 같은 워커 큐로 보내 송신 순서를 지킨다. 전체 대기 작업 한도를 넘으면 송신 작업을 버리고 횟수를 집계한다. 버린 Delta에만 담긴 변경은 누락될 수 있다.
 - **초기 계획과 변경.** 처음에는 패킷에 seq를 붙여 클라이언트가 순서를 맞출 계획이었다. seq를 넣으면 Delta 패킷이 커지고 클라이언트 처리도 늘어, Zone을 고정 워커에 배정해 서버에서 순서를 지키는 더 단순한 방식으로 바꿨다. [초기 부하 시험과 변경 과정](../testing/DummyTest.md#2-초기-시험--1000명-접속-실패와-원인-재분석)
-- **전송 대상.** ZoneState가 소유한 `ZoneSnapshotPublisher`가 Cell별 session ID 목록과 Triple Buffer 쓰기 슬롯을 관리하고, 담당 Zone 워커에서 발행한다. Broadcast는 `ISessionSnapshotReader`를 통해 작업을 처리할 때 목록을 읽으며, `SessionManager`나 `ZoneState`를 직접 조회하지 않는다. 기존 읽기 참조가 모두 반환된 뒤 새 읽기에서 최신 목록으로 교체한다.
+- **전송 대상.** `ZoneState`가 소유한 `ZoneSnapshotPublisher`는 Cell별 세션 ID 목록과 Triple Buffer 쓰기 슬롯을 관리한다. Zone 워커가 목록을 발행하면 Broadcast 워커는 송신 작업을 처리할 때 `ISessionSnapshotReader`로 목록을 읽는다. `SessionManager`나 `ZoneState`를 직접 조회하지 않으며, 기존 읽기 참조가 모두 반환된 뒤 새 읽기에서 최신 목록으로 교체한다.
 
 → [작업 큐](WorkQueue.md), [Triple Buffer](TripleBuffer.md), [WorkerQueue 벤치마크](../testing/Benchmark_WorkerQueue.md)  
 
@@ -124,7 +126,7 @@ ZoneState 내부는 입퇴장·전환, 게임 상태 갱신, 스냅샷 전파로
 이전 부하 시험에서 I/O 병목과 풀 고갈이 함께 나타났다.  
 그 순간 추가 할당까지 수행하지 않도록 패킷·Overlapped·Message 풀을 고정 크기로 바꿨다.  
 예상 수요를 넘으면 할당이 실패하므로, 버려도 되는 작업은 drop하고 저장 작업은 해당 경로의 재시도·실패 정책을 따른다.  
-객체를 스레드 사이에 넘길 때는 복사 비용을 줄이도록 소유권이나 참조를 전달한다. 풀 반환을 맡는 스마트 포인터는 중간 반환에서도 객체를 반납하며, 마지막 참조가 반환되기까지 풀이 살아 있어야 한다.
+객체를 스레드 사이에 넘길 때는 복사 비용을 줄이도록 소유권이나 참조를 전달한다. 풀 반환을 맡는 스마트 포인터는 함수가 중간에 반환되어도 객체를 반납하며, 마지막 참조가 반환될 때까지 풀이 살아 있어야 한다.
 → [ObjectPool](../refactoring/ObjectPool.md), [Back Pressure](BackPressure.md)  
 
 ## 5. 영속 데이터와 장애 복구

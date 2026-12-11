@@ -62,7 +62,7 @@ eviction 시도는 취소되지만 dirty 데이터는 write가 성공할 때까�
 
 __도입 배경__
 
-캐시에 데이터가 로딩되지 않은 상태에서 여러 read 요청이 한꺼번에 발생하면 불필요하게 DB read가 중복으로 발생한다. 
+캐시에 데이터가 적재되지 않은 상태에서 여러 read 요청이 한꺼번에 들어오면, 같은 DB read가 불필요하게 여러 번 실행된다.
 
 __목적__
 
@@ -90,7 +90,7 @@ __도입 전__: durability는 전적으로 주기적 DB flush(`FlushDispatcher`,
 
 __도입 후__: 인벤토리 변경을 같은 shard 임계구역 안에서 WAL에 append하여, DB write-back 이전 장애의 복구 범위를 넓혔다. 현재 보호 대상은 인벤토리뿐이며 Gold는 WAL에 기록하지 않는다. 매 append는 `fwrite`와 동기 `fflush` 성공 후 정상 LSN을 반환한다. 디스크 `fsync`만 기본 목표 20ms 주기로 비동기 수행하며, 응답 전에 fsync 완료를 기다리지 않으므로 OS 캐시의 미동기 tail과 I/O 장애 구간의 유실 가능성은 남는다.
 
-서버 장애 발생 시 WAL Replay를 통해 Flush되지 않은 데이터를 캐시에 복원한 후 백그라운드 Write-Back으로 DB와 다시 동기화한다.  
+서버 장애가 발생하면 WAL Replay로 Flush되지 않은 데이터를 캐시에 복원한 뒤, 백그라운드 Write-Back으로 DB와 다시 동기화한다.  
 
 WAL의 LSN 관리, Segment Rotation, CRC 검증, Replay 및 Truncate 정책 등 자세한 구현은 [WAL.md](WAL.md)에서 설명한다.  
 

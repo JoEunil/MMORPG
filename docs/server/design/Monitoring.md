@@ -56,7 +56,7 @@ data: 부가 데이터. key-value 형식의 JSON 객체로 필요한 정보를 �
 - Performance Logs
 	- Zone 로직 TPS
 	- 객체 풀 크기
-	- lock-free 작업큐 enqueue, pop 횟수
+	- lock-free 작업 큐의 enqueue, pop 횟수
 
 ### 로그 처리 원칙
 책임 원칙

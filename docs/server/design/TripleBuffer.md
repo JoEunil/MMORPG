@@ -1,19 +1,20 @@
 ﻿# SPMC Triple Buffer
 
 ## 1. 개요
-**요약.** Zone이 발행하는 Cell별 전송 대상 목록을 Broadcast 워커가 읽도록, 단일 Writer·다중 Reader로 최신 스냅샷을 공유하는 Triple Buffer(SPMC)의 설계와 구현 과정이다.  
-**현재 상태.** 자료구조는 다중 Reader를 지원한다. 서버에서는 송신 순서를 지키려고 같은 Zone의 작업을 같은 Broadcast 워커로 보내므로, 한 Zone의 버퍼를 동시에 읽는 Reader는 하나다. 워커 수는 Zone 수와 독립적이며 한 워커가 여러 Zone을 처리할 수 있다. 아래 다중 Reader 설명과 벤치마크는 자료구조 자체의 설계·검증 기록이다.  
+Zone 워커가 발행하는 Cell별 전송 대상 목록을 Broadcast 워커가 Triple Buffer로 읽는다. 자료구조는 단일 Writer·다중 Reader(SPMC)를 지원한다.
+
+현재 서버는 송신 순서를 지키려고 같은 Zone의 작업을 같은 Broadcast 워커에 배정한다. Zone당 Reader는 하나이며, 워커 하나가 여러 Zone을 맡을 수 있다. 아래의 다중 Reader 설명과 벤치마크는 자료구조 자체를 다룬다.
 
 ### 현재 CoreLib 연결
 
-- **발행:** ZoneState가 소유한 `ZoneSnapshotPublisher`가 Cell별 session ID 목록·Triple Buffer·쓰기 슬롯을 관리하고, 담당 Zone 워커에서 목록을 발행한다.
+- **발행:** `ZoneState`가 소유한 `ZoneSnapshotPublisher`는 Cell별 세션 ID 목록·Triple Buffer·쓰기 슬롯을 관리한다. 담당 Zone 워커에서 목록을 발행한다.
 - **조회:** `BroadcastThreadPool`은 `ISessionSnapshotReader`로 읽기 뷰를 받는다. 인터페이스는 `ZoneEventRouter`가 구현하므로 Broadcast가 `SessionManager`나 가변 `ZoneState`를 직접 참조하지 않는다.
 - **수명:** 읽기 뷰는 전송 작업 범위에서 유지한다. 종료 시 Zone 워커와 Broadcast 워커를 모두 멈춘 뒤 Router 소유의 상태와 버퍼를 파괴한다.
 
-전체 CoreLib 구조와 실행 경계는 서버 설계 결정 문서의 "컴포넌트 연결"에 정리했다.
+전체 구조는 [서버 설계 결정의 컴포넌트 연결](DesignDecisions.md#26-컴포넌트-연결)에 정리했다.
 
 ## 2. 기본 구조
-버퍼 3개를 돌려 쓴다. Writer는 쓰고 있는 버퍼를 독점해 수정하고, Reader는 마지막으로 완성된 버퍼를 읽으며, 버퍼 교체는 뮤텍스 없이 atomic 플래그와 CAS로 조정한다. Lock 경합 없이 최신 스냅샷을 공유하려는 기법이다.
+버퍼 3개를 돌려 쓴다. Writer는 쓰기 버퍼를 독점해 수정하고, Reader는 완성된 버퍼를 읽는다. 버퍼 교체는 뮤텍스 없이 atomic 플래그와 CAS로 조정한다.
 
 ## 3. 초기 도입 배경
 
@@ -30,7 +31,7 @@
 이 구조에서는 같은 Zone의 송신 순서가 바뀔 수 있어, [초기 부하 시험과 변경 과정](../testing/DummyTest.md#2-초기-시험--1000명-접속-실패와-원인-재분석)에서는 패킷에 seq를 붙여 클라이언트가 순서를 맞추도록 계획했다.
 다시 검토해 보니 seq를 넣으면 자주 보내는 Delta 패킷이 커지고 클라이언트 처리도 늘었다. 같은 Zone의 작업을 같은 Broadcast 워커 큐로 보내면 서버에서 순서를 지킬 수 있어, 그쪽이 더 단순하다고 판단했다. 그 결과 Zone별 reader는 하나가 되었지만 Writer와 Reader는 여전히 다른 스레드라 Triple Buffer 구조는 유지했다. 기존 SPMC 구현과 검증 기록도 그대로 두었다.  
 
-### 해결해야 할 Pain Point
+### 설계 요구사항
 1. 동기화 방식: 고정된 버퍼를 재사용하면서 Zone의 쓰기와 브로드캐스트의 읽기를 분리하기 위해 Triple Buffer를 선택했다. Mutex 기반 방식과의 성능 우열은 이 경로에서 별도로 비교 측정하지 않았다.
 1. 데이터 일관성: 전송 도중 데이터가 변경되면 안 되며, 항상 '특정 시점에 완성된' 스냅샷이 필요.
 1.  메모리 효율성 (vs Object Pool):
@@ -39,8 +40,7 @@
 
 ## 4. 구현 히스토리
 ### 1차 구현
-Rust 포럼의 [SPMC Triple Buffering](https://users.rust-lang.org/t/spmc-buffer-triple-buffering-for-multiple-consumers/10118) 
-개념을 참고하여 구현.  
+Rust 포럼의 [SPMC Triple Buffering](https://users.rust-lang.org/t/spmc-buffer-triple-buffering-for-multiple-consumers/10118) 개념을 참고해 구현했다.
 
 __구현 코드__
 ```cpp
@@ -79,9 +79,9 @@ template <typename T>
 
 __문제점__  
 
-SPMC 환경에서 다수의 Worker 스레드가 공유된 Reader 풀로 동작할 때 치명적인 단점이 발견됨.
-- 한번에 한 Reader만 소비 가능한 구조여서, 다음 write 전까지 다른 reader들은 작업을 처리하지 못한다. 
-- 잘못된 데이터: Zone 객체는 여러 개인데 ThreadPool은 공유된다. Worker가 가진 로컬 버퍼가 현재 처리하려는 Zone의 것이 아닐 수 있어 논리적 오류를 유발한다.
+초기 구현을 여러 Worker가 공유하는 Reader 풀에 적용하자 두 가지 문제가 드러났다.
+- 한 번에 Reader 하나만 읽을 수 있어, 다른 Reader는 다음 write까지 작업을 처리하지 못한다.
+- 여러 Zone이 ThreadPool을 공유하므로, Worker의 로컬 버퍼가 지금 처리하는 Zone의 버퍼가 아닐 수 있다.
 
 
 ### 2차 개선 버전
@@ -94,8 +94,8 @@ Double Back-Buffer 구조와 Ref-Counting을 도입하여 RCU(Read-Copy-Update) 
 
 #### 진행 보장과 bounded spin
 
-현재 스왑 경로는 CAS로 `0x8000` 비트를 획득한 뒤 일반 포인터인 `back1`과 `back2`를 교환한다. 이 임계구역에서 권한을 가진 스레드가 선점되면 다른 진입은 flag가 해제될 때까지 재시도하므로, 엄밀한 lock-free 진행 보장은 없다.  
-Writer는 정상적인 짧은 경합에서는 CAS를 반복하되, 12회 연속 실패하면 `std::this_thread::yield()`로 다른 스레드에 실행 기회를 넘긴다. reader가 swap 권한을 가진 상태에서 선점됐을 때 writer가 CPU를 계속 소모하는 상황을 제한하기 위한 bounded spin이다. SPMC 벤치마크에서 측정한 contended spin p99의 최댓값 8에 50% 여유를 두어 12를 선택했다. 측정 조건과 throughput 영향은 [Triple Buffer 성능 벤치마크](../testing/Benchmark_TripleBuffer.md)에 정리했다.
+현재 스왑 경로는 CAS로 `0x8000` 비트를 획득한 뒤 일반 포인터인 `back1`과 `back2`를 교환한다. 이 임계구역에서 권한을 가진 스레드가 선점되면 다른 스레드는 flag가 해제될 때까지 재시도해야 하므로, 엄밀한 lock-free 진행 보장은 없다.  
+Writer는 정상적인 짧은 경합에서는 CAS를 반복하되, 12회 연속 실패하면 `std::this_thread::yield()`로 다른 스레드에 실행 기회를 넘긴다. reader가 swap 권한을 가진 채 선점됐을 때 writer의 연속 스핀을 제한한다. SPMC 벤치마크에서 측정한 contended spin p99의 최댓값 8에 50% 여유를 두어 12를 선택했다. 측정 조건과 throughput 영향은 [Triple Buffer 성능 벤치마크](../testing/Benchmark_TripleBuffer.md)에 정리했다.
 
 #### 검토한 대안: 인덱스 패킹
 

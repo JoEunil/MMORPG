@@ -1,10 +1,7 @@
 ﻿# Snapshot 구현
 
 ## 1. 개요
-**요약.** Zone 상태를 Full·Delta Snapshot으로 나눠 전파 횟수와 대역폭을 줄이는 전략이다.  
-**현재 상태.** 평소에는 캐릭터·몬스터의 Add·Update·Remove를 Delta로 전파하고, 5초 주기 Full Snapshot으로 누락된 상태를 보정한다.
-Snapshot은 서버가 Zone 내 캐릭터, 몬스터, 액션 상태 등의 현재 상태를 정기적으로 클라이언트에 전송하기 위해 만든 __상태 패킷__ 을 의미한다.    
-Snapshot 단위로 클라이언트는 캐릭터 위치, 상태, 스킬 시전, Hit 정보 등을 수신하여 게임 화면을 동기화한다.
+서버는 스냅샷으로 Zone의 캐릭터·몬스터 상태를 전파한다. 평소에는 Delta Snapshot으로 생성·변경·삭제(Add·Update·Remove)를 보내고, 5초 주기의 Full Snapshot으로 누락된 상태를 보정한다. 클라이언트는 이 정보를 받아 게임 화면을 갱신한다.
 
 ### 현재 처리 책임
 
@@ -13,29 +10,14 @@ Snapshot 단위로 클라이언트는 캐릭터 위치, 상태, 스킬 시전, H
 - `BroadcastThreadPool`이 공유 Cell Chunk를 수신자별로 묶어 송신한다. 캐릭터·몬스터 저장소와 Tracker는 ZoneState가, Triple Buffer와 쓰기 슬롯은 Publisher가 소유한다.
 
 ## 2. Snapshot 종류
-- Session Snapshot  
-	- 전파 대상을 결정 
-	- [TripleBuffer](TripleBuffer.md)를 사용
-- Character Full Snapshot
-- Character Delta Snapshot
-- Monster Full Snapshot
-- Monster Delta Snapshot
-- ActionResult Snapshot
-	- 비정기적으로 발생하며 공유되어야 하는 상태 변화값 처리
-	- 현재는 Skill 캐스팅, Hit 연출 처리에 사용
 
-Snapshot 주기
-- Delta Snapshot: 20 FPS
-- Full Snapshot: 5초에 한 번
-- 몬스터 Delta는 기존처럼 Delta 선택 두 번 중 한 번 구성한다.
+- **캐릭터·몬스터 Full Snapshot**: 5초마다 전송한다.
+- **Delta Snapshot**: 캐릭터 Delta의 기본 주기는 50ms(20Hz)다. 몬스터 Delta는 Delta 주기 두 번에 한 번 구성한다.
+- **`ActionResult`**: 시전·타격 이벤트가 발생할 때 보내며, 클라이언트는 스킬 연출에 사용한다.
 
-Character Snapshot 크기
-- Full Snapshot Field: 43바이트
-- Delta Snapshot Field: 10바이트
+`SessionSnapshot`은 Broadcast 워커가 수신자를 고를 때 사용하는 Cell별 세션 ID 목록이다. [Triple Buffer](TripleBuffer.md)로 Zone 워커와 공유한다.
 
-Delta Snapshot은 캐릭터 구분 ID + 필드 ID + 필드 값으로 구성되어,
-변경된 필드만 전송한다.  
-- 한 틱에 4개 이하의 필드 변경이 발생하면, Full Snapshot 대비 효율적이다.
+캐릭터 Full Snapshot은 캐릭터당 43바이트다. Delta는 변경 필드 하나를 캐릭터 ID·필드 ID·필드 값으로 구성한 10바이트로 보내므로, 한 틱에 바뀐 필드가 4개 이하면 Full보다 작다.
 
 ## 3. 전파 규칙과 변경 기록
 
@@ -69,7 +51,7 @@ __대역폭 계산 예시 — 이전 Full 1초 조건__
   - 패킷 헤더, Monster/ActionResult, TCP/IP 오버헤드를 제외한 Character payload만 계산
 
 Zone 전체 전송량은 **각 수신 Cell에서 보는 송신 Cell의 payload × 그 수신 Cell의 유저 수**를 모든 Cell에 대해 합산해야 한다.
-`20B × 9 × 40 × 40`은 수신 Cell 하나의 전송량이므로, 모든 Cell이 9칸을 보는 모델에서 Zone 전체 전송량을 구하려면 Cell 25개를 합산해야 한다.
+`20B × 9 × 40 × 40`은 수신 Cell 하나의 전송량이다. 따라서 모든 Cell이 9칸을 보는 모델에서 Zone 전체 전송량을 구하려면 Cell 25개를 모두 합산해야 한다.
 
 모든 Cell이 9칸을 본다고 단순화하면 AOI Cell 수의 합은 `25 × 9 = 225`다.
 현재 5x5 Grid는 경계에서 이웃 수가 줄어들므로 실제 합은 다음과 같다.

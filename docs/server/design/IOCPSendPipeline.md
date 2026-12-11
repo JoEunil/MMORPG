@@ -1,25 +1,20 @@
 ﻿# IOCP Send Pipeline
 
 ## 1. 개요
-**요약.** 여러 스레드에서 발생하는 송신 요청을 세션별 Send Queue로 직렬화하고, Cell Chunk를 묶어 보내는 IOCP 송신 구조다.  
-**현재 상태.** 세션마다 `SendQueue`가 진행 중인 WSASend를 최대 8개(`MAX_IN_FLIGHT_SENDS`)로 제한하고, 송신 담당 스레드 하나만 큐 순서대로 WSASend를 호출한다. 부분 완료는 연결을 끊는다. 큐가 가득 차면 경고를 남기고 해당 패킷을 버린다. 접속 소켓은 `SO_SNDBUF`를 0으로 설정해 제로 카피로 송신한다(`ZERO_COPY_SEND`).  
+여러 스레드에서 들어오는 송신 요청은 세션별 `SendQueue`에 넣는다. 한 번에 한 스레드만 큐 순서대로 `WSASend`를 호출하고, 진행 중인 송신은 세션당 최대 8개(`MAX_IN_FLIGHT_SENDS`)로 제한한다.
 
-IOCP 환경에서 Send 처리는 Recv와 달리 여러 스레드에서 동시에 발생할 수 있다. 이를 해결하기 위해 Send Queue 기반의 파이프라인을 설계하였다.  
-또한 AOI Cell 단위로 생성되는 대량의 패킷을 효율적으로 처리해야 하는 요구사항이 존재한다.  
+큐가 가득 차면 경고를 남기고 해당 패킷을 버린다. 부분 완료가 발생하면 연결을 끊는다. 제로 카피 송신(`ZERO_COPY_SEND`)을 사용하면 접속 소켓의 `SO_SNDBUF`를 0으로 설정한다.
 
 ## 2. 목적
-![이미지 로드 실패](../../../images/IOCPSend.png)
->IOCP Send 처리 흐름
+![IOCP 송신 처리 흐름](../../../images/IOCPSend.png)
 
 다음과 같은 요구사항을 충족해야 한다.  
 
 1. __Chunk 패킷 처리__  
-AOI 처리에서 Cell 단위로 패킷을 생성한다. 클라이언트별로 개별 패킷을 처리하기에는 비효율적이기 때문에,  
-Cell 단위 Chunk 패킷을 묶어 WSASend를 일괄 처리할 수 있는 구조가 필요하다.  
+AOI 처리에서는 Cell 단위로 패킷을 생성한다. 클라이언트마다 패킷을 따로 처리하면 비효율적이므로, Cell 단위 Chunk 패킷을 묶어 WSASend로 한꺼번에 보낼 수 있는 구조가 필요하다.  
 
 2. __WSASend 호출 순서 보장__  
-Recv는 Completion 시 다음 WSARecv를 Chaining하기 때문에 한 번에 하나씩만 호출되는 구조이다.  
-반면 Send는 여러 스레드에서 동시에 발생할 수 있다.  
+수신은 완료 통지를 받을 때마다 다음 `WSARecv` 하나를 등록한다. 송신 요청은 여러 스레드에서 들어올 수 있다.
 같은 소켓에 등록한 overlapped 송신은 등록한 순서대로 스트림에 들어가지만, 여러 스레드가 동시에 WSASend를 호출하면 그 순서가 정해지지 않는다.  
 송신 큐를 Overlapped 구조체로 관리하고, 송신 담당 스레드 하나만 큐 순서대로 WSASend를 호출해야 한다.
 ```
@@ -38,15 +33,15 @@ Overlapped WSASend는 송신 버퍼가 가득 차면 요청을 보류했다가 �
 
 ## 3. 구현
 ### 3.1 Chunk 단위 일괄 처리
-`SendDataChunks`는 헤더 패킷과 Cell 패킷 chunk의 버퍼를 하나의 Overlapped에 보관한 뒤 `PostSend`로 전달한다. 최초 송신은 이 버퍼들을 한 번의 WSASend에 묶는다.
+`SendDataChunks`는 헤더 패킷과 Cell별 Chunk 버퍼를 하나의 Overlapped에 담아 `PostSend`에 전달한다. 이 버퍼들은 한 번의 `WSASend`로 보낸다.
 
 ### 3.2 Send Queue와 송신 담당
-`GetSendQueue(socket, sessionID)`는 현재 세션인지 검증하고, 접근 객체가 살아있는 범위 동안 세션 락을 유지한다. 큐 접수와 다음 항목 선택은 이 범위 안에서 수행하고, 실제 송신은 락을 놓은 뒤 시작한다.
+`GetSendQueue(socket, sessionID)`는 현재 세션이 맞는지 검증하고, 반환한 접근 객체가 살아 있는 동안 세션 락을 유지한다. 큐 접수와 다음 항목 선택은 이 범위 안에서 수행하고, 실제 송신은 락을 놓은 뒤 시작한다.
 
 [SendQueue](../../../NetLibrary/ClientContext/ClientContext.SendQueue.ixx)는 진행 중인 송신 수와 송신 담당 여부를 함께 관리한다.
-- `Enqueue`: 항상 큐에 넣는다. 담당자가 없고 빈 슬롯이 있으면 호출자가 송신 담당이 된다(`Ready`).
+- `Enqueue`: 큐에 넣을 공간이 없으면 `QueueFull`을 반환한다. 등록에 성공하면 송신 담당이 없고 진행 중인 송신에 여유가 있을 때 호출자가 담당이 된다(`Ready`). 그 외에는 `Queued`를 반환한다.
 - `TakeNext`: 담당자만 호출한다. 빈 슬롯이 있으면 큐 앞 항목을 꺼내고, 큐가 비었거나 슬롯이 모두 차면 담당을 놓는다.
-- `Complete`: 완료 통지가 슬롯 하나를 비운다. 담당자가 없고 대기 항목이 있으면 완료 스레드가 담당이 된다.
+- `Complete`: 완료 통지가 슬롯 하나를 비운다. 담당자가 없고 대기 항목이 있으면 완료를 처리한 스레드가 담당이 된다.
 
 WSASend는 담당자만 호출하므로 등록 순서가 큐 순서와 같다. 아래는 [IOCP_Send.cpp](../../../NetLibrary/IOCP/IOCP_Send.cpp)의 핵심 경로다.
 
@@ -99,7 +94,7 @@ void IOCP::DrainSendQueue(SOCKET sock, uint64_t sessionID) {
 - 패킷 버퍼와 Overlapped를 완료까지 붙잡는 시간이 길어져 Packet·Overlapped 풀 사용량이 늘어난다.
 - 송신마다 페이지 고정 비용이 들기 때문에 작은 패킷에서는 복사를 없앤 이득이 작을 수 있다.
 
-loopback 시험은 ACK가 즉시 돌아와 완료 지연이 드러나지 않는다. 효과와 풀 사용량은 실제 네트워크 조건에서 기본 버퍼(`ZERO_COPY_SEND = false`)와 비교해 확인해야 한다.
+loopback 시험에서는 ACK가 즉시 돌아오므로 완료 지연이 드러나지 않는다. 효과와 풀 사용량은 실제 네트워크 조건에서 기본 버퍼(`ZERO_COPY_SEND = false`)와 비교해 확인해야 한다.
 
 ## 4. 참고
 커밋

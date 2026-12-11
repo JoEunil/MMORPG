@@ -33,7 +33,7 @@ Core 로직에서 사용 완료한 버퍼를 반환하는 ReleaseBuffer메서드
 PacketView를 통해 수신 버퍼를 복사하지 않고 버퍼 그대로 참조하여 사용하도록 만들었기 때문에,   
 Disconnect시 바로 자원을 정리하는것이 위험하다고 생각해서, workingCnt를 두어 모든 작업이 끝난후 자원이 정리되도록 설계하였다.
 
-m_connected와 m_workingCnt 둘다 atomic 변수이고, 어떤 자원을 lock하는 개념이 아니여서 memory_order_relaxed를 사용하였다.
+m_connected와 m_workingCnt는 둘 다 atomic 변수이고, 어떤 자원을 잠그는 용도가 아니어서 memory_order_relaxed를 사용했다.
 
 ReleaseBuffer()의 fetch_sub()보다 m_connected.load()가 먼저 실행될 수 있고
 이로 인해 조건문이 잘못 평가되는 race condition이 발생할 수 있다.

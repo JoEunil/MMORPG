@@ -29,7 +29,7 @@ Ping 종료 요청에는 스냅샷의 session ID도 전달한다. 점검 이후 
 
 ## 5. 네트워크 계층으로 옮긴 이유
 
-초기에는 CoreLib의 StateManager가 세션 매핑을 바탕으로 Ping과 세션 종료를 처리했다. FIN 없이 연결이 끊기면 게임 세션은 정리해도 소켓 종료를 직접 요청할 수 없는 문제가 있었다.
+초기에는 CoreLib의 StateManager가 세션 매핑을 바탕으로 Ping과 세션 종료를 처리했다. 이 구조에서는 FIN 없이 연결이 끊기면 게임 세션은 정리할 수 있어도, 소켓 종료는 직접 요청할 수 없었다.
 
 PingManager를 NetLibrary에 두고 Ping/Pong과 미응답 판단을 맡겼다. IAbortSocket을 통해 IOCP에 소켓 종료를 요청하고, 종료 시 Context의 잠금과 버퍼 참조가 남아 있지 않은지 확인한다. 게임 세션 관리와 소켓 생존 판단의 책임을 연결 계층의 인터페이스로 나눴다.
 

@@ -22,7 +22,7 @@
 - 모든 push/pop 완료 후 counter == 0
 
 ## 4. 테스트 결과
-유닛테스트 통과 실패.
+단위 테스트를 통과하지 못했다.
 
 ![이미지 로드 실패](../../../images/LockFreeQueue1.png)
 > 스레드 상태    
@@ -61,10 +61,10 @@ bool pop(T& out) {
 	}
 }
 ```
-- 일부 Consumer 스레드는 CAS 루프에 걸려있고, 하나만 정상적으로 pop 수행
+- 일부 Consumer 스레드는 CAS 루프에 갇혀 있었고, 한 스레드만 정상적으로 pop을 수행했다.
 
 ## 5. 원인 분석
-Vyukov 코드와 비교해보니 pop에서 seq 갱신이 잘못됨
+Vyukov 코드와 비교해 보니 pop에서 seq를 잘못 갱신하고 있었다.
 
 ```cpp
 	m_queue[idx].seq.store(tail + 1, std::memory_order_release); 

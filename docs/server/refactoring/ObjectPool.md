@@ -24,7 +24,7 @@ ObjectPool에 동적으로 크기를 조절하기 위해, target size와 크기�
 
 
 ## 3. 수정사항
-- 각 객체풀의 내부에서 Base::ObjectPool를 멤버로 사용하는 구조로 변경하여 변경지점을 줄인다.  
+- 각 객체 풀이 내부에서 Base::ObjectPool을 멤버로 사용하도록 바꿔, 변경 지점을 줄인다.  
 - Base::ObjectPool의 구조적 결함을 개선한다. 
 
 ## 4. ObjectPool 변경 후보
@@ -109,7 +109,7 @@ PacketPool, OverlappedExPool, MessagePool의 멤버로 FixedObjectPool을 사용
 
 아래 코드는 객체풀 리팩터링 당시의 제한 재시도 방식이다. 현재 종료 저장은 필드 캐릭터는 `ZoneEventHandler`, 로비 캐릭터는 `SessionLifecycleHandler`가 `CacheCommandSender::EnqueueCharacterStateUpdate()`에 요청한다. 이 메서드는 로컬 `Message`를 구성해 Cache 큐에 넘기므로 Core 메시지풀 확보를 재시도하지 않는다. 작업 큐 포화 정책은 [BackPressure.md](../design/BackPressure.md)와 [WorkQueue.md](../design/WorkQueue.md)에 별도로 정리했다. 현재 구현과 아래 과거 사례를 구분해야 한다.
 
-객체풀을 동적으로 조정하지 않기 때문에, 메서드 호출 부분에서 실패 처리를 추가하였다. 
+객체 풀을 동적으로 조정하지 않으므로, 풀을 사용하는 호출 지점에 실패 처리를 추가했다.
 
 ```cpp
 for (int retry = 0; retry < MAX_RETRY && !msg; retry++) {

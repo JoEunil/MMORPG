@@ -19,7 +19,7 @@ __테스트 준비__
 단위 테스트에서는 캐시 내부에 가시성이 없기 때문에 동작 검증을 위해 CacheLib 내부에 다음 출력문을 추가하였다.  
 - cache hit
 - cache miss
-- insert시 cache size
+- insert 시 cache size
 - LRU evict 발생  
 
 다중 스레드 환경에서 콘솔 출력이 뒤섞이지 않도록 Block(sleep) 메서드로 임시 제어한다.

@@ -27,7 +27,7 @@ $env:ASAN_OPTIONS = "atexit=1"
 
 .\MainServer.exe *>&1 | Tee-Object asan_run.log
 ```
-powershell에서 위 명령을 통해 asan 결과를 수집한다.  
+PowerShell에서 위 명령으로 ASan 결과를 수집한다.  
 
 > ASan 테스트 중 발견한 종료 관련 버그는 Graceful Shutdown 설계 문서에 정리해놓았다. (일부는 ASan이, 일부는 종료 로그가 잡았다.)  
 
@@ -44,7 +44,7 @@ powershell에서 위 명령을 통해 asan 결과를 수집한다.
 
 멀티스레드 단위 테스트(`MPMCQueue` Race 테스트(당시 `LockFreeQueue.*Race`), `TripleBuffer.ReaderRace/WriterReaderRace`, `FixedObjectPool.MultiThreadSafe`, `CachedClock` 테스트(당시 `NetTimer`))도 해당 조건에서 통과했다. ASan은 data race를 검출하지 않으므로 동시성의 정확성 전체를 보장하지 않는다.
 
-> gtest를 NuGet → vcpkg로 이전. (nuget 패키지는 플랫폼 도구집합이 vs2017 버전이라 빌드가 안 됨.)
+> gtest는 NuGet에서 vcpkg로 옮겼다. NuGet 패키지는 플랫폼 도구 집합이 vs2017 버전이라 빌드되지 않았다.
 
 ## 3. CRT Debug Heap 누수 검사
 

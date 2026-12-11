@@ -22,7 +22,7 @@ TCP는 메시지 경계가 없는 스트림이라, 여러 send()가 한 번에 �
 - 멤버 변수
 	- `RingBuffer m_buffer` : TCP 수신 누적 버퍼
 	- `uint64_t m_sessionID` : 연결된 세션 ID (캐시)
-	- `std::atomic<int16_t> m_workingCnt` : 버퍼 점유 중인 작업 수
+	- `std::atomic<int16_t> m_workingCnt` : 버퍼를 점유 중인 작업 수
 	- `std::atomic<int16_t> m_pendingIOCnt` : Context의 수신 버퍼를 참조하는 pending RECV 수
 	- `std::vector<std::pair<uint16_t, uint16_t>> m_releaseQ` : 버퍼 반환 큐
 - Mutex 사용

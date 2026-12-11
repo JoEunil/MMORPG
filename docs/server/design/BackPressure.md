@@ -30,7 +30,7 @@
 3. 같은 상태의 `Important`·`DurableOnOverflow` 작업은 defer queue에 넣는다.
 4. Defer queue까지 가득 차면 `DurableOnOverflow` 작업만 등록된 durable log 콜백을 호출한다. 기록에 성공하면 `AppendedToRecoveryLog`를 반환한다. 콜백이 없거나 실패하면, 또는 `Important` 작업이면 `Rejected`를 반환한다.
 
-Primary와 defer는 모두 고정 용량 큐다. Zone의 프로필 변경 전파는 고정 defer를 사용한다. Zone에는 durable log 콜백이 등록되어 있지 않아 defer까지 차면 접수를 거절하고 호출부가 오류를 기록한다. Zone의 Disconnect는 이 큐를 쓰지 않는다(6절).
+Primary와 defer는 모두 고정 용량 큐다. Zone은 프로필 변경 전파에 defer queue를 사용한다. Zone에는 durable log 콜백이 등록되어 있지 않아 defer queue까지 차면 접수를 거절하고 호출부가 오류를 기록한다. Zone의 Disconnect는 이 큐를 쓰지 않는다(6절).
 
 두 queue 사이의 전역 FIFO는 보장하지 않는다. 순서가 중요한 작업은 sequence 검증이나 최신 상태 우선 처리처럼 별도의 수렴 규칙이 필요하다.
 

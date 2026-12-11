@@ -15,7 +15,7 @@
 | Bazaar | bazaar | 거래소 등록 정보 |
 | Bazaar | bazaar_log | 거래 이력 |
 | Bazaar | bazaar_claim | 판매자 정산 처리 |
-| Bazaar | buyer_outbox | 구매자가 수령해야할 아이템 기록 (Write-ahead 역할) |
+| Bazaar | buyer_outbox | 구매자가 수령해야 할 아이템 기록 (Write-ahead 역할) |
 | Bazaar | characters_diamond | 캐릭터 유료 재화 |
 
 >거래소 관련 내용은 [거래소 설계 문서](Bazaar.md) 참고

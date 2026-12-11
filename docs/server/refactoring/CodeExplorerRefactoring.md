@@ -103,7 +103,7 @@
 - **비시뮬레이션 요청 처리**: `NonSimulationHandler`를 `NonSimulationDispatcher`로 바꾸고, 월드 진입·거래소·Zone 요청·플레이어 데이터·채팅 처리를 기능별 Handler로 분리했다. Dispatcher는 이벤트와 패킷을 담당 Handler로 연결한다.
 - **Cache 응답 처리**: `MessageQueueHandler`를 `CacheResponseHandler`로 바꾸고, 응답 본문에서 `CharacterState`를 구성하는 로직을 함수로 추출했다.
 - **Zone 이벤트 처리**: 패킷 외 이벤트와 종료 시 캐릭터 저장을 `ZoneEventHandler`로 분리했다. 틱 실행 책임은 내부 기능 묶음으로 확인한 뒤 별도로 추출했다.
-- **ZoneState 책임 분리**: 입퇴장·전환, 이동·전투·아이템, 스냅샷 발행과 저장소를 독립 객체로 나눴다. ZoneState가 이들을 소유하는 Facade로 요청·틱 절차를 조율하도록 정리했다. [Facade 적용 사례](ServerRefactoring.md#facade-패턴--zone-상태-처리)에 변경 과정과 구조를 정리했다.
+- **ZoneState 책임 분리**: 입퇴장·전환, 이동·전투·아이템, 스냅샷 발행과 저장소를 독립 객체로 나눴다. ZoneState는 이 객체들을 소유하는 Facade로서 요청과 틱 절차를 조율한다. [Facade 적용 사례](ServerRefactoring.md#facade-패턴--zone-상태-처리)에 변경 과정과 구조를 정리했다.
 
 ## 4. 반복 파라미터 묶음 검토
 

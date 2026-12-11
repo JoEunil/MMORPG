@@ -2,7 +2,7 @@
 
 ## 1. 개요
 **요약.** 캐릭터와 몬스터의 스킬 시전, Phase(Ready/Hit), 범위 판정, 쿨다운 구현을 정리한다.  
-**현재 상태.** 캐릭터는 Action 패킷, 몬스터는 Monster Data의 AI 동작으로 시전하며, 보스 스킬은 여러 Phase를 순서대로 반복한다.
+**현재 상태.** 캐릭터는 Action 패킷으로, 몬스터는 Monster Data에 정의된 AI 동작으로 스킬을 시전한다. 보스 스킬은 여러 Phase를 순서대로 반복한다.
 
 스킬 처리는 `ZoneSkillProcessor`가 맡고, ZoneState의 요청·틱 API를 통해 실행한다.
 

@@ -92,7 +92,7 @@ producer와 consumer가 각각 하나의 스레드이기 때문에
 경쟁이 있어 보이는 지점은 empty / full 체크뿐인데, 실제로는 다음 이유로 문제가 되지 않는다.  
 - pop에서 m_head != m_tail인 경우, producer에 의해 다시 empty 상태가 되는 것은 불가능하다.
 - empty 상태에서 producer가 push하는 경우는 retry 로직으로 자연스럽게 해결된다.
-- push에서도 full이 아닌 상태에서 consumer에 의해 다시 full이 되는 상황은 발생하지 않는다.
+- push에서도 full이 아닌 상태가 consumer 때문에 다시 full이 되는 일은 없다.
 
 따라서 SPSC 환경에서는 CAS 없이도 각 `push`와 `pop`을 고정된 단계의 atomic load/store로 구현할 수 있다.
 

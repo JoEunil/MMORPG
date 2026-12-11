@@ -43,7 +43,7 @@ Chunk 단위 전송 처리 방식
 - 현재 Grid 기반 AOI를 사용하며, 각 Cell의 AOI 단위는 미리 정의되어 있음
 
 ## 4. 설계 결정 및 트레이드오프
-- [ClientContext 리팩터링](ClientContextRefactor.md)에서 Chunk 단위 전송을 고려했으나, 당시에는 필요성 낮음 판단 → 보류
+- [ClientContext 리팩터링](ClientContextRefactor.md) 때도 Chunk 단위 전송을 고려했지만, 당시에는 필요성이 낮다고 판단해 보류했다.
 - Cell, AOI 적용
 	- 패킷 크기 감소, Skill 처리 탐색 범위 감소
 	- 대역폭 계산  

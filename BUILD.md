@@ -39,21 +39,21 @@ Visual Studio 2022의 C++ 데스크톱 개발 도구와 Windows SDK가 필요하
 - Host: 127.0.0.1, Port: 6379
 
 **로그인 서버**
-- 터미널에서 실행 (또는 Visual Studio에서 실행)
-```
+
+저장소 루트에서 아래 명령을 실행하거나 Visual Studio에서 로그인 서버를 실행한다. 접속 주소는 `localhost:3000`이다.
+
+```powershell
 cd Login
 npm ci
 npm start
 ```
-- localhost, 포트 3000
 
 **게임 서버**
-게임 데이터는 프로젝트 최상위 `Data/` 디렉터리에 있다.
 
-1. MainServer 빌드 후 실행
-2. 또는 `Resources/Release/MainServer.exe` 실행
-   - 실행 파일 직접 사용 시 로그 경로가 변경됨
-   - `Resources/monitoring/promtail-config.yaml`에서 path를 `Resources/Release/logs/~~.log`로 변경
+게임 데이터는 프로젝트 최상위 `Data/`에 있다. 서버는 다음 두 방법 중 하나로 실행한다.
+
+- `MainServer`를 빌드하고 실행한다.
+- 기존 실행 파일인 `Resources/Release/MainServer.exe`를 실행한다. 이 경우 로그 경로가 달라지므로, 모니터링을 사용한다면 `Resources/monitoring/promtail-config.yaml`의 `path`를 `Resources/Release/logs/~~.log`로 바꾼다.
 
 ## 4. 모니터링 설정
 
@@ -71,7 +71,7 @@ npm start
 ## 5. 계정 생성, 캐릭터 생성
 
 1. 로그인 서버와 DB가 실행 중인 상태에서 `node Resources/monitoring/create_users.js`를 실행해 테스트 계정을 생성한다.
-2. 계정 생성 완료 후 `Resources/DB/createCharacter.sql`을 한 번 실행해 테스트 캐릭터를 생성한다. 이 SQL은 재실행 시 기존 캐릭터를 재사용하지 않고 INSERT하므로 중복 실행하지 않는다.
+2. 계정을 만든 뒤 `Resources/DB/createCharacter.sql`을 한 번 실행해 테스트 캐릭터를 생성한다. 다시 실행하면 기존 캐릭터를 재사용하지 않고 새로 INSERT한다.
 
 ## 6. 실행 순서
 
@@ -80,7 +80,7 @@ DB → Redis → 로그인 서버 → 게임 서버
 ## 7. 클라이언트 테스트
 
 **Dummy Client**
-- `DummyClients/Program.cs`에서 접속자 수 설정 후 DummyClients 실행
+- `DummyClients/Program.cs`에서 접속자 수를 설정한 뒤 DummyClients를 실행한다.
 
 **Unity Client**
 - `Resources/UnityClient/UnityClient.exe`

@@ -1,8 +1,7 @@
 # C++ MMORPG 서버
 
 C++20과 Windows IOCP로 만든 개인 프로젝트다. 이동, 스킬, 몬스터, 인벤토리, 거래소, 채팅을 구현했다.
-클라이언트의 요청을 서버에서 판정하는 Server Authoritative 구조로, 여러 사용자가 같은 월드 상태를 공유한다.
-수천 명의 동시 접속과 한 유저의 시야에 수백 명이 들어오는 조건을 전제로, 상태 전파 비용·스레드 간 작업 전달·DB 저장 전 장애 복구를 중심으로 설계했다.
+서버가 클라이언트 요청을 판정하고 여러 플레이어가 공유하는 월드 상태를 관리한다. 수천 명이 동시에 접속하고 한 플레이어의 시야에 수백 명이 들어오는 환경을 목표로, 상태 전파 비용과 스레드 간 작업 전달, DB 저장 전 장애 복구를 중점적으로 설계했다.
 
 [포트폴리오 PPT](https://docs.google.com/presentation/d/1Sz7WlzlE4qYqyXO43ad0i0CYAFvzJMR2/edit?usp=sharing&ouid=104250523129405797740&rtpof=true&sd=true) · [2,000명 접속 시연 영상](https://youtu.be/2q2kZwI3uSQ) · [빌드 및 실행](BUILD.md)
 
@@ -12,13 +11,13 @@ C++20과 Windows IOCP로 만든 개인 프로젝트다. 이동, 스킬, 몬스�
 
 ### Cell 단위 상태 전파
 
-관심 영역(AOI)은 주변 3×3 Cell이다. Cell별로 한 번 만든 패킷 Chunk를 그 Cell을 보는 세션들이 공유하고, 변경 필드만 Delta Snapshot으로 보낸다. 누락된 상태는 5초 주기 Full Snapshot으로 맞춘다.
+관심 영역(AOI)은 캐릭터가 속한 Cell을 중심으로 한 3×3 범위다. 각 Cell의 패킷 Chunk는 한 번만 만들고, 해당 Cell이 관심 영역에 들어오는 세션들이 공유한다. Delta Snapshot은 변경된 필드만 보내며, 5초 주기의 Full Snapshot으로 누락된 상태를 보정한다.
 
 [상태 전파의 선택 근거](docs/server/design/DesignDecisions.md#1-상태-전파) · [Snapshot 구조](docs/server/design/Snapshot.md)
 
 ### Zone 스레드와 작업 전달
 
-같은 공간의 이동·스킬·몬스터 갱신을 Zone 워커 하나가 처리하고, 다른 스레드의 요청은 Zone 이벤트 큐로 넘긴다. 작업 특성에 따라 큐 포화 시 거절하거나 지연 보관한다. 송신은 별도 Broadcast 워커가 Triple Buffer로 전송 대상을 읽어 처리한다.
+Zone마다 전용 워커가 이동·스킬·몬스터 갱신을 처리한다. 다른 스레드의 요청은 Zone 이벤트 큐로 전달하며, 기본 큐가 가득 차면 작업 종류에 따라 접수를 거절하거나 지연 큐에 넣는다. 별도의 Broadcast 워커가 Triple Buffer에서 전송 대상 목록을 읽어 송신한다.
 
 [스레드 경계의 선택 근거](docs/server/design/DesignDecisions.md#2-시뮬레이션과-스레드-경계) · [작업 큐와 Triple Buffer](docs/server/design/DesignDecisions.md#24-작업-큐와-triple-buffer)
 
@@ -30,24 +29,22 @@ C++20과 Windows IOCP로 만든 개인 프로젝트다. 이동, 스킬, 몬스�
 
 ## 테스트
 
-자료구조의 경계 조건과 동시 접근, DB 연동, 서버를 강제 종료한 뒤의 복구를 나눠 테스트했다. 검증 방식별 기록과 트러블슈팅 사례는 [테스트·트러블슈팅 기록](docs/server/testing/README.md)에 모았다.
-
-- **단위 테스트·벤치마크**: 큐·버퍼·객체풀의 경계 조건과 동시 접근, WAL 손상 복구를 Google Test로 확인하고, 작업 큐·Triple Buffer·WAL의 정책을 Google Benchmark로 비교했다. [단위 테스트 코드](UnitTests)
+- **단위 테스트·벤치마크**: 큐·버퍼·객체 풀의 경계 조건과 동시 접근, WAL 손상 복구를 Google Test로 확인했다. 작업 큐·Triple Buffer·WAL의 정책은 Google Benchmark로 비교했다. [단위 테스트 코드](UnitTests)
 - **크래시 주입**: 지정한 지점에서 프로세스를 강제 종료하고, 재기동 후 아이템 수량과 중복 지급 여부를 검사했다. → [DB 저장 전 WAL 복구](docs/server/testing/CacheDurabilityTest.md) · [거래소 배송 복구](docs/server/testing/BazaarTest.md#42-crash-상황-테스트-test-6--exactly-once-배송-검증)
-- **5,000명 부하**: i5-14400F, 게임 Zone 4개. 서버·DB·더미·모니터링을 같은 PC에서 실행한 loopback 시험이다. 접속·동작은 확인했지만 더미의 목표 액션 20Hz는 완전히 유지하지 못했다. CPU 비용은 월드 스냅샷 전파의 `WSASend` 경로에 집중됐다. → [1,000명 접속 실패 분석부터 5,000명 재측정까지](docs/server/testing/DummyTest.md)
-- **Zone 틱**: 2,000명, 분산/밀집과 이동량을 바꾼 8조건에서 각각 1,200틱을 측정했고 50ms 초과는 없었다. 입력 대기·실제 네트워크 전송·여러 Zone 동시 실행은 제외했다. [Zone 틱 측정 조건과 결과](docs/server/testing/Benchmark_ZoneTick.md)
+- **5,000명 부하**: i5-14400F PC 한 대에서 서버·DB·더미 클라이언트·모니터링을 실행했다(루프백, 게임 Zone 4개). 접속과 동작은 유지됐지만 더미 클라이언트는 목표인 초당 20회 입력을 완전히 유지하지 못했다. CPU 비용은 월드 스냅샷의 `WSASend` 경로에 집중됐다. [부하 시험과 병목 분석](docs/server/testing/DummyTest.md)
+- **Zone 틱**: 2,000명의 배치와 이동 입력량을 바꾼 8개 조건에서 각각 1,200틱을 측정했다. 50ms를 넘긴 틱은 없었다. 입력 대기·실제 네트워크 전송·여러 Zone 동시 실행은 측정 범위에서 제외했다. [Zone 틱 측정 조건과 결과](docs/server/testing/Benchmark_ZoneTick.md)
 
 ## 구조
 
-![라이브러리 책임 및 의존 관계](images/Architecture_Server.png)
-
 GameServer는 단일 프로세스로 실행한다. NetLibrary는 네트워크와 세션, CoreLib는 게임 로직, CacheLib는 캐시와 DB I/O를 담당한다. 공통 자료구조와 풀은 BaseLib, 로그와 세션 인증은 ExternalLib에 둔다. 로그인 서버는 Node.js, DB는 MySQL, 세션 저장소는 Redis를 사용한다.
+
+![라이브러리 책임 및 의존 관계](images/Architecture_Server.png)
 
 컴포넌트 생성과 의존성 주입은 서버 시작 지점과 각 라이브러리의 `Initializer`에 모았다.
 
 ### NetLibrary — 네트워크와 세션
 
-IOCP가 받은 데이터를 세션별 `ClientContext`에서 누적하고, `NetPacketFilter`를 거쳐 Core로 전달한다. Core의 송신 요청은 `INetworkSender`로 받고, 세션별 송신 순서와 버퍼 수명을 관리한다.
+IOCP로 받은 데이터는 세션별 `ClientContext`에 누적하고, `NetPacketFilter`를 거쳐 CoreLib에 전달한다. CoreLib의 송신 요청은 `INetworkSender`로 받아 세션별 송신 순서와 버퍼 수명을 관리한다.
 
 ![IOCP 워커와 세션별 ClientContext를 연결하는 NetLibrary 구조](images/Architecture_NetLib.png)
 

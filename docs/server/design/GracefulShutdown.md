@@ -25,7 +25,7 @@
 
 이 순서의 근거는 파이프라인이 producer-consumer 체인이라는 데 있다 — net(입력 생산) → core(입력 소비·DB write 생산) → cache(DB write 소비).   
 각 P-C 경계에서 **producer(상류)를 먼저 종료**해야, consumer(하류)가 "더 이상 새 입력이 없는" 상태에서 이미 받은 것만 drain하고 안전하게 끝낼 수 있다.  
-순서가 뒤집히면 멈춘 큐로 producer가 계속 밀어넣어 유실되거나, 새 입력이 끊이지 않아 drain이 끝나지 않는다.  
+순서가 뒤집히면 producer가 이미 멈춘 큐에 계속 작업을 넣어 유실되거나, 새 입력이 끊이지 않아 drain이 끝나지 않는다.  
 
 > P-C 역전이 두 곳 있어 다음과 같이 종료 정책을 나눴다.
 > - core → net (send): `net.StopProducers()`로 수신·Ping 생산을 먼저 멈추고, IOCP의 정리는 Core 종료 뒤 `net.FinishShutdown()`에서 처리한다.
@@ -119,7 +119,7 @@ void Stop() {
 
 ### 2. 소멸 순서로 인한 UAF (`Net::Initializer`) — *ASan: heap-use-after-free*
 
-멤버는 **선언 역순으로 소멸**한다. `overlappedExPool`이 `packetPool`/`bigPacketPool`보다 먼저 선언돼 있어, 풀이 먼저 파괴된 뒤 overlappedExPool이 소멸하며 물고 있던 in-flight 패킷을 이미 죽은 풀에 반납하려다 Use-After-Free 가 발생했다.
+멤버는 **선언의 역순으로 소멸**한다. `overlappedExPool`이 `packetPool`/`bigPacketPool`보다 먼저 선언돼 있어 패킷 풀이 먼저 파괴되었다. 그 뒤 overlappedExPool이 소멸하면서 가지고 있던 in-flight 패킷을 이미 파괴된 풀에 반납하려다 Use-After-Free가 발생했다.
 
 - 의존 관계: `X`가 `Y`의 자원을 보유하면 `Y`가 `X`보다 나중에 소멸해야 함 (= 먼저 선언)
   - `overlappedExPool`(STOverlappedEx) → 패킷 보유(스마트 포인터)
