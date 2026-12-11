@@ -18,21 +18,24 @@
 
 ## 2. 외부 모듈
 
-서버 런타임에서 사용하는 외부 라이브러리와 바이너리는 `/External` 경로에 포함되어 있다.
-Visual Studio 2022의 C++ 데스크톱 개발 도구와 Windows SDK가 필요하다. 단위 테스트·벤치마크는 각각의 `vcpkg.json`에 선언한 의존성을 복원하고, C# 프로젝트는 NuGet 패키지를 복원해야 한다.
+Visual Studio 2022의 C++ 데스크톱 개발 도구와 Windows SDK가 필요하다. 서버는 `External/`의 hiredis, spdlog, MySQL Connector/C++, nlohmann/json, libevent를 사용한다.
 
-- 포함 모듈: hiredis, spdlog, MySQL Connector/C++, nlohmann/json
-- NuGet 패키지: Newtonsoft.Json, libevent2
-- x86 또는 Windows 8 이하 환경에서 빌드 시, 해당 타겟에 맞는 라이브러리 바이너리를 `/External` 경로에 재배치해야 한다.
+- libevent: `External/libevent/include`의 `2.1.12-stable` 헤더를 사용한다. `MainServer`와 `UnitTests`는 CMake로 빌드한 같은 버전의 `event.lib`를 `External/libevent/Debug` 또는 `External/libevent/Release`에서 링크한다. DLL은 `External/libevent/bin/Debug` 또는 `External/libevent/bin/Release`에서 출력 폴더로 복사한다. `.lib`와 `.dll`은 Git에 포함되어 있지 않으므로 해당 경로에 별도로 배치한다.
+- C# NuGet: `ClientCore`와 `DummyClients`의 `Newtonsoft.Json`을 복원한다.
+- vcpkg: 단위 테스트와 벤치마크는 각 프로젝트의 `vcpkg.json`에 선언한 의존성을 복원한다.
+- x86 또는 Windows 8 이하 환경에서 빌드하려면 대상에 맞는 라이브러리 바이너리를 `External/`에 배치해야 한다.
 - Linux 및 macOS 환경에서의 빌드는 지원하지 않는다.
 
 ## 3. 외부 인프라 설정
 
 **DB**
-- 새 DB는 `Resources/DB/init.sql` → `Resources/DB/procedure.sql` 순서로 초기화한다. 테스트 계정과 캐릭터는 5절에서 생성한다.
-- 기존 DB의 거래소 취소 저장 프로시저를 갱신하려면 `Resources/DB/procedure.sql`만 다시 적용한다. `init.sql`과 캐릭터 시딩은 재실행하지 않는다. 자세한 내용은 [CANCEL 처리](docs/server/design/Bazaar.md#cancel-처리-상세-sp_bazaar_cancel) 참고.
 - Host: localhost
 - ID/PW: root / 1234
+
+MySQL에 접속한 뒤 다음 SQL 파일을 순서대로 실행한다.
+
+1. [`Resources/DB/init.sql`](Resources/DB/init.sql)로 데이터베이스와 테이블을 생성한다.
+2. [`Resources/DB/procedure.sql`](Resources/DB/procedure.sql)로 저장 프로시저를 등록한다.
 
 **인증 서버 (Redis)**
 - `Program Files\redis-server.exe` 실행
@@ -92,4 +95,5 @@ DB → Redis → 로그인 서버 → 게임 서버
 
 ## Unity 공용 CSV
 
-Unity는 최상위 Data/의 동일 CSV를 읽는다. 콘텐츠 export/import 명령 없이 Play에서 반영되며, Windows 빌드 시 실행 파일 옆 Data/로 원본이 복사된다. 서버와 클라이언트 배포본의 CSV가 동일해야 한다. 상세는 docs/unity-client/CONTENT_PIPELINE.md를 따른다.
+- **에디터:** `Resources/UnityClientProject`를 그대로 열면 저장소 루트의 `Data/`를 읽는다.
+- **Windows 실행판:** Unity 빌드가 CSV를 `.exe` 옆의 `Data/`에 복사한다. `Data/`도 실행 파일과 함께 배포하고, 서버와 같은 CSV와 폴더 구조를 유지한다.

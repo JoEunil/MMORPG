@@ -28,11 +28,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "솔루션 항목", "솔루�
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Concept", "Concept", "{C8D5274F-AC00-46C7-1F8D-E88E81087A52}"
 	ProjectSection(SolutionItems) = preProject
-		docs\ai\AI-REFLECTION.md = docs\ai\AI-REFLECTION.md
-		docs\server\design\DesignDecisions.md = docs\server\design\DesignDecisions.md
+		docs\design\DesignDecisions.md = docs\design\DesignDecisions.md
 		docs\ai\LLM.md = docs\ai\LLM.md
-		docs\server\design\LockFreeQueue.md = docs\server\design\LockFreeQueue.md
-		docs\server\design\TripleBuffer.md = docs\server\design\TripleBuffer.md
+		docs\design\LockFreeQueue.md = docs\design\LockFreeQueue.md
+		docs\design\TripleBuffer.md = docs\design\TripleBuffer.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Images", "Images", "{1A67903F-5C0B-4FD6-876B-B0088C77C6B6}"
@@ -127,62 +126,62 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Gif", "Gif", "{1EAD1855-C4A
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Debug", "Debug", "{04961DE9-96A0-4081-AB5A-BAF900334FF2}"
 	ProjectSection(SolutionItems) = preProject
-		docs\server\testing\DummyTestDebug.md = docs\server\testing\DummyTestDebug.md
-		docs\server\testing\LockFreeQueueDebug.md = docs\server\testing\LockFreeQueueDebug.md
-		docs\server\testing\MemoryOrderDebug.md = docs\server\testing\MemoryOrderDebug.md
-		docs\server\testing\SessionManagerDeadLock.md = docs\server\testing\SessionManagerDeadLock.md
+		docs\testing\DummyTestDebug.md = docs\testing\DummyTestDebug.md
+		docs\testing\LockFreeQueueDebug.md = docs\testing\LockFreeQueueDebug.md
+		docs\testing\MemoryOrderDebug.md = docs\testing\MemoryOrderDebug.md
+		docs\testing\SessionManagerDeadLock.md = docs\testing\SessionManagerDeadLock.md
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DummyClients", "DummyClients\DummyClients.csproj", "{C6494044-85D7-486D-AAF6-D9B11C69CCE3}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Test", "Test", "{C6CB27A9-DDF3-40CF-8497-8B6FC27D4E0F}"
 	ProjectSection(SolutionItems) = preProject
-		docs\server\testing\ASAN.md = docs\server\testing\ASAN.md
-		docs\server\testing\Benchmark_TripleBuffer.md = docs\server\testing\Benchmark_TripleBuffer.md
-		docs\server\testing\Benchmark_WAL.md = docs\server\testing\Benchmark_WAL.md
-		docs\server\testing\Benchmark_WorkerQueue.md = docs\server\testing\Benchmark_WorkerQueue.md
-		docs\server\testing\Benchmark_ZoneTick.md = docs\server\testing\Benchmark_ZoneTick.md
-		docs\server\testing\DummyTest.md = docs\server\testing\DummyTest.md
-		docs\server\design\Monitoring.md = docs\server\design\Monitoring.md
+		docs\testing\ASAN.md = docs\testing\ASAN.md
+		docs\testing\Benchmark_TripleBuffer.md = docs\testing\Benchmark_TripleBuffer.md
+		docs\testing\Benchmark_WAL.md = docs\testing\Benchmark_WAL.md
+		docs\testing\Benchmark_WorkerQueue.md = docs\testing\Benchmark_WorkerQueue.md
+		docs\testing\Benchmark_ZoneTick.md = docs\testing\Benchmark_ZoneTick.md
+		docs\testing\DummyTest.md = docs\testing\DummyTest.md
+		docs\design\Monitoring.md = docs\design\Monitoring.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Refactor", "Refactor", "{FBE39A87-206D-4DA5-907E-619734B665F2}"
 	ProjectSection(SolutionItems) = preProject
-		docs\server\refactoring\AOI.md = docs\server\refactoring\AOI.md
-		docs\server\refactoring\ChatRefactor.md = docs\server\refactoring\ChatRefactor.md
-		docs\server\refactoring\ClientContextRefactor.md = docs\server\refactoring\ClientContextRefactor.md
-		docs\server\refactoring\CodeExplorerRefactoring.md = docs\server\refactoring\CodeExplorerRefactoring.md
-		docs\server\refactoring\DBWorkerRefactor.md = docs\server\refactoring\DBWorkerRefactor.md
-		docs\server\refactoring\ObjectPool.md = docs\server\refactoring\ObjectPool.md
-		docs\server\refactoring\Profile.md = docs\server\refactoring\Profile.md
-		docs\server\refactoring\ServerRefactoring.md = docs\server\refactoring\ServerRefactoring.md
+		docs\refactoring\AOI.md = docs\refactoring\AOI.md
+		docs\refactoring\ChatRefactor.md = docs\refactoring\ChatRefactor.md
+		docs\refactoring\ClientContextRefactor.md = docs\refactoring\ClientContextRefactor.md
+		docs\refactoring\CodeExplorerRefactoring.md = docs\refactoring\CodeExplorerRefactoring.md
+		docs\refactoring\DBWorkerRefactor.md = docs\refactoring\DBWorkerRefactor.md
+		docs\refactoring\ObjectPool.md = docs\refactoring\ObjectPool.md
+		docs\refactoring\Profile.md = docs\refactoring\Profile.md
+		docs\refactoring\ServerRefactoring.md = docs\refactoring\ServerRefactoring.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SystemDesign", "SystemDesign", "{6C9964E0-7303-46E2-ABEB-A2CD3EBE4D43}"
 	ProjectSection(SolutionItems) = preProject
-		docs\server\design\BackPressure.md = docs\server\design\BackPressure.md
-		docs\server\testing\CacheDurabilityTest.md = docs\server\testing\CacheDurabilityTest.md
-		docs\server\design\CacheLib.md = docs\server\design\CacheLib.md
-		docs\server\design\CacheLib_ACID.md = docs\server\design\CacheLib_ACID.md
-		docs\server\testing\CacheLib_Test.md = docs\server\testing\CacheLib_Test.md
-		docs\server\design\ClientContext.md = docs\server\design\ClientContext.md
-		docs\server\design\DB.md = docs\server\design\DB.md
-		docs\server\design\FloodDetect.md = docs\server\design\FloodDetect.md
-		docs\server\design\GracefulShutdown.md = docs\server\design\GracefulShutdown.md
-		docs\server\design\IOCPSendPipeline.md = docs\server\design\IOCPSendPipeline.md
-		docs\server\design\PingLoop.md = docs\server\design\PingLoop.md
-		docs\server\design\Snapshot.md = docs\server\design\Snapshot.md
-		docs\server\design\Tick.md = docs\server\design\Tick.md
-		docs\server\design\WAL.md = docs\server\design\WAL.md
-		docs\server\design\WorkQueue.md = docs\server\design\WorkQueue.md
+		docs\design\BackPressure.md = docs\design\BackPressure.md
+		docs\testing\CacheDurabilityTest.md = docs\testing\CacheDurabilityTest.md
+		docs\design\CacheLib.md = docs\design\CacheLib.md
+		docs\design\CacheLib_Consistency.md = docs\design\CacheLib_Consistency.md
+		docs\testing\CacheLib_Test.md = docs\testing\CacheLib_Test.md
+		docs\design\ClientContext.md = docs\design\ClientContext.md
+		docs\design\DB.md = docs\design\DB.md
+		docs\design\FloodDetect.md = docs\design\FloodDetect.md
+		docs\design\GracefulShutdown.md = docs\design\GracefulShutdown.md
+		docs\design\IOCPSendPipeline.md = docs\design\IOCPSendPipeline.md
+		docs\design\PingLoop.md = docs\design\PingLoop.md
+		docs\design\Snapshot.md = docs\design\Snapshot.md
+		docs\design\Tick.md = docs\design\Tick.md
+		docs\design\WAL.md = docs\design\WAL.md
+		docs\design\WorkQueue.md = docs\design\WorkQueue.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ContentsDesign", "ContentsDesign", "{C60890E3-6BC0-444C-8B3B-3846C03E623B}"
 	ProjectSection(SolutionItems) = preProject
-		docs\server\design\Bazaar.md = docs\server\design\Bazaar.md
-		docs\server\testing\BazaarTest.md = docs\server\testing\BazaarTest.md
-		docs\server\design\Monster.md = docs\server\design\Monster.md
-		docs\server\design\Skill.md = docs\server\design\Skill.md
+		docs\design\Bazaar.md = docs\design\Bazaar.md
+		docs\testing\BazaarTest.md = docs\testing\BazaarTest.md
+		docs\design\Monster.md = docs\design\Monster.md
+		docs\design\Skill.md = docs\design\Skill.md
 	EndProjectSection
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "UnitTests", "UnitTests\UnitTests.vcxproj", "{55BBB8A4-C0AD-42FB-B110-CB3457C1D240}"

@@ -10,9 +10,9 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[3]
 SITE = ROOT / "docs/site/public"
-CONTENT = ROOT / "docs/unity-client/portfolio"
-HOME_SOURCE = ROOT / "docs/unity-client/SHOWCASE.md"
-TOUR_SOURCE = ROOT / "docs/unity-client/CONTENT_TOUR.md"
+CONTENT = ROOT / "docs/site/content/portfolio"
+HOME_SOURCE = ROOT / "docs/site/content/SHOWCASE.md"
+TOUR_SOURCE = ROOT / "docs/site/content/CONTENT_TOUR.md"
 BASE = "/MMORPG/"
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
@@ -455,7 +455,7 @@ def main(require_tour_media=False, preserve_code_explorer=False):
     paths.sort(key=lambda path: (work_order.index(path.stem) if path.stem in work_order else len(work_order), path.stem))
     works = [parse_work(path) for path in paths]
     if not works:
-        raise SystemExit("Add at least one reviewed project page under docs/unity-client/portfolio/")
+        raise SystemExit("Add at least one reviewed project page under docs/site/content/portfolio/")
     title, intro, home_sections, references = parse_showcase()
     sync_readme_preview(home_sections)
     cards = {}

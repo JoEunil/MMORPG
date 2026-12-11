@@ -4,17 +4,11 @@ on:
   push:
     branches: [master]
     paths:
-      - docs/unity-client/SHOWCASE.md
-      - docs/unity-client/CONTENT_TOUR.md
-      - docs/unity-client/portfolio/**
       - docs/site/**
       - Resources/CodeExplorer/Reports/server-project-map.html
       - .github/workflows/pages.yml
   pull_request:
     paths:
-      - docs/unity-client/SHOWCASE.md
-      - docs/unity-client/CONTENT_TOUR.md
-      - docs/unity-client/portfolio/**
       - docs/site/**
       - Resources/CodeExplorer/Reports/server-project-map.html
       - .github/workflows/pages.yml
