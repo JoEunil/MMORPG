@@ -6,6 +6,7 @@
 
 module Net.Session.Ping;
 import <sstream>;
+import <stop_token>;
 import <thread>;
 import <utility>;
 import <vector>;
@@ -14,7 +15,7 @@ import Net.Session;
 import Core.LoggerGlobal;
 
 namespace Net {
-    void PingManager::PingFunc() {
+    void PingManager::PingFunc(std::stop_token stop) {
         auto tid = std::this_thread::get_id();
         std::stringstream ss;
         ss << tid;
@@ -23,7 +24,7 @@ namespace Net {
         // socket, session, rtt
         
         clientList.reserve(MAX_CLIENT_CONNECTION);
-        while (m_running.load(std::memory_order_relaxed)) {
+        while (!stop.stop_requested()) {
             uint64_t missingPingPackets = 0;
             // 여기서 NetSession 체크하고 Ping 송신
             for (int i = 0; i < SESSION_SHARD_SIZE; i++)

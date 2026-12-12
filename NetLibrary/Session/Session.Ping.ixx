@@ -4,7 +4,7 @@ module;
 #include <winsock2.h>
 
 export module Net.Session.Ping;
-import <atomic>;
+import <stop_token>;
 import <thread>;
 import Net.Initializer;
 import Net.Session;
@@ -16,14 +16,13 @@ import Core.Interface.IPingPacketWriter;
 
 export namespace Net {
     class PingManager {
-        std::thread m_pingThread;
-        std::atomic<bool> m_running = false;
-
         SessionManager* sessionManager = nullptr;
         IAbortSocket* abortSocket = nullptr;
         Core::INetworkSender* networkSender = nullptr;
         Core::ICachedClock* clock = nullptr;
         Core::IPingPacketWriter* writer = nullptr;
+        std::jthread m_pingThread;
+
         void Initialize(IAbortSocket* a, SessionManager* s, Core::INetworkSender* sender, Core::ICachedClock* c, Core::IPingPacketWriter* w) {
             abortSocket = a;
             sessionManager = s;
@@ -55,15 +54,14 @@ export namespace Net {
             }
             return true;
         }
-        void PingFunc();
+        void PingFunc(std::stop_token stop);
 
         void PingStart() {
-            m_running.store(true, std::memory_order_relaxed);
-            m_pingThread = std::thread(&PingManager::PingFunc, this);
+            m_pingThread = std::jthread([this](std::stop_token stop) { PingFunc(stop); });
         }
 
         void StopPing() {
-            m_running.store(false, std::memory_order_relaxed);
+            m_pingThread.request_stop();
             if (m_pingThread.joinable())
                 m_pingThread.join();
             Core::sysLogger->LogInfo("PingManager", "Ping thread stopped", {{"func", __func__}});

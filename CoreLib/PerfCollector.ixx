@@ -6,6 +6,7 @@ export module Core.PerfCollector;
 import <chrono>;
 import <atomic>;
 import <array>;
+import <stop_token>;
 import <thread>;
 import <new>;
 import Core.Initializer;
@@ -36,8 +37,7 @@ export namespace Core {
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastDropCnt;
         char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
 
-        std::thread m_thread;
-        std::atomic<bool> m_running;
+        std::jthread m_thread;
 
         void Initialize() {
             chatSendCnt.store(0, std::memory_order_relaxed);
@@ -63,22 +63,21 @@ export namespace Core {
         friend class Initializer;
     public:
         void Start() {
-            m_running.store(true, std::memory_order_relaxed);
-            m_thread = std::thread(&CorePerfCollector::ThreadFunc, this);
+            m_thread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
         }
         void Stop() {
-            if (!m_running.exchange(false, std::memory_order_relaxed))
+            if (!m_thread.joinable())
                 return;
-            if (m_thread.joinable())
-                m_thread.join();
+            m_thread.request_stop();
+            m_thread.join();
             sysLogger->LogInfo("CorePerfCollector", "Core perf collector thread stopped", {{"func", __func__}});
         }
-        void ThreadFunc() {
+        void ThreadFunc(std::stop_token stop) {
             auto tid = std::this_thread::get_id();
             std::stringstream ss;
             ss << tid;
             sysLogger->LogInfo("CorePerfCollector", "Core perf collector thread started", {{"func", __func__}, {"threadID", ss.str()}});
-            while (m_running.load(std::memory_order_relaxed))
+            while (!stop.stop_requested())
             {
                 Flush();
                 std::this_thread::sleep_for(std::chrono::seconds(1));

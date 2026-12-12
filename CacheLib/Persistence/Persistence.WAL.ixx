@@ -4,6 +4,7 @@
 #include <cstdint>
 
 export module Cache.Persistence.WAL;
+import <stop_token>;
 import <thread>;
 import <atomic>;
 import <chrono>;
@@ -38,7 +39,7 @@ export namespace Cache {
 	class WALManager {
 		// cache flush, flush dispatcher 뒤에 초기화.
 		std::optional<Base::WAL> m_wal; // 생성 지연
-		std::thread m_fsyncThread;
+		std::jthread m_fsyncThread;
 
 		std::unordered_map<uint32_t, uint32_t> m_segRefCnt;    // seg -> 보존 필요 레코드 수, 전역
 		std::unordered_map<uint64_t, uint64_t> m_unflushedInventory; // inventory 전용 (key = charID)
@@ -47,7 +48,6 @@ export namespace Cache {
 		std::atomic<bool> m_blocked = false;
 		// file write 실패한 경우 일정 기간동안 Write를 block 하기 위함.
 		// 실패 시 drop, wal 없이 작업을 통과 시키도록.
-		std::atomic<bool> m_running = false;
 
 		std::chrono::milliseconds m_fsyncInterval;
 		std::string m_prefix;
@@ -111,7 +111,7 @@ export namespace Cache {
 			RestoreInventory();
 		}
 
-		void ThreadFunc() {
+		void ThreadFunc(std::stop_token stop) {
 			auto tid = std::this_thread::get_id();
 			std::stringstream ss;
 			ss << tid;
@@ -120,7 +120,7 @@ export namespace Cache {
 			std::optional<std::chrono::steady_clock::time_point> resumeAt;
 			auto nextTruncate = std::chrono::steady_clock::now() + TRUNCATE_INTERVAL;
 
-			while (m_running.load(std::memory_order_relaxed)) {
+			while (!stop.stop_requested()) {
 				std::this_thread::sleep_for(m_fsyncInterval);
 				if (!m_wal->Fsync() && !m_blocked.exchange(true, std::memory_order_relaxed))
 					Core::errorLogger->LogError("WALManager", "fsync failed; durability temporarily degraded", {{"func", __func__}});
@@ -166,8 +166,7 @@ export namespace Cache {
 
 		void Start() {
 			Restore(); // 복구 중 eviction은 먼저 시작한 flush 워커가 처리한다.
-			m_running.store(true, std::memory_order_relaxed);
-			m_fsyncThread = std::thread(&WALManager::ThreadFunc, this);
+			m_fsyncThread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
 		}
 
 		bool IsReady() {
@@ -203,11 +202,11 @@ export namespace Cache {
 			m_wal->TruncateBefore(boundary);
 		}
 		void Stop() {
-			if (!m_running.exchange(false, std::memory_order_relaxed))
+			if (!m_fsyncThread.joinable())
 				return;
 
-			if (m_fsyncThread.joinable())
-				m_fsyncThread.join();
+			m_fsyncThread.request_stop();
+			m_fsyncThread.join();
 		}
 		friend class Initializer;
 	public:

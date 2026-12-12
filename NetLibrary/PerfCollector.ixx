@@ -3,6 +3,7 @@ module;
 #include <cstdint>
 
 export module Net.PerfCollector;
+import <stop_token>;
 import <thread>;
 import <atomic>;
 import <array>;
@@ -27,12 +28,11 @@ export namespace Net {
         std::array<PaddedAtomicU64, IOCP_THREADPOOL_SIZE> m_recvCount{};
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> jitter;
         char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
-        std::thread m_thread;
-        std::atomic<bool> m_running;
         SessionManager* sessionManager = nullptr;
         PacketPoolManager* packetPoolManager = nullptr;
         OverlappedExPool* overlappedPool = nullptr;
         ClientContextPool* contextPool = nullptr;
+        std::jthread m_thread;
 
         void Initialize(SessionManager* s, PacketPoolManager* p, OverlappedExPool* o, ClientContextPool* c) {
             sessionManager = s;
@@ -62,21 +62,20 @@ export namespace Net {
         friend class Initializer;
     public:
         void Start() {
-            m_running.store(true, std::memory_order_relaxed);
-            m_thread = std::thread(&NetPerfCollector::ThreadFunc, this);
+            m_thread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
         }
         void Stop() {
-            m_running.store(false, std::memory_order_relaxed);
+            m_thread.request_stop();
             if (m_thread.joinable())
                 m_thread.join();
             Core::sysLogger->LogInfo("NetPerfCollector", "Net perf collector thread stopped", {{"func", __func__}});
         }
-        void ThreadFunc() {
+        void ThreadFunc(std::stop_token stop) {
             auto tid = std::this_thread::get_id();
             std::stringstream ss;
             ss << tid;
             Core::sysLogger->LogInfo("NetPerfCollector", "Net perf collector thread started", {{"func", __func__}, {"threadID", ss.str()}});
-            while (m_running.load(std::memory_order_relaxed))
+            while (!stop.stop_requested())
             {
                 Flush();
                 std::this_thread::sleep_for(std::chrono::seconds(1));
