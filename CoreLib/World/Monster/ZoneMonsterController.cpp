@@ -26,7 +26,7 @@ namespace Core {
         constexpr float MONSTER_CHASE_SPEED_SCALE = 0.75f;
         constexpr float MONSTER_ARRIVAL_DISTANCE = 0.05f;
 
-        std::pair<int, int> ChooseSpawn(const CellArea& area) {
+        std::pair<float, float> ChooseSpawn(const CellArea& area) {
             const int minX = static_cast<int>(area.x_min) + Data::MONSTER_SPAWN_EDGE_INSET;
             const int minY = static_cast<int>(area.y_min) + Data::MONSTER_SPAWN_EDGE_INSET;
             const int width = static_cast<int>(area.x_max - area.x_min - Data::MONSTER_SPAWN_EDGE_INSET);
@@ -34,12 +34,12 @@ namespace Core {
             const int x = minX + rand() % width;
             const int y = minY + rand() % height;
             if (WorldMap::CanTraverse(x, y, x, y))
-                return {x, y};
+                return {static_cast<float>(x), static_cast<float>(y)};
             // Retain the authored count and owning cell; no extra random draws on the existing layout.
             for (int row = minY; row < minY + height; ++row)
                 for (int column = minX; column < minX + width; ++column)
                     if (WorldMap::CanTraverse(column, row, column, row))
-                        return {column, row};
+                        return {static_cast<float>(column), static_cast<float>(row)};
             throw std::runtime_error("World map has no legal monster spawn in an authored cell.");
         }
 
@@ -207,8 +207,8 @@ namespace Core {
             auto& cell = cells[i][j];
             auto& area = cell.area;
 
-            int spawnX = (area.x_min + area.x_max) / 2;
-            int spawnY = (area.y_min + area.y_max) / 2;
+            const float spawnX = (area.x_min + area.x_max) / 2.0f;
+            const float spawnY = (area.y_min + area.y_max) / 2.0f;
 
             if (!WorldMap::CanTraverse(spawnX, spawnY, spawnX, spawnY))
                 throw std::runtime_error("World map blocks the authored boss spawn.");

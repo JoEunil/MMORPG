@@ -33,39 +33,39 @@ export namespace Core {
 
     struct CharacterState {
         // 필드 id는 PacketTypes.h의 CharacterField 참고
-        uint32_t zoneInternalID; // zone 내부에서 사용하는 id
-        uint32_t profileId;      // 공개 프로필 키. 이름은 여기 담지 않는다.
-        uint32_t profileVersion; // rename 시 증가하며 delta로 전파된다.
-        int hp;
-        int mp;
-        int maxHp;
-        int maxMp;
-        uint32_t exp;
-        uint16_t level;
+        uint32_t zoneInternalID = 0; // zone 내부에서 사용하는 id
+        uint32_t profileId = 0;      // 공개 프로필 키. 이름은 여기 담지 않는다.
+        uint32_t profileVersion = 0; // rename 시 증가하며 delta로 전파된다.
+        int hp = 0;
+        int mp = 0;
+        int maxHp = 0;
+        int maxMp = 0;
+        uint32_t exp = 0;
+        uint16_t level = 0;
         uint8_t dir = 0;
-        float x, y;
+        float x = 0.0f, y = 0.0f;
 
         // --  내부 정보
         float moveBudget = 0.0f; // 남은 이동 허용 거리. 틱마다 보충되고 이동 시 소비된다.
-        uint8_t cellX;
-        uint8_t cellY;
-        uint16_t cellIdx;
+        uint8_t cellX = 0;
+        uint8_t cellY = 0;
+        uint16_t cellIdx = 0;
 
-        uint16_t attack; // Base attack is persisted without equipment bonuses.
+        uint16_t attack = 0; // Base attack is persisted without equipment bonuses.
         Equipment equipment;
         uint16_t EffectiveAttack() const { return equipment.EffectiveAttack(attack); }
         uint64_t DamageAfterDefense(uint64_t damage) const { return equipment.DamageAfterDefense(damage); }
-        uint8_t skillSlotCnt; 
+        uint8_t skillSlotCnt = 0;
         std::vector<SkillSlotEntry> skillSlot;
 
         ItemUseState itemUse;
         uint32_t parryWindowTicks = 0;
         uint32_t parryCooldownTicks = 0;
-        uint16_t lastZone;
+        uint16_t lastZone = 0;
         uint32_t dirtyBit = 0; // CharacterDirty bits changed since the last delta
 
-        uint64_t sessionID;
-        uint64_t characterID;
+        uint64_t sessionID = 0;
+        uint64_t characterID = 0;
 
         bool UpdateProfileVersion(uint32_t profileID, uint32_t version) noexcept {
             if (profileId != profileID || profileVersion >= version)

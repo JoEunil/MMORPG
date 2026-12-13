@@ -37,7 +37,7 @@ export namespace Cache {
                 m_minTime = std::min(m_minTime, res.lastModified + 30000);
                 return false;
             }
-            return flush->EnqueueFlushQ(std::move(CacheStorageInventory::GetFlushCommand(key, res))) != FlushEnqueueResult::Failed;
+            return flush->EnqueueFlushQ(CacheStorageInventory::GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
         }
 
         bool DirtyFlush7(const CurrencyKey& key, CurrencyCacheItem& res) {
@@ -45,7 +45,7 @@ export namespace Cache {
                 m_minTime = std::min(m_minTime, res.lastModified + 30000);
                 return false;
             }
-            return flush->EnqueueFlushQ(std::move(CacheStorageCurrency::GetFlushCommand(key, res))) != FlushEnqueueResult::Failed;
+            return flush->EnqueueFlushQ(CacheStorageCurrency::GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
         }
 
         void ThreadFunc() {
@@ -73,14 +73,14 @@ export namespace Cache {
             cache_inventory->SetFlushFn(
                 [this](const InventoryKey& key, InventoryCacheItem& res)
                 {
-                    return flush->EnqueueFlushQ(std::move(CacheStorageInventory::GetFlushCommand(key, res)));
+                    return flush->EnqueueFlushQ(CacheStorageInventory::GetFlushCommand(key, res));
                 }
             );
             cache_currency = c;
             cache_currency->SetFlushFn(
                 [this](const CurrencyKey& key, CurrencyCacheItem& res)
                 {
-                    return flush->EnqueueFlushQ(std::move(CacheStorageCurrency::GetFlushCommand(key, res)));
+                    return flush->EnqueueFlushQ(CacheStorageCurrency::GetFlushCommand(key, res));
                 }
             );
         }
