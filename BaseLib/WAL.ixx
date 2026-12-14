@@ -12,7 +12,6 @@ import <limits>;
 import <filesystem>;
 import <functional>;
 import <vector>;
-import <iterator>;
 import <stdexcept>;
 import <type_traits>;
 import <fstream>;
@@ -147,11 +146,14 @@ export namespace Base {
 					continue;
 				}
 
-                std::vector<std::byte> buf;
-                std::transform(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>(),
-                    std::back_inserter(buf), [](char value) {
-                        return static_cast<std::byte>(static_cast<unsigned char>(value));
-                    });
+				// 세그먼트 전체를 한 번에 읽는다. 크기를 얻거나 읽는 데 실패하면 열리지 않은 경우와 같이 처리한다.
+				std::error_code sizeError;
+				const auto fileSize = std::filesystem::file_size(path, sizeError);
+				std::vector<std::byte> buf(sizeError ? 0 : static_cast<size_t>(fileSize));
+				if (sizeError || !in.read(reinterpret_cast<char*>(buf.data()), static_cast<std::streamsize>(buf.size()))) {
+					corrupted.push_back(path);
+					continue;
+				}
 				size_t pos = 0;
 				while (pos + sizeof(WALHeader) <= buf.size()) {
 					WALHeader h;
@@ -173,8 +175,16 @@ export namespace Base {
 					pos += recordSize;
 				}
 
-				if (isFinal)
+				if (isFinal) {
 					validOffset = static_cast<uint32_t>(pos);   // torn tail 절단 지점 (정상 크래시)
+					in.close();
+					// 마지막 세그먼트의 torn tail은 항상 자른다.
+					// - 이 세그먼트에 이어 쓰는 경우: ab+ 모드는 깨진 꼬리 뒤에 그대로 이어 쓰므로 먼저 잘라야 한다.
+					// - 닫힌 세그먼트 손상으로 다음 번호에서 재개하는 경우: 이 세그먼트는 다음 재기동부터
+					//   닫힌 세그먼트로 검사되므로, 꼬리를 남기면 손상으로 오판해 격리한다.
+					if (pos < buf.size())
+						std::filesystem::resize_file(path, validOffset);
+				}
 				else if (pos < buf.size())
 					corrupted.push_back(path);  // 이미 fsync된 세그먼트가 깨짐 — 비정상
 			}
@@ -265,15 +275,6 @@ export namespace Base {
 			m_segment = seg;
 			m_offset = offset;
 			m_degraded = degraded;
-
-			if (!m_degraded) {
-				// 활성 세그먼트의 torn tail 절단.
-				// append 모드(ab+)는 깨진 꼬리 뒤에 그대로 이어 쓰므로 먼저 잘라야 한다.
-				// degraded면 손상 세그먼트를 격리하고 빈 세그먼트에서 시작하므로 자를 대상이 없다.
-				std::string path = m_fileName + "." + std::to_string(m_segment);
-				if (std::filesystem::exists(path) && std::filesystem::file_size(path) > m_offset)
-					std::filesystem::resize_file(path, m_offset);
-			}
 
 			if (!OpenSegment(m_segment))
 				throw std::runtime_error("open failed");

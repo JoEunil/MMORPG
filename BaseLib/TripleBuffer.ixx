@@ -68,6 +68,8 @@ export namespace Base {
 		}
 
 		BufferReader<T> Read() {
+			constexpr uint32_t maxSpin = 12;
+			uint32_t spin = 0;
 			uint16_t new_flag;
 
 			while (true) {
@@ -77,6 +79,8 @@ export namespace Base {
 				}
 				else if (old_flag & 0x8000) {
 					// write 일 때에도 block 되지만, back swap일 때 새로운 read block 하기 위함.
+					if (++spin >= maxSpin)
+						std::this_thread::yield();
 					continue;
 				}
 				else {
