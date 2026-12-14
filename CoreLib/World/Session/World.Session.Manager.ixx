@@ -104,6 +104,9 @@ export namespace Core {
             const auto found = shard.sessionMap.find(sessionID);
             return found != shard.sessionMap.end() ? &found->second : nullptr;
         }
+        static bool CanAct(const SessionData* session) {
+            return session && !session->disconnectQueued && session->authenticated && session->authCompleted;
+        }
 
         friend class Initializer;
 

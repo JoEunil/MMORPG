@@ -56,7 +56,9 @@ export namespace Core {
         std::optional<LobbyEntryRequest> GetLobbyEntry(uint64_t characterID) const;
         RespawnRequest::Status CheckRespawn(uint16_t expectedZoneID, uint64_t expectedEpoch) const;
         bool CompleteTownRespawn(uint64_t expectedEpoch);
-        bool CheckAction(uint16_t expectedZoneID, uint64_t expectedEpoch, std::optional<ZoneRequestRoute>& resync);
+        bool CheckAction(uint16_t expectedZoneID, uint64_t expectedEpoch, std::optional<ZoneRequestRoute>& resync) const;
+        bool HasRespawnRequest() const { return lastRespawnRequestEpoch != 0; }
+        void ClearRespawnRequest() { lastRespawnRequestEpoch = 0; }
         bool BeginTransfer(const std::shared_ptr<ZoneTransfer>& transfer);
         void CancelTransfer(const std::shared_ptr<ZoneTransfer>& transfer);
         std::optional<ZoneTransfer> ReadTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t targetZoneID, bool returning) const;

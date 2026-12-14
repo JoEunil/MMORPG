@@ -82,7 +82,7 @@ namespace Core {
         return true;
     }
 
-    bool SessionZoneTransition::CheckAction(uint16_t expectedZoneID, uint64_t expectedEpoch, std::optional<ZoneRequestRoute>& resync) {
+    bool SessionZoneTransition::CheckAction(uint16_t expectedZoneID, uint64_t expectedEpoch, std::optional<ZoneRequestRoute>& resync) const {
         resync.reset();
         if (zoneID == 0 || ownershipEpoch == 0 || pendingTransfer)
             return false;
@@ -90,7 +90,6 @@ namespace Core {
             resync = ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch};
             return false;
         }
-        lastRespawnRequestEpoch = 0;
         return true;
     }
 

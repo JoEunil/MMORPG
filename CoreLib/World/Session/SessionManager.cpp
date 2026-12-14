@@ -143,11 +143,21 @@ namespace Core {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
         resync.reset();
         auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
+        {
+            std::shared_lock lock(shard.smutex);
+            const auto* session = FindSessionLocked(shard, sessionID);
+            if (!CanAct(session) || !session->zoneTransition.CheckAction(zoneID, ownershipEpoch, resync))
+                return false;
+            if (!session->zoneTransition.HasRespawnRequest())
+                return true;
+        }
+
         std::unique_lock lock(shard.smutex);
         auto* session = FindSessionLocked(shard, sessionID);
-        if (!session || session->disconnectQueued || !session->authenticated || !session->authCompleted)
+        if (!CanAct(session) || !session->zoneTransition.CheckAction(zoneID, ownershipEpoch, resync))
             return false;
-        return session->zoneTransition.CheckAction(zoneID, ownershipEpoch, resync);
+        session->zoneTransition.ClearRespawnRequest();
+        return true;
     }
 
     bool SessionManager::BeginZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer) {
