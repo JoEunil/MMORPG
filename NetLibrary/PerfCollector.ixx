@@ -90,8 +90,7 @@ export namespace Net {
             auto oPool = overlappedPool->GetPoolSize();
             auto cPool = contextPool->GetContextPoolSize();
             auto flush = contextPool->GetFlushQueueSize();
-            auto jit = jitter.load(std::memory_order_relaxed);
-            jitter.store(0, std::memory_order_relaxed);
+            auto jit = jitter.exchange(0, std::memory_order_relaxed);
             Core::perfLogger->LogInfo(
                 "NetPerfCollector",
                 "perf log per sec",
@@ -106,8 +105,7 @@ export namespace Net {
             }});
             for (int i = 0; i < IOCP_THREADPOOL_SIZE; i++)
             {
-                Core::perfLogger->LogInfo("NetPerfCollector", "iocp worker log per sec", {{"func", __func__}, {"index", i}, {"recv", m_recvCount[i].v.load(std::memory_order_relaxed)}});
-                m_recvCount[i].v.store(0, std::memory_order_relaxed);
+                Core::perfLogger->LogInfo("NetPerfCollector", "iocp worker log per sec", {{"func", __func__}, {"index", i}, {"recv", m_recvCount[i].v.exchange(0, std::memory_order_relaxed)}});
             }
             Core::perfLogger->Flush();
         }

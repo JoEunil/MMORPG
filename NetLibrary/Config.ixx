@@ -80,7 +80,7 @@ export namespace Net {
 	inline constexpr uint32_t RING_BUFFER_SIZE_MASK = RING_BUFFER_SIZE - 1;
 	inline constexpr uint16_t MAX_PACKET_LEN = 4096; // PacketPool에서 미리 할당할 패킷 크기, 대용량 상태 동기화 패킷 처리를 위해 4KB로 설정
 
-	inline constexpr uint16_t RELEASE_Q_SIZE_MIN = RING_BUFFER_SIZE / PACKET_HEADER_SIZE + 2;
+	inline constexpr uint16_t RELEASE_Q_SIZE_MIN = RING_BUFFER_SIZE / PACKET_HEADER_SIZE;
 
 	inline constexpr uint16_t RELEASE_Q_SIZE = std::bit_ceil(RELEASE_Q_SIZE_MIN);
 	inline constexpr uint16_t RELEASE_Q_SIZE_MASK = RELEASE_Q_SIZE - 1;

@@ -5,6 +5,7 @@
 #include <spdlog/sinks/basic_file_sink.h>
 
 module External.Logger;
+import <filesystem>;
 import <fstream>;
 import <string>;
 import <memory>;
@@ -19,13 +20,15 @@ namespace External {
             return; 
         }
         std::string filePath = "logs/" + logFileName + ".log";
+        std::error_code dirError;
+        std::filesystem::create_directories("logs", dirError); 
         std::ofstream out(filePath, std::ios::out | std::ios::binary);
         const char* bom = "\xEF\xBB\xBF";
         out.write(bom, 3);
         out.close();
         // BOM은 텍스트 파일 맨 앞의 바이트 시퀀스, 인코딩을 나타내기 위함
         // 메모장에서 자동으로 인식
-        auto sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(filePath, true);
+        auto sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(filePath, false);
         m_logger = std::make_shared<spdlog::async_logger>(
             logFileName,
             spdlog::sinks_init_list{ sink },

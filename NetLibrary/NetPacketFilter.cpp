@@ -74,8 +74,6 @@ namespace Net {
     bool NetPacketFilter::TryDispatch(std::unique_ptr<Core::IPacketView, Core::PacketViewDeleter> pv, Jitter& jitter, std::optional<uint64_t>& pongRTT) {
         auto session = pv->GetSessionID();
         auto op = pv->GetOpcode();
-        // 게임 세션 상태 확인. 
-        uint8_t health = packetDispatcher->HealthCheck(session);
         if (op == PONG_OPCODE) {
             Pong body;
             std::memcpy(&body, pv->GetPtr() + PACKET_HEADER_SIZE, sizeof(body));
@@ -86,6 +84,8 @@ namespace Net {
             pongRTT = rtt;
             return true;
         }
+
+        uint8_t health = packetDispatcher->HealthCheck(session);
 
         if (!(health & MASK_EXIST)) {
             if (op == AUTH_OPCODE) {
@@ -102,15 +102,11 @@ namespace Net {
         }
         if (!(health & MASK_AUTHENTICATED)) {
             Core::gameLogger->LogWarn("NetPacketFilter", "session not authenticated", {{"func", __func__}, {"session", session}});
-            switch (op) {
-            case AUTH_OPCODE: {
-                packetDispatcher->Process(std::move(pv));
-                // 인증 실패를 바로 Disconnect 시키지 않기 때문에 재인증 허용
-                return true;
-            }
-            case PONG_OPCODE: break;
-            default: return false;
-            }
+            if (op != AUTH_OPCODE)
+                return false;
+            packetDispatcher->Process(std::move(pv));
+            // 인증 실패를 바로 Disconnect 시키지 않기 때문에 재인증 허용
+            return true;
         }
 
         packetDispatcher->Process(std::move(pv));
