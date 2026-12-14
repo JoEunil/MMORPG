@@ -23,6 +23,8 @@ export namespace Net
         std::mutex m_mutex;
         uint8_t m_inFlight = 0;
         bool m_posting = false;
+        bool m_closing = false;
+        bool m_closeTaken = false;
 
         bool ClaimPosting() {
             if (m_posting || m_inFlight >= MAX_IN_FLIGHT_SENDS || m_sendQueue.empty())
@@ -31,15 +33,24 @@ export namespace Net
             return true;
         }
 
+        bool TakeCloseLocked() {
+            if (!m_closing || m_closeTaken || m_posting || m_inFlight > 0 || !m_sendQueue.empty())
+                return false;
+            m_closeTaken = true;
+            return true;
+        }
+
     public:
         EnqueueSendResult Enqueue(STOverlappedEx* work) {
             std::lock_guard<std::mutex> lock(m_mutex);
+            if (m_closing)
+                return EnqueueSendResult::Failed;
             if (!m_sendQueue.push(work))
                 return EnqueueSendResult::QueueFull;
             return ClaimPosting() ? EnqueueSendResult::Ready : EnqueueSendResult::Queued;
         }
 
-        std::optional<STOverlappedEx*> TakeNext() {
+        std::optional<STOverlappedEx*> TakeNext(bool& closeReady) {
             std::lock_guard<std::mutex> lock(m_mutex);
             STOverlappedEx* res = nullptr;
             if (m_inFlight < MAX_IN_FLIGHT_SENDS && m_sendQueue.pop(res)) {
@@ -47,14 +58,24 @@ export namespace Net
                 return res;
             }
             m_posting = false;
+            closeReady = TakeCloseLocked();
             return std::nullopt;
         }
 
-        bool Complete() {
+        bool Complete(bool& closeReady) {
             std::lock_guard<std::mutex> lock(m_mutex);
             if (m_inFlight > 0)
                 --m_inFlight;
-            return ClaimPosting();
+            if (ClaimPosting())
+                return true;
+            closeReady = TakeCloseLocked();
+            return false;
+        }
+
+        bool RequestClose() {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_closing = true;
+            return TakeCloseLocked();
         }
 
         void Clear(OverlappedExPool* overlappedExPool) {
@@ -64,6 +85,8 @@ export namespace Net
                 overlappedExPool->Return(pending);
             m_inFlight = 0;
             m_posting = false;
+            m_closing = false;
+            m_closeTaken = false;
         }
     };
 }

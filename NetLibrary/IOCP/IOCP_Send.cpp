@@ -29,26 +29,50 @@ namespace Net {
         }
         overlappedExPool->Return(work);
         bool posting = false;
+        bool closeReady = false;
         {
             SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
             if (target.queue)
-                posting = target.queue->Complete();
+                posting = target.queue->Complete(closeReady);
         }
         if (posting)
             DrainSendQueue(sock, sessionID);
+        else if (closeReady)
+            CleanUpSocket(sock, sessionID);
     }
 
     void IOCP::DrainSendQueue(SOCKET sock, uint64_t sessionID) {
         while (true) {
             std::optional<STOverlappedEx*> next;
+            bool closeReady = false;
             {
                 SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
                 if (target.queue)
-                    next = target.queue->TakeNext();
+                    next = target.queue->TakeNext(closeReady);
             }
-            if (!next || !BeginSend(*next))
+            if (!next) {
+                if (closeReady)
+                    CleanUpSocket(sock, sessionID);
+                return;
+            }
+            if (!BeginSend(*next))
                 return;
         }
+    }
+
+    void IOCP::CloseAfterSend(uint64_t sessionID) {
+        const SOCKET sock = sessionManager->GetSocket(sessionID);
+        if (sock == INVALID_SOCKET)
+            return;
+        bool closeNow = false;
+        {
+            SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
+            if (!target.queue)
+                return;
+            closeNow = target.queue->RequestClose();
+        }
+        if (closeNow)
+            CleanUpSocket(sock, sessionID);
     }
 
     void IOCP::PostSend(STOverlappedEx* pOverlappedEx, uint64_t sessionID) {

@@ -96,17 +96,17 @@ namespace Net {
             return false;
         }
 
+        if (op == AUTH_OPCODE) {
+            Core::gameLogger->LogWarn("NetPacketFilter", "duplicate auth", {{"func", __func__}, {"session", session}});
+            return false;
+        }
         if (!(health & MASK_NOT_CHEAT)) {
             Core::gameLogger->LogWarn("NetPacketFilter", "cheat detect", {{"func", __func__}, {"session", session}});
             return false;
         }
         if (!(health & MASK_AUTHENTICATED)) {
             Core::gameLogger->LogWarn("NetPacketFilter", "session not authenticated", {{"func", __func__}, {"session", session}});
-            if (op != AUTH_OPCODE)
-                return false;
-            packetDispatcher->Process(std::move(pv));
-            // 인증 실패를 바로 Disconnect 시키지 않기 때문에 재인증 허용
-            return true;
+            return false;
         }
 
         packetDispatcher->Process(std::move(pv));

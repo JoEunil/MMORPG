@@ -15,9 +15,13 @@ import Core.Interface.ISessionAuth;
 
 namespace Core {
     void WorldEntryHandler::ResponseSession(uint64_t sessionID, uint8_t resStatus, uint64_t userID) {
-        if (!sessionManager->CompleteAuth(sessionID, userID, resStatus == RES_STATUS::SUCCESS))
+        const bool authenticated = resStatus == RES_STATUS::SUCCESS;
+        if (!sessionManager->CompleteAuth(sessionID, userID, authenticated))
             return;
-        responses->Enqueue(sessionID, writer->WriteAuthResponse(resStatus));
+        if (authenticated)
+            responses->Enqueue(sessionID, writer->WriteAuthResponse(resStatus));
+        else
+            responses->EnqueueThenClose(sessionID, writer->WriteAuthResponse(resStatus));
     }
 
     void WorldEntryHandler::CheckSession(IPacketView* p) {

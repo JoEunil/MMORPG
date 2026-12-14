@@ -21,6 +21,7 @@ namespace Core {
         uint64_t sessionID;
         std::unique_ptr<IPacket, PacketDeleter> packet;
         std::optional<BootstrapRequest> bootstrap;
+        bool closeAfterSend = false;
         Work* next = nullptr;
     };
 
@@ -70,7 +71,8 @@ namespace Core {
         const auto sessionID = work->sessionID;
         if (!work->packet) {
             errorLogger->LogWarn("ServerResponseWorker", "response packet unavailable", {{"func", __func__}, {"sessionID", sessionID}});
-            return false;
+            if (!work->closeAfterSend)
+                return false;
         }
         m_enqueuing.fetch_add(1);
         const bool accepted = m_running.load();
@@ -110,7 +112,12 @@ namespace Core {
     }
 
     void ServerResponseWorker::Process(Work& work) {
-        networkSender->SendDataUnique(work.sessionID, std::move(work.packet));
+        if (work.packet)
+            networkSender->SendDataUnique(work.sessionID, std::move(work.packet));
+        if (work.closeAfterSend) {
+            networkSender->CloseAfterSend(work.sessionID);
+            return;
+        }
         if (work.bootstrap) {
             // Capture bootstrap on the owning Zone only after the ACK is submitted.
             const auto& request = *work.bootstrap;
@@ -121,6 +128,10 @@ namespace Core {
 
     bool ServerResponseWorker::Enqueue(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) {
         return EnqueueWork(std::make_unique<Work>(Work{.sessionID = sessionID, .packet = std::move(packet), .bootstrap = std::nullopt}));
+    }
+
+    bool ServerResponseWorker::EnqueueThenClose(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) {
+        return EnqueueWork(std::make_unique<Work>(Work{.sessionID = sessionID, .packet = std::move(packet), .bootstrap = std::nullopt, .closeAfterSend = true}));
     }
 
     bool ServerResponseWorker::EnqueueZoneChange(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet, uint16_t zoneID, uint64_t ownershipEpoch) {

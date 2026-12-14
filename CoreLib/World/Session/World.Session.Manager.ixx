@@ -124,7 +124,7 @@ export namespace Core {
             if (it == shard.sessionMap.end())
                 return false; // Disconnect already removed the pending entry.
             if (it->second.authCompleted)
-                return true; // Preserve first-completion-wins state, including failure.
+                return false; // First completion wins; later completions send no response.
             it->second.userID = userID;
             it->second.zoneTransition.ResetForAuth();
             it->second.characterID = 0;
