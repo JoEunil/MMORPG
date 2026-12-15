@@ -20,9 +20,9 @@
 
 Visual Studio 2022의 C++ 데스크톱 개발 도구와 Windows SDK가 필요하다. 서버는 `External/`의 hiredis, spdlog, MySQL Connector/C++, nlohmann/json, libevent를 사용한다.
 
-- libevent: `External/libevent/include`의 `2.1.12-stable` 헤더를 사용한다. `MainServer`와 `UnitTests`는 CMake로 빌드한 같은 버전의 `event.lib`를 `External/libevent/Debug` 또는 `External/libevent/Release`에서 링크한다. DLL은 `External/libevent/bin/Debug` 또는 `External/libevent/bin/Release`에서 출력 폴더로 복사한다. `.lib`와 `.dll`은 Git에 포함되어 있지 않으므로 해당 경로에 별도로 배치한다.
+- libevent: `External/libevent/include`의 `2.1.12-stable` 헤더를 사용한다. `MainServer`와 `IntegrationTests`는 CMake로 빌드한 같은 버전의 `event.lib`를 `External/libevent/Debug` 또는 `External/libevent/Release`에서 링크한다. DLL은 `External/libevent/bin/Debug` 또는 `External/libevent/bin/Release`에서 출력 폴더로 복사한다. `.lib`와 `.dll`은 Git에 포함되어 있지 않으므로 해당 경로에 별도로 배치한다.
 - C# NuGet: `ClientCore`와 `DummyClients`의 `Newtonsoft.Json`을 복원한다.
-- vcpkg: 단위 테스트와 벤치마크는 각 프로젝트의 `vcpkg.json`에 선언한 의존성을 복원한다.
+- vcpkg: 단위 테스트, 통합 테스트, 벤치마크는 각 프로젝트의 `vcpkg.json`에 선언한 의존성을 복원한다.
 - x86 또는 Windows 8 이하 환경에서 빌드하려면 대상에 맞는 라이브러리 바이너리를 `External/`에 배치해야 한다.
 - Linux 및 macOS 환경에서의 빌드는 지원하지 않는다.
 

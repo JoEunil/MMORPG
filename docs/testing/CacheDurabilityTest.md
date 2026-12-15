@@ -7,7 +7,7 @@
 ## 2. 목적
 - flush(30초 주기) 이전 크래시 시, WAL Replay로 dirty 변경이 복구되는지 확인
 - 복구를 반복 실행해도 중복 적용 없이 수량이 유지되는지(멱등성) 확인
-- 크래시로 반쯤 쓰인 로그 꼬리(torn tail), CRC 손상, 세그먼트 회전 등 WAL 자체의 견고성을 단위 테스트로 별도 검증  
+- 크래시로 반쯤 쓰인 로그 꼬리(torn tail), CRC 손상, 세그먼트 회전 등 WAL 자체의 견고성을 통합 테스트로 별도 검증  
 
 ## 3. 테스트 환경
 - CacheLib를 인스턴스화하여 GameServer 1개로 설정하고 테스트를 진행한다 (`MockMessageQueue`로 메시지 직접 주입).
@@ -62,9 +62,9 @@ set CRASH_VERIFY=1
 | flush 전 크래시 → 변경 유실 여부 | 유실 없음 (WAL 복구로 qty=5 생존) |
 | 복구 반복 시 중복 적용 여부 | 중복 없음 (dbLSN이 레코드를 따라잡으면 restore 스킵) |
 
-## 6. WAL 단위 테스트 (Google Test)
+## 6. WAL 통합 테스트 (Google Test)
 
-WAL 자체의 견고성은 `UnitTests/BaseLib/WAL.cpp`에서 별도로 검증한다.
+WAL 자체의 견고성은 실제 세그먼트 파일을 쓰고 읽는 `IntegrationTests/BaseLib/WAL.cpp`에서 별도로 검증한다.
 
 | 테스트 | 검증 내용 |
 |---|---|
@@ -78,4 +78,4 @@ WAL 자체의 견고성은 `UnitTests/BaseLib/WAL.cpp`에서 별도로 검증한
 
 ## 7. 참고
 - [CacheDurabilityTest.ixx](../../MainServer/CacheDurabilityTest.ixx)
-- [WAL.cpp (Google Test)](../../UnitTests/BaseLib/WAL.cpp)
+- [WAL.cpp (Google Test)](../../IntegrationTests/BaseLib/WAL.cpp)

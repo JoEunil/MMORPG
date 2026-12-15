@@ -16,9 +16,6 @@
     <Filter Include="BaseLib">
       <UniqueIdentifier>{4fc77f32-bd14-4c70-9a54-e2c3b52d1f1c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="CacheLib">
-      <UniqueIdentifier>{bc22d2db-276a-4f18-b76c-7ab63eba861c}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BaseLib\NonBlockingBackPressureQueue.cpp">
@@ -48,9 +45,6 @@
     <ClCompile Include="ExternalLib\CachedClock.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="BaseLib\WAL.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="CoreLib\CharacterGrowth.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
@@ -64,9 +58,6 @@
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="BaseLib\BlockingBackPressureQueue.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="CoreLib\DurableLoggerTest.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="CoreLib\MessageContractsTest.cpp">
@@ -86,11 +77,6 @@
     </ClCompile>
     <ClCompile Include="NetLib\PacketPoolManager.cpp">
       <Filter>소스 파일</Filter>
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="CacheLib\ProfileCacheTest.cpp">
-      <Filter>CacheLib</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

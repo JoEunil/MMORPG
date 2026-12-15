@@ -115,15 +115,9 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)External\mysqlconn\Debug\;$(SolutionDir)External\libevent\Debug\;$(SolutionDir)External\hiredis\Debug\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>mysqlcppconn.lib;event.lib;hiredisd.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
-    <PostBuildEvent>
-      <Command>xcopy /Y "$(SolutionDir)External\mysqlconn\Debug\*.dll" "$(OutDir)"
-xcopy /Y "$(SolutionDir)External\mysqlconn\Debug\*.pdb" "$(OutDir)"
-xcopy /Y "$(SolutionDir)External\hiredis\Debug\*.dll" "$(OutDir)"
-xcopy /Y "$(SolutionDir)External\libevent\bin\Debug\*.dll" "$(OutDir)"</Command>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -143,14 +137,9 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Debug\*.dll" "$(OutDir)"</Command>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)External\mysqlconn\Release\;$(SolutionDir)External\libevent\Release\;$(SolutionDir)External\hiredis\Release\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>mysqlcppconn.lib;event.lib;hiredis.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(OutDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
-    <PostBuildEvent>
-      <Command>xcopy /Y "$(SolutionDir)External\mysqlconn\Release\*.dll" "$(OutDir)"
-xcopy /Y "$(SolutionDir)External\hiredis\Release\*.dll" "$(OutDir)"
-xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Command>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="BaseLib\BlockingBackPressureQueue.cpp" />
@@ -159,11 +148,9 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
     <ClCompile Include="BaseLib\DrainableSemaphore.cpp" />
     <ClCompile Include="BaseLib\MPMCQueue.cpp" />
     <ClCompile Include="BaseLib\TripleBuffer.cpp" />
-    <ClCompile Include="BaseLib\WAL.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="CoreLib\CharacterGrowth.cpp" />
     <ClCompile Include="CoreLib\ZoneEventQueue.cpp" />
-    <ClCompile Include="CoreLib\DurableLoggerTest.cpp" />
     <ClCompile Include="CoreLib\MessageContractsTest.cpp" />
     <ClCompile Include="CoreLib\WorldMap.cpp" />
     <ClCompile Include="BaseLib\FixedObjectPool.cpp" />
@@ -176,14 +163,10 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
     <ClCompile Include="NetLib\SendQueue.cpp" />
     <ClCompile Include="NetLib\PacketPoolManager.cpp" />
     <ClCompile Include="NetLib\TrafficFloodDetector.cpp" />
-    <ClCompile Include="CacheLib\ProfileCacheTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BaseLib\BaseLib.vcxproj">
       <Project>{1ebfc4a8-22e7-4752-bc34-b968f89dc757}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\CacheLib\CacheLib.vcxproj">
-      <Project>{c76d26f8-548e-4af9-bdd3-e4e7657ecd50}</Project>
     </ProjectReference>
     <ProjectReference Include="..\CoreLib\CoreLib.vcxproj">
       <Project>{38477bea-387b-4a18-b6ca-8dce0a9cfea7}</Project>

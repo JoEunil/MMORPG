@@ -58,8 +58,8 @@ __당시 Zone 갱신에 기존 락을 쓴 이유 (한계)__
 ## 5. 당시 검증
 - Unity와 공유 ClientCore는 이번 Profile 변경을 반영하지 않는다. 기존 Full Snapshot·채팅의 와이어 레이아웃과 다르므로 과거 Unity 실행 파일은 최신 서버와 호환되지 않는다.
 - DummyClients의 독립 패킷 정의는 현재 profile ID/version 구조에 맞췄다. 더미는 상태 방송을 소비 후 건너뛰므로 Profile 조회·이름 표시를 수행하지 않는다. 이번 호환성 수정 이후 5,000명 부하 테스트는 재실행하지 않았다.
-- 검증은 캐시 레이어를 통한 통합테스트로 수행한다. (Google Test를 사용하기 위해서 UnitTests 프로젝트에 생성) 새로운 연결이 생겼을 때 로컬 캐시가 어떻게 반응하는지를 기준으로 확인한다.
+- 검증은 캐시 레이어를 통한 통합테스트로 수행한다. (Google Test를 사용하기 위해서 UnitTests 프로젝트에 생성했고, 이후 IntegrationTests 프로젝트로 옮겼다) 새로운 연결이 생겼을 때 로컬 캐시가 어떻게 반응하는지를 기준으로 확인한다.
 
 ## 6. 참고
 - [ProfileCache](../../CacheLib/Profile.ixx)
-- [ProfileCache 통합테스트](../../UnitTests/CacheLib/ProfileCacheTest.cpp)
+- [ProfileCache 통합테스트](../../IntegrationTests/CacheLib/ProfileCacheTest.cpp)
