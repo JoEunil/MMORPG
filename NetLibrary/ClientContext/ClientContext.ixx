@@ -29,6 +29,10 @@ import Core.LoggerGlobal;
 export namespace Net {
     inline const uint16_t EMPTY_SLOT = RING_BUFFER_SIZE;
     inline const std::pair<uint16_t, uint16_t> EMPTY_PAIR{ EMPTY_SLOT, EMPTY_SLOT };
+    // 정책: 수신 데이터는 복사 없이 PacketView로 넘기고, 반납된 구간은 seq 순서로 모아 링버퍼에 돌려준다.
+    // 정책: 연결이 끊기고 PacketView가 모두 반납된 뒤 종료를 정확히 한 번 통지한다. 통지가 끝나야 재사용할 수 있다.
+    // 동기화: 상태 변경은 m_mutex 아래에서 한다. 잠금 순서는 SessionManager shard 락 → m_mutex다.
+    // 동기화: m_mutex가 recursive인 이유는, 디스패치가 실패해 PacketView가 즉시 반납되면 같은 스레드가 ReleaseBuffer에서 다시 잠그기 때문이다.
     class ClientContext : public IBufferRelease, public IReceiveContext {
         uint32_t m_seq = 0;
 
@@ -48,8 +52,6 @@ export namespace Net {
         char padding[std::hardware_destructive_interference_size - sizeof(std::atomic<int16_t>)];
 
         mutable std::recursive_mutex m_mutex;
-        // TryDispatch 실패하는 경우, EnqueueReleaseQ에서 DeadLock을 방지하기 위함.
-        // 그 이외에는 recursive 하지 않게 사용하기 때문에 성능상 크게 문제 없음.
         uint16_t m_releaseIdx = 0;
         std::vector<std::pair<uint16_t, uint16_t>> m_releaseQ;
         // sequence % RELEASE_Q_SIZE를 index로 사용해서 ring Queue로 사용

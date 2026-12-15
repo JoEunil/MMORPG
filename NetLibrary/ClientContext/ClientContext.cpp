@@ -102,10 +102,9 @@ namespace Net {
         std::optional<uint64_t> pongRTT;
         while (DequeueRecvQLocked(pongRTT)) {}
         bool valid = m_gameSession.load(std::memory_order_acquire);
+        // 제약: shard 락을 잡는 PongReceived 전에 m_mutex를 먼저 풀어야 한다.
+        //       락을 푼 뒤에도 이 호출의 pending RECV 참조가 남아 있어 컨텍스트는 재사용되지 않는다.
         lock.unlock();
-        // Disconnect/BeginRecvIO는 shard -> Context 순서다. 수신 경로는
-        // Context lock을 풀고 shard를 얻어 역순 잠금을 만들지 않는다.
-        // 이 호출의 pending RECV 참조가 반환될 때까지 Context 재사용은 금지된다.
         if (pongRTT)
             pongReceiver->PongReceived(expectedSessionID, *pongRTT);
         return valid;

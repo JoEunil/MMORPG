@@ -52,7 +52,6 @@ namespace Net {
     void Initializer::Initialize(Core::ICachedClock* clock) {
         auto& c = *m;
         c.clock = clock;
-        c.clientContextPool.Initialize();
         ClientContext::Initialize(&c.overlappedExPool, &c.sessionManager);
         c.sessionManager.Initialize(&c.clientContextPool, c.clock);
         c.netHandler.Initialize(&c.sessionManager, &c.iocp);
@@ -99,7 +98,6 @@ namespace Net {
         const auto& c = *m;
         if (c.clock == nullptr
             or !c.overlappedExPool.IsReady()
-            or !c.clientContextPool.IsReady()
             or !c.packetPoolManager.IsReady()
             or !c.iocp.IsReady()
             or !c.netHandler.IsReady()
