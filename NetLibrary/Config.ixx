@@ -54,9 +54,9 @@ export namespace Net {
 	inline constexpr uint16_t LISTEN_PORT = 19999;
     inline constexpr uint16_t PREPOSTED_ACCEPTS = 10; //worker threadpool * 2~4
 
-	inline constexpr uint32_t NORMAL_PACKET_LENGTH = 512;
-	inline constexpr uint32_t BIG_PACKET_LENGTH = 32768;
-	inline constexpr uint32_t GIANT_PACKET_LENGTH = 256 * 1024;
+	inline constexpr uint32_t NORMAL_PACKET_LENGTH = 512; 
+	inline constexpr uint32_t BIG_PACKET_LENGTH = 32768;  
+	inline constexpr uint32_t GIANT_PACKET_LENGTH = 256 * 1024; 
 	static_assert(GIANT_PACKET_LENGTH >= REQUIRED_GIANT_PACKET_LENGTH);
 
 	inline constexpr uint32_t PACKETPOOL_SIZE = 30000;
@@ -72,8 +72,8 @@ export namespace Net {
 	inline constexpr bool ZERO_COPY_SEND = true;
 	static_assert(MAX_IN_FLIGHT_SENDS > 0);
 
-	inline constexpr uint16_t RECV_BUFFER_SIZE = 128;  
-	inline constexpr uint32_t RING_BUFFER_SIZE_MIN = RECV_BUFFER_SIZE* 256; // recv buffer size * 16으로 설정했을 때 dummy client 테스트에서 buffer override 발생..
+	inline constexpr uint16_t RECV_BUFFER_SIZE = 128;   
+	inline constexpr uint32_t RING_BUFFER_SIZE_MIN = RECV_BUFFER_SIZE* 256; 
 	inline constexpr uint32_t RING_BUFFER_SIZE = std::bit_ceil(RING_BUFFER_SIZE_MIN);
 	static_assert(RING_BUFFER_SIZE_MIN > 0 && RING_BUFFER_SIZE <= std::numeric_limits<uint16_t>::max(),
 		"RING_BUFFER_SIZE must be nonzero and fit in uint16_t");

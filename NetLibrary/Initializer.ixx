@@ -12,7 +12,7 @@ import Core.Interface.IPingPacketWriter;
 import Core.Interface.IPacketDispatcher;
 
 export namespace Net {
-    // The components are defined in the implementation unit, so they can import this module to befriend Initializer.
+    // 정책: pimpl 패턴으로 모듈인터페이스 순환 의존 제거.
     class Initializer {
         struct Components;
         std::unique_ptr<Components> m;

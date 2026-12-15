@@ -23,15 +23,14 @@ public:
 	ClientContextTest() {
 		context.InitSession(12345);
 	}
-	uint16_t GetRecvBuffer(std::byte*& buf) {
-		return context.BeginRecvIO(12345, buf);
+	std::byte* GetRecvBuffer() {
+		return context.BeginRecvIO(12345).data();
 	}
 };
 
 TEST_F(ClientContextTest, recvFragment) {
-	auto p = GetTestPacket(); 
-	std::byte* buf;
-	GetRecvBuffer(buf);
+	auto p = GetTestPacket();
+	std::byte* buf = GetRecvBuffer();
 	std::memcpy(buf, &p, sizeof(p)-3);
 	EXPECT_TRUE(context.EnqueueRecvQ(12345, buf, sizeof(p) - 3));
 	context.CompleteRecvIO(12345);
@@ -39,8 +38,7 @@ TEST_F(ClientContextTest, recvFragment) {
 
 TEST_F(ClientContextTest, protectInvalidEnqueue) {
 	auto p = GetTestPacket();
-	std::byte* buf;
-	GetRecvBuffer(buf);
+	std::byte* buf = GetRecvBuffer();
 	std::memcpy(buf, &p, sizeof(p) - 3);
 	EXPECT_FALSE(context.EnqueueRecvQ(1, buf, sizeof(p) - 3)); // invalid session
 	EXPECT_FALSE(context.EnqueueRecvQ(12345, buf, Net::RECV_BUFFER_SIZE + 1)); // invalid recv length

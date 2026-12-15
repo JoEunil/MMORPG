@@ -4,6 +4,7 @@
 
 module Net.ClientContext.RingBuffer;
 import <algorithm>;
+import <span>;
 import Net.Config;
 namespace Net {
 	uint16_t RingBuffer::AdvancePosition(uint16_t origin, uint16_t change) const {
@@ -19,16 +20,15 @@ namespace Net {
 		return std::min<uint16_t>(static_cast<uint16_t>(m_capacity), static_cast<uint16_t>(m_capacity - m_tail));
 	}
 
-	uint16_t RingBuffer::TryAcquireBuffer(BufferFragment& res, uint16_t fragmentSize)
+	std::span<std::byte> RingBuffer::TryAcquireBuffer(uint16_t maxSize)
 	{
-		uint16_t len = std::min(HasSpace(), fragmentSize);
-		res.startPtr = m_buffer.data() + m_tail;
-		res.rear = AdvancePosition(m_tail, len - 1);
+		const uint16_t len = std::min(HasSpace(), maxSize);
 		if (len == 0)
-			return 0; 
-		m_tail = AdvancePosition(res.rear, 1);
+			return {};
+		std::byte* start = m_buffer.get() + m_tail;
+		m_tail = AdvancePosition(m_tail, len);
 		m_last_op = ACQUIRE;
-		return len;
+		return { start, len };
 	}
 
 
@@ -61,6 +61,6 @@ namespace Net {
 	}
 
 	std::byte* RingBuffer::GetStartPtr(){
-		return  m_buffer.data();
+		return m_buffer.get();
 	}
 }

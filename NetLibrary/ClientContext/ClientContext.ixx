@@ -10,7 +10,9 @@ import <optional>;
 import <algorithm>;
 import <atomic>;
 import <memory>;
+import <span>;
 import <utility>;
+import <vector>;
 import Net.Initializer;
 import Net.ClientContext.RingBuffer;
 import Net.ClientContext.PacketView;
@@ -86,7 +88,7 @@ export namespace Net {
         }
 
 
-        uint16_t BeginRecvIO(uint64_t expectedSessionID, std::byte*& buffer) override;
+        std::span<std::byte> BeginRecvIO(uint64_t expectedSessionID) override;
         void CompleteRecvIO(uint64_t expectedSessionID) override;
         bool IsSessionAlive(uint64_t expectedSessionID) const override {
             return m_connected.load(std::memory_order_acquire) && m_sessionID == expectedSessionID;

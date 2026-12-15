@@ -7,6 +7,7 @@
 
 module Net.IOCP;
 import <shared_mutex>;
+import <span>;
 import <string>;
 import Net.IOCP.Overlapped.Pool;
 import Net.IOCP.Handler;
@@ -49,23 +50,22 @@ namespace Net {
         pOverlappedEx->op = IOOperation::RECV;
         pOverlappedEx->clientSocket = clientSocket;
         pOverlappedEx->wsaBuf.resize(1);
-        std::byte* buf = nullptr;
         IReceiveContext* receiveContext = sessionManager->GetContext(clientSocket);
         if (!receiveContext) {
             Core::errorLogger->LogWarn("IOCP", "PostRecv failed: receiveContext is null", {{"func", __func__}, {"socket", clientSocket}});
             overlappedExPool->Return(pOverlappedEx);
             return false;
         }
-        uint16_t bufferLength = receiveContext->BeginRecvIO(sessionID, buf);
-        if (bufferLength == 0) {
+        const std::span<std::byte> buffer = receiveContext->BeginRecvIO(sessionID);
+        if (buffer.empty()) {
             Core::errorLogger->LogWarn("IOCP", "can't allocate buffer", {{"func", __func__}, {"socket", clientSocket}});
             overlappedExPool->Return(pOverlappedEx);
             return false;
         }
         pOverlappedEx->receiveContext = receiveContext;
         pOverlappedEx->sessionID = sessionID;
-        pOverlappedEx->wsaBuf[0].len = bufferLength;
-        pOverlappedEx->wsaBuf[0].buf = reinterpret_cast<char*>(buf);
+        pOverlappedEx->wsaBuf[0].len = static_cast<ULONG>(buffer.size());
+        pOverlappedEx->wsaBuf[0].buf = reinterpret_cast<char*>(buffer.data());
 
         m_pendingIO.fetch_add(1);
         int result = WSARecv(clientSocket, &pOverlappedEx->wsaBuf[0], 1, &dwBytesReceived, &dwFlags, &pOverlappedEx->wsaOverlapped, NULL);

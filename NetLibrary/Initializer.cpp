@@ -28,10 +28,6 @@ import Core.LoggerGlobal;
 namespace Net {
     struct Initializer::Components {
         IOCP iocp;
-        // 소멸 순서 주의: STOverlappedEx가 packetPoolManager 소유 풀의 패킷을 물고 있고,
-        // ClientContext는 overlappedExPool의 overlapped를 물고 있음.
-        // 선언 역순으로 소멸하므로 packetPoolManager → overlappedExPool → clientContextPool 순으로 선언해
-        // 소멸 시 clientContextPool → overlappedExPool → packetPoolManager 순으로 파괴되게 함(자원 제공자가 더 늦게 파괴).
         PacketPoolManager packetPoolManager;
         OverlappedExPool overlappedExPool;
         NetHandler netHandler;
@@ -130,7 +126,6 @@ namespace Net {
                 return false;
             }
 
-            // 실제 서버에서는 종료 신호 받아서 종료 처리
             if (_kbhit()) {
                 char ch = _getch();
                 if (ch == 'q' || ch == 'Q') {
@@ -138,7 +133,7 @@ namespace Net {
                     return true;
                 }
             }
-            // Optional local launcher signal; normal console q remains available.
+
             if (stopFile && *stopFile != '\0') {
                 std::error_code error;
                 if (std::filesystem::exists(stopFile.get(), error)) {

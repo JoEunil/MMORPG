@@ -7,6 +7,7 @@ import <mutex>;
 import <optional>;
 import <utility>;
 import <memory>;
+import <span>;
 import Net.PacketFilter;
 import Net.Config;
 import Net.ClientContext.PacketView;
@@ -51,23 +52,19 @@ namespace Net {
         }
         return true;
     }
-    uint16_t ClientContext::BeginRecvIO(uint64_t expectedSessionID, std::byte*& buffer) {
+    std::span<std::byte> ClientContext::BeginRecvIO(uint64_t expectedSessionID) {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (!m_connected.load(std::memory_order_seq_cst) || m_sessionID != expectedSessionID) {
-            buffer = nullptr;
-            return 0;
-        }
+        if (!m_connected.load(std::memory_order_seq_cst) || m_sessionID != expectedSessionID)
+            return {};
 
-        BufferFragment temp;
-        uint16_t len = m_buffer.TryAcquireBuffer(temp, RECV_BUFFER_SIZE);
-        buffer = temp.startPtr;
-        if (len == 0) {
+        const std::span<std::byte> fragment = m_buffer.TryAcquireBuffer(RECV_BUFFER_SIZE);
+        if (fragment.empty()) {
             Core::errorLogger->LogError("ClientContext", "can't allocate pending recv buffer", {{"func", __func__}, {"sessionID", m_sessionID}, {"front", m_accumulatedBuf.GetFront()}, {"rear", m_accumulatedBuf.GetRear()}});
-            return 0;
+            return {};
         }
 
         m_pendingIOCnt.fetch_add(1, std::memory_order_seq_cst);
-        return len;
+        return fragment;
     }
 
     void ClientContext::CompleteRecvIO(uint64_t expectedSessionID) {

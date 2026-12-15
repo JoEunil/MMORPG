@@ -1,6 +1,13 @@
 ﻿#include <gtest/gtest.h>
 
+import <span>;
 import Net.ClientContext.RingBuffer;
+
+namespace {
+	uint16_t Rear(Net::RingBuffer& buf, std::span<std::byte> fragment) {
+		return static_cast<uint16_t>(fragment.data() - buf.GetStartPtr() + fragment.size() - 1);
+	}
+}
 
 TEST(RingBufferTest, InitStatus) {
 	Net::RingBuffer buf{ 4 };
@@ -9,79 +16,77 @@ TEST(RingBufferTest, InitStatus) {
 
 TEST(RingBufferTest, AcquireBuffer) {
 	Net::RingBuffer buf{ 4 };
-	Net::BufferFragment fragment;
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 2), 2);
-	EXPECT_EQ(fragment.startPtr, buf.GetStartPtr());
-	EXPECT_EQ(fragment.rear, 1);
+	auto fragment = buf.TryAcquireBuffer(2);
+	EXPECT_EQ(fragment.size(), 2);
+	EXPECT_EQ(fragment.data(), buf.GetStartPtr());
+	EXPECT_EQ(Rear(buf, fragment), 1);
 
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 1), 1);
-	EXPECT_EQ(fragment.startPtr, buf.GetStartPtr() + 2);
-	EXPECT_EQ(fragment.rear, 2);
+	fragment = buf.TryAcquireBuffer(1);
+	EXPECT_EQ(fragment.size(), 1);
+	EXPECT_EQ(fragment.data(), buf.GetStartPtr() + 2);
+	EXPECT_EQ(Rear(buf, fragment), 2);
 }
 
 TEST(RingBufferTest, AcquireBufferZeroLen) {
 	Net::RingBuffer buf{ 4 };
-	Net::BufferFragment fragment;
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 0), 0);
-	EXPECT_EQ(fragment.startPtr, buf.GetStartPtr());
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 4), 4);
+	EXPECT_TRUE(buf.TryAcquireBuffer(0).empty());
+	EXPECT_EQ(buf.TryAcquireBuffer(4).size(), 4);
 }
 
 TEST(RingBufferTest, AcquireBufferExhausted) {
 	Net::RingBuffer buf{ 4 };
-	Net::BufferFragment fragment;
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 4), 4);
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 2), 0);
-	EXPECT_EQ(fragment.startPtr, buf.GetStartPtr());
+	EXPECT_EQ(buf.TryAcquireBuffer(4).size(), 4);
+	EXPECT_TRUE(buf.TryAcquireBuffer(2).empty());
 }
 
 TEST(RingBufferTest, AcquireBufferRemaining) {
 	Net::RingBuffer buf{ 4 };
-	Net::BufferFragment fragment;
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 3), 3);
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 4), 1);
-	EXPECT_EQ(fragment.startPtr, buf.GetStartPtr() + 3);
+	EXPECT_EQ(buf.TryAcquireBuffer(3).size(), 3);
+	auto fragment = buf.TryAcquireBuffer(4);
+	EXPECT_EQ(fragment.size(), 1);
+	EXPECT_EQ(fragment.data(), buf.GetStartPtr() + 3);
 }
 
 TEST(RingBufferTest, AcquireAtLastPtr) {
 	Net::RingBuffer buf{ 4 };
-	Net::BufferFragment fragment;
-	ASSERT_EQ(buf.TryAcquireBuffer(fragment, 4), 4);
-	ASSERT_TRUE(buf.Release(0, fragment.rear));
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 4), 4);
+	auto fragment = buf.TryAcquireBuffer(4);
+	ASSERT_EQ(fragment.size(), 4);
+	ASSERT_TRUE(buf.Release(0, Rear(buf, fragment)));
+	EXPECT_EQ(buf.TryAcquireBuffer(4).size(), 4);
 }
 
 TEST(RingBufferTest, ReleaseBuffer) {
 	Net::RingBuffer buf{ 4 };
-	Net::BufferFragment first, next, wrapped, exhausted;
-	ASSERT_EQ(buf.TryAcquireBuffer(first, 2), 2);
+	auto first = buf.TryAcquireBuffer(2);
+	ASSERT_EQ(first.size(), 2);
 	ASSERT_TRUE(buf.Release(0, 0)); // byte 1 remains in use
 	// Three bytes are free in total, but only two are contiguous before wrap.
-	ASSERT_EQ(buf.TryAcquireBuffer(next, 4), 2);
-	EXPECT_EQ(next.startPtr, buf.GetStartPtr() + 2);
-	EXPECT_FALSE(buf.Release(2, next.rear)); // release must follow ownership order
-	ASSERT_EQ(buf.TryAcquireBuffer(wrapped, 4), 1);
-	EXPECT_EQ(wrapped.startPtr, buf.GetStartPtr());
-	EXPECT_EQ(buf.TryAcquireBuffer(exhausted, 1), 0);
-	ASSERT_TRUE(buf.Release(first.rear, first.rear));
-	ASSERT_TRUE(buf.Release(2, next.rear));
-	ASSERT_TRUE(buf.Release(0, wrapped.rear));
-	EXPECT_EQ(buf.TryAcquireBuffer(next, 4), 3);
-	EXPECT_EQ(buf.TryAcquireBuffer(wrapped, 4), 1); // all four bytes were returned
+	auto next = buf.TryAcquireBuffer(4);
+	ASSERT_EQ(next.size(), 2);
+	EXPECT_EQ(next.data(), buf.GetStartPtr() + 2);
+	EXPECT_FALSE(buf.Release(2, Rear(buf, next))); // release must follow ownership order
+	auto wrapped = buf.TryAcquireBuffer(4);
+	ASSERT_EQ(wrapped.size(), 1);
+	EXPECT_EQ(wrapped.data(), buf.GetStartPtr());
+	EXPECT_TRUE(buf.TryAcquireBuffer(1).empty());
+	ASSERT_TRUE(buf.Release(Rear(buf, first), Rear(buf, first)));
+	ASSERT_TRUE(buf.Release(2, Rear(buf, next)));
+	ASSERT_TRUE(buf.Release(0, Rear(buf, wrapped)));
+	EXPECT_EQ(buf.TryAcquireBuffer(4).size(), 3);
+	EXPECT_EQ(buf.TryAcquireBuffer(4).size(), 1); // all four bytes were returned
 }
 
 TEST(RingBufferTest, ReleaseRejectsInvalidRange) {
 	Net::RingBuffer buf{ 4 };
-	Net::BufferFragment fragment;
-	ASSERT_EQ(buf.TryAcquireBuffer(fragment, 2), 2);
-	EXPECT_FALSE(buf.Release(3, fragment.rear));
-	EXPECT_FALSE(buf.Release(0, fragment.rear + 1));
+	auto fragment = buf.TryAcquireBuffer(2);
+	ASSERT_EQ(fragment.size(), 2);
+	EXPECT_FALSE(buf.Release(3, Rear(buf, fragment)));
+	EXPECT_FALSE(buf.Release(0, Rear(buf, fragment) + 1));
 }
 
 TEST(RingBufferTest, ReleaseLeftOver) {
 	Net::RingBuffer buf{ 4 };
-	Net::BufferFragment fragment;
-	ASSERT_EQ(buf.TryAcquireBuffer(fragment, 3), 3);
+	ASSERT_EQ(buf.TryAcquireBuffer(3).size(), 3);
 	buf.ReleaseLeftOver(2, true); // 2바이트 사용, 1바이트 반납
-	EXPECT_EQ(buf.TryAcquireBuffer(fragment, 4), 2);
+	EXPECT_EQ(buf.TryAcquireBuffer(4).size(), 2);
 }
