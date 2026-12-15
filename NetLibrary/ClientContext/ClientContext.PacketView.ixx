@@ -21,6 +21,9 @@ export namespace Net {
 		uint16_t front = 0;
 		uint16_t rear = 0;
 	};
+	// 정책: 링버퍼에서 연속된 패킷은 복사 없이 가리키고, 버퍼 끝에서 앞으로 넘어간 패킷만 내부 버퍼로 복사한다.
+	// 정책: Release 전까지 링버퍼 구간을 점유한다. 
+	// 동기화: 자체 동기화가 없다. 생성과 반납은 ClientContext의 m_mutex 아래에서 일어난다.
 	class PacketView : public Core::IPacketView
 	{
 		uint64_t m_sessionId = 0;
@@ -49,10 +52,10 @@ export namespace Net {
 			m_copiedBuffer.reserve(MAX_REQ_PACKET_LEN);
 		}
 
-		PacketView(const PacketView&) = delete;            // 복사 생성자 금지
-		PacketView& operator=(const PacketView&) = delete; // 복사 대입 금지
-		PacketView(PacketView&& other) = delete;           // 이동 생성자 금지
-		PacketView& operator=(PacketView&&) = delete;      // 이동 대입 금지
+		PacketView(const PacketView&) = delete;            
+		PacketView& operator=(const PacketView&) = delete; 
+		PacketView(PacketView&& other) = delete;           
+		PacketView& operator=(PacketView&&) = delete;      
 
 		void Release() override;
 		void SetBufferInfo(const PacketBufferInfo& info, std::byte* startPtr) {

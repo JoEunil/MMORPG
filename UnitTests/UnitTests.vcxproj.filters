@@ -66,6 +66,9 @@
     <ClCompile Include="NetLib\TrafficFloodDetector.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="NetLib\Jitter.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="NetLib\AccumulatedBuffer.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

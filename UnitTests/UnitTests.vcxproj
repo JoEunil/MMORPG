@@ -163,6 +163,7 @@
     <ClCompile Include="NetLib\SendQueue.cpp" />
     <ClCompile Include="NetLib\PacketPoolManager.cpp" />
     <ClCompile Include="NetLib\TrafficFloodDetector.cpp" />
+    <ClCompile Include="NetLib\Jitter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BaseLib\BaseLib.vcxproj">

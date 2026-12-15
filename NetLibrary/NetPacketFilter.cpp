@@ -78,7 +78,7 @@ namespace Net {
             std::memcpy(&body, pv->GetPtr() + PACKET_HEADER_SIZE, sizeof(body));
             uint64_t now = clock->GetTimeMS();
             uint64_t rtt = body.serverTimeMs <= now ? now - body.serverTimeMs : 0;
-            if (rtt > jitter.RTO(rtt))
+            if (jitter.IsSpike(rtt))
                 perfCollector->AddJitterCnt();
             pongRTT = rtt;
             return true;
