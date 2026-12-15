@@ -31,7 +31,7 @@ export namespace Net {
         uint32_t m_seq = 0;
 
         RingBuffer m_buffer{ RING_BUFFER_SIZE };
-        AccumulatedBuffer m_accBuf;
+        AccumulatedBuffer m_accumulatedBuf;
         uint64_t m_sessionID = 0;
 
         Jitter m_jitter{};
@@ -81,7 +81,7 @@ export namespace Net {
         }
         friend class Initializer;
     public:
-        ClientContext() : m_accBuf(m_buffer.GetStartPtr()){
+        ClientContext() : m_accumulatedBuf(m_buffer.GetStartPtr()){
             m_releaseQ.resize(RELEASE_Q_SIZE, { EMPTY_SLOT, EMPTY_SLOT });
         }
 
@@ -117,7 +117,7 @@ export namespace Net {
                 m_pendingIOCnt.store(0, std::memory_order_seq_cst);
                 m_gameSession.store(true, std::memory_order_release);
                 m_jitter = Jitter{};
-                m_accBuf.Clear();
+                m_accumulatedBuf.Clear();
             }
             m_sendQueue.Clear(overlappedExPool);
         }

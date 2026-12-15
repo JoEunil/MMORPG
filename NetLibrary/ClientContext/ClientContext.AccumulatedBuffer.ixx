@@ -13,7 +13,7 @@ export namespace Net {
 
         uint16_t AdvancePosition(uint16_t origin, uint16_t change) const;
     public: 
-        AccumulatedBuffer(std::byte* startPtr): m_startPtr(startPtr) {
+        AccumulatedBuffer(const std::byte* startPtr): m_startPtr(startPtr) {
         }
 
         void Clear() {
@@ -27,11 +27,11 @@ export namespace Net {
         void Pop(uint32_t len);
         uint16_t Push(uint32_t len);
 
-        bool IsNextPos(std::byte* pos) const;
+        bool IsNextPos(const std::byte* pos) const;
 
-        std::byte* GetStartPtr() const { return const_cast<std::byte*>(m_startPtr);}
+        const std::byte* GetStartPtr() const { return m_startPtr; }
         uint16_t GetFront() const { return m_front; }
         uint16_t GetRear() const { return m_rear; }
-        std::byte* GetFrontPtr() const { return const_cast<std::byte*>(m_startPtr) + m_front; }
+        const std::byte* GetFrontPtr() const { return m_startPtr + m_front; }
 	};
 }

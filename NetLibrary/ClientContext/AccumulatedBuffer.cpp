@@ -31,7 +31,7 @@ namespace Net {
         return rear;
     }
 
-    bool AccumulatedBuffer::IsNextPos(std::byte* pos) const {
+    bool AccumulatedBuffer::IsNextPos(const std::byte* pos) const {
         const auto front = static_cast<uint16_t>(pos - m_startPtr);
         if (front != AdvancePosition(m_rear, 1))
             return false;

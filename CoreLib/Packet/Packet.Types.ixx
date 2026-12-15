@@ -3,6 +3,7 @@
 #include <cstdint>
 
 export module Core.Packet.Types;
+import <optional>;
 import <string_view>;
 
 import Core.Packet.Config;
@@ -523,8 +524,8 @@ export namespace Core {
         return opcode == OP::CHAT || opcode == OP::PROFILE_BATCH;
     }
 
-    // 헤더 포함 요청 길이. 가변 요청은 고정 부분의 최소 길이, 미지원은 -1이다.
-    inline constexpr int32_t GetReqPacketLen(uint16_t opcode) noexcept {
+    // 헤더 포함 요청 길이. 가변 요청은 고정 부분의 최소 길이다.
+    inline constexpr std::optional<size_t> GetReqPacketLen(uint16_t opcode) noexcept {
         switch (opcode) {
         case OP::AUTH: return sizeof(PacketStruct<AuthRequestBody>);
         case OP::CHARACTER_LIST: return sizeof(PacketHeader);
@@ -551,7 +552,7 @@ export namespace Core {
         case OP::EQUIPMENT_GET: return sizeof(PacketStruct<EquipmentGetRequestBody>);
         case OP::EQUIPMENT_SET: return sizeof(PacketStruct<EquipmentSetRequestBody>);
         default:
-            return -1;
+            return std::nullopt;
         }
     }
 

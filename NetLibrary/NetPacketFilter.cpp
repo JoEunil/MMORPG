@@ -15,23 +15,23 @@ import Net.PerfCollector;
 import Core.Interface.IPacketView;
 
 namespace Net {
-    PacketHeader NetPacketFilter::ParseHeader(AccumulatedBuffer& accBuf) {
+    PacketHeader NetPacketFilter::ParseHeader(const AccumulatedBuffer& accumulatedBuf) {
         PacketHeader header;
-        const size_t firstPart = std::min(sizeof(header), static_cast<size_t>(RING_BUFFER_SIZE - accBuf.GetFront()));
-        std::memcpy(&header, accBuf.GetFrontPtr(), firstPart);
+        const size_t firstPart = std::min(sizeof(header), static_cast<size_t>(RING_BUFFER_SIZE - accumulatedBuf.GetFront()));
+        std::memcpy(&header, accumulatedBuf.GetFrontPtr(), firstPart);
         if (firstPart < sizeof(header))
-            std::memcpy(reinterpret_cast<std::byte*>(&header) + firstPart, accBuf.GetStartPtr(), sizeof(header) - firstPart);
-        return header; // wire의 uint32_t length를 검증 전에 축소하지 않는다.
+            std::memcpy(reinterpret_cast<std::byte*>(&header) + firstPart, accumulatedBuf.GetStartPtr(), sizeof(header) - firstPart);
+        return header;
     }
 
-    bool NetPacketFilter::CheckPacketValid(AccumulatedBuffer& accBuf, const PacketHeader& header, uint64_t sessionID) {
+    bool NetPacketFilter::CheckPacketValid(const AccumulatedBuffer& accumulatedBuf, const PacketHeader& header, uint64_t sessionID) {
         const auto magic = header.magic;
         const uint32_t packetLen = header.length;
         const auto opcode = header.opcode;
 
-        uint16_t front = accBuf.GetFront();
-        uint16_t rear = accBuf.GetRear();
-        uint16_t len = accBuf.GetLen();
+        uint16_t front = accumulatedBuf.GetFront();
+        uint16_t rear = accumulatedBuf.GetRear();
+        uint16_t len = accumulatedBuf.GetLen();
         if (magic != MAGIC) {
             Core::gameLogger->LogWarn("NetPacketFilter", "packet Magic invalid", {{"func", __func__}, {"session", sessionID}, {"magic", magic}, {"packetLen", packetLen}, {"opcode", opcode}, {"m_front", front}, {"m_rear", rear}, {"GetLen()", len}});
             return false;
@@ -46,11 +46,10 @@ namespace Net {
             Core::gameLogger->LogWarn("NetPacketFilter", "invalid packet length", {{"func", __func__}, {"session", sessionID}, {"packetLen", packetLen}, {"opcode", opcode}});
             return false;
         }
-        const int32_t expectedLen = GetReqPacketLen(opcode);
-        if (expectedLen < 0)
+        const auto requiredLen = GetReqPacketLen(opcode);
+        if (!requiredLen)
             return false;
-        const auto requiredLen = static_cast<uint32_t>(expectedLen);
-        if (IsElasticReqPacket(opcode) ? packetLen < requiredLen : packetLen != requiredLen)
+        if (IsElasticReqPacket(opcode) ? packetLen < *requiredLen : packetLen != *requiredLen)
             return false;
 
         if (IsSimulationFlag(header.flags) != IsSimulationOpcode(opcode))
@@ -58,15 +57,15 @@ namespace Net {
         return true;
     }
 
-    PacketValidation NetPacketFilter::HasCompletePacket(AccumulatedBuffer& accBuf,  PacketHeader& header, uint64_t sessionID) {
-        if (accBuf.GetLen() < sizeof(PacketHeader))
+    PacketValidation NetPacketFilter::HasCompletePacket(const AccumulatedBuffer& accumulatedBuf,  PacketHeader& header, uint64_t sessionID) {
+        if (accumulatedBuf.GetLen() < sizeof(PacketHeader))
             return PacketValidation::Incomplete;
-        header = ParseHeader(accBuf);
+        header = ParseHeader(accumulatedBuf);
         
-        if (!CheckPacketValid(accBuf, header, sessionID)) {
+        if (!CheckPacketValid(accumulatedBuf, header, sessionID)) {
             return PacketValidation::Invalid;
         }
-        if (accBuf.GetLen() < header.length)
+        if (accumulatedBuf.GetLen() < header.length)
             return PacketValidation::Incomplete;
         return PacketValidation::Complete;
 	}

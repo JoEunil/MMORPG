@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstdint>
 
@@ -43,16 +43,16 @@ export namespace Net {
             return true;
         }
 
-        static PacketHeader ParseHeader(AccumulatedBuffer& accBuf);
-        static bool CheckPacketValid(AccumulatedBuffer& accBuf, const PacketHeader& header, uint64_t sessionID);
+        static PacketHeader ParseHeader(const AccumulatedBuffer& accumulatedBuf);
+        static bool CheckPacketValid(const AccumulatedBuffer& accumulatedBuf, const PacketHeader& header, uint64_t sessionID);
 
-        inline static Core::IPacketDispatcher* packetDispatcher;
-        inline static NetPerfCollector* perfCollector;
+        inline static Core::IPacketDispatcher* packetDispatcher = nullptr;
+        inline static NetPerfCollector* perfCollector = nullptr;
         inline static Core::ICachedClock* clock = nullptr;
         friend class Initializer;
 
     public:
-        static PacketValidation HasCompletePacket(AccumulatedBuffer& accBuf, PacketHeader& header, uint64_t sessionId);
+        static PacketValidation HasCompletePacket(const AccumulatedBuffer& accumulatedBuf, PacketHeader& header, uint64_t sessionId);
         static bool TryDispatch(std::unique_ptr<Core::IPacketView, Core::PacketViewDeleter> pv, Jitter& jitter, std::optional<uint64_t>& pongRTT);
         static void Disconnect(uint64_t sessionID) {
             packetDispatcher->Disconnect(sessionID);

@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstdint>
 
@@ -23,7 +23,8 @@ export namespace Net {
     struct alignas(std::hardware_destructive_interference_size) PaddedAtomicU64 {
         std::atomic<uint64_t> v;
     };
-
+    
+    // 정책: 이벤트 횟수는 각 컴포넌트가 Collector에 기록, 현재 상태는 Collector가 직접 조회.
     class NetPerfCollector {
         std::array<PaddedAtomicU64, IOCP_THREADPOOL_SIZE> m_recvCount{};
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> jitter;

@@ -16,14 +16,14 @@ import Core.LoggerGlobal;
 namespace Net {
     void ClientContext::BuildPacketViewLocked(PacketView* packet, uint32_t packetLen, uint8_t opcode) {
         packet->Clear();
-        packet->SetBufferInfo(PacketBufferInfo{.seq = m_seq++, .front = m_accBuf.GetFront(), .rear = static_cast<uint16_t>((m_accBuf.GetFront() + packetLen - 1) & RING_BUFFER_SIZE_MASK)}, m_accBuf.GetStartPtr());
+        packet->SetBufferInfo(PacketBufferInfo{.seq = m_seq++, .front = m_accumulatedBuf.GetFront(), .rear = static_cast<uint16_t>((m_accumulatedBuf.GetFront() + packetLen - 1) & RING_BUFFER_SIZE_MASK)}, m_buffer.GetStartPtr());
         packet->SetSessionId(m_sessionID);
         packet->SetOpcode(opcode);
         packet->SetOwner(this);
     }
     bool ClientContext::DequeueRecvQLocked(std::optional<uint64_t>& pongRTT) {
         PacketHeader header;
-        PacketValidation valid = NetPacketFilter::HasCompletePacket(m_accBuf, header, m_sessionID);
+        PacketValidation valid = NetPacketFilter::HasCompletePacket(m_accumulatedBuf, header, m_sessionID);
         if (valid == PacketValidation::Incomplete) {
             return false;
         }
@@ -42,7 +42,7 @@ namespace Net {
         BuildPacketViewLocked(packet, header.length, header.opcode);
         std::unique_ptr<Core::IPacketView, Core::PacketViewDeleter> pv(static_cast<Core::IPacketView*>(packet), Core::PacketViewDeleter{});
 
-        m_accBuf.Pop(header.length);
+        m_accumulatedBuf.Pop(header.length);
         m_workingCnt.fetch_add(1, std::memory_order_seq_cst);
 
         if (!NetPacketFilter::TryDispatch(std::move(pv), m_jitter, pongRTT)) {
@@ -62,7 +62,7 @@ namespace Net {
         uint16_t len = m_buffer.TryAcquireBuffer(temp, RECV_BUFFER_SIZE);
         buffer = temp.startPtr;
         if (len == 0) {
-            Core::errorLogger->LogError("ClientContext", "can't allocate pending recv buffer", {{"func", __func__}, {"sessionID", m_sessionID}, {"front", m_accBuf.GetFront()}, {"rear", m_accBuf.GetRear()}});
+            Core::errorLogger->LogError("ClientContext", "can't allocate pending recv buffer", {{"func", __func__}, {"sessionID", m_sessionID}, {"front", m_accumulatedBuf.GetFront()}, {"rear", m_accumulatedBuf.GetRear()}});
             return 0;
         }
 
@@ -89,7 +89,7 @@ namespace Net {
             return false;
         if (!m_gameSession.load(std::memory_order_acquire) or len == 0 or len > RECV_BUFFER_SIZE)
             return false;
-        if (!m_accBuf.IsNextPos(ptr))
+        if (!m_accumulatedBuf.IsNextPos(ptr))
             return false;
         return true;
     }
@@ -99,7 +99,7 @@ namespace Net {
         if (!IsValidEnqueueLocked(expectedSessionID, ptr, len))
             return false;
 
-        uint16_t rear = m_accBuf.Push(static_cast<uint32_t>(len));
+        uint16_t rear = m_accumulatedBuf.Push(static_cast<uint32_t>(len));
         m_buffer.ReleaseLeftOver(rear + 1, len != 0);
 
         std::optional<uint64_t> pongRTT;
