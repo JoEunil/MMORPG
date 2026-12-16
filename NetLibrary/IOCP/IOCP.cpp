@@ -27,29 +27,16 @@ namespace Net {
             Core::errorLogger->LogError("IOCP", "Failed to create IOCP", {{"func", __func__}});
             return false;
         }
-        // IOCP 핸들 생성
 
         if (CreateIoCompletionPort((HANDLE)m_listenSock, m_hIOCP, (ULONG_PTR)m_listenSock, 0) == NULL) {
             Core::errorLogger->LogError("IOCP", "Failed to associate listen socket with IOCP", {{"func", __func__}});
             return false;
         }
-        // 서버 소켓을 IOCP 큐에 등록 (AcceptEx)
 
         GUID guidAcceptEx = WSAID_ACCEPTEX;
         DWORD bytes = 0;
-
-        int result = WSAIoctl(
-            m_listenSock,
-            SIO_GET_EXTENSION_FUNCTION_POINTER, // 제어 명령 ( 함수 포인터 가져오기)
-            &guidAcceptEx,// 어떤 함수인지
-            sizeof(guidAcceptEx),
-            &m_lpfnAcceptEx,// 받아올 포인터
-            sizeof(m_lpfnAcceptEx),
-            &bytes,
-            NULL,
-            NULL
-        );
-        // AcceptEx 함수 포인터를 가져오기
+        int result = WSAIoctl(m_listenSock, SIO_GET_EXTENSION_FUNCTION_POINTER, &guidAcceptEx, sizeof(guidAcceptEx),
+            &m_lpfnAcceptEx, sizeof(m_lpfnAcceptEx), &bytes, NULL, NULL);
         if (result == SOCKET_ERROR) {
             Core::errorLogger->LogError("IOCP", "AcceptEx ioctl failed", {{"func", __func__}});
             return false;
@@ -70,13 +57,11 @@ namespace Net {
 
     bool IOCP::CreateListenSocket()
     {
-        // 서버 소켓 생성
         m_listenSock = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0, WSA_FLAG_OVERLAPPED);
         if (m_listenSock == INVALID_SOCKET) {
             Core::errorLogger->LogError("IOCP", "Create Listen socket Failed", {{"func", __func__}});
             return false;
         }
-        // 서버 소켓 바인딩
         sockaddr_in serverAddr;
         ZeroMemory(&serverAddr, sizeof(serverAddr));
         serverAddr.sin_family = AF_INET;
@@ -107,7 +92,6 @@ namespace Net {
         }
 
         Core::sysLogger->LogInfo("IOCP", "Server socket bind success.", {{"func", __func__}});
-        // 서버 소켓 리스닝
         if (listen(m_listenSock, SOMAXCONN) == SOCKET_ERROR) {
             Core::errorLogger->LogError("IOCP", "Server socket listen failed.", {{"func", __func__}});
             return false;
@@ -115,7 +99,7 @@ namespace Net {
         Core::sysLogger->LogInfo("IOCP", "Server socket listen success.", {{"func", __func__}});
         return true;
     }
-    //Waiting Thread Queue에서 대기할 쓰레드들 생성
+
     bool IOCP::CreateWorkerThread() {
         m_isRunning.store(true, std::memory_order_relaxed);
         m_threads.resize(IOCP_THREADPOOL_SIZE);
@@ -136,23 +120,20 @@ namespace Net {
 
     void IOCP::CleanUp()
     {
+        const bool wasRunning = m_isRunning.exchange(false);
+        if (!wasRunning && m_listenSock == INVALID_SOCKET && m_hIOCP == nullptr)
+            return;
+        Core::sysLogger->LogInfo("IOCP", "IOCP CleanUp", {{"func", __func__}});
         {
-            // Let submissions finish before closing sockets, but keep the workers draining.
-            std::unique_lock lock(m_socketOperations);
-            const bool wasRunning = m_isRunning.exchange(false, std::memory_order_relaxed);
-            if (!wasRunning && m_listenSock == INVALID_SOCKET && m_hIOCP == nullptr)
-                return;
-            Core::sysLogger->LogInfo("IOCP", "IOCP CleanUp", {{"func", __func__}});
+            std::lock_guard lock(m_listenLock);
             m_receiving.store(false, std::memory_order_relaxed);
-            if (m_listenSock != INVALID_SOCKET) {
+            if (m_listenSock != INVALID_SOCKET)
                 closesocket(m_listenSock);
-                m_listenSock = INVALID_SOCKET;
-            }
-            if (wasRunning)
-                sessionSocketCloser.CloseSockets();
         }
+        if (wasRunning)
+            sessionSocketCloser.CloseSockets();
 
-        // Socket close initiates cancellation. Buffers remain borrowed until completion.
+        // 제약: 소켓을 닫아야 남은 I/O의 취소 completion이 돌아온다. 그때까지 커널이 버퍼를 빌려 쓰므로, m_pendingIO가 0이 된 뒤에 워커를 멈춘다.
         for (auto pending = m_pendingIO.load(); pending != 0; pending = m_pendingIO.load())
             m_pendingIO.wait(pending);
 
@@ -173,6 +154,8 @@ namespace Net {
         if (m_hIOCP != nullptr && !portClosed)
             CloseHandle(m_hIOCP);
         m_hIOCP = nullptr;
+        // 제약: 워커가 모두 끝난 뒤에 지워야, accept 완료 처리가 읽는 m_listenSock과 겹치지 않는다.
+        m_listenSock = INVALID_SOCKET;
     }
 
     void IOCP::CompleteIO() {
@@ -190,23 +173,15 @@ namespace Net {
         while (true)
         {
             DWORD bytesTransferred;
-            ULONG_PTR completionKey;  // socket
+            ULONG_PTR completionKey;
             LPOVERLAPPED pOverlapped = nullptr;
 
-            BOOL result = GetQueuedCompletionStatus(m_hIOCP,
-                &bytesTransferred, //실제로 전송된 바이트
-                &completionKey,
-                &pOverlapped,
-                INFINITE // 대기할시간
-            );
-            // 블로킹 함수라서 작업이 들어올 떄까지 기다린다.
+            BOOL result = GetQueuedCompletionStatus(m_hIOCP, &bytesTransferred, &completionKey, &pOverlapped, INFINITE);
             if (pOverlapped == nullptr)
             {
                 if (!m_isRunning.load(std::memory_order_relaxed))
                     break;
                 Core::errorLogger->LogError("IOCP", "GQCS failed without completion", {{"func", __func__}, {"error", GetLastError()}});
-                // GQCS 호출 자체가 실패해서 완료를 하나도 꺼내지 못한 경우
-                // 포트가 닫힌 경우여서 종료 처리
                 fatalError.store(true, std::memory_order_relaxed);
                 cv.notify_one();
                 break;
@@ -228,12 +203,12 @@ namespace Net {
 
                 if (pOverlappedEx->op == IOOperation::ACCEPT) {
                     overlappedExPool.ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
-                    closesocket(clientSocket); // 세션 등록 전 소켓 — 직접 닫기
+                    closesocket(clientSocket); // 세션 등록 전이라 SessionSocket 없이 직접 닫는다.
                     if (m_isRunning.load(std::memory_order_relaxed))
-                        PostAccept();          // accept 슬롯 보충
+                        PostAccept();
                 }
                 else {
-                    CleanUpSocket(clientSocket, pOverlappedEx->sessionID); // RECV/SEND: 등록된 세션 정리
+                    CleanUpSocket(clientSocket, pOverlappedEx->sessionID);
                 }
             }
             else if (pOverlappedEx->op == IOOperation::SEND) {
@@ -256,19 +231,8 @@ namespace Net {
 
     void IOCP::CleanUpSocket(SOCKET clientSocket, uint64_t expectedSessionID)
     {
-        std::unique_lock lock(m_socketOperations);
-        if (m_isRunning.load(std::memory_order_relaxed) && netHandler.OnDisconnect(clientSocket, expectedSessionID))
-        {
-            // 여러 스레드에서 동시에 호출될 수 있지만,
-            // NetHandler가 Disconnect를 단일 책임으로 관리하여 멱등성이 보장됨.
-            // 중복으로 CleanUp 요청이 와도 최초 1회만 true를 반환함.
+        if (netHandler.OnDisconnect(clientSocket, expectedSessionID))
             Core::sysLogger->LogInfo("IOCP", "Disconnect", {{"func", __func__}, {"socket", clientSocket}});
-            if (!CancelIoEx((HANDLE)clientSocket, nullptr)) {
-                int err = GetLastError();
-                Core::errorLogger->LogWarn("IOCP", "CancelIoEx failed", {{"func", __func__}, {"socket", clientSocket}, {"error", err}});
-            } // 취소 completion이 회수될 때까지 RECV Context는 pendingIOCnt로 유지
-            closesocket(clientSocket);
-        }
     }
 
     void IOCP::AbortSocket(SOCKET clientSocket, uint64_t expectedSessionID) {

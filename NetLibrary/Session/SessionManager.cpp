@@ -9,29 +9,19 @@ module Net.Session;
 import <mutex>;
 import <vector>;
 import <utility>;
+import <optional>;
 import Net.Config;
 import Net.ClientContext.Pool;
 import Net.ClientContext;
+import Net.Session.Socket;
 import :State;
 import Core.LoggerGlobal;
 
 namespace Net {
-    void SessionManager::CloseSockets() {
-        // Core has already saved its sessions. Closing these transport sockets cancels their I/O.
-        for (auto& shard : m_sessionShard) {
-            std::lock_guard lock(shard.mutex);
-            for (const auto& [socket, entry] : shard.sessions) {
-                if (closesocket(socket) == SOCKET_ERROR)
-                    Core::errorLogger->LogError("SessionManager", "Failed to close socket during shutdown",
-                        {{"func", __func__}, {"socket", socket}, {"error", WSAGetLastError()}});
-            }
-        }
-    }
-
-    bool SessionManager::AddSession(SOCKET sock) {
+    std::optional<uint64_t> SessionManager::AddSession(SOCKET sock) {
         if (m_connectionCnt.fetch_add(1, std::memory_order_relaxed) >= MAX_CLIENT_CONNECTION) {
             m_connectionCnt.fetch_sub(1, std::memory_order_relaxed);
-            return false;
+            return std::nullopt;
         }
         const uint64_t session = m_sessionGenerator.fetch_add(1, std::memory_order_relaxed);
         {
@@ -39,23 +29,32 @@ namespace Net {
             auto& reverse = m_reverseShard[session & SESSION_SHARD_MASK];
             std::scoped_lock lock(shard.mutex, reverse.mutex);
             assert(!shard.sessions.contains(sock));
+            SessionSocket* socket = socketPool.Acquire();
+            if (socket == nullptr) {
+                m_connectionCnt.fetch_sub(1, std::memory_order_relaxed);
+                return std::nullopt;
+            }
             auto ctx = contextPool.Acquire(session);
             if (ctx == nullptr) {
+                socketPool.Return(socket);
                 m_connectionCnt.fetch_sub(1, std::memory_order_relaxed);
-                return false;
+                return std::nullopt;
             }
-            SessionEntry entry{ {}, ctx };
+            socket->Open(sock, session);
+            SessionEntry entry{ {}, ctx, socket };
             entry.state.InitializeSession(session);
             shard.sessions.emplace(sock, std::move(entry));
             assert(!reverse.socketMap.contains(session));
             reverse.socketMap.insert_or_assign(session, sock);
         }
         Core::gameLogger->LogInfo("SessionManager", "Session added", {{"func", __func__}, {"sessionID", session}, {"socket", sock}});
-        return true;
+        return session;
     }
 
     bool SessionManager::Disconnect(SOCKET sock, uint64_t expectedSessionID) {
         const uint64_t session = expectedSessionID;
+        ClientContext* context = nullptr;
+        SessionSocket* socket = nullptr;
         {
             auto& shard = m_sessionShard[(sock >> 2) & SESSION_SHARD_MASK];
             auto& reverse = m_reverseShard[session & SESSION_SHARD_MASK];
@@ -68,12 +67,17 @@ namespace Net {
 
             auto reverseIt = reverse.socketMap.find(session);
             assert(reverseIt != reverse.socketMap.end() && reverseIt->second == sock);
-            stateIt->second.context->Disconnect();
-            contextPool.Return(stateIt->second.context);
+            context = stateIt->second.context;
+            socket = stateIt->second.socket;
+            context->Disconnect();
             shard.sessions.erase(stateIt);
             reverse.socketMap.erase(reverseIt);
-            m_connectionCnt.fetch_sub(1, std::memory_order_relaxed);
         }
+        // 제약: 소켓 슬롯은 닫은 뒤에 돌려주고, 연결 수는 슬롯을 돌려준 뒤에 줄인다. 그래야 새 연결이 빈 슬롯을 못 찾는 일이 없다.
+        socket->Close(session);
+        socketPool.Return(socket);
+        contextPool.Return(context);
+        m_connectionCnt.fetch_sub(1, std::memory_order_relaxed);
         Core::gameLogger->LogInfo("SessionManager", "Session disconnected", {{"func", __func__}, {"sessionID", session}, {"socket", sock}});
         return true;
     }

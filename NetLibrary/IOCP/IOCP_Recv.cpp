@@ -6,12 +6,14 @@
 #include <mswsock.h>
 
 module Net.IOCP;
-import <shared_mutex>;
 import <span>;
 import <string>;
 import Net.IOCP.Overlapped.Pool;
 import Net.IOCP.Handler;
+import <optional>;
 import Net.Session;
+import Net.Session.Socket;
+import Net.ClientContext;
 import Net.PerfCollector;
 
 namespace Net {
@@ -38,47 +40,38 @@ namespace Net {
 
     bool IOCP::PostRecv(SOCKET clientSocket, uint64_t sessionID)
     {
-        std::shared_lock lock(m_socketOperations);
         if (!m_isRunning.load(std::memory_order_relaxed) || !m_receiving.load(std::memory_order_relaxed))
             return false;
-        DWORD dwBytesReceived = 0;
-        DWORD dwFlags = 0;
-
         STOverlappedEx* pOverlappedEx = overlappedExPool.Acquire();
         if (!pOverlappedEx)
             return false;
         pOverlappedEx->op = IOOperation::RECV;
         pOverlappedEx->clientSocket = clientSocket;
         pOverlappedEx->wsaBuf.resize(1);
-        IReceiveContext* receiveContext = sessionManager.GetContext(clientSocket);
-        if (!receiveContext) {
-            Core::errorLogger->LogWarn("IOCP", "PostRecv failed: receiveContext is null", {{"func", __func__}, {"socket", clientSocket}});
+        const std::optional<SessionRef> session = sessionManager.FindSession(clientSocket, sessionID);
+        if (!session) {
+            Core::errorLogger->LogWarn("IOCP", "PostRecv failed: session not found", {{"func", __func__}, {"socket", clientSocket}});
             overlappedExPool.Return(pOverlappedEx);
             return false;
         }
-        const std::span<std::byte> buffer = receiveContext->BeginRecvIO(sessionID);
+        ClientContext& receiveContext = session->context;
+        const std::span<std::byte> buffer = receiveContext.BeginRecvIO(sessionID);
         if (buffer.empty()) {
             Core::errorLogger->LogWarn("IOCP", "can't allocate buffer", {{"func", __func__}, {"socket", clientSocket}});
             overlappedExPool.Return(pOverlappedEx);
             return false;
         }
-        pOverlappedEx->receiveContext = receiveContext;
+        pOverlappedEx->receiveContext = &receiveContext;
         pOverlappedEx->sessionID = sessionID;
         pOverlappedEx->wsaBuf[0].len = static_cast<ULONG>(buffer.size());
         pOverlappedEx->wsaBuf[0].buf = reinterpret_cast<char*>(buffer.data());
 
         m_pendingIO.fetch_add(1);
-        int result = WSARecv(clientSocket, &pOverlappedEx->wsaBuf[0], 1, &dwBytesReceived, &dwFlags, &pOverlappedEx->wsaOverlapped, NULL);
-
-        if (result == SOCKET_ERROR) {
-            int err = WSAGetLastError();
-            if (err != WSA_IO_PENDING) {
-                Core::errorLogger->LogError("IOCP", "WSAGetLastError ", {{"func", __func__}, {"socket", clientSocket}, {"error message", std::to_string(err)}});
-                receiveContext->CompleteRecvIO(sessionID);
-                overlappedExPool.Return(pOverlappedEx);
-                CompleteIO();
-                return false;
-            }
+        if (session->socket.Recv(sessionID, *pOverlappedEx) != SocketPostResult::Posted) {
+            receiveContext.CompleteRecvIO(sessionID);
+            overlappedExPool.Return(pOverlappedEx);
+            CompleteIO();
+            return false;
         }
         return true;
     }

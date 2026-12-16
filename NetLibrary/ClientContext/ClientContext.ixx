@@ -112,6 +112,7 @@ export namespace Net {
                 m_accumulatedBuf.Clear();
             }
             m_sendQueue.Clear(overlappedExPool);
+            m_sendQueue.Open(session);
         }
         void Disconnect() {
             std::lock_guard<std::recursive_mutex> lock(m_mutex);
@@ -126,6 +127,6 @@ export namespace Net {
         void ReleaseBuffer(PacketView* pv) override;
         bool EnqueueRecvQ(uint64_t expectedSessionID, std::byte* ptr, size_t len) override;
 
-        SendQueue& GetSendQueue() { return m_sendQueue; }
+        SendQueue::Access LockSendQueue(uint64_t expectedSessionID) { return m_sendQueue.Lock(expectedSessionID); }
     };
 }

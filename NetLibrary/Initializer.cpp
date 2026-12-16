@@ -22,17 +22,19 @@ import Net.PacketFilter;
 import Net.IOCP.IAbortSocket;
 import Net.Session.Ping;
 import Net.Session;
+import Net.Session.Socket;
 import Net.PerfCollector;
 import Core.LoggerGlobal;
 
 namespace Net {
     // 제약: 선언 순서가 생성 순서이고, 소멸은 그 역순이다.
-    //       자원을 빌려주는 풀(packetPool → overlapped → contextPool)과 인터페이스로 넘기는 멤버(중계 객체, sessionManager, perfCollector, iocp)는 받는 멤버보다 먼저 선언한다.
+    //       자원을 빌려주는 풀(packetPool → overlapped → socketPool → contextPool)과 인터페이스로 넘기는 멤버(중계 객체, sessionManager, perfCollector, iocp)는 받는 멤버보다 먼저 선언한다.
     struct Initializer::Components {
         PacketDispatcherRelay dispatcherRelay;
         PingPacketWriterRelay pingWriterRelay;
         PacketPoolManager packetPoolManager;
         OverlappedExPool overlappedExPool;
+        SessionSocketPool sessionSocketPool;
         SessionManager sessionManager;
         NetPerfCollector perfCollector;
         NetPacketFilter packetFilter;
@@ -45,11 +47,11 @@ namespace Net {
         PingManager pingManager;
 
         explicit Components(Core::ICachedClock& clock)
-            : sessionManager(clientContextPool, clock)
+            : sessionManager(clientContextPool, sessionSocketPool, clock)
             , perfCollector(sessionManager, packetPoolManager, overlappedExPool, clientContextPool)
             , packetFilter(dispatcherRelay, perfCollector, clock)
             , clientContextPool(packetFilter, overlappedExPool, sessionManager)
-            , iocp(overlappedExPool, netHandler, sessionManager, sessionManager, fatalError, cv, perfCollector)
+            , iocp(overlappedExPool, netHandler, sessionManager, sessionSocketPool, fatalError, cv, perfCollector)
             , netHandler(sessionManager, iocp)
             , pingManager(iocp, sessionManager, iocp, clock, pingWriterRelay) {
         }

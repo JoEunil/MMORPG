@@ -8,11 +8,12 @@ module Net.IOCP;
 import <utility>;
 import <memory>;
 import <optional>;
-import <shared_mutex>;
 import <string>;
 import <vector>;
 import Net.IOCP.Overlapped.Pool;
 import Net.Session;
+import Net.Session.Socket;
+import Net.ClientContext;
 import Net.ClientContext.SendQueue;
 import Core.Interface.IPacket;
 
@@ -31,9 +32,9 @@ namespace Net {
         bool posting = false;
         bool closeReady = false;
         {
-            SendQueueAccess target = sessionManager.GetSendQueue(sock, sessionID);
-            if (target.queue)
-                posting = target.queue->Complete(closeReady);
+            SendQueue::Access target = sessionManager.GetSendQueue(sock, sessionID);
+            if (target)
+                posting = target.Complete(closeReady);
         }
         if (posting)
             DrainSendQueue(sock, sessionID);
@@ -42,21 +43,30 @@ namespace Net {
     }
 
     void IOCP::DrainSendQueue(SOCKET sock, uint64_t sessionID) {
+        const std::optional<SessionRef> session = sessionManager.FindSession(sock, sessionID);
+        if (!session)
+            return;
         while (true) {
-            std::optional<STOverlappedEx*> next;
             bool closeReady = false;
+            std::optional<STOverlappedEx*> next;
             {
-                SendQueueAccess target = sessionManager.GetSendQueue(sock, sessionID);
-                if (target.queue)
-                    next = target.queue->TakeNext(closeReady);
+                SendQueue::Access queue = session->context.LockSendQueue(sessionID);
+                if (!queue)
+                    return;
+                next = queue.TakeNext(closeReady);
             }
             if (!next) {
                 if (closeReady)
                     CleanUpSocket(sock, sessionID);
                 return;
             }
-            if (!BeginSend(*next))
-                return;
+            // 제약: 송신 담당은 m_posting으로 세션마다 하나뿐이라, 큐 락을 푼 뒤 WSASend를 걸어도 송신 순서가 섞이지 않는다.
+            const SocketPostResult result = BeginSend(session->socket, *next);
+            if (result == SocketPostResult::Posted)
+                continue;
+            if (result == SocketPostResult::Failed)
+                CleanUpSocket(sock, sessionID);
+            return;
         }
     }
 
@@ -66,10 +76,10 @@ namespace Net {
             return;
         bool closeNow = false;
         {
-            SendQueueAccess target = sessionManager.GetSendQueue(sock, sessionID);
-            if (!target.queue)
+            SendQueue::Access target = sessionManager.GetSendQueue(sock, sessionID);
+            if (!target)
                 return;
-            closeNow = target.queue->RequestClose();
+            closeNow = target.RequestClose();
         }
         if (closeNow)
             CleanUpSocket(sock, sessionID);
@@ -79,9 +89,9 @@ namespace Net {
         const SOCKET sock = pOverlappedEx->clientSocket;
         EnqueueSendResult status = EnqueueSendResult::Failed;
         {
-            SendQueueAccess target = sessionManager.GetSendQueue(sock, sessionID);
-            if (target.queue)
-                status = target.queue->Enqueue(pOverlappedEx);
+            SendQueue::Access target = sessionManager.GetSendQueue(sock, sessionID);
+            if (target)
+                status = target.Enqueue(pOverlappedEx);
         }
         if (status == EnqueueSendResult::Ready) {
             DrainSendQueue(sock, sessionID);
@@ -150,32 +160,18 @@ namespace Net {
         PostSend(pOverlappedEx, sessionID);
     }
 
-    bool IOCP::BeginSend(STOverlappedEx* pOverlappedEx) {
-        std::shared_lock lock(m_socketOperations);
-        const SOCKET sock = pOverlappedEx->clientSocket;
-        const uint64_t sessionID = pOverlappedEx->sessionID;
-        if (!m_isRunning.load(std::memory_order_relaxed) || sessionManager.GetSession(sock) != sessionID) {
-            overlappedExPool.Return(pOverlappedEx);
-            return false;
-        }
-
+    SocketPostResult IOCP::BeginSend(SessionSocket& socket, STOverlappedEx* pOverlappedEx) {
         ZeroMemory(&pOverlappedEx->wsaOverlapped, sizeof(WSAOVERLAPPED));
         pOverlappedEx->totalBytes = 0;
         for (auto& buf : pOverlappedEx->wsaBuf)
             pOverlappedEx->totalBytes += buf.len;
         m_pendingIO.fetch_add(1);
-        const int result = WSASend(sock, pOverlappedEx->wsaBuf.data(), (DWORD)pOverlappedEx->wsaBuf.size(), 0, 0, &pOverlappedEx->wsaOverlapped, NULL);
-        if (result != SOCKET_ERROR)
-            return true;
-        int err = WSAGetLastError();
-        if (err == WSA_IO_PENDING)
-            return true;
-        overlappedExPool.Return(pOverlappedEx);
-        lock.unlock();
-        CleanUpSocket(sock, sessionID);
-        Core::errorLogger->LogWarn("IOCP", "WSASend failed: ", {{"func", __func__}, {"socket", sock}, {"error message", std::to_string(err)}});
-        CompleteIO();
-        return false;
+        const SocketPostResult result = socket.Send(pOverlappedEx->sessionID, *pOverlappedEx);
+        if (result != SocketPostResult::Posted) {
+            overlappedExPool.Return(pOverlappedEx);
+            CompleteIO();
+        }
+        return result;
     }
 
 }

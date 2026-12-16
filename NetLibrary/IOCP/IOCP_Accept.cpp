@@ -5,7 +5,8 @@
 #include <mswsock.h>
 
 module Net.IOCP;
-import <shared_mutex>;
+import <mutex>;
+import <optional>;
 import Net.IOCP.Overlapped.Pool;
 import Net.IOCP.Handler;
 import Net.Session;
@@ -15,12 +16,14 @@ namespace Net {
     void IOCP::HandleAcceptCompletion(STOverlappedEx* work) {
         const SOCKET clientSocket = work->clientSocket;
         overlappedExPool.ReturnAcceptBuf(work->wsaBuf[0].buf);
-        std::shared_lock lock(m_socketOperations);
-        if (!m_receiving.load(std::memory_order_relaxed) || !m_isRunning.load(std::memory_order_relaxed)) {
-            closesocket(clientSocket);
-            return;
+        {
+            std::lock_guard lock(m_listenLock);
+            if (!m_receiving.load(std::memory_order_relaxed) || !m_isRunning.load(std::memory_order_relaxed)) {
+                closesocket(clientSocket);
+                return;
+            }
+            setsockopt(clientSocket, SOL_SOCKET, SO_UPDATE_ACCEPT_CONTEXT, (char*)&m_listenSock, sizeof(m_listenSock));
         }
-        setsockopt(clientSocket, SOL_SOCKET, SO_UPDATE_ACCEPT_CONTEXT, (char*)&m_listenSock, sizeof(m_listenSock));
         BOOL nodelay = TRUE;
         setsockopt(clientSocket, IPPROTO_TCP, TCP_NODELAY, (char*)&nodelay, sizeof(nodelay));
         if (ZERO_COPY_SEND) {
@@ -33,25 +36,24 @@ namespace Net {
             closesocket(clientSocket);
             return;
         }
-        if (!netHandler.OnAccept(clientSocket)) {
+        const std::optional<uint64_t> sessionID = netHandler.OnAccept(clientSocket);
+        if (!sessionID) {
             closesocket(clientSocket);
-            lock.unlock();
             PostAccept();
             return;
         }
 
-        const uint64_t sessionID = sessionManager.GetSession(clientSocket);
-        lock.unlock();
-        if (!PostRecv(clientSocket, sessionID)) {
+        if (!PostRecv(clientSocket, *sessionID)) {
             Core::errorLogger->LogWarn("IOCP", "Post Receive Failed(accept)", {{"func", __func__}, {"socket", clientSocket}});
-            CleanUpSocket(clientSocket, sessionID);
+            CleanUpSocket(clientSocket, *sessionID);
         }
         PostAccept();
     }
 
     void IOCP::PostAccept()
     {
-        std::shared_lock lock(m_socketOperations);
+        // 제약: m_isRunning 확인부터 AcceptEx까지 m_listenLock 안에서 해야, CleanUp이 listen 소켓을 닫은 뒤 AcceptEx를 걸지 않는다.
+        std::lock_guard lock(m_listenLock);
         if (!m_isRunning.load(std::memory_order_relaxed) || !m_receiving.load(std::memory_order_relaxed))
             return;
         SOCKET clientSocket = WSASocket(AF_INET, SOCK_STREAM, IPPROTO_TCP, NULL, 0, WSA_FLAG_OVERLAPPED);
@@ -66,14 +68,13 @@ namespace Net {
             closesocket(clientSocket);
             return;
         }
-        // wsaOverlapped만 초기화
         ZeroMemory(&pOverlappedEx->wsaOverlapped, sizeof(WSAOVERLAPPED));
         pOverlappedEx->op = IOOperation::ACCEPT;
         pOverlappedEx->clientSocket = clientSocket;
         pOverlappedEx->wsaBuf.resize(1);
         pOverlappedEx->wsaBuf[0].buf = overlappedExPool.AcquireAcceptBuffer();
         if (pOverlappedEx->wsaBuf[0].buf == nullptr) {
-            // PREPOSTED_ACCEPT 만큼만 PostAccept가 유지되기 때문에 발생할 일이 없음. Accept가 실패될 순 있어도 PostAccept가 실패될 순 없음
+            // 제약: 걸려 있는 AcceptEx는 PREPOSTED_ACCEPTS개를 넘지 않으므로, 버퍼가 모자라면 그 전제가 깨진 것이다.
             Core::errorLogger->LogError("IOCP", "Failed to acquire Accept Buffer", {{"func", __func__}});
             overlappedExPool.Return(pOverlappedEx);
             closesocket(clientSocket);

@@ -5,6 +5,7 @@
 #include <cstdint>
 
 export module Net.IOCP.Handler;
+import <optional>;
 import Net.Session;
 import Net.IOCP.IAbortSocket;
 import Net.ClientContext.IReceiveContext;
@@ -18,7 +19,7 @@ export namespace Net {
     public:
         NetHandler(SessionManager& s, IAbortSocket& a) : sessionManager(s), abortSocket(a)
         {}
-        bool OnAccept(SOCKET sock) const {
+        std::optional<uint64_t> OnAccept(SOCKET sock) const {
             return sessionManager.AddSession(sock);
         }
         void OnRecv(IReceiveContext* ctx, uint64_t sessionID, SOCKET sock, std::byte* buf, uint16_t len) const {

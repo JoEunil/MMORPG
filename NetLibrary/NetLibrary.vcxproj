@@ -233,6 +233,7 @@
     <ClCompile Include="PerfCollector.IJitterCounter.ixx" />
     <ClCompile Include="IOCP\IOCP.ixx" />
     <ClCompile Include="Session\Session.Ping.ixx" />
+    <ClCompile Include="Session\Session.Socket.ixx" />
     <ClCompile Include="IOCP\IOCP.Handler.ixx" />
     <ClCompile Include="PacketFilter.ixx" />
     <ClCompile Include="PerfCollector.ixx" />
