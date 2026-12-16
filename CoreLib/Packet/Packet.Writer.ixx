@@ -4,8 +4,8 @@ export module Core.Packet.Writer;
 import <memory>;
 import <chrono>;
 import <string>;
-import Core.Initializer;
 
+import Core.Data.HuntingZone;
 import Core.Cache.Message.Types;
 import Core.Interface.IPacketPoolManager;
 import Core.Packet.Types;
@@ -21,10 +21,9 @@ import Core.Packet.Header;
 export namespace Core {
     class PacketTypes;
     class PacketWriter : public IPingPacketWriter{
-        IPacketPoolManager* packetPoolManager = nullptr;
+        IPacketPoolManager& packetPoolManager;
+        const Data::HuntingTable& hunting;
 
-        void Initialize(IPacketPoolManager* poolManager);
-        bool IsReady() const;
         std::unique_ptr<IPacket, PacketDeleter> AcquireUniquePacket(PacketPoolType type);
         std::shared_ptr<IPacket> AcquireSharedPacket(PacketPoolType type);
 
@@ -39,8 +38,10 @@ export namespace Core {
             return packet;
         }
         
-        friend class Initializer;
     public:
+        PacketWriter(IPacketPoolManager& packetPoolManager, const Data::HuntingTable& hunting)
+            : packetPoolManager(packetPoolManager), hunting(hunting) {}
+
         std::unique_ptr<IPacket, PacketDeleter> WriteItemUseResponse(const ItemUseResponseBody& body);
         std::unique_ptr<IPacket, PacketDeleter> WriteParryResponse(const ParryResponseBody& body);
         std::unique_ptr<IPacket, PacketDeleter> WriteItemReward(const ItemRewardBody& body);

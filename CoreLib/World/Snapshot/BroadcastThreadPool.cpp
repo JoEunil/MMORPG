@@ -9,6 +9,7 @@ import <thread>;
 import <atomic>;
 import <sstream>;
 
+import Core.LoggerGlobal;
 import Core.PerfCollector;
 import Core.Interface.IPacket;
 import Core.World.Runtime.EventRouter.ISessionSnapshotReader;
@@ -31,7 +32,7 @@ namespace Core {
             if (!queue.pop(work))
                 break;
             m_queuedWorkCount.fetch_sub(1, std::memory_order_relaxed);
-            perfCollector->AddBroadcastPopCnt();
+            perfCollector.AddBroadcastPopCnt();
 
             if (work->targetSessionID != 0)
                 SendBootstrap(*work);
@@ -49,9 +50,9 @@ namespace Core {
             std::vector<std::shared_ptr<IPacket>> chunks;
             if (work.chunks[i]->GetLength() != 0)
                 chunks.push_back(work.chunks[i]);
-            networkSender->SendDataChunks(work.targetSessionID, work.headers[i], chunks);
+            networkSender.SendDataChunks(work.targetSessionID, work.headers[i], chunks);
         }
-        perfCollector->AddBroadcastSendCnt(2);
+        perfCollector.AddBroadcastSendCnt(2);
     }
 
     bool BroadcastThreadPool::PrepareCellPacket(const BroadcastWork& work, int cellIndex, std::vector<std::shared_ptr<IPacket>>& chunks) const {
@@ -68,12 +69,12 @@ namespace Core {
         }
         if (count == 0)
             return false;
-        writer->AddChunk(work.headers[cellIndex], length, count);
+        writer.AddChunk(work.headers[cellIndex], length, count);
         return true;
     }
 
     void BroadcastThreadPool::BroadcastSnapshot(const BroadcastWork& work, std::vector<std::vector<std::shared_ptr<IPacket>>>& cellChunks) const {
-        const auto snapshot = sessionSnapshots->ReadSessionSnapshot(work.zoneID);
+        const auto snapshot = sessionSnapshots.ReadSessionSnapshot(work.zoneID);
         if (!snapshot)
             return;
         const auto& recipientsByCell = *snapshot->data;
@@ -86,9 +87,9 @@ namespace Core {
                 continue;
             sentCount += recipientsByCell[cellIndex].size();
             for (auto session : recipientsByCell[cellIndex])
-                networkSender->SendDataChunks(session, work.headers[cellIndex], chunks);
+                networkSender.SendDataChunks(session, work.headers[cellIndex], chunks);
         }
-        perfCollector->AddBroadcastSendCnt(sentCount);
+        perfCollector.AddBroadcastSendCnt(sentCount);
 
         // Release packet references before waiting for the next work item.
         for (auto& chunks : cellChunks)
@@ -118,9 +119,9 @@ namespace Core {
     }
 
     bool BroadcastThreadPool::Enqueue(BroadcastWorkPtr work) {
-        perfCollector->AddBroadcastEnqueueCnt();
+        perfCollector.AddBroadcastEnqueueCnt();
         if (!m_running.load(std::memory_order_relaxed) || work->zoneID == 0 || work->zoneID > ZONE_COUNT) {
-            perfCollector->AddBroadcastDropCnt();
+            perfCollector.AddBroadcastDropCnt();
             return false;
         }
         const auto queued = m_queuedWorkCount.fetch_add(1, std::memory_order_relaxed);
@@ -130,13 +131,13 @@ namespace Core {
                 return true;
         }
         m_queuedWorkCount.fetch_sub(1, std::memory_order_relaxed);
-        perfCollector->AddBroadcastDropCnt();
+        perfCollector.AddBroadcastDropCnt();
         return false;
     }
 
     void BroadcastThreadPool::EnqueueWork(std::vector<std::shared_ptr<IPacket>> headers, std::vector<std::shared_ptr<IPacket>> chunks, uint16_t zoneID) {
         if (headers.size() != CELLS_X * CELLS_Y || chunks.size() != headers.size()) {
-            perfCollector->AddBroadcastDropCnt();
+            perfCollector.AddBroadcastDropCnt();
             return;
         }
         auto work = std::make_unique<BroadcastWork>();
@@ -151,7 +152,7 @@ namespace Core {
         std::shared_ptr<IPacket> monsterHeader, std::shared_ptr<IPacket> monsterChunk) {
         if (sessionID == 0
             || !playerHeader || !playerChunk || !monsterHeader || !monsterChunk) {
-            perfCollector->AddBroadcastDropCnt();
+            perfCollector.AddBroadcastDropCnt();
             return false;
         }
         auto work = std::make_unique<BroadcastWork>();

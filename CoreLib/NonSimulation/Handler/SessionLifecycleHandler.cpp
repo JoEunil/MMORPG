@@ -5,6 +5,7 @@
 module Core.NonSimulation.Handler.SessionLifecycle;
 import <memory>;
 
+import Core.LoggerGlobal;
 import Core.World.Session.Manager;
 import Core.World.Session.LobbyZone;
 import Core.World.Runtime.EventRouter.IZoneRequestQueue;
@@ -15,33 +16,33 @@ import Core.World.Character.State;
 
 namespace Core {
     void SessionLifecycleHandler::Disconnect(uint64_t sessionID) {
-        const auto request = sessionManager->BeginDisconnect(sessionID);
+        const auto request = sessionManager.BeginDisconnect(sessionID);
         if (!request)
             return;
         if (request->zoneID != 0) {
             // 실패하면 캐릭터가 Zone에 남아 종료 때에만 저장된다.
-            if (!zoneRequests->TryEnqueueDisconnect(ZoneSessionContext{.sessionID = sessionID, .zoneID = request->zoneID, .ownershipEpoch = request->ownershipEpoch}))
+            if (!zoneRequests.TryEnqueueDisconnect(ZoneSessionContext{.sessionID = sessionID, .zoneID = request->zoneID, .ownershipEpoch = request->ownershipEpoch}))
                 errorLogger->LogError("SessionLifecycleHandler", "could not queue zone disconnect", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", request->zoneID},
                     {"ownershipEpoch", request->ownershipEpoch}});
             return;
         }
         CharacterState character;
-        const bool save = request->chatID != 0 && lobbyZone->EmigrateChar(sessionID, character);
+        const bool save = request->chatID != 0 && lobbyZone.EmigrateChar(sessionID, character);
         if (request->chatID == 0)
-            lobbyZone->Disconnect(sessionID);
-        if (!sessionManager->CompleteLobbyDisconnect(sessionID, request->ownershipEpoch))
+            lobbyZone.Disconnect(sessionID);
+        if (!sessionManager.CompleteLobbyDisconnect(sessionID, request->ownershipEpoch))
             errorLogger->LogError("SessionLifecycleHandler", "lobby disconnect metadata changed", {{"func", __func__}, {"sessionID", sessionID}});
         if (save)
-            cacheCommands->EnqueueCharacterStateUpdate(sessionID, character);
+            cacheCommands.EnqueueCharacterStateUpdate(sessionID, character);
     }
 
     void SessionLifecycleHandler::ReturnToLobby(const std::shared_ptr<ZoneTransfer>& transfer) {
         const auto sessionID = transfer->character.sessionID;
-        const auto epoch = lobbyZone->ReturnZoneTransfer(transfer);
+        const auto epoch = lobbyZone.ReturnZoneTransfer(transfer);
         if (!epoch)
             return;
 
-        responses->Enqueue(sessionID, writer->WriteZoneChangeLobby(*epoch));
+        responses.Enqueue(sessionID, writer.WriteZoneChangeLobby(*epoch));
     }
 
 }

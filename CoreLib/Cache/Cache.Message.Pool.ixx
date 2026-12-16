@@ -3,7 +3,6 @@
 
 export module Core.Cache.Message.Pool;
 import <memory>;
-import Core.Initializer;
 import Base.FixedObjectPool;
 
 import Core.Cache.Config;
@@ -16,11 +15,6 @@ export namespace Core {
     class MessagePool : public IMessagePool {
         Base::FixedObjectPool<Message, PoolSize> m_fixedPool{ MessageLength };
 
-        bool IsReady() {
-            return true;
-        }
-
-        friend class Initializer;
     public:
         using ScopedMessage = Core::ScopedMessage;
 

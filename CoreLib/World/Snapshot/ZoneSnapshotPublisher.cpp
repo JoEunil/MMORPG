@@ -31,17 +31,15 @@ namespace Core {
     }
 
     bool ZoneSnapshotPublisher::EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID) {
-        if (broadcast == nullptr || writer == nullptr)
-            return false;
         auto* own = characters.Find(sessionID);
         if (!own || ownershipEpoch == 0 || bootstrapID == 0)
             return false;
         const auto& character = *own;
         const int ownCell = character.cellY * CELLS_X + character.cellX;
-        auto players = writer->GetBootstrapFullHeader(false, zoneID, lifecycle.GetGeneration(), ownershipEpoch, bootstrapID);
-        auto playerChunk = writer->GetInitialChunk(true);
-        auto monsters = writer->GetBootstrapFullHeader(true, zoneID, lifecycle.GetGeneration(), ownershipEpoch, bootstrapID);
-        auto monsterChunk = writer->GetInitialChunk(true);
+        auto players = writer.GetBootstrapFullHeader(false, zoneID, lifecycle.GetGeneration(), ownershipEpoch, bootstrapID);
+        auto playerChunk = writer.GetInitialChunk(true);
+        auto monsters = writer.GetBootstrapFullHeader(true, zoneID, lifecycle.GetGeneration(), ownershipEpoch, bootstrapID);
+        auto monsterChunk = writer.GetInitialChunk(true);
         if (!players || !playerChunk || !monsters || !monsterChunk)
             return false;
         size_t playerBytes = 0;
@@ -51,7 +49,7 @@ namespace Core {
             const int cx = cellIndex % CELLS_X;
             for (uint64_t member : cells[cy][cx].charSessions) {
                 const auto* memberCharacter = characters.Find(member);
-                if (!memberCharacter || !writer->WriteFullField(playerChunk, *memberCharacter))
+                if (!memberCharacter || !writer.WriteFullField(playerChunk, *memberCharacter))
                     return false;
                 playerBytes += sizeof(FullStateField);
                 ++playerCount;
@@ -63,16 +61,16 @@ namespace Core {
             const int cy = cellIndex / CELLS_X;
             const int cx = cellIndex % CELLS_X;
             for (uint16_t index : cells[cy][cx].monsterIndexes) {
-                if (index >= monsterStorage.Size() || !writer->WriteMonsterFullField(monsterChunk, monsterStorage.At(index), zoneID))
+                if (index >= monsterStorage.Size() || !writer.WriteMonsterFullField(monsterChunk, monsterStorage.At(index), zoneID))
                     return false;
                 monsterBytes += sizeof(MonsterFullField);
                 ++monsterCount;
             }
         }
-        writer->AddChunk(players, playerBytes, playerCount);
-        writer->AddChunk(monsters, monsterBytes, monsterCount);
+        writer.AddChunk(players, playerBytes, playerCount);
+        writer.AddChunk(monsters, monsterBytes, monsterCount);
         // The Zone worker captures and enqueues bootstrap before producing later deltas.
-        return broadcast->EnqueueBootstrap(sessionID, zoneID, std::move(players), std::move(playerChunk), std::move(monsters), std::move(monsterChunk));
+        return broadcast.EnqueueBootstrap(sessionID, zoneID, std::move(players), std::move(playerChunk), std::move(monsters), std::move(monsterChunk));
     }
 
     void ZoneSnapshotPublisher::UpdateSessionSnapshot() {
@@ -89,9 +87,9 @@ namespace Core {
 
     void ZoneSnapshotPublisher::DeltaSnapshot() {
         UpdateSessionSnapshot();
-        characterDeltas.Build(*writer, zoneID, lifecycle.GetGeneration());
-        perfCollector->AddDeltaFieldCnt(zoneID, CountDeltaFields(characterDeltas.CellChunks()));
-        broadcast->EnqueueWork(characterDeltas.Headers(), characterDeltas.CellChunks(), zoneID);
+        characterDeltas.Build(writer, zoneID, lifecycle.GetGeneration());
+        perfCollector.AddDeltaFieldCnt(zoneID, CountDeltaFields(characterDeltas.CellChunks()));
+        broadcast.EnqueueWork(characterDeltas.Headers(), characterDeltas.CellChunks(), zoneID);
         characterDeltas.ReleasePackets();
         for (auto& character : characters.All()) character.dirtyBit = 0;
         for (auto& row : cells)
@@ -100,10 +98,10 @@ namespace Core {
 
     void ZoneSnapshotPublisher::FullSnapshot() {
         UpdateSessionSnapshot();
-        perfCollector->UpdateClientCnt(zoneID, characters.Size());
+        perfCollector.UpdateClientCnt(zoneID, characters.Size());
         if (characters.Empty())
             return;
-        ZoneSnapshotBuilder snapshot(*writer, *broadcast, zoneID, lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::CharacterFull);
+        ZoneSnapshotBuilder snapshot(writer, broadcast, zoneID, lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::CharacterFull);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
@@ -123,9 +121,9 @@ namespace Core {
 
     void ZoneSnapshotPublisher::DeltaSnapshotMonster() {
         if (++deltaTickCounter % MONSTER_DELTA_INTERVAL != 0) return;
-        monsterDeltas.Build(*writer, zoneID, lifecycle.GetGeneration());
-        perfCollector->AddMonsterDeltaFieldCnt(zoneID, CountDeltaFields(monsterDeltas.CellChunks()));
-        broadcast->EnqueueWork(monsterDeltas.Headers(), monsterDeltas.CellChunks(), zoneID);
+        monsterDeltas.Build(writer, zoneID, lifecycle.GetGeneration());
+        perfCollector.AddMonsterDeltaFieldCnt(zoneID, CountDeltaFields(monsterDeltas.CellChunks()));
+        broadcast.EnqueueWork(monsterDeltas.Headers(), monsterDeltas.CellChunks(), zoneID);
         monsterDeltas.ReleasePackets();
         for (auto& monster : monsterStorage.All()) {
             monster.dirtyBit = 0;
@@ -134,8 +132,8 @@ namespace Core {
     }
 
     void ZoneSnapshotPublisher::FullSnapshotMonster() {
-        perfCollector->UpdateMonsterCnt(zoneID, monsterStorage.Size());
-        ZoneSnapshotBuilder snapshot(*writer, *broadcast, zoneID, lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::MonsterFull);
+        perfCollector.UpdateMonsterCnt(zoneID, monsterStorage.Size());
+        ZoneSnapshotBuilder snapshot(writer, broadcast, zoneID, lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::MonsterFull);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
@@ -160,7 +158,7 @@ namespace Core {
     }
 
     void ZoneSnapshotPublisher::ActionSnapshot() {
-        ZoneSnapshotBuilder snapshot(*writer, *broadcast, zoneID, lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::Action);
+        ZoneSnapshotBuilder snapshot(writer, broadcast, zoneID, lifecycle.GetGeneration(), ZoneSnapshotBuilder::Kind::Action);
 
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
@@ -169,7 +167,7 @@ namespace Core {
                 int idx = i * CELLS_X + j;
                 if (!snapshot.HasCell(idx))
                     continue;
-                perfCollector->AddActionFieldCnt(zoneID, cell.actionResults.size());
+                perfCollector.AddActionFieldCnt(zoneID, cell.actionResults.size());
                 for (auto& actionRes : cell.actionResults) {
                     snapshot.AppendAction(idx, actionRes);
                     wroteField = true;

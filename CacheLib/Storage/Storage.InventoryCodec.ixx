@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <cstring>
 #include <cstddef>
 #include <cstdint>
@@ -8,6 +8,7 @@ import <array>;
 import <istream>;
 import <stdexcept>;
 import <vector>;
+import Core.Data.Item;
 import Cache.Config;
 import Cache.CoreConfig;
 import Cache.Storage.Inventory;
@@ -36,7 +37,7 @@ export namespace Cache {
     static_assert(offsetof(InventoryData, equippedBodyItemID) == 372);
     static_assert(sizeof(InventoryData) == EQUIPMENT_INVENTORY_SIZE);
 
-    inline void ValidateInventoryImage(const InventoryData& data) {
+    inline void ValidateInventoryImage(const InventoryData& data, const Data::ItemTable& items) {
         if (data.count > MAX_INVENTORY || data.head >= RING_SIZE || data.tail >= RING_SIZE
             || data.equipmentFormatTag != INVENTORY_EQUIPMENT_TAG)
             throw std::runtime_error("Invalid inventory image header.");
@@ -61,13 +62,13 @@ export namespace Cache {
             if (item.itemID == data.equippedBodyItemID) bodyOwned = true;
         }
         if (count != data.count || !weaponOwned || !shieldOwned || !bodyOwned
-            || !CanEquipItem(WEAPON_SLOT, data.equippedWeaponItemID)
-            || !CanEquipItem(SHIELD_SLOT, data.equippedShieldItemID)
-            || !CanEquipItem(BODY_SLOT, data.equippedBodyItemID))
+            || !CanEquipItem(items, WEAPON_SLOT, data.equippedWeaponItemID)
+            || !CanEquipItem(items, SHIELD_SLOT, data.equippedShieldItemID)
+            || !CanEquipItem(items, BODY_SLOT, data.equippedBodyItemID))
             throw std::runtime_error("Invalid inventory count or equipment slots.");
     }
 
-    inline InventoryData DecodeInventory(const std::byte* bytes, size_t size) {
+    inline InventoryData DecodeInventory(const std::byte* bytes, size_t size, const Data::ItemTable& items) {
         if (bytes == nullptr)
             throw std::runtime_error("Unsupported inventory image size.");
 
@@ -108,28 +109,28 @@ export namespace Cache {
         } else {
             std::memcpy(&data, bytes, size);
         }
-        ValidateInventoryImage(data);
+        ValidateInventoryImage(data, items);
         return data;
     }
 
-    inline InventoryData ReadInventory(std::istream& stream) {
+    inline InventoryData ReadInventory(std::istream& stream, const Data::ItemTable& items) {
         std::array<std::byte, LEGACY_EMPTY_SEED_SIZE + 1> bytes{};
         stream.read(reinterpret_cast<char*>(bytes.data()), bytes.size());
         if (stream.bad())
             throw std::runtime_error("Inventory image read failed.");
-        return DecodeInventory(bytes.data(), static_cast<size_t>(stream.gcount()));
+        return DecodeInventory(bytes.data(), static_cast<size_t>(stream.gcount()), items);
     }
 
-    inline std::vector<std::byte> EncodeInventory(const InventoryData& data) {
-        ValidateInventoryImage(data);
+    inline std::vector<std::byte> EncodeInventory(const InventoryData& data, const Data::ItemTable& items) {
+        ValidateInventoryImage(data, items);
         std::vector<std::byte> bytes(EQUIPMENT_INVENTORY_SIZE);
         std::memcpy(bytes.data(), &data, bytes.size());
         return bytes;
     }
 
     // Explicit offline rollback conversion only. Callers must first drain all newer WAL records.
-    inline std::vector<std::byte> EncodeLegacyInventory(const InventoryData& data) {
-        ValidateInventoryImage(data);
+    inline std::vector<std::byte> EncodeLegacyInventory(const InventoryData& data, const Data::ItemTable& items) {
+        ValidateInventoryImage(data, items);
         if (data.equippedWeaponItemID != 0 || data.equippedShieldItemID != 0 || data.equippedBodyItemID != 0)
             throw std::runtime_error("Unequip every slot before legacy conversion.");
         std::vector<std::byte> bytes(LEGACY_INVENTORY_SIZE);
@@ -137,10 +138,10 @@ export namespace Cache {
         return bytes;
     }
 
-    inline std::vector<std::byte> EncodeInventoryWal(uint64_t characterID, const InventoryData& data) {
+    inline std::vector<std::byte> EncodeInventoryWal(uint64_t characterID, const InventoryData& data, const Data::ItemTable& items) {
         if (characterID == 0)
             throw std::runtime_error("Invalid inventory WAL character.");
-        auto image = EncodeInventory(data);
+        auto image = EncodeInventory(data, items);
         std::vector<std::byte> payload(sizeof(characterID) + image.size());
         std::memcpy(payload.data(), &characterID, sizeof(characterID));
         std::memcpy(payload.data() + sizeof(characterID), image.data(), image.size());
@@ -160,13 +161,13 @@ export namespace Cache {
         }
     }
 
-    inline InventoryData DecodeInventoryWal(uint16_t type, const std::byte* payload, size_t size, uint64_t& characterID) {
+    inline InventoryData DecodeInventoryWal(uint16_t type, const std::byte* payload, size_t size, uint64_t& characterID, const Data::ItemTable& items) {
         const size_t imageSize = GetInventoryWalImageSize(type);
         if (payload == nullptr || imageSize == 0 || size != sizeof(characterID) + imageSize)
             throw std::runtime_error("Unsupported inventory WAL format.");
         std::memcpy(&characterID, payload, sizeof(characterID));
         if (characterID == 0)
             throw std::runtime_error("Invalid inventory WAL character.");
-        return DecodeInventory(payload + sizeof(characterID), imageSize);
+        return DecodeInventory(payload + sizeof(characterID), imageSize, items);
     }
 }

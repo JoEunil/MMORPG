@@ -5,6 +5,7 @@
 export module MainServer.CacheDurabilityTest;
 import <iostream>;
 import <stdexcept>;
+import Core.Data.Item;
 import MainServer.IntegrationTestCache;
 import External.CachedClock;
 import Core.Interface.IMessageQueue;
@@ -35,14 +36,14 @@ namespace Cache {
 	constexpr uint32_t DUR_ITEM_ID = 77;
 	constexpr uint16_t DUR_ITEM_QTY = 5;
 
-	inline static int Test_Cache_Durability_Crash() {
+	inline static int Test_Cache_Durability_Crash(const Data::ItemTable& items) {
 		std::cout << "=== Cache Durability 1단계: 크래시 유발 ===\n";
 
 		MockMessageQueue mockMQ;
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
+		Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
 		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
@@ -105,7 +106,7 @@ namespace Cache {
 		return 1;
 	}
 
-	inline static int Test_Cache_Durability_Verify() {
+	inline static int Test_Cache_Durability_Verify(const Data::ItemTable& items) {
 		std::cout << "=== Cache Durability 2단계: 복구 검증 ===\n";
 
 		// 1) WAL 복구 확인 — flush 못 한 변경이 살아 있어야 함
@@ -114,7 +115,7 @@ namespace Cache {
 			External::CachedClock clock;
 			Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 			Core::MessageWriter responseWriter;
-			Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
+			Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
 			// Restore:WAL last image의 lsn > DB lastLsn -> 캐시 재적용
 			init.InjectDependencies(&mockMQ);
 			init.Start();
@@ -148,7 +149,7 @@ namespace Cache {
 			External::CachedClock clock;
 			Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 			Core::MessageWriter responseWriter;
-			Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
+			Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
 			// Restore 재실행 — lsn > dbLSN 불충족 -> 스킵
 			init.InjectDependencies(&mockMQ);
 			init.Start();
@@ -190,11 +191,11 @@ namespace Cache {
 		return 0;
 	}
 
-	export int RunCacheDurabilityTest() {
+	export int RunCacheDurabilityTest(const Data::ItemTable& items) {
 		if (!Cache::GetEnvVar("CRASH_POINT").empty())
-			return Test_Cache_Durability_Crash();
+			return Test_Cache_Durability_Crash(items);
 		if (!Cache::GetEnvVar("CRASH_VERIFY").empty())
-			return Test_Cache_Durability_Verify();
+			return Test_Cache_Durability_Verify(items);
 		std::cout << "CRASH_POINT=WAL_DIRTY 또는 CRASH_VERIFY=1 설정 후 실행\n";
 		return 1;
 	}

@@ -1,4 +1,5 @@
 ﻿module;
+#include <cstddef>
 #include <cstdint>
 
 module Core.Data.HuntingZone;
@@ -18,12 +19,6 @@ import Core.World.Config;
 
 namespace Data {
     namespace {
-        std::vector<HuntingZoneData> zones;
-        std::vector<std::array<MonsterData, 3>> zoneMonsters;
-        std::vector<HuntingSpecies> species;
-        std::vector<std::array<uint16_t, 3>> speciesIDs;
-        bool huntingInitialized = false;
-
         bool HasHuntingMonster(const std::vector<HuntingZoneData>& definitions, uint16_t zone, uint16_t type) {
             return zone >= 2 && zone <= definitions.size() && type < 3 &&
                 (type != 2 || definitions[zone - 1].bossHp != 0);
@@ -88,7 +83,7 @@ namespace Data {
         }
 
         std::vector<std::array<MonsterData, 3>> BuildHuntingMonsters(const std::vector<HuntingZoneData>& definitions,
-            const std::filesystem::path& source) {
+            const std::vector<MonsterData>& monsters, std::size_t monsterSkillCount, const std::filesystem::path& source) {
             std::vector<std::array<MonsterData, 3>> result;
             result.reserve(definitions.size() - 1);
             for (std::size_t zone = 1; zone < definitions.size(); ++zone) {
@@ -97,14 +92,14 @@ namespace Data {
                     auto& monster = result.back()[type];
                     ApplyHuntingStats(monster, definitions[zone], type);
                     if (monster.maxHp != 0)
-                        ValidateMonsterData(monster, source);
+                        ValidateMonsterData(monster, monsterSkillCount, source);
                 }
             }
             return result;
         }
 
         void ApplySkillOverrides(const std::filesystem::path& path, const std::vector<HuntingZoneData>& definitions,
-            std::vector<std::array<MonsterData, 3>>& result) {
+            std::vector<std::array<MonsterData, 3>>& result, std::size_t monsterSkillCount) {
             CsvReader csv(path, {"zoneID", "monsterType", "phaseIndex", "stepIndex", "skillID", "delayTicks"});
             std::set<std::tuple<uint16_t, uint16_t, uint8_t, uint16_t>> seen;
             while (csv.ReadRow()) {
@@ -122,7 +117,7 @@ namespace Data {
                 if (!seen.emplace(zone, type, phase, step).second)
                     csv.Fail("stepIndex", "duplicate hunting skill override");
                 const auto skill = csv.GetUnsigned<uint16_t>("skillID");
-                if (skill >= monsterSkillList.size())
+                if (skill >= monsterSkillCount)
                     csv.Fail("skillID", "unknown monster skill ID");
                 monster.phases[phase].steps[step] = SkillStep{.skillID = skill, .delayTicks = csv.GetUnsigned<uint32_t>("delayTicks")};
             }
@@ -162,34 +157,21 @@ namespace Data {
         }
     }
 
-    const std::vector<HuntingZoneData>& huntingZones = zones;
-    const std::vector<std::array<MonsterData, 3>>& huntingMonsters = zoneMonsters;
-    const std::vector<HuntingSpecies>& huntingSpecies = species;
-
-    void InitializeHuntingData(const std::filesystem::path& directory) {
-        if (huntingInitialized)
-            throw std::logic_error("Hunting data is already initialized.");
-        if (monsters.size() != 3 || monsterSkillList.empty())
-            throw std::logic_error("Load skills and base monsters before hunting data.");
-        auto loadedZones = LoadZones(directory / "HuntingZones.csv");
-        auto loadedMonsters = BuildHuntingMonsters(loadedZones, directory / "HuntingZones.csv");
-        ApplySkillOverrides(directory / "HuntingSkillOverrides.csv", loadedZones, loadedMonsters);
-        std::vector<std::array<uint16_t, 3>> loadedIDs;
-        auto loadedSpecies = LoadSpecies(directory / "HuntingSpecies.csv", loadedZones, loadedIDs);
-        zones.swap(loadedZones);
-        zoneMonsters.swap(loadedMonsters);
-        species.swap(loadedSpecies);
-        speciesIDs.swap(loadedIDs);
-        huntingInitialized = true;
+    HuntingTable::HuntingTable(const std::filesystem::path& directory, const SkillTable& skills) {
+        const auto monsterSkillCount = skills.monster.size();
+        const auto monsters = LoadMonsterData(directory, monsterSkillCount);
+        const auto zonesPath = directory / "HuntingZones.csv";
+        zones = LoadZones(zonesPath);
+        zoneMonsters = BuildHuntingMonsters(zones, monsters, monsterSkillCount, zonesPath);
+        ApplySkillOverrides(directory / "HuntingSkillOverrides.csv", zones, zoneMonsters, monsterSkillCount);
+        species = LoadSpecies(directory / "HuntingSpecies.csv", zones, speciesIDs);
     }
 
-    uint16_t HuntingSpeciesID(uint16_t zone, uint16_t archetype) {
+    uint16_t HuntingTable::HuntingSpeciesID(uint16_t zone, uint16_t archetype) const {
         return zone < speciesIDs.size() && archetype < 3 ? speciesIDs[zone][archetype] : archetype;
     }
 
-    const MonsterData& GetHuntingMonsterData(uint16_t zoneID, uint16_t monsterType) {
-        if (!huntingInitialized)
-            throw std::logic_error("Hunting data is not initialized.");
+    const MonsterData& HuntingTable::GetHuntingMonsterData(uint16_t zoneID, uint16_t monsterType) const {
         if (!HasHuntingMonster(zones, zoneID, monsterType))
             throw std::out_of_range("Monster type is not available in this hunting zone.");
         return zoneMonsters[zoneID - 2][monsterType];

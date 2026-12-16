@@ -5,6 +5,7 @@ module Core.NonSimulation.Handler.Zone;
 import <utility>;
 import <memory>;
 
+import Core.LoggerGlobal;
 import Core.World.Session.LobbyZone;
 import Core.World.Session.Manager;
 import Core.World.Runtime.EventRouter.IZonePacketQueue;
@@ -19,23 +20,23 @@ namespace Core {
     void ZoneRequestHandler::Resync(IPacketView* p) {
         if (p->GetLength() == sizeof(PacketStruct<ZoneResyncBody>)) {
             const auto* body = parseBody<ZoneResyncBody>(p->GetPtr());
-            const auto route = sessionManager->GetBootstrapRoute(p->GetSessionID(), body->ownershipEpoch);
+            const auto route = sessionManager.GetBootstrapRoute(p->GetSessionID(), body->ownershipEpoch);
             if (route)
-                zoneRequests->TryEnqueueBootstrap(ZoneSessionContext{.sessionID = p->GetSessionID(), .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch}, false);
+                zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = p->GetSessionID(), .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch}, false);
         }
     }
 
     void ZoneRequestHandler::ZoneChange(IPacketView* p) {
         const auto session = p->GetSessionID();
         if (p->GetLength() == sizeof(PacketStruct<ZoneChangeBody>)) {
-            const auto request = sessionManager->GetLobbyEntry(session, parseBody<ZoneChangeBody>(p->GetPtr())->op);
+            const auto request = sessionManager.GetLobbyEntry(session, parseBody<ZoneChangeBody>(p->GetPtr())->op);
             if (request) {
-                const auto destination = lobbyZone->FindEntryZone(session, request->characterID);
-                if (destination != 0 && zoneRequests->TryEnqueueLobbyEntry(ZoneSessionContext{.sessionID = session, .zoneID = destination, .ownershipEpoch = request->ownershipEpoch}))
+                const auto destination = lobbyZone.FindEntryZone(session, request->characterID);
+                if (destination != 0 && zoneRequests.TryEnqueueLobbyEntry(ZoneSessionContext{.sessionID = session, .zoneID = destination, .ownershipEpoch = request->ownershipEpoch}))
                     return;
             }
         }
-        responses->Enqueue(session, writer->WriteZoneChangeFailed());
+        responses.Enqueue(session, writer.WriteZoneChangeFailed());
     }
 
     void ZoneRequestHandler::RespawnToTown(IPacketView* p) {
@@ -44,20 +45,20 @@ namespace Core {
                                  parseHeader(p->GetPtr())->opcode == OP::RESPAWN_TO_TOWN && parseHeader(p->GetPtr())->length == p->GetLength() &&
                                  !IsSimulationFlag(parseHeader(p->GetPtr())->flags);
         if (validHeader) {
-            const auto route = sessionManager->GetRespawnRoute(session, parseBody<RespawnToTownBody>(p->GetPtr())->ownershipEpoch);
-            if (route && (route->alreadyPending || zoneRequests->TryEnqueueRespawn(ZoneSessionContext{.sessionID = session, .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch})))
+            const auto route = sessionManager.GetRespawnRoute(session, parseBody<RespawnToTownBody>(p->GetPtr())->ownershipEpoch);
+            if (route && (route->alreadyPending || zoneRequests.TryEnqueueRespawn(ZoneSessionContext{.sessionID = session, .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch})))
                 return;
         }
-        responses->Enqueue(session, writer->WriteZoneChangeFailed());
+        responses.Enqueue(session, writer.WriteZoneChangeFailed());
     }
 
     void ZoneRequestHandler::ForwardZoneRequest(std::unique_ptr<IPacketView, PacketViewDeleter> packet) {
         const auto sessionID = packet->GetSessionID();
-        const auto zoneID = sessionManager->GetZoneID(sessionID);
+        const auto zoneID = sessionManager.GetZoneID(sessionID);
         const auto opcode = packet->GetOpcode();
         if (opcode == OP::ITEM_USE) {
             const auto request = *parseBody<ItemUseRequestBody>(packet->GetPtr());
-            if (zonePackets->TryEnqueuePacket(zoneID, std::move(packet)))
+            if (zonePackets.TryEnqueuePacket(zoneID, std::move(packet)))
                 return;
             const ItemUseResponseBody result{
                 .requestID = request.requestID,
@@ -67,7 +68,7 @@ namespace Core {
                 .cooldownRemainingTicks = 0
             };
             errorLogger->LogWarn("ZoneRequestHandler", "item request queue full", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", zoneID}});
-            responses->Enqueue(sessionID, writer->WriteItemUseResponse(result));
+            responses.Enqueue(sessionID, writer.WriteItemUseResponse(result));
             return;
         }
         uint64_t requestID, epoch;
@@ -94,9 +95,9 @@ namespace Core {
             .status = static_cast<uint8_t>(EquipmentStatus::Invalid),
             .slot = slot
         };
-        const auto check = sessionManager->CheckEquipment(sessionID, zoneID, requestID, epoch, write, slot, itemID, result);
+        const auto check = sessionManager.CheckEquipment(sessionID, zoneID, requestID, epoch, write, slot, itemID, result);
         if (check == SessionRequestStatus::Ready) {
-            if (zonePackets->TryEnqueuePacket(zoneID, std::move(packet)))
+            if (zonePackets.TryEnqueuePacket(zoneID, std::move(packet)))
                 return;
             result.status = static_cast<uint8_t>(EquipmentStatus::Busy);
             errorLogger->LogWarn("ZoneRequestHandler", "equipment request queue full", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", zoneID}});
@@ -104,6 +105,6 @@ namespace Core {
             result.status = static_cast<uint8_t>(EquipmentStatus::StaleOwnership);
         else if (check == SessionRequestStatus::StaleRequest)
             result.status = static_cast<uint8_t>(EquipmentStatus::StaleRequest);
-        responses->Enqueue(sessionID, writer->WriteEquipmentResponse(result));
+        responses.Enqueue(sessionID, writer.WriteEquipmentResponse(result));
     }
 }

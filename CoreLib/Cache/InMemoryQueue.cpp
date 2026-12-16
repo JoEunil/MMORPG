@@ -8,6 +8,7 @@ import <thread>;
 import <atomic>;
 import <sstream>;
 
+import Core.LoggerGlobal;
 import Core.Cache.ResponseHandler;
 import Base.Queue.BackPressurePolicy;
 import Core.Cache.Message.Types;
@@ -35,7 +36,7 @@ namespace Core {
                     continue;
             }
 
-            handler->Process(work.get());
+            handler.Process(work.get());
         }
         sysLogger->LogInfo("InMemoryQueue", "mq thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
     }
@@ -74,7 +75,7 @@ namespace Core {
             return Base::EnqueueResult::Rejected;
         if (msg == nullptr || msg->GetLength() < sizeof(MsgHeader) || msg->GetLength() > msg->GetCapacity())
             return Base::EnqueueResult::Rejected;
-        auto coreMsg = messagePool->AcquireScoped();
+        auto coreMsg = messagePool.AcquireScoped();
         if (coreMsg == nullptr) {
             errorLogger->LogWarn("InMemoryQueue", "message pool empty", {{"func", __func__}});
             return Base::EnqueueResult::Rejected;

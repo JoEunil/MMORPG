@@ -56,7 +56,7 @@ namespace Cache {
         if (status != CACHE_STATUS::EMPTY) // READING
             return status;
 
-        const auto enqueueResult = dbWorker.Enqueue([=](DBConnectionGame* conn) {
+        const auto enqueueResult = dbWorker.Enqueue([this, shardIndex, key](DBConnectionGame* conn) {
             Result result;
             auto res = conn->ExecuteSelect(StatementId::SelectInventory, key.characterID);
             if (!res) {
@@ -69,7 +69,7 @@ namespace Cache {
             } else {
                 std::unique_ptr<std::istream> blobStream(res->getBlob("inventory"));
                 if (!blobStream) throw std::runtime_error("Inventory blob is null.");
-                result.data = ReadInventory(*blobStream);
+                result.data = ReadInventory(*blobStream, items);
             }
             result.rollbackCnt = 0;
             CompleteLoad(shardIndex, key, &result);
@@ -228,7 +228,7 @@ namespace Cache {
     }
 
     Core::EquipmentStateResult CacheStorageInventory::EquipItem(uint64_t characterID, uint8_t slot, uint32_t itemID) {
-        if (!CanEquipItem(slot, itemID))
+        if (!CanEquipItem(items, slot, itemID))
             return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Unsupported};
         const auto ready = GetEquipmentState(characterID);
         if (ready.status != Core::EquipmentOperationStatus::Success) return ready;
@@ -404,11 +404,11 @@ namespace Cache {
         return {CACHE_STATUS::AVAILABLE, itemID, static_cast<uint16_t>(slot), static_cast<uint16_t>(newQuantity)};
     }
 
-    std::unique_ptr<FlushCommand> CacheStorageInventory::GetFlushCommand(Key key, Result result) {
+    std::unique_ptr<FlushCommand> CacheStorageInventory::GetFlushCommand(Key key, Result result) const {
         auto command = std::make_unique<FlushCommand>();
         command->stmtID = StatementId::UpdateInventory;
         command->generation = result.flushGeneration;
-        auto blob = EncodeInventory(result.data);
+        auto blob = EncodeInventory(result.data, items);
 
         command->params.emplace_back(std::move(blob));
         command->params.emplace_back(key.characterID);

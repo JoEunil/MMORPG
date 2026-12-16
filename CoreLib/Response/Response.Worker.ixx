@@ -1,10 +1,10 @@
-module;
+﻿module;
+#include <cstdint>
 
 export module Core.Response.Worker;
 import <atomic>;
 import <memory>;
 import <thread>;
-import Core.Initializer;
 import Base.DrainableSemaphore;
 
 import Core.Response.Worker.IServerResponseQueue;
@@ -22,20 +22,19 @@ export namespace Core {
         std::thread m_thread;
         std::atomic<bool> m_running = false;
         std::atomic<uint32_t> m_enqueuing = 0;
-        INetworkSender* networkSender = nullptr;
-        IZoneRequestQueue* zoneRequests = nullptr;
+        INetworkSender& networkSender;
+        IZoneRequestQueue& zoneRequests;
 
-        void Initialize(INetworkSender& sender, IZoneRequestQueue& requests);
-        bool IsReady() const;
-        void Start();
-        void Stop();
         void ThreadFunc();
         void Process(Work& work);
         bool EnqueueWork(std::unique_ptr<Work> work);
-        friend class Initializer;
 
       public:
-        ServerResponseWorker();
+        ServerResponseWorker(INetworkSender& sender, IZoneRequestQueue& requests);
+
+        void Start();
+        void Stop();
+
         ~ServerResponseWorker();
         bool Enqueue(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) override;
         bool EnqueueThenClose(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) override;

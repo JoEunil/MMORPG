@@ -1,4 +1,5 @@
 ﻿module;
+#include <cstddef>
 #include <cstdint>
 
 module Core.Data.Monster;
@@ -10,14 +11,10 @@ import <vector>;
 import <unordered_map>;
 import <filesystem>;
 
-import Core.Data.Skill;
 import Core.Data.CsvReader;
 
 namespace Data {
     namespace {
-        std::vector<MonsterData> definitions;
-        bool monstersInitialized = false;
-
         std::unordered_map<uint16_t, std::vector<Phase>> LoadPhases(const std::filesystem::path& directory) {
             std::unordered_map<uint16_t, std::vector<Phase>> result;
             CsvReader csv(directory / "MonsterPhases.csv", {"monsterID", "phaseIndex", "hpThreshold"});
@@ -37,7 +34,8 @@ namespace Data {
             return result;
         }
 
-        void ReadSkillSteps(const std::filesystem::path& path, std::unordered_map<uint16_t, std::vector<Phase>>& phaseDefinitions) {
+        void ReadSkillSteps(const std::filesystem::path& path, std::unordered_map<uint16_t, std::vector<Phase>>& phaseDefinitions,
+            std::size_t monsterSkillCount) {
             CsvReader csv(path, {"monsterID", "phaseIndex", "stepIndex", "skillID", "delayTicks"});
             while (csv.ReadRow()) {
                 const auto id = csv.GetUnsigned<uint16_t>("monsterID");
@@ -52,55 +50,53 @@ namespace Data {
                 if (stepIndex != phase.stepCnt || phase.stepCnt >= MAX_STEPS_PER_PHASE)
                     csv.Fail("stepIndex", "steps must be consecutive from zero with at most 16 steps");
                 const auto skillID = csv.GetUnsigned<uint16_t>("skillID");
-                if (skillID >= monsterSkillList.size())
+                if (skillID >= monsterSkillCount)
                     csv.Fail("skillID", "unknown monster skill ID");
                 phase.steps[phase.stepCnt++] = SkillStep{.skillID = skillID, .delayTicks = csv.GetUnsigned<uint32_t>("delayTicks")};
             }
         }
-
-        std::vector<MonsterData> LoadMonsterData(const std::filesystem::path& directory) {
-            if (monsterSkillList.empty())
-                throw std::logic_error("Load skill data before monster data.");
-            auto phases = LoadPhases(directory);
-            ReadSkillSteps(directory / "MonsterSkillSteps.csv", phases);
-            CsvReader csv(directory / "Monsters.csv", {"monsterID", "maxHp", "attack", "respawn", "aggroTimeOut", "moveSpeed",
-                "chaseDistance", "rewardExp", "rewardGold"});
-            std::vector<MonsterData> result;
-            while (csv.ReadRow()) {
-                const auto id = csv.GetUnsigned<uint16_t>("monsterID");
-                if (id != result.size() || id > 2)
-                    csv.Fail("monsterID", "expected consecutive archetypes 0 (regular), 1 (strong), 2 (boss)");
-                const auto found = phases.find(id);
-                if (found == phases.end() || found->second.empty())
-                    csv.Fail("monsterID", "monster requires at least one phase");
-                const auto hp = csv.GetUnsigned<uint32_t>("maxHp");
-                if (hp == 0 || hp > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
-                    csv.Fail("maxHp", "HP must be positive and fit INT32_MAX");
-                const auto respawn = csv.GetUnsigned<uint32_t>("respawn");
-                if (respawn == 0) csv.Fail("respawn", "respawn ticks must be positive");
-                const float speed = csv.GetFloat("moveSpeed");
-                if (speed <= 0) csv.Fail("moveSpeed", "speed must be positive");
-                const float chase = csv.GetFloat("chaseDistance");
-                if (chase <= 0) csv.Fail("chaseDistance", "distance must be positive");
-                MonsterData monster{id, hp, csv.GetUnsigned<uint32_t>("attack"), respawn, speed, found->second,
-                    Reward{.exp = csv.GetUnsigned<uint32_t>("rewardExp"), .gold = csv.GetUnsigned<uint64_t>("rewardGold")}};
-                monster.aggroTimeOut = csv.GetUnsigned<uint32_t>("aggroTimeOut");
-                monster.chaseDistance = chase;
-                ValidateMonsterData(monster, directory / "MonsterPhases.csv");
-                result.push_back(monster);
-            }
-            if (result.size() != 3)
-                csv.Fail("monsterID", "expected all three monster archetypes");
-            for (const auto& [id, unused] : phases)
-                if (id >= result.size())
-                    throw std::runtime_error((directory / "MonsterPhases.csv").string() + ": unknown monster ID " + std::to_string(id));
-            return result;
-        }
     }
 
-    const std::vector<MonsterData>& monsters = definitions;
+    std::vector<MonsterData> LoadMonsterData(const std::filesystem::path& directory, std::size_t monsterSkillCount) {
+        if (monsterSkillCount == 0)
+            throw std::logic_error("Load skill data before monster data.");
+        auto phases = LoadPhases(directory);
+        ReadSkillSteps(directory / "MonsterSkillSteps.csv", phases, monsterSkillCount);
+        CsvReader csv(directory / "Monsters.csv", {"monsterID", "maxHp", "attack", "respawn", "aggroTimeOut", "moveSpeed",
+            "chaseDistance", "rewardExp", "rewardGold"});
+        std::vector<MonsterData> result;
+        while (csv.ReadRow()) {
+            const auto id = csv.GetUnsigned<uint16_t>("monsterID");
+            if (id != result.size() || id > 2)
+                csv.Fail("monsterID", "expected consecutive archetypes 0 (regular), 1 (strong), 2 (boss)");
+            const auto found = phases.find(id);
+            if (found == phases.end() || found->second.empty())
+                csv.Fail("monsterID", "monster requires at least one phase");
+            const auto hp = csv.GetUnsigned<uint32_t>("maxHp");
+            if (hp == 0 || hp > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
+                csv.Fail("maxHp", "HP must be positive and fit INT32_MAX");
+            const auto respawn = csv.GetUnsigned<uint32_t>("respawn");
+            if (respawn == 0) csv.Fail("respawn", "respawn ticks must be positive");
+            const float speed = csv.GetFloat("moveSpeed");
+            if (speed <= 0) csv.Fail("moveSpeed", "speed must be positive");
+            const float chase = csv.GetFloat("chaseDistance");
+            if (chase <= 0) csv.Fail("chaseDistance", "distance must be positive");
+            MonsterData monster{id, hp, csv.GetUnsigned<uint32_t>("attack"), respawn, speed, found->second,
+                Reward{.exp = csv.GetUnsigned<uint32_t>("rewardExp"), .gold = csv.GetUnsigned<uint64_t>("rewardGold")}};
+            monster.aggroTimeOut = csv.GetUnsigned<uint32_t>("aggroTimeOut");
+            monster.chaseDistance = chase;
+            ValidateMonsterData(monster, monsterSkillCount, directory / "MonsterPhases.csv");
+            result.push_back(monster);
+        }
+        if (result.size() != 3)
+            csv.Fail("monsterID", "expected all three monster archetypes");
+        for (const auto& [id, unused] : phases)
+            if (id >= result.size())
+                throw std::runtime_error((directory / "MonsterPhases.csv").string() + ": unknown monster ID " + std::to_string(id));
+        return result;
+    }
 
-    void ValidateMonsterData(const MonsterData& monster, const std::filesystem::path& source) {
+    void ValidateMonsterData(const MonsterData& monster, std::size_t monsterSkillCount, const std::filesystem::path& source) {
         const auto prefix = source.string() + " [monsterID=" + std::to_string(monster.id) + "]: ";
         uint32_t previousThreshold = std::numeric_limits<uint32_t>::max();
         for (std::size_t index = 0; index < monster.phasesCnt; ++index) {
@@ -113,16 +109,8 @@ namespace Data {
                 previousThreshold = phase.hpThresholdAbs;
             }
             for (std::size_t step = 0; step < phase.stepCnt; ++step)
-                if (phase.steps[step].skillID >= monsterSkillList.size())
+                if (phase.steps[step].skillID >= monsterSkillCount)
                     throw std::runtime_error(prefix + "unknown monster skill ID");
         }
-    }
-
-    void InitializeMonsterData(const std::filesystem::path& directory) {
-        if (monstersInitialized)
-            throw std::logic_error("Monster data is already initialized.");
-        auto loaded = LoadMonsterData(directory);
-        definitions.swap(loaded);
-        monstersInitialized = true;
     }
 }

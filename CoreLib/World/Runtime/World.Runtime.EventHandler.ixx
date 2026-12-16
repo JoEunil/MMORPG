@@ -3,10 +3,8 @@
 
 export module Core.World.Runtime.EventHandler;
 import <memory>;
-import Core.Initializer;
 
 import Core.World.Runtime.Event;
-import Core.LoggerGlobal;
 import Core.World.ZoneState;
 import Core.World.Session.Manager;
 import Core.World.Session.LobbyZone;
@@ -20,60 +18,23 @@ import Core.World.Session.ZoneTransfer;
 
 export namespace Core {
     class ZoneEventHandler {
-        SessionManager* sessionManager = nullptr;
-        LobbyZone* lobbyZone = nullptr;
-        IZoneTransfer* zoneTransfer = nullptr;
-        IZoneRequestQueue* zoneRequests = nullptr;
-        const CacheCommandSender* cacheCommands = nullptr;
-        IServerResponseQueue* responses = nullptr;
-        PacketWriter* writer = nullptr;
+        SessionManager& sessionManager;
+        LobbyZone& lobbyZone;
+        IZoneTransfer& zoneTransfer;
+        IZoneRequestQueue& zoneRequests;
+        const CacheCommandSender& cacheCommands;
+        IServerResponseQueue& responses;
+        PacketWriter& writer;
 
-        void Initialize(SessionManager& sessions, LobbyZone& lobby, IZoneTransfer& transfer,
-            IZoneRequestQueue& requests, const CacheCommandSender& commands,
-            IServerResponseQueue& responseQueue, PacketWriter& packetWriter) {
-            sessionManager = &sessions;
-            lobbyZone = &lobby;
-            zoneTransfer = &transfer;
-            zoneRequests = &requests;
-            cacheCommands = &commands;
-            responses = &responseQueue;
-            writer = &packetWriter;
-        }
-        bool IsReady() const {
-            if (sessionManager == nullptr) {
-                sysLogger->LogError("ZoneEventHandler", "session manager not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (lobbyZone == nullptr) {
-                sysLogger->LogError("ZoneEventHandler", "lobby zone not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (zoneTransfer == nullptr) {
-                sysLogger->LogError("ZoneEventHandler", "zone transfer not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (zoneRequests == nullptr) {
-                sysLogger->LogError("ZoneEventHandler", "zone request queue not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (cacheCommands == nullptr) {
-                sysLogger->LogError("ZoneEventHandler", "cache command sender not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (responses == nullptr) {
-                sysLogger->LogError("ZoneEventHandler", "response queue not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (writer == nullptr) {
-                sysLogger->LogError("ZoneEventHandler", "packet writer not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        friend class Initializer;
         void SendZoneChangeFailed(uint64_t sessionID);
         void SendZoneChange(uint64_t sessionID, const ZoneChangeResult& transition);
     public:
+        ZoneEventHandler(SessionManager& sessionManager, LobbyZone& lobbyZone, IZoneTransfer& zoneTransfer,
+            IZoneRequestQueue& zoneRequests, const CacheCommandSender& cacheCommands,
+            IServerResponseQueue& responses, PacketWriter& writer)
+            : sessionManager(sessionManager), lobbyZone(lobbyZone), zoneTransfer(zoneTransfer),
+              zoneRequests(zoneRequests), cacheCommands(cacheCommands), responses(responses), writer(writer) {}
+
         void ProcessLobbyEntry(ZoneState& zone, const ZoneLobbyEntryEvent& request);
         void ProcessRespawn(ZoneState& zone, const ZoneRespawnEvent& request);
         void ProcessZoneTransfer(ZoneState& zone, const std::shared_ptr<ZoneTransfer>& transfer, bool returning);

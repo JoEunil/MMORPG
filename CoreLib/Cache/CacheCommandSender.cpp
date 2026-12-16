@@ -15,28 +15,7 @@ import Core.Cache.Message.Types;
 import Core.Cache.Message.Writer;
 
 namespace Core {
-    bool CacheCommandSender::IsReady() const {
-        if (queue == nullptr) {
-            sysLogger->LogError("CacheCommandSender", "message queue not initialized", {{"func", __func__}});
-            return false;
-        }
-        if (writer == nullptr) {
-            sysLogger->LogError("CacheCommandSender", "message writer not initialized", {{"func", __func__}});
-            return false;
-        }
-        if (messagePool == nullptr) {
-            sysLogger->LogError("CacheCommandSender", "message pool not initialized", {{"func", __func__}});
-            return false;
-        }
-        return true;
-    }
-
     Base::EnqueueResult CacheCommandSender::EnqueueCharacterStateUpdate(uint64_t sessionID, const CharacterState& character) const {
-        if (queue == nullptr || writer == nullptr) {
-            errorLogger->LogError("CacheCommandSender", "character state sender not initialized", {{"func", __func__}, {"sessionID", sessionID}, {"characterID",
-                character.characterID}});
-            return Base::EnqueueResult::Rejected;
-        }
         Message msg(sizeof(MsgStruct<MsgCharacterStateUpdateBody>));
         const MsgCharacterStateUpdateBody body{.charID = character.characterID,
             .profileId = character.profileId,
@@ -51,11 +30,11 @@ namespace Core {
             .x = character.x,
             .y = character.y,
             .lastZone = static_cast<uint8_t>(character.lastZone)};
-        if (!writer->Write(msg, MsgHeader{.sessionID = sessionID, .messageType = MSG_CHARACTER_STATE_UPDATE}, body)) {
+        if (!writer.Write(msg, MsgHeader{.sessionID = sessionID, .messageType = MSG_CHARACTER_STATE_UPDATE}, body)) {
             errorLogger->LogError("CacheCommandSender", "could not encode character state", {{"func", __func__}, {"sessionID", sessionID}, {"characterID", character.characterID}});
             return Base::EnqueueResult::Rejected;
         }
-        const auto result = queue->EnqueueMessage(&msg);
+        const auto result = queue.EnqueueMessage(&msg);
         if (result != Base::EnqueueResult::Rejected)
             return result;
 
@@ -66,22 +45,18 @@ namespace Core {
     }
 
     Base::EnqueueResult CacheCommandSender::EnqueueGoldDeposit(uint64_t sessionID, uint64_t characterID, uint64_t gold) const {
-        if (queue == nullptr || writer == nullptr)
-            return Base::EnqueueResult::Rejected;
         Message msg(sizeof(MsgStruct<MsgCurrencyDepositBody>));
         const MsgCurrencyDepositBody body{.characterID = characterID, .gold = gold};
-        if (!writer->Write(msg, MsgHeader{.sessionID = sessionID, .messageType = MSG_CURRENCY_DEPOSIT}, body))
+        if (!writer.Write(msg, MsgHeader{.sessionID = sessionID, .messageType = MSG_CURRENCY_DEPOSIT}, body))
             return Base::EnqueueResult::Rejected;
-        return queue->EnqueueMessage(&msg);
+        return queue.EnqueueMessage(&msg);
     }
 
     template <typename Body> Base::EnqueueResult CacheCommandSender::EnqueuePooled(uint64_t sessionID, uint16_t messageType, const Body& body) const {
-        if (queue == nullptr || writer == nullptr || messagePool == nullptr)
+        auto message = messagePool.AcquireScoped();
+        if (!message || !writer.Write(*message, MsgHeader{.sessionID = sessionID, .messageType = messageType}, body))
             return Base::EnqueueResult::Rejected;
-        auto message = messagePool->AcquireScoped();
-        if (!message || !writer->Write(*message, MsgHeader{.sessionID = sessionID, .messageType = messageType}, body))
-            return Base::EnqueueResult::Rejected;
-        return queue->EnqueueMessage(message.get());
+        return queue.EnqueueMessage(message.get());
     }
 
     Base::EnqueueResult CacheCommandSender::EnqueueCharacterList(uint64_t sessionID, uint8_t channelID, uint64_t userID) const {

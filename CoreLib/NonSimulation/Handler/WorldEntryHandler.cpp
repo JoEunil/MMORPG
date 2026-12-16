@@ -16,12 +16,12 @@ import Core.Interface.ISessionAuth;
 namespace Core {
     void WorldEntryHandler::ResponseSession(uint64_t sessionID, uint8_t resStatus, uint64_t userID) {
         const bool authenticated = resStatus == RES_STATUS::SUCCESS;
-        if (!sessionManager->CompleteAuth(sessionID, userID, authenticated))
+        if (!sessionManager.CompleteAuth(sessionID, userID, authenticated))
             return;
         if (authenticated)
-            responses->Enqueue(sessionID, writer->WriteAuthResponse(resStatus));
+            responses.Enqueue(sessionID, writer.WriteAuthResponse(resStatus));
         else
-            responses->EnqueueThenClose(sessionID, writer->WriteAuthResponse(resStatus));
+            responses.EnqueueThenClose(sessionID, writer.WriteAuthResponse(resStatus));
     }
 
     void WorldEntryHandler::CheckSession(IPacketView* p) {
@@ -33,18 +33,18 @@ namespace Core {
         privdata->callbackFunc = [this](uint64_t sessionID, uint8_t resStatus, uint64_t userID) {
             ResponseSession(sessionID, resStatus, userID);
         };
-        sessionManager->BeginAuth(privdata->sessionID);
-        auth->CheckSession(privdata.release());
+        sessionManager.BeginAuth(privdata->sessionID);
+        auth.CheckSession(privdata.release());
     }
 
     void WorldEntryHandler::GetCharacterList(IPacketView* p) {
         const auto sessionID = p->GetSessionID();
-        cacheCommands->EnqueueCharacterList(sessionID, CHANNEL_ID, sessionManager->GetUserID(sessionID));
+        cacheCommands.EnqueueCharacterList(sessionID, CHANNEL_ID, sessionManager.GetUserID(sessionID));
     }
 
     void WorldEntryHandler::GetCharacterState(IPacketView* p) {
         const auto sessionID = p->GetSessionID();
         const auto* packetBody = parseBody<EnterWorldRequestBody>(p->GetPtr());
-        cacheCommands->EnqueueCharacterState(sessionID, CHANNEL_ID, sessionManager->GetUserID(sessionID), packetBody->characterID);
+        cacheCommands.EnqueueCharacterState(sessionID, CHANNEL_ID, sessionManager.GetUserID(sessionID), packetBody->characterID);
     }
 }

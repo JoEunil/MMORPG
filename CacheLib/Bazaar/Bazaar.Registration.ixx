@@ -1,9 +1,10 @@
-module;
+﻿module;
 
 #include <cstdint>
 
 export module Cache.Bazaar.Registration;
 import <functional>;
+import Core.Data.Item;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
 import Cache.DB.IWorker;
@@ -34,11 +35,12 @@ export namespace Cache {
         CacheStorageInventory& inventory;
         CacheStorageCurrency& currency;
         IDBWorker<DBConnectionBazaar>& worker;
+        const Data::ItemTable& itemTable;
 
     public:
-        BazaarRegistration(CacheStorageInventory& items, CacheStorageCurrency& gold, IDBWorker<DBConnectionBazaar>& dbWorker)
-            : inventory(items), currency(gold), worker(dbWorker) {
-        }
+        BazaarRegistration(CacheStorageInventory& items, CacheStorageCurrency& gold, IDBWorker<DBConnectionBazaar>& dbWorker,
+            const Data::ItemTable& itemTable)
+            : inventory(items), currency(gold), worker(dbWorker), itemTable(itemTable) {}
         using Completion = std::function<void(BazaarRegistrationStatus)>;
 
         void Register(BazaarRegistrationRequest request, Completion completed);

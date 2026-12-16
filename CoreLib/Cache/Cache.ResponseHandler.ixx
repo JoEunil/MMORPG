@@ -3,11 +3,9 @@
 
 export module Core.Cache.ResponseHandler;
 import <memory>;
-import Core.Initializer;
 
 import Core.Interface.IPacket;
 import Core.Cache.Message.Types;
-import Core.LoggerGlobal;
 import Core.Interface.IMessage;
 import Core.Response.Worker.IServerResponseQueue;
 import Core.Packet.Writer;
@@ -18,41 +16,11 @@ import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 export namespace Core {
     class CacheResponseHandler {
         // 캐시 or db 요청 결과 처리
-        LobbyZone* lobbyZone = nullptr;
-        IServerResponseQueue* responses = nullptr;
-        PacketWriter* writer = nullptr;
-        SessionManager* sessionManager = nullptr;
-        IZoneRequestQueue* zoneRequests = nullptr;
-        void Initialize(IServerResponseQueue& responseQueue, PacketWriter& packetWriter, LobbyZone* lo, SessionManager* s, IZoneRequestQueue& requests) noexcept {
-            responses = &responseQueue;
-            writer = &packetWriter;
-            lobbyZone = lo;
-            sessionManager = s;
-            zoneRequests = &requests;
-        }
-        bool IsReady() const {
-            if (writer == nullptr) {
-                sysLogger->LogError("CacheResponseHandler", "packet writer not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (responses == nullptr) {
-                sysLogger->LogError("CacheResponseHandler", "response queue not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (zoneRequests == nullptr) {
-                sysLogger->LogError("CacheResponseHandler", "zone request queue not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (sessionManager == nullptr) {
-                sysLogger->LogError("CacheResponseHandler", "session manager not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (lobbyZone == nullptr) {
-                sysLogger->LogError("CacheResponseHandler", "lobby zone not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
+        LobbyZone& lobbyZone;
+        IServerResponseQueue& responses;
+        PacketWriter& writer;
+        SessionManager& sessionManager;
+        IZoneRequestQueue& zoneRequests;
 
         enum class ResponseScope { Session, FieldSession, FieldCharacter };
 
@@ -67,9 +35,12 @@ export namespace Core {
         void GoldDepositResponse(uint64_t sessionID, const MsgCurrencyDepositResBody* body);
         void ProfileRenameResponse(uint64_t sessionID, const MsgProfileRenameResBody* body);
 
-
-        friend class Initializer;
     public:
+        CacheResponseHandler(IServerResponseQueue& responses, PacketWriter& writer, LobbyZone& lobbyZone,
+            SessionManager& sessionManager, IZoneRequestQueue& zoneRequests) noexcept
+            : lobbyZone(lobbyZone), responses(responses), writer(writer), sessionManager(sessionManager),
+              zoneRequests(zoneRequests) {}
+
         void Process(IMessage* m);
     };
 }

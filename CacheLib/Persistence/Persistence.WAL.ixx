@@ -16,6 +16,7 @@ import <mutex>;
 import <unordered_map>;
 import <string>;
 import <utility>;
+import Core.Data.Item;
 import Base.WAL;
 import Cache.Storage.Inventory;
 import Cache.Storage.InventoryCodec;
@@ -56,10 +57,11 @@ export namespace Cache {
 		std::unordered_map<uint64_t, std::pair<uint64_t, WalInventoryRecord>> m_lastImageInventory;
 		CacheStorageInventory& cache_inventory;
 		DBConnectionPool<DBConnectionGame>& connectionPoolGame;
+		const Data::ItemTable& items;
 
         void CollectInventory(const Base::WALHeader& header, const std::byte* payload) {
             WalInventoryRecord rec{};
-            rec.data = DecodeInventoryWal(header.type, payload, header.length, rec.characterID);
+            rec.data = DecodeInventoryWal(header.type, payload, header.length, rec.characterID, items);
             m_lastImageInventory[rec.characterID] = {header.lsn, rec};
         }
         void Collect(const Base::WALHeader& header, const std::byte* payload) {
@@ -88,7 +90,7 @@ export namespace Cache {
                 if (res->next()) {
                     std::unique_ptr<std::istream> blob(res->getBlob("inventory"));
                     if (!blob) throw std::runtime_error("Inventory recovery DB blob is null.");
-                    dbLSN = ReadInventory(*blob).lastLsn;
+                    dbLSN = ReadInventory(*blob, items).lastLsn;
                 }
 				// 레코드는 자기 lsn을 품을 수 없어(발급 전 복사) payload의 lastLsn은 한 세대 전 값.
 				// header lsn으로 보정해야 flush 정산과 재부팅 비교가 여기서 수렴한다.
@@ -175,9 +177,10 @@ export namespace Cache {
 		}
 	public:
 		// 생성 시 기존 WAL을 재생해 복구 대상을 모으고, 인벤토리 저장소에 WAL 기록 함수를 연결한다.
-		WALManager(CacheStorageInventory& inventory, DBConnectionPool<DBConnectionGame>& pool,
+		WALManager(CacheStorageInventory& inventory, DBConnectionPool<DBConnectionGame>& pool, const Data::ItemTable& items,
 			std::chrono::milliseconds fsyncInterval = DEFAULT_WAL_FSYNC_INTERVAL, std::string prefix = "redo")
-			: m_fsyncInterval(fsyncInterval), m_prefix(std::move(prefix)), cache_inventory(inventory), connectionPoolGame(pool) {
+			: m_fsyncInterval(fsyncInterval), m_prefix(std::move(prefix)), cache_inventory(inventory),
+			  connectionPoolGame(pool), items(items) {
 			if (m_fsyncInterval.count() <= 0)
 				throw std::invalid_argument("WAL fsync interval must be greater than zero");
 			if (m_prefix.empty())
@@ -214,7 +217,7 @@ export namespace Cache {
 			// Keep append and reference registration indivisible with respect to truncate.
 			// Otherwise another writer can rotate the just-written segment before it is pinned.
 			std::lock_guard<std::mutex> lock(m_mutex);
-            const auto record = EncodeInventoryWal(characterID, data);
+            const auto record = EncodeInventoryWal(characterID, data, items);
             const uint64_t lsn = Write(record.data(), record.size(), WalType::INVENTORY, data.lastLsn);
 
 			if (lsn != 0) {

@@ -24,7 +24,7 @@ export namespace Core {
 
     struct MonsterState {
         uint16_t internalID;
-        const Data::MonsterData* data;  // static data pointer
+        const Data::MonsterData* data;
         // 필드 id는 PacketTypes.h의 MonsterField 참고
         int hp;
         float x, y;

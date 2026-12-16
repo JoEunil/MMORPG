@@ -7,7 +7,6 @@ import <array>;
 import <memory>;
 import <thread>;
 import <vector>;
-import Core.Initializer;
 import Base.Queue.Blocking;
 
 import Core.LoggerGlobal;
@@ -35,46 +34,25 @@ export namespace Core {
         std::atomic<size_t> m_queuedWorkCount = 0; // Shared queue budget, not a per-worker multiplier.
 
         std::atomic<bool> m_running = false;
-        void Initialize(INetworkSender* sender, const ISessionSnapshotReader& snapshots, CorePerfCollector* p, PacketWriter* pw) {
-            networkSender = sender;
-            sessionSnapshots = &snapshots;
-            perfCollector = p;
-            writer = pw;
-        }
-        bool IsReady() const {
-            if (networkSender == nullptr) {
-                sysLogger->LogError("BroadcastThreadPool", "iocp not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (sessionSnapshots == nullptr) {
-                sysLogger->LogError("BroadcastThreadPool", "session snapshot reader not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (perfCollector == nullptr) {
-                sysLogger->LogError("BroadcastThreadPool", "perfCollector not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (writer == nullptr) {
-                sysLogger->LogError("BroadcastThreadPool", "writer not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
 
         void ThreadFunc(size_t workerIndex);
         void SendBootstrap(const BroadcastWork& work) const;
         bool PrepareCellPacket(const BroadcastWork& work, int cellIndex, std::vector<std::shared_ptr<IPacket>>& chunks) const;
         void BroadcastSnapshot(const BroadcastWork& work, std::vector<std::vector<std::shared_ptr<IPacket>>>& cellChunks) const;
         bool Enqueue(BroadcastWorkPtr work);
+
+        INetworkSender& networkSender;
+        const ISessionSnapshotReader& sessionSnapshots;
+        CorePerfCollector& perfCollector;
+        PacketWriter& writer;
+    public:
+        BroadcastThreadPool(INetworkSender& sender, const ISessionSnapshotReader& snapshots,
+            CorePerfCollector& perfCollector, PacketWriter& writer)
+            : networkSender(sender), sessionSnapshots(snapshots), perfCollector(perfCollector), writer(writer) {}
+
         void Start();
         void Stop();
 
-        INetworkSender* networkSender = nullptr;
-        const ISessionSnapshotReader* sessionSnapshots = nullptr;
-        CorePerfCollector* perfCollector = nullptr;
-        PacketWriter* writer = nullptr;
-        friend class Initializer;
-    public:
         ~BroadcastThreadPool() {
             Stop();
         }

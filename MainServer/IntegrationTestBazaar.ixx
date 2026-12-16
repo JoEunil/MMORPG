@@ -130,8 +130,8 @@ namespace Test {
         Core::MessageWriter responseWriter;
         Cache::Initializer cache;
 
-        explicit CacheNode(const std::string& nodeName = "single")
-            : cache(clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/bazaar-test/" + nodeName + "/redo") {
+        explicit CacheNode(const Data::ItemTable& items, const std::string& nodeName = "single")
+            : cache(clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/bazaar-test/" + nodeName + "/redo") {
             cache.InjectDependencies(&mq);
             cache.Start();
         }
@@ -328,9 +328,9 @@ namespace Test {
     // ----------------------------------------------------------------
     // 1. 인벤토리 아이템 추가/제거
     // ----------------------------------------------------------------
-    inline void Test1_Inventory() {
+    inline void Test1_Inventory(const Data::ItemTable& items) {
         std::cout << "\n=== [1] 인벤토리 추가/제거 ===\n";
-        CacheNode node;
+        CacheNode node(items);
         WarmUp(node, CHAR_A, SESSION_A);
 
 
@@ -382,9 +382,9 @@ namespace Test {
     // ----------------------------------------------------------------
     // 2. Currency (Gold) 추가/조회
     // ----------------------------------------------------------------
-    inline void Test2_Currency() {
+    inline void Test2_Currency(const Data::ItemTable& items) {
         std::cout << "\n=== [2] Currency (Gold) 추가/조회 ===\n";
-        CacheNode node;
+        CacheNode node(items);
         WarmUp(node, CHAR_A, SESSION_A);
 
         Core::MsgCurrencyReqBody reqBody{};
@@ -414,9 +414,9 @@ namespace Test {
     // ----------------------------------------------------------------
     // 3. Diamond 추가/조회
     // ----------------------------------------------------------------
-    inline void Test3_Diamond() {
+    inline void Test3_Diamond(const Data::ItemTable& items) {
         std::cout << "\n=== [3] Diamond 추가/조회 ===\n";
-        CacheNode node;
+        CacheNode node(items);
         WarmUp(node, CHAR_A, SESSION_A);
 
         Core::MsgDiamondReqBody reqBody{};
@@ -447,15 +447,15 @@ namespace Test {
     // 4. Bazaar 기본 동작 (REGISTER → BUY → CHECK_OUTBOX 배송 → CLAIM)
     //    + 중복 배송 방어 (CheckOutbox 2회 → 수량 불변)
     // ----------------------------------------------------------------
-    inline void Test4_BazaarBasic() {
+    inline void Test4_BazaarBasic(const Data::ItemTable& items) {
         std::cout << "\n=== [4] Bazaar 기본 동작 (REGISTER → BUY → 배송 → CLAIM) ===\n";
 
         DBChecker db;
         db.CleanupBazaar();
 
         {
-            CacheNode seller("seller");
-            CacheNode buyer("buyer");
+            CacheNode seller(items, "seller");
+            CacheNode buyer(items, "buyer");
             WarmUp(seller, CHAR_A, SESSION_A);
             WarmUp(buyer, CHAR_B, SESSION_B);
 
@@ -555,7 +555,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 5. Seller 종료 후 Buyer BUY + Seller 재접속 CLAIM
     // ----------------------------------------------------------------
-    inline void Test5_SellerOffline() {
+    inline void Test5_SellerOffline(const Data::ItemTable& items) {
         std::cout << "\n=== [5] Seller 종료 후 동작 ===\n";
 
         DBChecker db;
@@ -565,7 +565,7 @@ namespace Test {
 
         // seller: REGISTER 후 종료
         {
-            CacheNode seller("seller");
+            CacheNode seller(items, "seller");
             WarmUp(seller, CHAR_A, SESSION_A);
             Core::MsgInventoryUpdateBody addItem{};
             addItem.characterID = CHAR_A;
@@ -600,7 +600,7 @@ namespace Test {
 
         // buyer: seller 없는 상태에서 BUY
         {
-            CacheNode buyer("buyer");
+            CacheNode buyer(items, "buyer");
             WarmUp(buyer, CHAR_B, SESSION_B);
             Core::MsgDiamondDepositBody diamondDeposit{};
             diamondDeposit.characterID = CHAR_B;
@@ -625,7 +625,7 @@ namespace Test {
 
         // seller: 재접속 후 CLAIM
         {
-            CacheNode seller("seller");
+            CacheNode seller(items, "seller");
             WarmUp(seller, CHAR_A, SESSION_A);
             Core::MsgBazaarClaimBody claimBody{};
             claimBody.characterID = CHAR_A;
@@ -643,7 +643,7 @@ namespace Test {
         // buyer: 재접속 후 아이템 수령 — outbox 패턴의 대표 시나리오
         // (구매 시점에 못 받았어도 재접속 CheckOutbox로 유실 없이 수령)
         {
-            CacheNode buyer("buyer");
+            CacheNode buyer(items, "buyer");
             WarmUp(buyer, CHAR_B, SESSION_B);
             auto out = SendCheckOutbox(buyer, CHAR_B, SESSION_B);
             std::cout << std::format("  CHECK_OUTBOX (buyer 재접속): delivered={} duplicated={}\n",
@@ -667,7 +667,7 @@ namespace Test {
     //   기대: 수량 = 재시도 전 + delivered (유실/중복 없음), 종료 후 outbox CLAIMED
     //   (DELIVER 크래시였다면 delivered=1 재배송, CLAIM 크래시였다면 duplicated=1 스킵)
     // ----------------------------------------------------------------
-    inline void Test6_Crash() {
+    inline void Test6_Crash(const Data::ItemTable& items) {
         DBChecker db;
 
         std::string crashPoint = Cache::GetEnvVar("CRASH_POINT");
@@ -677,7 +677,7 @@ namespace Test {
 
             // seller: 철검 등록
             {
-                CacheNode seller("seller");
+                CacheNode seller(items, "seller");
                 WarmUp(seller, CHAR_A, SESSION_A);
                 Core::MsgInventoryUpdateBody addItem{};
                 addItem.characterID = CHAR_A;
@@ -706,7 +706,7 @@ namespace Test {
 
             // buyer: BUY → CHECK_OUTBOX → 크래시
             {
-                CacheNode buyer("buyer");
+                CacheNode buyer(items, "buyer");
                 WarmUp(buyer, CHAR_B, SESSION_B);
                 Core::MsgDiamondDepositBody dd{};
                 dd.characterID = CHAR_B;
@@ -740,7 +740,7 @@ namespace Test {
         std::cout << "  [복구 전 outbox]\n";
         db.PrintOutbox(CHAR_B);
         {
-            CacheNode buyer("buyer");
+            CacheNode buyer(items, "buyer");
             WarmUp(buyer, CHAR_B, SESSION_B);
             std::cout << "  [재시도 전]\n";
             PrintInventory(buyer, CHAR_B, SESSION_B);
@@ -762,7 +762,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 7. 동시 구매 경쟁
     // ----------------------------------------------------------------
-    inline void Test7_Race() {
+    inline void Test7_Race(const Data::ItemTable& items) {
         std::cout << "\n=== [7] 동시 구매 경쟁 ===\n";
 
         constexpr int BUYER_COUNT = 10; // 동시 buyer (CHAR 20~29)
@@ -774,7 +774,7 @@ namespace Test {
         // seller: listing LISTING_COUNT개 등록
         std::vector<uint64_t> listingIDs;
         {
-            CacheNode seller("seller");
+            CacheNode seller(items, "seller");
             WarmUp(seller, CHAR_A, SESSION_A);
             for (int i = 0; i < LISTING_COUNT; ++i) {
                 Core::MsgInventoryUpdateBody addItem{};
@@ -811,7 +811,7 @@ namespace Test {
         // buyer BUYER_COUNT개 동시 BUY
         std::vector<std::unique_ptr<CacheNode>> buyers;
         for (int i = 0; i < BUYER_COUNT; ++i)
-            buyers.push_back(std::make_unique<CacheNode>("race-buyer-" + std::to_string(i)));
+            buyers.push_back(std::make_unique<CacheNode>(items, "race-buyer-" + std::to_string(i)));
         std::vector<std::thread> threads;
         std::atomic<int> successCount{ 0 };
         std::atomic<int> failCount{ 0 };
@@ -885,7 +885,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 8. 부하 테스트 - 단일 listing 최대 lock 경합
     // ----------------------------------------------------------------
-    inline void Test8_LockContention() {
+    inline void Test8_LockContention(const Data::ItemTable& items) {
         std::cout << "\n=== [8] 부하 테스트 - lock 경합 ===\n";
 
         // mysql max connection 기본값 151
@@ -900,7 +900,7 @@ namespace Test {
         // seller: listing 1개 등록
         uint64_t listingID = 0;
         {
-            CacheNode seller("seller");
+            CacheNode seller(items, "seller");
             WarmUp(seller, CHAR_A, SESSION_A);
 
             Core::MsgInventoryUpdateBody addItem{};
@@ -934,7 +934,7 @@ namespace Test {
 
         std::vector<std::unique_ptr<CacheNode>> buyers;
         for (int i = 0; i < TOTAL_BUYERS; ++i)
-            buyers.push_back(std::make_unique<CacheNode>("load-buyer-" + std::to_string(i)));
+            buyers.push_back(std::make_unique<CacheNode>(items, "load-buyer-" + std::to_string(i)));
         std::vector<std::thread> threads;
         std::atomic<int> successCount{ 0 };
         std::atomic<int> failCount{ 0 };
@@ -1044,32 +1044,32 @@ namespace Test {
     // ================================================================
     // 전체 실행
     // ================================================================
-    export void RunAll() {
+    export void RunAll(const Data::ItemTable& items) {
         // 실행 모드는 전부 환경변수로 제어 (재빌드 불필요)
         // set CRASH_POINT=DELIVER|CLAIM → 크래시 1단계 / set CRASH_VERIFY=1 → 복구 검증(2단계)
         // set TEST_MODE=RACE → 동시 구매 경쟁 / set TEST_MODE=LOAD → lock 경합 부하
         if (!Cache::GetEnvVar("CRASH_POINT").empty() || !Cache::GetEnvVar("CRASH_VERIFY").empty()) {
-            Test6_Crash();
+            Test6_Crash(items);
             return;
         }
         std::string mode = Cache::GetEnvVar("TEST_MODE");
         if (mode == "LOAD") {
-            Test8_LockContention();
+            Test8_LockContention(items);
             return;
         }
         if (mode == "RACE") {
-            Test7_Race();
+            Test7_Race(items);
             return;
         }
         if (mode == "CANCEL") {
             Test9_CancelOutbox();
             return;
         }
-        Test1_Inventory();
-        Test2_Currency();
-        Test3_Diamond();
-        Test4_BazaarBasic();
-        Test5_SellerOffline();
+        Test1_Inventory(items);
+        Test2_Currency(items);
+        Test3_Diamond(items);
+        Test4_BazaarBasic(items);
+        Test5_SellerOffline(items);
         Test9_CancelOutbox();
     }
 

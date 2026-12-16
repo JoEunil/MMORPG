@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <cstdint>
 
 module Core.Response.Worker;
@@ -25,27 +25,10 @@ namespace Core {
         Work* next = nullptr;
     };
 
-    ServerResponseWorker::ServerResponseWorker() = default;
+    ServerResponseWorker::ServerResponseWorker(INetworkSender& sender, IZoneRequestQueue& requests)
+        : networkSender(sender), zoneRequests(requests) {}
     ServerResponseWorker::~ServerResponseWorker() {
         Stop();
-    }
-
-    void ServerResponseWorker::Initialize(INetworkSender& sender, IZoneRequestQueue& requests) {
-        networkSender = &sender;
-        zoneRequests = &requests;
-    }
-
-    bool ServerResponseWorker::IsReady() const {
-        if (!networkSender) {
-            sysLogger->LogError("ServerResponseWorker", "network sender not initialized", {{"func", __func__}});
-            return false;
-        }
-        if (!zoneRequests) {
-            sysLogger->LogError("ServerResponseWorker", "zone request queue not initialized", {{"func", __func__}});
-            return false;
-        }
-
-        return true;
     }
 
     void ServerResponseWorker::Start() {
@@ -113,15 +96,15 @@ namespace Core {
 
     void ServerResponseWorker::Process(Work& work) {
         if (work.packet)
-            networkSender->SendDataUnique(work.sessionID, std::move(work.packet));
+            networkSender.SendDataUnique(work.sessionID, std::move(work.packet));
         if (work.closeAfterSend) {
-            networkSender->CloseAfterSend(work.sessionID);
+            networkSender.CloseAfterSend(work.sessionID);
             return;
         }
         if (work.bootstrap) {
             // Capture bootstrap on the owning Zone only after the ACK is submitted.
             const auto& request = *work.bootstrap;
-            if (!zoneRequests->TryEnqueueBootstrap(ZoneSessionContext{.sessionID = work.sessionID, .zoneID = request.zoneID, .ownershipEpoch = request.ownershipEpoch}, false))
+            if (!zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = work.sessionID, .zoneID = request.zoneID, .ownershipEpoch = request.ownershipEpoch}, false))
                 errorLogger->LogWarn("ServerResponseWorker", "bootstrap request rejected", {{"func", __func__}, {"sessionID", work.sessionID}, {"zoneID", request.zoneID}});
         }
     }

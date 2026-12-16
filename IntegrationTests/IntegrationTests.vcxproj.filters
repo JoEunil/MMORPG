@@ -22,5 +22,8 @@
     <ClCompile Include="CacheLib\ProfileCacheTest.cpp">
       <Filter>CacheLib</Filter>
     </ClCompile>
+    <ClCompile Include="CacheLib\InventoryCodecTest.cpp">
+      <Filter>CacheLib</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

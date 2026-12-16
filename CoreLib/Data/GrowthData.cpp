@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <cstdint>
 
 module Core.Data.Growth;
@@ -11,9 +11,6 @@ import Core.Data.CsvReader;
 
 namespace Data {
     namespace {
-        std::vector<GrowthLevelData> levels;
-        bool growthInitialized = false;
-
         std::vector<GrowthLevelData> LoadGrowthData(const std::filesystem::path& path) {
             CsvReader csv(path, {"level", "requiredTotalExp", "maxHpIncrease"});
             std::vector<GrowthLevelData> result;
@@ -41,13 +38,7 @@ namespace Data {
         }
     }
 
-    const std::vector<GrowthLevelData>& growthLevels = levels;
-
-    void InitializeGrowthData(const std::filesystem::path& path) {
-        if (growthInitialized)
-            throw std::logic_error("Growth data is already initialized.");
-        auto loaded = LoadGrowthData(path);
-        levels.swap(loaded);
-        growthInitialized = true;
+    GrowthTable LoadGrowthTable(const std::filesystem::path& path) {
+        return LoadGrowthData(path);
     }
 }

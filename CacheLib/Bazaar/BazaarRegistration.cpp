@@ -151,7 +151,7 @@ namespace Cache {
             return;
         }
 
-        const auto itemType = FindItemType(selection.itemID);
+        const auto itemType = FindItemType(itemTable, selection.itemID);
         constexpr uint64_t BAZAAR_FEE_MIN = 10;
         constexpr uint64_t BAZAAR_FEE_RATE = 10;
         const uint64_t fee = std::max(BAZAAR_FEE_MIN, request.price / BAZAAR_FEE_RATE);

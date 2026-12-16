@@ -47,7 +47,7 @@ namespace Core {
     }
 
     bool CacheResponseHandler::IsCurrentFieldCharacter(uint64_t sessionID, uint64_t characterID) {
-        return sessionManager && characterID != 0 && sessionManager->GetFieldCharacterID(sessionID) == characterID;
+        return characterID != 0 && sessionManager.GetFieldCharacterID(sessionID) == characterID;
     }
 
     template<CacheResponseHandler::ResponseScope Scope, typename T>
@@ -60,11 +60,11 @@ namespace Core {
             if (!IsCurrentFieldCharacter(sessionID, body->characterID))
                 return;
         } else if constexpr (Scope == ResponseScope::FieldSession) {
-            if (!sessionManager || !sessionManager->IsFieldSession(sessionID))
+            if (!sessionManager.IsFieldSession(sessionID))
                 return;
         }
 
-        responses->Enqueue(sessionID, (writer->*write)(body));
+        responses.Enqueue(sessionID, (writer.*write)(body));
     }
 
     void CacheResponseHandler::Process(IMessage* msg) {
@@ -140,20 +140,20 @@ namespace Core {
         //client에서는 full snapshot 받을 때 까지 로딩 화면
         if (body->resStatus != 0) {
             auto character = BuildCharacterState(sessionID, *body);
-            if (!lobbyZone->ImmigrateChar(sessionID, character)) {
+            if (!lobbyZone.ImmigrateChar(sessionID, character)) {
                 errorLogger->LogError("CacheResponseHandler", "Failed to enter lobby", {{"func", __func__}});
                 return;
             }
         }
 
-        responses->Enqueue(sessionID, writer->WriteEnterWorldResponse(body));
+        responses.Enqueue(sessionID, writer.WriteEnterWorldResponse(body));
     }
 
     void CacheResponseHandler::GoldDepositResponse(uint64_t sessionID, const MsgCurrencyDepositResBody* body) {
         if (!IsCurrentFieldCharacter(sessionID, body->characterID))
             return;
 
-        responses->Enqueue(sessionID, writer->WriteGoldReward(body->resStatus));
+        responses.Enqueue(sessionID, writer.WriteGoldReward(body->resStatus));
     }
 
     void CacheResponseHandler::ProfileRenameResponse(uint64_t sessionID, const MsgProfileRenameResBody* body) {
@@ -161,13 +161,9 @@ namespace Core {
             gameLogger->LogInfo("CacheResponseHandler", "profile rename failed", {{"func", __func__}, {"sessionID", sessionID}, {"profile_id", body->profileId}});
             return;
         }
-        if (sessionManager == nullptr) {
-            errorLogger->LogError("CacheResponseHandler", "sessionManager not initialized", {{"func", __func__}, {"sessionID", sessionID}});
-            return;
-        }
         const ProfileVersionUpdate update{.sessionID = sessionID, .profileID = body->profileId, .version = body->version};
-        const auto route = lobbyZone->ApplyProfileVersion(update);
-        if (route && !zoneRequests->TryEnqueueProfileVersion(*route, update))
+        const auto route = lobbyZone.ApplyProfileVersion(update);
+        if (route && !zoneRequests.TryEnqueueProfileVersion(*route, update))
             errorLogger->LogWarn("CacheResponseHandler", "could not route profile version", {{"func", __func__}, {"sessionID", sessionID}, {"zoneID", *route}});
     }
 }

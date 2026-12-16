@@ -72,7 +72,7 @@ namespace Core {
         if (!session || session->disconnectQueued || !session->zoneTransition.CompleteTransfer(transfer, zoneID, returning))
             return std::nullopt;
         if (!returning)
-            lifecycleListener->OnSessionZoneChanged(sessionID, transfer->sourceZoneID, zoneID);
+            lifecycleListener.OnSessionZoneChanged(sessionID, transfer->sourceZoneID, zoneID);
         return ZoneTransferCommit{
             .chatID = session->chatID,
             .ownershipEpoch = session->zoneTransition.GetOwnership().ownershipEpoch,
@@ -103,9 +103,9 @@ namespace Core {
             !session->zoneTransition.CompleteLobbyEntry(zoneID, ownershipEpoch))
             return false;
         if (session->chatID == 0)
-            session->chatID = lifecycleListener->OnSessionEnteredWorld(sessionID, zoneID, profileID);
+            session->chatID = lifecycleListener.OnSessionEnteredWorld(sessionID, zoneID, profileID);
         else
-            lifecycleListener->OnSessionZoneChanged(sessionID, 0, zoneID);
+            lifecycleListener.OnSessionZoneChanged(sessionID, 0, zoneID);
         result.chatID = session->chatID;
         result.ownershipEpoch = session->zoneTransition.GetOwnership().ownershipEpoch;
         return true;
@@ -235,7 +235,7 @@ namespace Core {
 
         pending = it->second.zoneTransition.TakePendingTransfer();
         shard.sessionMap.erase(it);
-        lifecycleListener->OnSessionClosed(sessionID, zoneID);
+        lifecycleListener.OnSessionClosed(sessionID, zoneID);
         return true;
     }
 
@@ -310,7 +310,7 @@ namespace Core {
         const bool enteredWorld = session->chatID != 0;
         shard.sessionMap.erase(sessionID);
         if (enteredWorld)
-            lifecycleListener->OnSessionClosed(sessionID, 0);
+            lifecycleListener.OnSessionClosed(sessionID, 0);
         return true;
     }
 }

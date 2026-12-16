@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstdint>
 
@@ -36,7 +36,7 @@ export namespace Cache {
                 m_minTime = std::min(m_minTime, res.lastModified + 30000);
                 return false;
             }
-            return flush.EnqueueFlushQ(CacheStorageInventory::GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
+            return flush.EnqueueFlushQ(cache_inventory.GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
         }
 
         bool DirtyFlush7(const CurrencyKey& key, CurrencyCacheItem& res) {
@@ -71,7 +71,7 @@ export namespace Cache {
             cache_inventory.SetFlushFn(
                 [this](const InventoryKey& key, InventoryCacheItem& res)
                 {
-                    return flush.EnqueueFlushQ(CacheStorageInventory::GetFlushCommand(key, res));
+                    return flush.EnqueueFlushQ(cache_inventory.GetFlushCommand(key, res));
                 }
             );
             cache_currency.SetFlushFn(

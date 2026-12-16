@@ -24,20 +24,9 @@ import Core.Interface.ProfileEntry;
 import Core.Packet.Header;
 
 namespace Core {
-    void PacketWriter::Initialize(IPacketPoolManager* poolManager) {
-        packetPoolManager = poolManager;
-    }
-
-    bool PacketWriter::IsReady() const {
-        if (packetPoolManager == nullptr) {
-            sysLogger->LogError("PacketWriter", "packetPoolManager not initialized", {{"func", __func__}});
-            return false;
-        }
-        return true;
-    }
 
     std::unique_ptr<IPacket, PacketDeleter> PacketWriter::AcquireUniquePacket(PacketPoolType type) {
-        auto packet = packetPoolManager->AcquireUnique(type);
+        auto packet = packetPoolManager.AcquireUnique(type);
         if (!packet)
             return nullptr;
         packet->Clear();
@@ -45,7 +34,7 @@ namespace Core {
     }
 
     std::shared_ptr<IPacket> PacketWriter::AcquireSharedPacket(PacketPoolType type) {
-        auto packet = packetPoolManager->Acquire(type);
+        auto packet = packetPoolManager.Acquire(type);
         if (!packet)
             return nullptr;
         packet->Clear();
@@ -248,17 +237,19 @@ namespace Core {
         struct MonsterFieldEntry {
             uint8_t dirty;
             MonsterField id;
-            uint32_t (*read)(const MonsterState&, uint16_t zoneID);
+            uint32_t (*read)(const MonsterState&, uint16_t, const Data::HuntingTable&);
         };
 
         constexpr MonsterFieldEntry MonsterFields[] = {
-            {MonsterDirty::Hp, MonsterField::Hp, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.hp); }},
-            {MonsterDirty::X, MonsterField::X, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.x); }},
-            {MonsterDirty::Y, MonsterField::Y, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.y); }},
-            {MonsterDirty::Dir, MonsterField::Dir, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.dir); }},
-            {0, MonsterField::MaxHp, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.data->maxHp); }},
-            {0, MonsterField::Attacked, [](const MonsterState& s, uint16_t) { return ToFieldValue(s.attacked); }},
-            {0, MonsterField::Type, [](const MonsterState& s, uint16_t zoneID) { return ToFieldValue(Data::HuntingSpeciesID(zoneID, s.data->id)); }},
+            {MonsterDirty::Hp, MonsterField::Hp, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.hp); }},
+            {MonsterDirty::X, MonsterField::X, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.x); }},
+            {MonsterDirty::Y, MonsterField::Y, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.y); }},
+            {MonsterDirty::Dir, MonsterField::Dir, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.dir); }},
+            {0, MonsterField::MaxHp, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.data->maxHp); }},
+            {0, MonsterField::Attacked, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.attacked); }},
+            {0, MonsterField::Type, [](const MonsterState& s, uint16_t zoneID, const Data::HuntingTable& hunting) {
+                return ToFieldValue(hunting.HuntingSpeciesID(zoneID, s.data->id));
+            }},
         };
     }
 
@@ -295,7 +286,7 @@ namespace Core {
         if (!CanWriteDelta(packet, count, sizeof(MonsterDeltaField))) return 0;
         int written = 0;
         for (const auto& field : MonsterFields) {
-            if ((bit & field.dirty) && WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(field.id), field.read(state, 0)))
+            if ((bit & field.dirty) && WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(field.id), field.read(state, 0, hunting)))
                 ++written;
         }
         if (state.attacked != 0 && WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(MonsterField::Attacked), state.attacked))
@@ -306,13 +297,13 @@ namespace Core {
     bool PacketWriter::WriteMonsterAdd(const std::shared_ptr<IPacket>& packet, const MonsterState& state, uint16_t zoneID) {
         size_t count = 1;
         for (const auto& field : MonsterFields) {
-            if (field.read(state, zoneID) != 0)
+            if (field.read(state, zoneID, hunting) != 0)
                 ++count;
         }
         if (!CanWriteDelta(packet, count, sizeof(MonsterDeltaField))) return false;
         WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(DeltaControlField::Add), uint32_t{0});
         for (const auto& field : MonsterFields) {
-            if (const auto value = field.read(state, zoneID); value != 0)
+            if (const auto value = field.read(state, zoneID, hunting); value != 0)
                 WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(field.id), value);
         }
         return true;
@@ -431,7 +422,7 @@ namespace Core {
         slot.x = state.x;
         slot.y = state.y;
         slot.attacked = state.attacked;
-        slot.monsterId = Data::HuntingSpeciesID(zoneID, state.data->id);
+        slot.monsterId = hunting.HuntingSpeciesID(zoneID, state.data->id);
         return true;
     }
 

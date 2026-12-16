@@ -15,7 +15,8 @@ import Core.World.Snapshot.BroadcastThreadPool;
 import Core.Packet.Writer;
 import Core.PerfCollector;
 import Base.TripleBuffer;
-import Core.World.Cell;
+import Core.World.Cell;
+
 export import :Builder;
 
 export namespace Core {
@@ -30,17 +31,18 @@ export namespace Core {
         uint64_t deltaTickCounter = 0;
         Base::TripleBuffer<SessionSnapshot> tripleBuffer;
         SessionSnapshot* sessionSnapshotWriter = nullptr;
-        inline static BroadcastThreadPool* broadcast = nullptr;
-        inline static PacketWriter* writer = nullptr;
-        inline static CorePerfCollector* perfCollector = nullptr;
+        BroadcastThreadPool& broadcast;
+        PacketWriter& writer;
+        CorePerfCollector& perfCollector;
 
         void UpdateSessionSnapshot();
 
     public:
         ZoneSnapshotPublisher(ZoneCells& zoneCells, ZoneCharacterStorage& characterStorage, ZoneMonsterStorage& monsters,
-            CharacterDeltaTracker& characterTracker, MonsterDeltaTracker& monsterTracker, const CharacterLifecycle& characterLifecycle, uint16_t id)
+            CharacterDeltaTracker& characterTracker, MonsterDeltaTracker& monsterTracker, const CharacterLifecycle& characterLifecycle,
+            uint16_t id, BroadcastThreadPool& broadcast, PacketWriter& writer, CorePerfCollector& perfCollector)
             : cells(zoneCells), characters(characterStorage), monsterStorage(monsters), characterDeltas(characterTracker), monsterDeltas(monsterTracker),
-              lifecycle(characterLifecycle), zoneID(id) {
+              lifecycle(characterLifecycle), zoneID(id), broadcast(broadcast), writer(writer), perfCollector(perfCollector) {
             const auto allocateSnapshot = [] {
                 auto snapshot = std::make_unique<SessionSnapshot>(CELLS_X * CELLS_Y);
                 for (auto& cell : *snapshot)
@@ -57,26 +59,6 @@ export namespace Core {
         ZoneSnapshotPublisher(ZoneSnapshotPublisher&&) = delete;
         ZoneSnapshotPublisher& operator=(ZoneSnapshotPublisher&&) = delete;
         ~ZoneSnapshotPublisher() { delete sessionSnapshotWriter; }
-        static void Initialize(BroadcastThreadPool* pool, PacketWriter* packetWriter, CorePerfCollector* collector) {
-            broadcast = pool;
-            writer = packetWriter;
-            perfCollector = collector;
-        }
-        static bool IsReady() {
-            if (broadcast == nullptr) {
-                sysLogger->LogError("ZoneSnapshotPublisher", "broadcast not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (writer == nullptr) {
-                sysLogger->LogError("ZoneSnapshotPublisher", "writer not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (perfCollector == nullptr) {
-                sysLogger->LogError("ZoneSnapshotPublisher", "perfCollector not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
         SessionSnapshotView ReadSessionSnapshot() { return tripleBuffer.Read(); }
 
         bool EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID);

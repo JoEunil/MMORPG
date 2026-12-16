@@ -7,6 +7,7 @@ import <string>;
 import <utility>;
 
 import Core.Packet.Types;
+import Core.LoggerGlobal;
 import Core.World.Session.Manager;
 import Core.Chat;
 import Core.Chat.Event;
@@ -16,7 +17,7 @@ namespace Core {
         auto body = parseBody<ChatRequestBody>(p->GetPtr());
         std::byte* startPtr = p->GetPtr() + sizeof(PacketStruct<ChatRequestBody>);
         auto session = p->GetSessionID();
-        auto zoneID = sessionManager->GetZoneID(session);
+        auto zoneID = sessionManager.GetZoneID(session);
         ChatMessageEvent event{};
         event.senderSessionID = session;
         event.key.scope = body->scope;
@@ -33,7 +34,7 @@ namespace Core {
         }
         event.message = std::string(reinterpret_cast<char*>(startPtr), body->messageLength);
         ChatEvent queued = std::move(event);
-        chat->EnqueueChat(queued);
+        chat.EnqueueChat(queued);
             return true;
     }
 }

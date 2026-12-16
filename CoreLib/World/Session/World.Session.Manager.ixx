@@ -12,7 +12,6 @@ import <chrono>;
 import <memory>;
 import <new>;
 import <optional>;
-import Core.Initializer;
 
 import Core.World.Session.ZoneTransfer;
 import Core.LoggerGlobal;
@@ -79,27 +78,12 @@ export namespace Core {
     };
     class SessionManager : public ISessionStatusReader, public ICheatReporter, public ISessionZoneTransfer {
         std::array<SessionShard, SHARD_SIZE> m_shards; // mutex있어서 vector 사용 불가
-        std::atomic<bool> m_running;
+        std::atomic<bool> m_running = true;
 
-        ISessionLifecycleListener* lifecycleListener = nullptr;
+        ISessionLifecycleListener& lifecycleListener;
 
-        void Initialize(ISessionLifecycleListener& listener) {
-            for (auto& shard : m_shards)
-                shard.sessionMap.reserve(MAX_USER_CAPACITY / SHARD_SIZE);
-            lifecycleListener = &listener;
-            m_running.store(true, std::memory_order_relaxed);
-        }
 
-        bool IsReady() const {
 
-            if (lifecycleListener == nullptr) {
-                sysLogger->LogError("SessionManager", "session lifecycle listener not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-
-        std::vector<std::shared_ptr<ZoneTransfer>> Shutdown();
         static SessionData* FindSessionLocked(SessionShard& shard, uint64_t sessionID) {
             const auto found = shard.sessionMap.find(sessionID);
             return found != shard.sessionMap.end() ? &found->second : nullptr;
@@ -108,9 +92,15 @@ export namespace Core {
             return session && !session->disconnectQueued && session->authenticated && session->authCompleted;
         }
 
-        friend class Initializer;
 
       public:
+        explicit SessionManager(ISessionLifecycleListener& listener) : lifecycleListener(listener) {
+            for (auto& shard : m_shards)
+                shard.sessionMap.reserve(MAX_USER_CAPACITY / SHARD_SIZE);
+        }
+
+        std::vector<std::shared_ptr<ZoneTransfer>> Shutdown();
+
         ~SessionManager() override { Shutdown(); }
 
         void BeginAuth(uint64_t sessionID) {

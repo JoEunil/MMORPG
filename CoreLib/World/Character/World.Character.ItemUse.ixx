@@ -17,16 +17,17 @@ export namespace Core {
 
     class ItemUseProcessor {
         ZoneCharacterStorage& characters;
-        inline static IInventoryOperations* inventory = nullptr;
+        IInventoryOperations* const inventory;
+        const Data::ItemTable& items;
 
-        static ItemUseOutcome Apply(CharacterState& character, const ItemUseRequestBody& request);
-        static ItemUseOutcome ApplyHPPotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion);
-        static ItemUseOutcome ApplyMPPotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion);
-        static ItemUseOutcome ConsumePotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, bool resourceFull);
+        ItemUseOutcome Apply(CharacterState& character, const ItemUseRequestBody& request);
+        ItemUseOutcome ApplyHPPotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion);
+        ItemUseOutcome ApplyMPPotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion);
+        ItemUseOutcome ConsumePotion(CharacterState& character, const ItemUseRequestBody& request, const Data::ItemDataPotion& potion, bool resourceFull);
 
     public:
-        explicit ItemUseProcessor(ZoneCharacterStorage& storage) : characters(storage) {}
-        static void Initialize(IInventoryOperations* items) { inventory = items; }
+        ItemUseProcessor(ZoneCharacterStorage& storage, IInventoryOperations* inventory, const Data::ItemTable& items)
+            : characters(storage), inventory(inventory), items(items) {}
         std::optional<ItemUseResponseBody> Process(uint64_t sessionID, const ItemUseRequestBody& request);
     };
 }

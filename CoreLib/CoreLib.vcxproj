@@ -252,6 +252,7 @@
     <ClCompile Include="Data\Data.Skill.ixx" />
     <ClCompile Include="Data\Data.Monster.ixx" />
     <ClCompile Include="Data\Data.Item.ixx" />
+    <ClCompile Include="Data\Data.ixx" />
     <ClCompile Include="World\Character\World.Character.Equipment.ixx" />
     <ClCompile Include="Chat\ChatSessionManager.cpp" />
     <ClCompile Include="Chat\ChatEventHandler.cpp" />

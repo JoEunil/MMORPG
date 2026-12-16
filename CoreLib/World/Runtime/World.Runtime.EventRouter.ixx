@@ -1,11 +1,11 @@
-module;
+﻿module;
+#include <cstdint>
 
 export module Core.World.Runtime.EventRouter;
 import <array>;
 import <atomic>;
 import <memory>;
 import <optional>;
-import Core.Initializer;
 
 import Core.World.Runtime.EventRouter.ISessionSnapshotReader;
 import Core.World.Runtime.EventRouter.IZonePacketQueue;
@@ -25,25 +25,27 @@ import Core.World.ZoneState;
 export namespace Core {
     class ZoneEventRouter final : public IZonePacketQueue, public IZoneRequestQueue, public IZoneTransfer, public ISessionSnapshotReader {
         struct ZoneEntry {
-            std::unique_ptr<ZoneState> state;
-            std::unique_ptr<ZoneTickRunner> tickRunner;
+            ZoneState state;
+            ZoneTickRunner tickRunner;
             ZoneThread worker;
+
+            ZoneEntry(uint16_t zoneID, const ZoneStateDependencies& deps, ZoneHandler& handler)
+                : state(zoneID, deps), tickRunner(state, handler, deps.perfCollector),
+                  worker(zoneID, state, tickRunner, handler, deps.perfCollector) {}
         };
-        std::array<ZoneEntry, ZONE_COUNT> zones;
+        std::array<std::unique_ptr<ZoneEntry>, ZONE_COUNT> zones;
         std::atomic<bool> acceptingTransfers = false;
 
-        ILobbyReturnQueue* lobbyReturns = nullptr;
+        ILobbyReturnQueue& lobbyReturns;
 
-        void Initialize(ZoneHandler& handler, CorePerfCollector& perf, ILobbyReturnQueue& lobbyQueue);
-        bool IsReady() const;
-        void Start();
-        void Stop();
         bool TryEnqueue(uint16_t zoneID, ZoneEvent& event);
         bool TryEnqueueDeferred(uint16_t zoneID, ZoneEvent& event);
 
-        friend class Initializer;
     public:
-        ZoneEventRouter();
+        void Start();
+        void Stop();
+
+        ZoneEventRouter(const ZoneStateDependencies& deps, ZoneHandler& handler, ILobbyReturnQueue& lobbyReturns);
         ~ZoneEventRouter() override;
         std::optional<SessionSnapshotView> ReadSessionSnapshot(uint16_t zoneID) const override;
         bool TryEnqueuePacket(uint16_t zoneID, std::unique_ptr<IPacketView, PacketViewDeleter> packet) override;

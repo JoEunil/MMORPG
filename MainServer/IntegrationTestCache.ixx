@@ -18,6 +18,7 @@ import <algorithm>;
 import <thread>;
 import <iostream>;
 import <utility>;
+import Core.Data.Item;
 import External.CachedClock;
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message;
@@ -134,12 +135,12 @@ namespace Cache {
 	// ---------------------------------------------------------------
 	// 캐시 미스 → DB 조회 → 인벤토리 응답
 	// ---------------------------------------------------------------
-	inline static int Test_Inventory_DBFetch() {
+	inline static int Test_Inventory_DBFetch(const Data::ItemTable& items) {
 		MockMessageQueue mockMQ;
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+		Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
@@ -160,12 +161,12 @@ namespace Cache {
 	// ---------------------------------------------------------------
 	// 두 번째 요청 → 캐시 히트
 	// ---------------------------------------------------------------
-	inline static int Test_Inventory_CacheHit() {
+	inline static int Test_Inventory_CacheHit(const Data::ItemTable& items) {
 		MockMessageQueue mockMQ;
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+		Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
@@ -193,12 +194,12 @@ namespace Cache {
 	// ---------------------------------------------------------------
 	// ADD → UPDATE → DELETE (상태 복원, 소멸자에서 DB flush)
 	// ---------------------------------------------------------------
-	inline static int Test_InventoryUpdate_Sequence() {
+	inline static int Test_InventoryUpdate_Sequence(const Data::ItemTable& items) {
 		MockMessageQueue mockMQ;
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+		Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
@@ -274,13 +275,13 @@ namespace Cache {
 	// ---------------------------------------------------------------
 	// 캐시 업데이트 -> DB Flush -> 재연결 -> 상태 조회 (업데이트 된 상태 저장되었는지 확인)
 	// ---------------------------------------------------------------
-	inline static int Test_DB_Flush() {
+	inline static int Test_DB_Flush(const Data::ItemTable& items) {
 		{
 			MockMessageQueue mockMQ;
 			External::CachedClock clock;
 			Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 			Core::MessageWriter responseWriter;
-			Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+			Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 			init.InjectDependencies(&mockMQ);
 			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
@@ -308,7 +309,7 @@ namespace Cache {
 			External::CachedClock clock;
 			Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 			Core::MessageWriter responseWriter;
-			Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+			Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 			init.InjectDependencies(&mockMQ);
 			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
@@ -355,7 +356,7 @@ namespace Cache {
 	// ---------------------------------------------------------------
 	// 캐시 set -> lru 리스트 초과 -> lru evict 발생
 	// ---------------------------------------------------------------
-	inline static int Test_LRU_Eviction() {
+	inline static int Test_LRU_Eviction(const Data::ItemTable& items) {
 		if (MAX_CACHE_SIZE != 2) {
 			std::cout << "[SKIP] LRU fetch scenario requires MAX_CACHE_SIZE=2; use CacheStorageTest for eviction assertions.\n";
 			return 0;
@@ -364,7 +365,7 @@ namespace Cache {
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+		Cache::Initializer init{ clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
 		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
@@ -402,13 +403,13 @@ namespace Cache {
 	// ---------------------------------------------------------------
 	// 전체 실행
 	// ---------------------------------------------------------------
-	export int RunAllCacheTests() {
+	export int RunAllCacheTests(const Data::ItemTable& items) {
 		std::cout << "=== CacheLib Integration Tests ===\n";
-		Test_Inventory_DBFetch();
-		Test_Inventory_CacheHit();
-		Test_InventoryUpdate_Sequence();
-		Test_DB_Flush();
-		Test_LRU_Eviction();
+		Test_Inventory_DBFetch(items);
+		Test_Inventory_CacheHit(items);
+		Test_InventoryUpdate_Sequence(items);
+		Test_DB_Flush(items);
+		Test_LRU_Eviction(items);
 		std::cout << "=== All Tests PASSED ===\n";
 		return 0;
 

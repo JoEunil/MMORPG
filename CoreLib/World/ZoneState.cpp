@@ -106,7 +106,7 @@ namespace Core {
     void ZoneState::FlushCheat() {
         const auto timePoint = std::chrono::steady_clock::now();
         for (auto [session, cheat] : m_cheatList)
-            cheatReporter->Cheat(session, cheat, timePoint);
+            cheatReporter.Cheat(session, cheat, timePoint);
         m_cheatList.clear();
     }
 }

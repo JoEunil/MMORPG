@@ -1,9 +1,8 @@
-module;
+﻿module;
 #include <cstdint>
 
 export module Core.Cache.CommandSender;
 import <string_view>;
-import Core.Initializer;
 import Base.Queue.BackPressurePolicy;
 
 import Core.Cache.Message.Pool;
@@ -14,23 +13,17 @@ import Core.World.Character.State;
 
 export namespace Core {
     class CacheCommandSender {
-        IMessageQueue* queue = nullptr;
-        const MessageWriter* writer = nullptr;
-        CoreMessagePool* messagePool = nullptr;
-
-        void Initialize(IMessageQueue* messageQueue, const MessageWriter* messageWriter, CoreMessagePool* pool) {
-            queue = messageQueue;
-            writer = messageWriter;
-            messagePool = pool;
-        }
-        bool IsReady() const;
+        IMessageQueue& queue;
+        const MessageWriter& writer;
+        CoreMessagePool& messagePool;
 
         template<typename Body>
         Base::EnqueueResult EnqueuePooled(uint64_t sessionID, uint16_t messageType, const Body& body) const;
 
-        friend class Initializer;
-
     public:
+        CacheCommandSender(IMessageQueue& queue, const MessageWriter& writer, CoreMessagePool& messagePool)
+            : queue(queue), writer(writer), messagePool(messagePool) {}
+
         Base::EnqueueResult EnqueueCharacterStateUpdate(uint64_t sessionID, const CharacterState& character) const;
         Base::EnqueueResult EnqueueGoldDeposit(uint64_t sessionID, uint64_t characterID, uint64_t gold) const;
 

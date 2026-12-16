@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <cstdint>
 
 export module Core.Data.Growth;
@@ -13,7 +13,7 @@ export namespace Data {
     };
 
     inline constexpr uint16_t growthMaxLevel = 100;
-    extern const std::vector<GrowthLevelData>& growthLevels;
+    using GrowthTable = std::vector<GrowthLevelData>;
 
-    void InitializeGrowthData(const std::filesystem::path& path);
+    GrowthTable LoadGrowthTable(const std::filesystem::path& path);
 }

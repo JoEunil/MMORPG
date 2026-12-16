@@ -194,14 +194,14 @@ namespace Core {
 
     bool CharacterLifecycle::TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer) {
         // Register the pending state before the destination worker can consume the event.
-        if (!sessionTransfers->BeginZoneTransfer(transfer))
+        if (!sessionTransfers.BeginZoneTransfer(transfer))
             return false;
         const auto sessionID = transfer->character.sessionID;
         if (zoneTransfer.TryEnqueueTransfer(destination, transfer)) {
             characters.Remove(sessionID);
             return true;
         }
-        sessionTransfers->CancelZoneTransfer(transfer);
+        sessionTransfers.CancelZoneTransfer(transfer);
         // Preserve a rename that reached the pending record before enqueue failed.
         UpdateProfileVersion(sessionID, transfer->character.profileId, transfer->character.profileVersion);
         return false;

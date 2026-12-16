@@ -6,6 +6,7 @@ import <limits>;
 import <stdexcept>;
 import <variant>;
 import <optional>;
+import <functional>;
 import <string>;
 import <string_view>;
 import <unordered_map>;
@@ -33,9 +34,6 @@ namespace Data {
     }
 
     namespace {
-        std::unordered_map<uint32_t, ItemData> items;
-        bool itemsInitialized = false;
-
         template<typename ReadDetails>
         void ReadItems(std::unordered_map<uint32_t, ItemData>& result, const std::filesystem::path& path,
             std::initializer_list<std::string_view> columns, ReadDetails readDetails) {
@@ -100,30 +98,21 @@ namespace Data {
         }
     }
 
-    const std::unordered_map<uint32_t, ItemData>& itemMap = items;
+    ItemTable::ItemTable(const std::filesystem::path& directory) : items(LoadItemData(directory)) {}
 
-    void InitializeItemData(const std::filesystem::path& directory) {
-        // Publish once before any worker or cache recovery uses item definitions.
-        if (itemsInitialized)
-            throw std::logic_error("Item data is already initialized.");
-        auto loaded = LoadItemData(directory);
-        items.swap(loaded);
-        itemsInitialized = true;
+    std::optional<std::reference_wrapper<const ItemData>> ItemTable::FindItem(uint32_t itemID) const {
+        const auto found = items.find(itemID);
+        if (found == items.end())
+            return std::nullopt;
+        return std::cref(found->second);
     }
 
-    const ItemData* FindItem(uint32_t itemID) {
-        if (!itemsInitialized)
-            throw std::logic_error("Item data has not been initialized.");
-        const auto found = itemMap.find(itemID);
-        return found == itemMap.end() ? nullptr : &found->second;
-    }
-
-    bool CanEquip(EquipmentSlot slot, uint32_t itemID) {
+    bool ItemTable::CanEquip(EquipmentSlot slot, uint32_t itemID) const {
         if (!IsValidEquipmentSlot(slot))
             return false;
         if (itemID == 0)
             return true; // Zero clears a valid equipment slot.
-        const auto* item = FindItem(itemID);
-        return item != nullptr && item->GetEquipmentSlot() == slot;
+        const auto item = FindItem(itemID);
+        return item && item->get().GetEquipmentSlot() == slot;
     }
 }

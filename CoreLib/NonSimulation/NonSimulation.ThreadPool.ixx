@@ -5,7 +5,6 @@ import <atomic>;
 import <memory>;
 import <thread>;
 import <vector>;
-import Core.Initializer;
 import Base.Queue.BlockingBackPressure;
 
 import Core.NonSimulation.Dispatcher;
@@ -24,20 +23,14 @@ export namespace Core {
 
         std::atomic<bool> m_running = false;
         
-        NonSimulationDispatcher* dispatcher = nullptr;
-        void Initialize(NonSimulationDispatcher* h) { dispatcher = h; }
+        NonSimulationDispatcher& dispatcher;
+        void WorkFunc();
+    public:
+        explicit NonSimulationThreadPool(NonSimulationDispatcher& dispatcher) : dispatcher(dispatcher) {}
+
         void Start();
         void Stop();
-        bool IsReady() {
-            if (dispatcher == nullptr) {
-                sysLogger->LogError("NonSimulationThreadPool", "dispatcher not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        void WorkFunc();
-        friend class Initializer;
-    public:
+
         ~NonSimulationThreadPool() override {
             Stop();
         }

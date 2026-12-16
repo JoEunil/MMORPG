@@ -13,6 +13,7 @@ import <functional>;
 import <thread>;
 import <vector>;
 import <utility>;
+import Core.Data.Item;
 import Cache.Persistence.IFlushQueue;
 import Base.Queue.Ring;
 import Cache.DB.Worker;
@@ -40,6 +41,7 @@ export namespace Cache {
         DBConnectionPool<DBConnectionBazaar>& connectionPoolBazaar;
         CacheStorageInventory& cache_inventory;
         CacheStorageCurrency& cache_currency;
+        const Data::ItemTable& items;
 
         void DBWrite(FlushCommand* command);
         void FlushInventory(FlushCommand* command);
@@ -87,10 +89,9 @@ export namespace Cache {
         // invFlushedFn: 인벤토리 flush가 끝날 때 (characterID, flushedLsn)으로 호출된다.
         CacheFlush(DBConnectionPool<DBConnectionGame>& pg, DBConnectionPool<DBConnectionBazaar>& pb,
             CacheStorageInventory& inventory, CacheStorageCurrency& currency,
-            std::function<void(uint64_t, uint64_t)> invFlushedFn)
+            const Data::ItemTable& items, std::function<void(uint64_t, uint64_t)> invFlushedFn)
             : m_invFlushedFn(std::move(invFlushedFn)), connectionPoolGame(pg), connectionPoolBazaar(pb),
-              cache_inventory(inventory), cache_currency(currency) {
-        }
+              cache_inventory(inventory), cache_currency(currency), items(items) {}
         void Start();
         void Stop();
         FlushEnqueueResult EnqueueFlushQ(std::unique_ptr<FlushCommand> c) override;

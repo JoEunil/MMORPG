@@ -3,6 +3,7 @@
 module Core.Initializer;
 import <memory>;
 
+import Core.Data;
 import Core.Cache.CommandSender;
 import Core.Response.Worker;
 import Core.Cache.Queue;
@@ -31,20 +32,24 @@ import Core.PerfCollector;
 import Core.World.Character.State;
 
 namespace Core {
+    // 제약: 선언 순서대로 생성하고 역순으로 소멸한다. 메시지 풀과 인터페이스로 전달하는 멤버는 받는 멤버보다 먼저 선언한다.
+    //       생성이 늦은 broadcastPool, responses, zoneHandler, nonSimulationDispatcher는 구현 타입의 참조로만 저장한다.
     struct Initializer::Components {
         CoreMessagePool msgPool;
-        InMemoryQueue recvMQ;
-        CacheResponseHandler cacheResponseHandler;
         PacketWriter writer;
         MessageWriter messageWriter;
         CacheCommandSender cacheCommandSender;
-        ZoneEventHandler zoneEventHandler;
-        ZoneHandler zoneHandler;
-        ZoneEventRouter zoneEventRouter;
+        CorePerfCollector perfCollector;
         ChatThreadPool chat;
         SessionManager sessionManager;
+        LobbyZone lobbyZone;
+        NonSimulationThreadPool nonSimulationThreadPool;
+        ZoneStateDependencies zoneDependencies;
+        ZoneEventRouter zoneEventRouter;
         BroadcastThreadPool broadcastPool;
         ServerResponseWorker responses;
+        ZoneEventHandler zoneEventHandler;
+        ZoneHandler zoneHandler;
         SessionLifecycleHandler sessionLifecycleHandler;
         WorldEntryHandler worldEntryHandler;
         BazaarRequestHandler bazaarHandler;
@@ -52,52 +57,53 @@ namespace Core {
         PlayerDataRequestHandler playerDataHandler;
         ChatRequestHandler chatRequestsHandler;
         NonSimulationDispatcher nonSimulationDispatcher;
-        NonSimulationThreadPool nonSimulationThreadPool;
         PacketDispatcher packetDispatcher;
-        LobbyZone lobbyZone;
-        CorePerfCollector perfCollector;
+        CacheResponseHandler cacheResponseHandler;
+        InMemoryQueue recvMQ;
+
+        Components(INetworkSender& networkSender, IPacketPoolManager& packetPoolManager, ISessionAuth& auth,
+            IMessageQueue& sendMQ, const Data::GameData& data, IProfileCache* profileCache, IInventoryOperations* inventory)
+            : writer(packetPoolManager, data.hunting)
+            , cacheCommandSender(sendMQ, messageWriter, msgPool)
+            , chat(networkSender, writer, perfCollector)
+            , sessionManager(chat)
+            , lobbyZone(sessionManager)
+            , nonSimulationThreadPool(nonSimulationDispatcher)
+            , zoneDependencies{
+                .broadcast = broadcastPool,
+                .writer = writer,
+                .cheatReporter = sessionManager,
+                .sessionTransfers = sessionManager,
+                .perfCollector = perfCollector,
+                .cacheCommands = cacheCommandSender,
+                .responses = responses,
+                .inventory = inventory,
+                .data = data
+            }
+            , zoneEventRouter(zoneDependencies, zoneHandler, nonSimulationThreadPool)
+            , broadcastPool(networkSender, zoneEventRouter, perfCollector, writer)
+            , responses(networkSender, zoneEventRouter)
+            , zoneEventHandler(sessionManager, lobbyZone, zoneEventRouter, zoneEventRouter, cacheCommandSender, responses, writer)
+            , zoneHandler(sessionManager, responses, writer, zoneEventRouter, zoneEventRouter, zoneEventHandler)
+            , sessionLifecycleHandler(sessionManager, lobbyZone, zoneEventRouter, cacheCommandSender, responses, writer)
+            , worldEntryHandler(responses, writer, auth, cacheCommandSender, sessionManager)
+            , bazaarHandler(responses, writer, cacheCommandSender, sessionManager)
+            , zoneRequestHandler(responses, writer, sessionManager, lobbyZone, zoneEventRouter, zoneEventRouter)
+            , playerDataHandler(responses, writer, cacheCommandSender, sessionManager, profileCache)
+            , chatRequestsHandler(sessionManager, chat)
+            , nonSimulationDispatcher(worldEntryHandler, bazaarHandler, zoneRequestHandler, playerDataHandler, chatRequestsHandler, sessionLifecycleHandler)
+            , packetDispatcher(nonSimulationThreadPool, zoneEventRouter, sessionManager)
+            , cacheResponseHandler(responses, writer, lobbyZone, sessionManager, zoneEventRouter)
+            , recvMQ(cacheResponseHandler, msgPool) {}
     };
 
-    Initializer::Initializer() : m(std::make_unique<Components>()) {
-    }
+    Initializer::Initializer(INetworkSender& networkSender, IPacketPoolManager& packetPoolManager, ISessionAuth& auth,
+        IMessageQueue& sendMQ, const Data::GameData& data, IProfileCache* profileCache, IInventoryOperations* inventory)
+        : m(std::make_unique<Components>(networkSender, packetPoolManager, auth, sendMQ, data, profileCache, inventory)) {}
 
     Initializer::~Initializer() {
         StopProducers();
         FinishShutdown();
-    }
-
-    void Initializer::Initialize() {
-    }
-
-    void Initializer::InjectDependencies1(INetworkSender* networkSender, IPacketPoolManager* packetPoolManager) {
-        auto& c = *m;
-        c.perfCollector.Initialize();
-        c.broadcastPool.Initialize(networkSender, c.zoneEventRouter, &c.perfCollector, &c.writer);
-        c.lobbyZone.Initialize(&c.sessionManager);
-        c.nonSimulationThreadPool.Initialize(&c.nonSimulationDispatcher);
-        c.writer.Initialize(packetPoolManager);
-        c.responses.Initialize(*networkSender, c.zoneEventRouter);
-        c.cacheResponseHandler.Initialize(c.responses, c.writer, &c.lobbyZone, &c.sessionManager, c.zoneEventRouter);
-        c.recvMQ.Initialize(&c.cacheResponseHandler, &c.msgPool);
-        c.chat.Initialize(networkSender, &c.writer, &c.perfCollector);
-    }
-
-    void Initializer::InjectDependencies2(INetworkSender* networkSender, ISessionAuth* session, IMessageQueue* sendMQ, IProfileCache* profileCache, IInventoryOperations* inventory) {
-        auto& c = *m;
-        c.cacheCommandSender.Initialize(sendMQ, &c.messageWriter, &c.msgPool);
-        c.zoneEventRouter.Initialize(c.zoneHandler, c.perfCollector, c.nonSimulationThreadPool);
-        c.sessionManager.Initialize(c.chat);
-        c.packetDispatcher.Initialize(c.nonSimulationThreadPool, c.zoneEventRouter, c.sessionManager);
-        ZoneState::Initialize(&c.broadcastPool, &c.writer, c.sessionManager, c.sessionManager, &c.perfCollector, c.cacheCommandSender, c.responses, inventory);
-        c.zoneEventHandler.Initialize(c.sessionManager, c.lobbyZone, c.zoneEventRouter, c.zoneEventRouter, c.cacheCommandSender, c.responses, c.writer);
-        c.zoneHandler.Initialize(&c.sessionManager, c.responses, c.writer, c.zoneEventRouter, c.zoneEventRouter, c.zoneEventHandler);
-        c.sessionLifecycleHandler.Initialize(c.sessionManager, c.lobbyZone, c.zoneEventRouter, c.cacheCommandSender, c.responses, c.writer);
-        c.worldEntryHandler.Initialize(&c.responses, &c.writer, session, &c.cacheCommandSender, &c.sessionManager);
-        c.bazaarHandler.Initialize(&c.responses, &c.writer, &c.cacheCommandSender, &c.sessionManager);
-        c.zoneRequestHandler.Initialize(&c.responses, &c.writer, &c.sessionManager, &c.lobbyZone, &c.zoneEventRouter, &c.zoneEventRouter);
-        c.playerDataHandler.Initialize(&c.responses, &c.writer, &c.cacheCommandSender, &c.sessionManager, profileCache);
-        c.chatRequestsHandler.Initialize(&c.sessionManager, &c.chat);
-        c.nonSimulationDispatcher.Initialize(c.worldEntryHandler, c.bazaarHandler, c.zoneRequestHandler, c.playerDataHandler, c.chatRequestsHandler, c.sessionLifecycleHandler);
     }
 
     void Initializer::Start() {
@@ -111,39 +117,8 @@ namespace Core {
         c.zoneEventRouter.Start();
     }
 
-    bool Initializer::CheckReady() {
-        auto& c = *m;
-        if (!c.writer.IsReady()
-            or !c.msgPool.IsReady()
-            or !c.responses.IsReady()
-            or !c.cacheResponseHandler.IsReady()
-            or !c.recvMQ.IsReady()
-            or !c.zoneEventHandler.IsReady()
-            or !c.zoneHandler.IsReady()
-            or !c.sessionLifecycleHandler.IsReady()
-            or !c.worldEntryHandler.IsReady()
-            or !c.bazaarHandler.IsReady()
-            or !c.zoneRequestHandler.IsReady()
-            or !c.playerDataHandler.IsReady()
-            or !c.chatRequestsHandler.IsReady()
-            or !c.nonSimulationDispatcher.IsReady()
-            or !c.nonSimulationThreadPool.IsReady()
-            or !ZoneState::IsReady()
-            or !c.broadcastPool.IsReady()
-            or !c.zoneEventRouter.IsReady()
-            or !c.packetDispatcher.IsReady()
-            or !c.lobbyZone.IsReady()
-            or !c.cacheCommandSender.IsReady()
-            or !c.sessionManager.IsReady()
-            or !c.chat.IsReady()
-            or !c.perfCollector.IsReady()) {
-            return false;
-        }
-        return true;
-    }
-
     IPacketDispatcher* Initializer::GetPacketDispatcher() {
-        return static_cast<IPacketDispatcher*>(&m->packetDispatcher);
+        return &m->packetDispatcher;
     }
 
     IPingPacketWriter* Initializer::GetPingPacketWriter() {
@@ -151,7 +126,7 @@ namespace Core {
     }
 
     IMessageQueue* Initializer::GetMessageQueue() {
-        return static_cast<IMessageQueue*>(&m->recvMQ);
+        return &m->recvMQ;
     }
 
     void Initializer::StopProducers() {

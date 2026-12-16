@@ -5,8 +5,8 @@ export module Core.World.ZoneState;
 import <vector>;
 import <utility>;
 import <optional>;
-import Core.Initializer;
 
+import Core.Data;
 import Core.World.Character.State;
 import Core.World.Character.Lifecycle;
 import Core.World.Session.ZoneTransfer;
@@ -25,12 +25,12 @@ import Core.World.Snapshot.MonsterDelta;
 import Core.Packet.Config;
 import Core.Packet.Types;
 import Core.World.Runtime.EventRouter.ISessionSnapshotReader;
-import Core.LoggerGlobal;
 import Core.World.Snapshot.BroadcastThreadPool;
+import Core.World.Config;
 import Core.Packet.Writer;
 import Core.World.Runtime.EventRouter.IZoneTransfer;
 import Core.Cache.CommandSender;
-import Core.Response.Worker.IServerResponseQueue;
+import Core.Response.Worker;
 import Core.Interface.IInventoryOperations;
 import Core.World.Session.Manager.ICheatReporter;
 import Core.World.Session.Manager.ISessionZoneTransfer;
@@ -38,6 +38,18 @@ import Core.PerfCollector;
 import Core.World.Session.ZoneChangeResult;
 
 export namespace Core {
+    struct ZoneStateDependencies {
+        BroadcastThreadPool& broadcast;
+        PacketWriter& writer;
+        ICheatReporter& cheatReporter;
+        ISessionZoneTransfer& sessionTransfers;
+        CorePerfCollector& perfCollector;
+        const CacheCommandSender& cacheCommands;
+        ServerResponseWorker& responses;
+        IInventoryOperations* const inventory;
+        const Data::GameData& data;
+    };
+
     // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
     // Construction and destruction occur outside the worker lifetime.
     class ZoneState {
@@ -50,49 +62,21 @@ export namespace Core {
         MonsterDeltaTracker m_monsterDeltas{m_cells, m_monsters};
         std::vector<std::pair<uint64_t, uint16_t>> m_cheatList;     // Cheat 탐지해서 배치처리하는 용도, stack
 
-        CharacterLifecycle m_lifecycle{m_area, m_cells, m_characters, m_zoneID};
-        ZoneSkillProcessor m_skills{m_area, m_cells, m_characters, m_monsters, m_cheatList, m_zoneID};
-        ZoneMonsterController m_monsterController{m_area, m_cells, m_characters, m_monsters, m_skills, m_monsterDeltas, m_zoneID};
+        CharacterLifecycle m_lifecycle;
+        ZoneSkillProcessor m_skills;
+        ZoneMonsterController m_monsterController;
         ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
-        ZoneSnapshotPublisher m_snapshots{m_cells, m_characters, m_monsters, m_characterDeltas, m_monsterDeltas,
-            m_lifecycle, m_zoneID};
-        CharacterEquipmentProcessor m_equipment{m_characters};
-        ItemUseProcessor m_itemUse{m_characters};
+        ZoneSnapshotPublisher m_snapshots;
+        CharacterEquipmentProcessor m_equipment;
+        ItemUseProcessor m_itemUse;
         CharacterParryProcessor m_parry{m_characters, m_cells};
-
-        inline static ICheatReporter* cheatReporter = nullptr;
-        static void Initialize(BroadcastThreadPool* b, PacketWriter* p, ICheatReporter& cheats, ISessionZoneTransfer& transfers, CorePerfCollector* pc, const CacheCommandSender& commands,
-            IServerResponseQueue& responseQueue, IInventoryOperations* items = nullptr) {
-            ZoneSnapshotPublisher::Initialize(b, p, pc);
-            cheatReporter = &cheats;
-            CharacterLifecycle::Initialize(transfers);
-            ZoneSkillProcessor::Initialize(commands, responseQueue, p, pc);
-            ItemUseProcessor::Initialize(items);
-            CharacterEquipmentProcessor::Initialize(items);
-        }
-        static bool IsReady() {
-            if (!ZoneSnapshotPublisher::IsReady())
-                return false;
-            if (cheatReporter == nullptr) {
-                sysLogger->LogError("ZoneState", "cheat reporter not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (!CharacterLifecycle::IsReady()) {
-                sysLogger->LogError("ZoneState", "session zone transfer not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (!ZoneSkillProcessor::IsReady())
-                return false;
-            return true;
-        }
+        ICheatReporter& cheatReporter;
 
         CharacterState* FindCharacter(uint64_t sessionID) {
             return m_characters.Find(sessionID);
         }
         void ApplySkillAndAddToDirtyList(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
         void FlushCheat();
-
-        friend class Initializer;
 
       public:
         enum class TickSnapshot {
@@ -111,7 +95,19 @@ export namespace Core {
         void EndTick();
         void Publish(TickSnapshot kind);
 
-        explicit ZoneState(uint16_t zone) : m_zoneID(zone) {
+        ZoneState(uint16_t zoneID, const ZoneStateDependencies& deps)
+            : m_zoneID(zoneID)
+            , m_lifecycle(m_area, m_cells, m_characters, m_zoneID, deps.sessionTransfers)
+            , m_skills(m_area, m_cells, m_characters, m_monsters, m_cheatList, m_zoneID,
+                deps.cacheCommands, deps.responses, deps.writer, deps.perfCollector,
+                deps.data.skills, deps.data.growth, deps.data.items)
+            , m_monsterController(m_area, m_cells, m_characters, m_monsters, m_skills, m_monsterDeltas, m_zoneID,
+                deps.data.hunting, deps.data.skills)
+            , m_snapshots(m_cells, m_characters, m_monsters, m_characterDeltas, m_monsterDeltas,
+                m_lifecycle, m_zoneID, deps.broadcast, deps.writer, deps.perfCollector)
+            , m_equipment(m_characters, deps.inventory, deps.data.items)
+            , m_itemUse(m_characters, deps.inventory, deps.data.items)
+            , cheatReporter(deps.cheatReporter) {
             m_cheatList.reserve(MAX_ZONE_CAPACITY);
 
             ZoneInit(m_area, m_zoneID);

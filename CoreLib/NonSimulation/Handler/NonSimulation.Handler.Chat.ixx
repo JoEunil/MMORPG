@@ -3,36 +3,20 @@
 
 export module Core.NonSimulation.Handler.Chat;
 import <memory>;
-import Core.Initializer;
 
 import Core.Interface.IPacketView;
-import Core.LoggerGlobal;
 import Core.Chat;
 import Core.World.Session.Manager;
 
 export namespace Core {
     class ChatRequestHandler {
-        SessionManager* sessionManager = nullptr;
-        ChatThreadPool* chat = nullptr;
-
-        void Initialize(SessionManager* sessionManagerValue, ChatThreadPool* chatValue) {
-            sessionManager = sessionManagerValue;
-            chat = chatValue;
-        }
-        bool IsReady() const {
-            if (sessionManager == nullptr) {
-                sysLogger->LogError("ChatRequestHandler", "sessionManager not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (chat == nullptr) {
-                sysLogger->LogError("ChatRequestHandler", "chat not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        friend class Initializer;
+        SessionManager& sessionManager;
+        ChatThreadPool& chat;
 
     public:
+        ChatRequestHandler(SessionManager& sessionManager, ChatThreadPool& chat)
+            : sessionManager(sessionManager), chat(chat) {}
+
         // false requests disconnect through the caller's event dispatcher.
         bool Chat(IPacketView* p);
     };

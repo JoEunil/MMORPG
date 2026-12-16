@@ -71,9 +71,9 @@ namespace Core {
             monster.wanderPauseTicks = static_cast<uint8_t>(10u + NextWanderValue(monster) % 21u);
         }
 
-        const Data::SkillData& NextMonsterSkill(const MonsterState& monster) {
+        const Data::SkillData& NextMonsterSkill(const MonsterState& monster, const Data::SkillTable& skills) {
             const auto& phase = monster.data->phases[monster.phase];
-            return Data::monsterSkillList[phase.steps[monster.skillStep & (phase.stepCnt - 1)].skillID];
+            return skills.monster[phase.steps[monster.skillStep & (phase.stepCnt - 1)].skillID];
         }
 
         float MonsterApproachRangeSquared(const MonsterState& monster, const Data::SkillData& skill) {
@@ -106,10 +106,10 @@ namespace Core {
             monster.skillStep = 0;
         }
 
-        void UpdateCombatBehavior(MonsterState& monster, const CharacterState& target) {
+        void UpdateCombatBehavior(MonsterState& monster, const CharacterState& target, const Data::SkillTable& skills) {
             const auto& phase = monster.data->phases[monster.phase];
             const auto& step = phase.steps[monster.skillStep & (phase.stepCnt - 1)];
-            const auto& skill = Data::monsterSkillList[step.skillID];
+            const auto& skill = skills.monster[step.skillID];
             const float dx = target.x - monster.x, dy = target.y - monster.y;
             if (monster.tick >= step.delayTicks &&
                 (monster.data->id == 2 || dx * dx + dy * dy <= MonsterApproachRangeSquared(monster, skill)))
@@ -177,7 +177,7 @@ namespace Core {
 
                     uint16_t monsterType = 0;
 
-                    monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
+                    monsters.Emplace().Initialize(hunting.GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
 
                     monsters.LinkToCell(uniqueId);
                     uniqueId++;
@@ -191,7 +191,7 @@ namespace Core {
 
                     uint16_t monsterType = 1;
 
-                    monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
+                    monsters.Emplace().Initialize(hunting.GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, j, i);
 
                     monsters.LinkToCell(uniqueId);
                     uniqueId++;
@@ -215,7 +215,7 @@ namespace Core {
 
             uint16_t monsterType = 2;
 
-            monsters.Emplace().Initialize(Data::GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, 2, 2);
+            monsters.Emplace().Initialize(hunting.GetHuntingMonsterData(zoneID, monsterType), uniqueId, spawnX, spawnY, 2, 2);
 
             monsters.LinkToCell(uniqueId);
             uniqueId++;
@@ -251,7 +251,7 @@ namespace Core {
             }
         }
         if (target)
-            UpdateCombatBehavior(monster, *target);
+            UpdateCombatBehavior(monster, *target, skillTable);
         else if (monster.behavior == MonsterBehavior::Chasing || monster.behavior == MonsterBehavior::Attacking)
             EndCombat(monster);
         return true;
@@ -335,7 +335,7 @@ namespace Core {
     ZoneMonsterController::MonsterOutcome ZoneMonsterController::MoveToward(MonsterState& monster, CharacterState& character) {
         const float dx = character.x - monster.x;
         const float dy = character.y - monster.y;
-        const float rangeSquared = MonsterApproachRangeSquared(monster, NextMonsterSkill(monster));
+        const float rangeSquared = MonsterApproachRangeSquared(monster, NextMonsterSkill(monster, skillTable));
         if (dx * dx + dy * dy <= rangeSquared) return MonsterOutcome::None;
 
         const float speed = monster.data->moveSpeed * MONSTER_CHASE_SPEED_SCALE * WORLD_MOVEMENT_SCALE;

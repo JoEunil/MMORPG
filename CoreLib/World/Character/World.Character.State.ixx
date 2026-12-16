@@ -7,6 +7,7 @@ import <vector>;
 import <array>;
 
 export import :ItemUse;
+import Core.Data.Item;
 import Core.Data.Growth;
 import Core.World.Character.Equipment;
 
@@ -53,8 +54,10 @@ export namespace Core {
 
         uint16_t attack = 0; // Base attack is persisted without equipment bonuses.
         Equipment equipment;
-        uint16_t EffectiveAttack() const { return equipment.EffectiveAttack(attack); }
-        uint64_t DamageAfterDefense(uint64_t damage) const { return equipment.DamageAfterDefense(damage); }
+        uint16_t EffectiveAttack(const Data::ItemTable& items) const { return equipment.EffectiveAttack(attack, items); }
+        uint64_t DamageAfterDefense(uint64_t damage, const Data::ItemTable& items) const {
+            return equipment.DamageAfterDefense(damage, items);
+        }
         uint8_t skillSlotCnt = 0;
         std::vector<SkillSlotEntry> skillSlot;
 
@@ -74,7 +77,7 @@ export namespace Core {
             return true;
         }
 
-        void AddExperience(uint32_t reward) {
+        void AddExperience(uint32_t reward, const Data::GrowthTable& growthTable) {
             const uint64_t totalExp = static_cast<uint64_t>(exp) + reward;
             const uint32_t newExp = totalExp > std::numeric_limits<uint32_t>::max()
                 ? std::numeric_limits<uint32_t>::max() : static_cast<uint32_t>(totalExp);
@@ -84,7 +87,7 @@ export namespace Core {
             }
 
             // Only newly earned levels grant HP; saved levels and HP are never recalculated.
-            for (const auto& growth : Data::growthLevels) {
+            for (const auto& growth : growthTable) {
                 if (growth.level <= level)
                     continue;
                 if (growth.level > Data::growthMaxLevel || exp < growth.requiredTotalExp)

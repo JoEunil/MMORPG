@@ -513,6 +513,9 @@
     <ClCompile Include="Data\Data.Item.ixx">
       <Filter>Data</Filter>
     </ClCompile>
+    <ClCompile Include="Data\Data.ixx">
+      <Filter>Data</Filter>
+    </ClCompile>
     <ClCompile Include="World\Character\World.Character.Equipment.ixx">
       <Filter>World\Character</Filter>
     </ClCompile>

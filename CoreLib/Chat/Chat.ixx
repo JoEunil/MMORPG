@@ -8,7 +8,6 @@ import <atomic>;
 import <new>;
 import <unordered_map>;
 import <vector>;
-import Core.Initializer;
 import Base.Queue.NonBlockingBackPressure;
 
 import Core.Chat.Event;
@@ -20,7 +19,8 @@ import Core.Chat.ISessionLifecycleListener;
 import Core.Interface.INetworkSender;
 import Core.Packet.Writer;
 import Core.PerfCollector;
-import Base.Queue.BackPressurePolicy;
+import Base.Queue.BackPressurePolicy;
+
 export import :SessionManager;
 
 export namespace Core {
@@ -28,7 +28,7 @@ export namespace Core {
 
     class ChatThreadPool : public ISessionLifecycleListener {
         ChatEventHandler m_handler;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_chatIdGenerater;
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_chatIdGenerater{1};
         char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
 
         Base::NonBlockingBackPressureQueue<ChatEvent, CHAT_QUEUE_SIZE, CHAT_DEFER_QUEUE_SIZE> m_chatQueue;
@@ -39,20 +39,19 @@ export namespace Core {
         std::unordered_map<uint64_t, uint64_t> m_currentZoneSequence;
 
         std::vector<std::thread> m_workerThreadPool;
-        std::atomic<bool> m_running;
+        std::atomic<bool> m_running = false;
         // 일단 싱글 스레드, Chat Filtering 등 CPU 부하 작업이 추가되면 스레드 수 늘리기.
         // 스레드 늘린다면 Group 단위로 샤딩. ChatDestKey 활용.
         // zone 단위로만 샤딩한다면, guild, party 채팅을 위해서 전체 zone에 동일 채팅을 처리해야됨.
 
-        void Initialize(INetworkSender* sender, PacketWriter* w, CorePerfCollector* p) {
-            m_handler.Initialize(sender, w, p);
+      public:
+        ChatThreadPool(INetworkSender& sender, PacketWriter& writer, CorePerfCollector& perfCollector)
+            : m_handler(sender, writer, perfCollector) {
             m_currentZoneSequence.reserve(MAX_USER_CAPACITY);
-            m_chatIdGenerater.store(1, std::memory_order_relaxed);
         }
 
-        bool IsReady() const {
-            return m_handler.IsReady();
-        }
+        ~ChatThreadPool() override { Stop(); }
+
         void Start() {
             m_running.store(true, std::memory_order_relaxed);
             for (int i = 0; i < CHAT_WORKER_SIZE; i++) {
@@ -69,19 +68,16 @@ export namespace Core {
             }
         }
 
+      private:
         void ThreadFunc();
         bool ProcessQueuedEvent();
         template<typename ZoneEvent>
         void ProcessZoneTransition(const ZoneEvent& event);
 
-        friend class Initializer;
-
-      public:
         uint64_t OnSessionEnteredWorld(uint64_t sessionID, uint16_t zoneID, uint32_t profileID) override;
         void OnSessionZoneChanged(uint64_t sessionID, uint16_t previousZoneID, uint16_t currentZoneID) override;
         void OnSessionClosed(uint64_t sessionID, uint16_t zoneID) override;
 
-      private:
         uint64_t AddChatSession(uint64_t session, uint32_t profileId) {
             uint64_t chatID = m_chatIdGenerater.fetch_add(1, std::memory_order_relaxed);
 

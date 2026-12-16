@@ -5,6 +5,7 @@ export module Cache.Initializer;
 import <chrono>;
 import <memory>;
 import <string>;
+import Core.Data.Item;
 import Cache.Config;
 import Core.Interface.IMessagePool;
 import Core.Interface.ICacheResponseWriter;
@@ -24,7 +25,7 @@ export namespace Cache {
     public:
         // durableLogger가 없으면 CheckReady()가 실패한다. CheckReady()를 부르지 않는 테스트만 생략한다.
         Initializer(Core::ICachedClock& clock, Core::IMessagePool& messagePool,
-            const Core::ICacheResponseWriter& responseWriter, Core::IDurableLog* durableLogger = nullptr,
+            const Core::ICacheResponseWriter& responseWriter, const Data::ItemTable& items, Core::IDurableLog* durableLogger = nullptr,
             std::chrono::milliseconds walFsyncInterval = DEFAULT_WAL_FSYNC_INTERVAL, std::string walPrefix = "redo");
         ~Initializer();
 

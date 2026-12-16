@@ -107,15 +107,6 @@
 
 [World.ZoneState.ixx](../../CoreLib/World/World.ZoneState.ixx) · [ZoneState.cpp](../../CoreLib/World/ZoneState.cpp) · [World.Runtime.EventRouter-TickRunner.ixx](../../CoreLib/World/Runtime/World.Runtime.EventRouter-TickRunner.ixx)
 
-### Pimpl — Initializer 모듈의 순환 의존 끊기
-
-- **기존 문제.** 헤더 구조에서는 컴포넌트가 `friend class Initializer;`만 선언하면 됐고 Initializer에 의존하지 않았다. 모듈로 옮기면서 다른 모듈의 클래스를 전방 선언하거나 friend로 지정하려면 그 모듈을 직접 import해야 했다. Initializer 인터페이스는 컴포넌트를 멤버로 갖기 위해 컴포넌트 모듈을 import하므로, 컴포넌트가 Initializer를 import하면 모듈 인터페이스 사이에 순환이 생긴다. 모듈 인터페이스의 순환 의존은 금지된다.
-- **적용.** Pimpl 패턴으로 컴포넌트 멤버를 `Initializer.cpp`(모듈 구현 단위)의 `Components`로 옮기고, 인터페이스에는 공개 API와 `std::unique_ptr<Components>`만 남겼다. 컴포넌트 모듈은 구현 단위에서만 import하므로 모듈 인터페이스의 의존은 컴포넌트 → Initializer 단방향이 된다.
-- **효과.** 컴포넌트는 Initializer 모듈을 import해 friend로 지정하고, 초기화 함수(`Initialize`·`IsReady`)는 계속 Initializer에만 열어 둔다.
-- **이후 변경 (2026-12-16).** Net과 Cache는 컴포넌트가 생성자에서 의존성을 받도록 바꿔 `Initialize`·`IsReady`와 friend를 없앴다. 다른 라이브러리에서 늦게 들어오는 의존성은 Initializer의 `:Relay` 파티션에 둔 중계 객체로 연결한다. 컴포넌트가 Initializer를 import하지 않으므로 Pimpl의 원래 이유는 사라졌지만, 컴포넌트를 감추고 힙에 두기 위해 유지한다. Core는 아직 기존 방식이다.
-
-[Initializer.ixx](../../CoreLib/Initializer.ixx) · [Initializer.cpp](../../CoreLib/Initializer.cpp)
-
 ## 3. 리팩터링 기준
 
 책임과 상태 소유권, 실행 흐름을 명확하게 하고 필요한 만큼만 추상화하는 것을 기준으로 삼았다. 기법을 적용할 수 있는지보다 변경 이유와 유지할 동작을 설명할 수 있는지 확인했다.
@@ -159,11 +150,6 @@
 #### 운영 코드의 friend 접근
 
 - 내부 상태에 직접 접근하던 `friend` 관계를 제거하고, 필요한 동작과 인터페이스를 통해 요청하도록 정리했다. 테스트와 벤치마크를 위한 `friend`는 두지 않고, 테스트는 공개 API로 검증한다.
-- 남긴 `friend`는 특정 함수를 호출할 수 있는 곳을 하나로 제한하는 경우뿐이다.
-  - `Initializer`: 컴포넌트의 초기화 함수를 생성·의존성 연결 지점에만 연다.
-  - `TripleBuffer`: `BufferReader`의 생성자를 private으로 두고 소유 버퍼만 만들 수 있게 한다.
-  - `PacketPoolManager`: `PacketPool`의 준비 상태 확인(`IsReady`)을 풀을 관리하는 `PacketPoolManager`와 `Initializer`에만 연다.
-- 이후 변경 (2026-12-16): Net과 Cache에서는 `Initializer`와 `PacketPoolManager` friend를 없앴다. 시작·종료 함수는 public으로 두고, 다른 컴포넌트는 `IDBWorker`·`IFlushQueue` 같은 인터페이스로만 접근하게 해서 호출할 수 있는 곳을 제한한다. `Initializer` friend는 Core에만 남아 있다.
 
 ### 3.3 자원 수명과 데이터 표현
 

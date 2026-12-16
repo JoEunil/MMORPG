@@ -152,6 +152,7 @@
     <ClCompile Include="CoreLib\CharacterGrowth.cpp" />
     <ClCompile Include="CoreLib\ZoneEventQueue.cpp" />
     <ClCompile Include="CoreLib\MessageContractsTest.cpp" />
+    <ClCompile Include="CoreLib\CharacterEquipmentProcessor.cpp" />
     <ClCompile Include="CoreLib\WorldMap.cpp" />
     <ClCompile Include="BaseLib\FixedObjectPool.cpp" />
     <ClCompile Include="NetLib\AccumulatedBuffer.cpp" />

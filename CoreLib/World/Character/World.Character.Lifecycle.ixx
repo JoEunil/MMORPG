@@ -23,7 +23,7 @@ export namespace Core {
         const uint16_t zoneID;
         uint64_t generation = 0; // Advanced only after a successful registration.
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> internalIdGenerator = 1;
-        inline static ISessionZoneTransfer* sessionTransfers = nullptr;
+        ISessionZoneTransfer& sessionTransfers;
 
         std::optional<uint32_t> ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const;
         CharacterState PrepareCharacterForEntry(uint64_t sessionID, uint32_t internalID, const CharacterState& state) const;
@@ -31,10 +31,9 @@ export namespace Core {
         bool RestoreZoneTransfer(const CharacterState& original);
 
     public:
-        CharacterLifecycle(const ZoneArea& zoneArea, ZoneCells& zoneCells, ZoneCharacterStorage& storage, uint16_t id)
-            : area(zoneArea), cells(zoneCells), characters(storage), zoneID(id) {}
-        static void Initialize(ISessionZoneTransfer& transfers) { sessionTransfers = &transfers; }
-        static bool IsReady() { return sessionTransfers != nullptr; }
+        CharacterLifecycle(const ZoneArea& zoneArea, ZoneCells& zoneCells, ZoneCharacterStorage& storage, uint16_t id,
+            ISessionZoneTransfer& sessionTransfers)
+            : area(zoneArea), cells(zoneCells), characters(storage), zoneID(id), sessionTransfers(sessionTransfers) {}
         uint64_t GetGeneration() const { return generation; }
         void UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version);
 

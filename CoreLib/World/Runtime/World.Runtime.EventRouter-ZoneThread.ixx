@@ -1,10 +1,9 @@
 ﻿module;
 #include <cstdint>
 
-// ZoneThread is a partition of the router's module and is not exported: only the router can name it,
-// so its control functions can be public without a friend declaration.
 export module Core.World.Runtime.EventRouter:ZoneThread;
 import <atomic>;
+import <new>;
 import <thread>;
 
 import Core.World.Runtime.Event;
@@ -28,18 +27,19 @@ namespace Core {
         ZoneEventQueue workQueue;
         ZoneDisconnectQueue disconnects;
         std::atomic<bool> running = false;
-        uint16_t zoneID = 0;
-        ZoneHandler* handler = nullptr;
-        ZoneState* zone = nullptr;
-        ZoneTickRunner* tickRunner = nullptr;
-        CorePerfCollector* perfCollector = nullptr;
+        const uint16_t zoneID;
+        ZoneHandler& handler;
+        ZoneState& zone;
+        ZoneTickRunner& tickRunner;
+        CorePerfCollector& perfCollector;
 
         bool CanEnqueue(const ZoneEvent& event) const;
         void WorkerFunc();
     public:
+        ZoneThread(uint16_t zoneID, ZoneState& zone, ZoneTickRunner& tickRunner, ZoneHandler& handler,
+            CorePerfCollector& perfCollector)
+            : zoneID(zoneID), handler(handler), zone(zone), tickRunner(tickRunner), perfCollector(perfCollector) {}
         ~ZoneThread();
-        void Initialize(ZoneState& state, ZoneTickRunner& runner, ZoneHandler& zoneHandler, CorePerfCollector& perf);
-        bool IsReady() const;
         void Start();
         void Stop();
         bool Enqueue(ZoneEvent& event);

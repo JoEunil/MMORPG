@@ -3,6 +3,8 @@
 
 export module Core.World.Character.Equipment;
 
+import Core.Data.Item;
+
 export namespace Core {
     class Equipment {
         uint32_t m_weaponID = 0;
@@ -17,10 +19,10 @@ export namespace Core {
         uint32_t ShieldID() const { return m_shieldID; }
         uint32_t BodyID() const { return m_bodyID; }
 
-        uint16_t AttackBonus() const;
-        uint16_t EffectiveAttack(uint16_t baseAttack) const;
-        uint8_t DefensePercent() const;
-        uint64_t DamageAfterDefense(uint64_t damage) const;
+        uint16_t AttackBonus(const Data::ItemTable& items) const;
+        uint16_t EffectiveAttack(uint16_t baseAttack, const Data::ItemTable& items) const;
+        uint8_t DefensePercent(const Data::ItemTable& items) const;
+        uint64_t DamageAfterDefense(uint64_t damage, const Data::ItemTable& items) const;
 
     };
 }

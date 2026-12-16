@@ -3,6 +3,7 @@
 
 export module Core.Data.Item;
 import <filesystem>;
+import <functional>;
 import <optional>;
 import <string>;
 import <unordered_map>;
@@ -61,11 +62,12 @@ export namespace Data {
     };
 
 
-    extern const std::unordered_map<uint32_t, ItemData>& itemMap;
+    class ItemTable {
+        const std::unordered_map<uint32_t, ItemData> items;
 
-    void InitializeItemData(const std::filesystem::path& directory);
-
-    const ItemData* FindItem(uint32_t itemID);
-
-    bool CanEquip(EquipmentSlot slot, uint32_t itemID);
+    public:
+        explicit ItemTable(const std::filesystem::path& directory);
+        std::optional<std::reference_wrapper<const ItemData>> FindItem(uint32_t itemID) const;
+        bool CanEquip(EquipmentSlot slot, uint32_t itemID) const;
+    };
 }

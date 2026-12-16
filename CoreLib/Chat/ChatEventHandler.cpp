@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstdint>
 
@@ -44,7 +44,7 @@ namespace Core {
     }
 
     void ChatEventHandler::SendWhisper(const ChatMessageEvent& event, uint64_t chatID, uint32_t profileId) {
-        auto packet = writer->GetChatWhisperPacket(chatID, profileId, event.message);
+        auto packet = writer.GetChatWhisperPacket(chatID, profileId, event.message);
         if (!packet)
             return;
 
@@ -53,13 +53,13 @@ namespace Core {
             return;
         }
 
-        networkSender->SendDataUnique(*destSession, std::move(packet));
-        auto senderPacket = writer->GetChatWhisperPacket(chatID, profileId, event.message);
+        networkSender.SendDataUnique(*destSession, std::move(packet));
+        auto senderPacket = writer.GetChatWhisperPacket(chatID, profileId, event.message);
         if (senderPacket) {
-            networkSender->SendDataUnique(event.senderSessionID, std::move(senderPacket));
-            perfCollector->AddChatSend(2);
+            networkSender.SendDataUnique(event.senderSessionID, std::move(senderPacket));
+            perfCollector.AddChatSend(2);
         } else {
-            perfCollector->AddChatSend(1);
+            perfCollector.AddChatSend(1);
         }
     }
 
@@ -71,7 +71,7 @@ namespace Core {
             if (!members)
                 return;
             for (auto session : *members) {
-                networkSender->SendData(session, packet);
+                networkSender.SendData(session, packet);
             }
             recipientCount = members->size();
             break;
@@ -79,7 +79,7 @@ namespace Core {
         case CHAT_SCOPE::Global: {
             const auto& sessions = m_sessions.GetSessions();
             for (const auto& [session, user] : sessions) {
-                networkSender->SendData(session, packet);
+                networkSender.SendData(session, packet);
             }
             recipientCount = sessions.size();
             break;
@@ -89,7 +89,7 @@ namespace Core {
         }
 
         const auto* batch = parseBody<ChatBatchNotifyBody>(packet->GetBuffer());
-        perfCollector->AddChatSend(batch->chatCnt * recipientCount);
+        perfCollector.AddChatSend(batch->chatCnt * recipientCount);
     }
 
     void ChatEventHandler::ProcessChat(const ChatMessageEvent& curr, uint64_t chatID, uint32_t profileId) {
@@ -106,7 +106,7 @@ namespace Core {
     void ChatEventHandler::AppendToChatBatch(const ChatMessageEvent& curr, uint64_t chatID, uint32_t profileId) {
         auto it = m_packets.find(curr.key);
         if (it != m_packets.end()) {
-            uint16_t count = writer->WriteChatBatchPacketField(it->second, chatID, profileId, curr.message);
+            uint16_t count = writer.WriteChatBatchPacketField(it->second, chatID, profileId, curr.message);
             if (count == 0 || count == MAX_CHAT_PACKET) {
                 SendPacketGroup(it->first, it->second);
                 m_packets.erase(it);
@@ -115,8 +115,8 @@ namespace Core {
                 return;
         }
 
-        auto packet = writer->GetInitialChatBatchPacket(curr.key.scope);
-        if (packet && writer->WriteChatBatchPacketField(packet, chatID, profileId, curr.message) != 0)
+        auto packet = writer.GetInitialChatBatchPacket(curr.key.scope);
+        if (packet && writer.WriteChatBatchPacketField(packet, chatID, profileId, curr.message) != 0)
             m_packets.emplace(curr.key, std::move(packet));
     }
 

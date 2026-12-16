@@ -1,4 +1,5 @@
 ﻿module;
+#include <cstddef>
 #include <cstdint>
 
 export module Core.Data.Monster;
@@ -70,8 +71,6 @@ export namespace Data {
         }
     };
 
-    extern const std::vector<MonsterData>& monsters;
-
-    void ValidateMonsterData(const MonsterData& monster, const std::filesystem::path& source);
-    void InitializeMonsterData(const std::filesystem::path& directory);
+    void ValidateMonsterData(const MonsterData& monster, std::size_t monsterSkillCount, const std::filesystem::path& source);
+    std::vector<MonsterData> LoadMonsterData(const std::filesystem::path& directory, std::size_t monsterSkillCount);
 }

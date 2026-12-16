@@ -26,9 +26,9 @@ namespace Core {
 
         ChatSessionManager m_sessions;
         std::unordered_map<ChatDestKey, std::shared_ptr<IPacket>, ChatDestKeyHash> m_packets;
-        PacketWriter* writer = nullptr;
-        INetworkSender* networkSender = nullptr;
-        CorePerfCollector* perfCollector = nullptr;
+        PacketWriter& writer;
+        INetworkSender& networkSender;
+        CorePerfCollector& perfCollector;
 
         void SendWhisper(const ChatMessageEvent& event, uint64_t chatID, uint32_t profileId);
         void SendPacketGroup(ChatDestKey key, std::shared_ptr<IPacket> packet);
@@ -36,23 +36,9 @@ namespace Core {
         void AppendToChatBatch(const ChatMessageEvent& event, uint64_t chatID, uint32_t profileId);
 
     public:
-        void Initialize(INetworkSender* sender, PacketWriter* w, CorePerfCollector* p) {
-            networkSender = sender;
-            writer = w;
-            perfCollector = p;
+        ChatEventHandler(INetworkSender& sender, PacketWriter& writer, CorePerfCollector& perfCollector)
+            : writer(writer), networkSender(sender), perfCollector(perfCollector) {
             m_packets.reserve(100);
-        }
-
-        bool IsReady() const {
-            if (networkSender == nullptr) {
-                sysLogger->LogError("ChatEventHandler", "network sender not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (writer == nullptr) {
-                sysLogger->LogError("ChatEventHandler", "writer not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
         }
 
         void Process(const ChatSessionAddEvent& event);

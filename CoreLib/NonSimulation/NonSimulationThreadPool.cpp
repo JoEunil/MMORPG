@@ -8,6 +8,7 @@ import <thread>;
 import <atomic>;
 import <sstream>;
 
+import Core.LoggerGlobal;
 import Core.Interface.IPacketView;
 import Base.Queue.BackPressurePolicy;
 
@@ -43,7 +44,7 @@ namespace Core {
         NonSimulationEvent event;
         while (m_eventQueue.Dequeue(event))
         {
-            dispatcher->Process(event);
+            dispatcher.Process(event);
         }
         sysLogger->LogInfo("NonSimulationThreadPool", "non zone worker stopped", {{"func", __func__}, {"threadID", ss.str()}});
     }
@@ -64,7 +65,7 @@ namespace Core {
         NonSimulationEvent event = NonSimulationLobbyReturnEvent{transfer};
         if (m_eventQueue.Enqueue(event, Base::Priority::Important) == Base::EnqueueResult::Rejected) {
             errorLogger->LogWarn("NonSimulationThreadPool", "lobby return queue overflow", {{"func", __func__}});
-            dispatcher->Process(event);
+            dispatcher.Process(event);
         }
     }
 
@@ -75,7 +76,7 @@ namespace Core {
         NonSimulationEvent event = NonSimulationDisconnectEvent{sessionID};
         if (m_eventQueue.Enqueue(event, Base::Priority::Important) == Base::EnqueueResult::Rejected) {
             errorLogger->LogError("NonSimulationThreadPool", "disconnect queue overflow", {{"func", __func__}, {"session", sessionID}});
-            dispatcher->Process(event);
+            dispatcher.Process(event);
         }
     }
 }

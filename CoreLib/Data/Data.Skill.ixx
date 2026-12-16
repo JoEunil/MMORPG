@@ -58,8 +58,10 @@ export namespace Data {
         std::vector<SkillPhase> phases;
     };
 
-    extern const std::vector<SkillData>& skillList;
-    extern const std::vector<SkillData>& monsterSkillList;
+    struct SkillTable {
+        const std::vector<SkillData> player;
+        const std::vector<SkillData> monster;
 
-    void InitializeSkillData(const std::filesystem::path& directory);
+        explicit SkillTable(const std::filesystem::path& directory);
+    };
 }

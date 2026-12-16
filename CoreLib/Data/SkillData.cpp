@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <cstdint>
 
 module Core.Data.Skill;
@@ -12,10 +12,6 @@ import Core.Data.CsvReader;
 
 namespace Data {
     namespace {
-        std::vector<SkillData> playerSkills;
-        std::vector<SkillData> monsterSkills;
-        bool skillsInitialized = false;
-
         std::vector<SkillData> LoadSkillData(const std::filesystem::path& skillsPath, const std::filesystem::path& phasesPath) {
             CsvReader skills(skillsPath, {"skillID", "flags", "mana", "coolDown"});
             std::vector<SkillData> result;
@@ -111,16 +107,7 @@ namespace Data {
         }
     }
 
-    const std::vector<SkillData>& skillList = playerSkills;
-    const std::vector<SkillData>& monsterSkillList = monsterSkills;
-
-    void InitializeSkillData(const std::filesystem::path& directory) {
-        if (skillsInitialized)
-            throw std::logic_error("Skill data is already initialized.");
-        auto players = LoadSkillData(directory / "PlayerSkills.csv", directory / "PlayerSkillPhases.csv");
-        auto monsters = LoadSkillData(directory / "MonsterSkills.csv", directory / "MonsterSkillPhases.csv");
-        playerSkills.swap(players);
-        monsterSkills.swap(monsters);
-        skillsInitialized = true;
-    }
+    SkillTable::SkillTable(const std::filesystem::path& directory)
+        : player(LoadSkillData(directory / "PlayerSkills.csv", directory / "PlayerSkillPhases.csv"))
+        , monster(LoadSkillData(directory / "MonsterSkills.csv", directory / "MonsterSkillPhases.csv")) {}
 }

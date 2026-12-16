@@ -6,7 +6,6 @@ import <atomic>;
 import <condition_variable>;
 import <thread>;
 import <vector>;
-import Core.Initializer;
 import Base.Queue.Ring;
 
 import Core.Interface.IMessageQueue;
@@ -27,31 +26,17 @@ export namespace Core {
 
 		std::atomic<bool> m_running = false;
 
-		CacheResponseHandler* handler = nullptr;
-        CoreMessagePool* messagePool = nullptr;
-		void Initialize(CacheResponseHandler* h, CoreMessagePool* m) {
-			handler = h;
-            messagePool = m;
-		}
-        
-        bool IsReady() {
-            if (handler == nullptr) {
-                sysLogger->LogError("InMemoryQueue", "handler not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (messagePool == nullptr) {
-                sysLogger->LogError("InMemoryQueue", "messagePool not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
+		CacheResponseHandler& handler;
+		CoreMessagePool& messagePool;
+
+		void ThreadFunc();
+	public:
+		InMemoryQueue(CacheResponseHandler& handler, CoreMessagePool& messagePool)
+			: handler(handler), messagePool(messagePool) {}
 
 		void Start();
 		void Stop();
 
-		void ThreadFunc();
-		friend class Initializer;
-	public:
 		~InMemoryQueue() {
 			Stop();
 		}

@@ -42,8 +42,8 @@ namespace Core {
             result.status = static_cast<uint8_t>(ItemUseStatus::StaleRequest);
             return ItemUseOutcome{.response = result};
         }
-        const auto* item = Data::FindItem(request.itemID);
-        const auto* potion = item == nullptr ? nullptr : std::get_if<Data::ItemDataPotion>(&item->details);
+        const auto item = items.FindItem(request.itemID);
+        const auto* potion = !item ? nullptr : std::get_if<Data::ItemDataPotion>(&item->get().details);
         ItemUseOutcome outcome{.response = result};
         outcome.response.status = static_cast<uint8_t>(ItemUseStatus::Unsupported);
         if (potion != nullptr) {

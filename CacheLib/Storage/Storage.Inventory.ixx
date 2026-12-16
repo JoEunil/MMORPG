@@ -12,6 +12,7 @@ import <iomanip>;
 import <sstream>;
 import <utility>;
 import <unordered_map>;
+import Core.Data.Item;
 import Cache.Storage;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;
@@ -67,6 +68,7 @@ export namespace Cache {
         using Key = InventoryKey;
         using KeyHash = InventoryKeyHash;
         using Result = InventoryCacheItem;
+        const Data::ItemTable& items;
         // WAL 기록 실패 시에도 메모리 변경·dirty 등록을 유지하고 DB flush로 저장한다.
         std::function<uint64_t(uint64_t, const InventoryData&)>  m_walFn;
 
@@ -84,9 +86,8 @@ export namespace Cache {
         CACHE_STATUS GetOrLoad(uint16_t shardIndex, const Key& key, Result& outResult);
         CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
     public:
-        CacheStorageInventory(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock)
-            : CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>(worker, clock) {
-        }
+        CacheStorageInventory(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock, const Data::ItemTable& items)
+            : CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>(worker, clock), items(items) {}
         // WALManager가 기동 시 WAL 기록 함수를 연결하고 복구 레코드를 재생할 때 사용한다.
         void SetWalFn(std::function<uint64_t(uint64_t, const InventoryData&)> f) {
             m_walFn = std::move(f);
@@ -101,7 +102,7 @@ export namespace Cache {
             std::function<void(Core::ItemOperationResult)> completed) override;
         InventoryCacheItem Getter(uint64_t characterID);
         std::tuple<CACHE_STATUS, uint32_t, uint16_t, uint16_t> PartialUpdate(uint64_t characterID, uint32_t itemID, uint8_t op, int32_t change);
-        static std::unique_ptr<FlushCommand> GetFlushCommand(Key key, Result result);
+        std::unique_ptr<FlushCommand> GetFlushCommand(Key key, Result result) const;
         // outbox → inbox 배송. AVAILABLE: 지급됨 / DUPLICATED: 이미 지급(스킵) / BLOCKED: 인벤·링 가득
         CACHE_STATUS DeliverItem(uint64_t characterID, uint64_t event_id, uint32_t itemID, uint32_t quantity);
         bool AdvanceInboxHead(uint16_t shardIndex, Key key, uint8_t snapshotHead, uint8_t claimedCnt);

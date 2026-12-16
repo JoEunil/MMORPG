@@ -8,6 +8,7 @@ import <memory>;
 import <string>;
 import <utility>;
 
+import Core.Data.Item;
 import Cache.Persistence.Dispatcher;
 import Cache.Persistence.Flush;
 import Cache.DB.Config;
@@ -54,17 +55,17 @@ namespace Cache {
         Core::IDurableLog* const durableLogger;
 
         Components(Core::ICachedClock& clock, Core::IMessagePool& messagePool, const Core::ICacheResponseWriter& responseWriter,
-            Core::IDurableLog* durableLog, std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
+            const Data::ItemTable& items, Core::IDurableLog* durableLog, std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
             : dbWorkerGame(connectionPoolGame, GAME_DB_WORKER_THREADPOOL_SIZE)
             , dbWorkerBazaar(connectionPoolBazaar, BAZAAR_DB_WORKER_THREADPOOL_SIZE)
-            , cache_inventory(dbWorkerGame, clock)
+            , cache_inventory(dbWorkerGame, clock, items)
             , cache_currency(dbWorkerGame, clock)
             , cache_profile(dbWorkerGame)
-            , bazaarRegistration(cache_inventory, cache_currency, dbWorkerBazaar)
-            , flush(connectionPoolGame, connectionPoolBazaar, cache_inventory, cache_currency,
+            , bazaarRegistration(cache_inventory, cache_currency, dbWorkerBazaar, items)
+            , flush(connectionPoolGame, connectionPoolBazaar, cache_inventory, cache_currency, items,
                 [this](uint64_t characterID, uint64_t flushedLsn) { walManager.OnInventoryFlushed(characterID, flushedLsn); })
             , dispatcher(flush, cache_inventory, cache_currency, clock)
-            , walManager(cache_inventory, connectionPoolGame, walFsyncInterval, std::move(walPrefix))
+            , walManager(cache_inventory, connectionPoolGame, items, walFsyncInterval, std::move(walPrefix))
             , responses(sendRelay, responseWriter, messagePool)
             , bazaarHandler(responses, dbWorkerBazaar, cache_inventory, bazaarRegistration)
             , currencyHandler(responses, cache_currency)
@@ -73,15 +74,13 @@ namespace Cache {
             , characterHandler(responses, dbWorkerGame, cache_inventory, cache_profile)
             , messageDispatcher(bazaarHandler, currencyHandler, diamondHandler, inventoryHandler, characterHandler)
             , recvMQ(messageDispatcher, messagePool, durableLog)
-            , durableLogger(durableLog) 
-        {}
+            , durableLogger(durableLog) {}
     };
 
     Initializer::Initializer(Core::ICachedClock& clock, Core::IMessagePool& messagePool,
-        const Core::ICacheResponseWriter& responseWriter, Core::IDurableLog* durableLogger,
+        const Core::ICacheResponseWriter& responseWriter, const Data::ItemTable& items, Core::IDurableLog* durableLogger,
         std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
-        : m(std::make_unique<Components>(clock, messagePool, responseWriter, durableLogger, walFsyncInterval, std::move(walPrefix))) {
-    }
+        : m(std::make_unique<Components>(clock, messagePool, responseWriter, items, durableLogger, walFsyncInterval, std::move(walPrefix))) {}
 
     Initializer::~Initializer() {
         Shutdown();

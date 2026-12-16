@@ -3,6 +3,8 @@
 
 export module Core.World.Monster.Controller;
 
+import Core.Data.HuntingZone;
+import Core.Data.Skill;
 import Core.World.Storage.Character;
 import Core.World.Storage.Monster;
 import Core.World.Character.Skill;
@@ -20,6 +22,8 @@ export namespace Core {
         ZoneSkillProcessor& skills;
         MonsterDeltaTracker& monsterDeltas;
         const uint16_t zoneID;
+        const Data::HuntingTable& hunting;
+        const Data::SkillTable& skillTable;
 
         enum class MonsterOutcome : uint8_t { None, ReturnStepDone, ChaseAborted, RespawnDue };
 
@@ -35,9 +39,10 @@ export namespace Core {
 
     public:
         ZoneMonsterController(const ZoneArea& zoneArea, ZoneCells& zoneCells, ZoneCharacterStorage& characterStorage,
-            ZoneMonsterStorage& monsterStorage, ZoneSkillProcessor& skillProcessor, MonsterDeltaTracker& tracker, uint16_t id)
+            ZoneMonsterStorage& monsterStorage, ZoneSkillProcessor& skillProcessor, MonsterDeltaTracker& tracker, uint16_t id,
+            const Data::HuntingTable& hunting, const Data::SkillTable& skillTable)
             : area(zoneArea), cells(zoneCells), characters(characterStorage), monsters(monsterStorage), skills(skillProcessor),
-              monsterDeltas(tracker), zoneID(id) {}
+              monsterDeltas(tracker), zoneID(id), hunting(hunting), skillTable(skillTable) {}
 
         void InitializeMonster();
         void UpdateMonster();

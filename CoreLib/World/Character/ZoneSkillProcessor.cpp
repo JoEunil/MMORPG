@@ -9,6 +9,7 @@ import <functional>;
 import <optional>;
 import <vector>;
 
+import Core.LoggerGlobal;
 import Core.World.Storage.Monster;
 import Core.PerfCollector;
 import Core.Data.Skill;
@@ -38,11 +39,11 @@ namespace Core {
             return;
         }
         auto& skill = character.skillSlot[skillSlot];
-        if (skill.skillID >= Data::skillList.size()) {
+        if (skill.skillID >= skills.player.size()) {
             cheatList.emplace_back(sessionID, 1);
             return;
         }
-        const Data::SkillData& skillInfo = Data::skillList[skill.skillID];
+        const Data::SkillData& skillInfo = skills.player[skill.skillID];
 
         if (skill.skillCoolDownTick != 0 || std::cmp_less(character.mp, skillInfo.mana)) // 스킬 시전 불가능한 상태
             return;
@@ -129,7 +130,7 @@ namespace Core {
         for (int k = 0; k < cell.activeSkills.size(); k++)
         {
             auto& skill = cell.activeSkills[k];
-            const auto& skillData = skill.casterType == 0 ? Data::skillList[skill.skillId] : Data::monsterSkillList[skill.skillId];
+            const auto& skillData = skill.casterType == 0 ? skills.player[skill.skillId] : skills.monster[skill.skillId];
             if (skill.currentTick < skillData.phases[skill.currentPhase].tick) {
                 continue;
             }
@@ -177,8 +178,8 @@ namespace Core {
     }
 
     void ZoneSkillProcessor::ApplyHit(std::optional<std::reference_wrapper<CharacterState>> c, ActiveSkill& skill, int idx) {
-        perfCollector->AddHitCnt(zoneID);
-        const auto& skillData = skill.casterType == 0 ? Data::skillList[skill.skillId] : Data::monsterSkillList[skill.skillId];
+        perfCollector.AddHitCnt(zoneID);
+        const auto& skillData = skill.casterType == 0 ? skills.player[skill.skillId] : skills.monster[skill.skillId];
         if (skill.casterType == 0)
             ApplyPlayerHit(c.value().get(), skill, skillData, idx);
         else
@@ -236,7 +237,7 @@ namespace Core {
     void ZoneSkillProcessor::ApplyHitToMonster(CharacterState& caster, MonsterState& target,
         const ActiveSkill& skill, const Data::SkillData& skillData) {
         const auto& phase = skillData.phases[skill.currentPhase];
-        auto damage = caster.EffectiveAttack() * phase.attack;
+        auto damage = caster.EffectiveAttack(items) * phase.attack;
         if (skillData.flags & Data::SkillFlags::Critical) {
             // critical 적용..
             damage *= 2;
@@ -246,7 +247,7 @@ namespace Core {
             target.hp = 0;
             // 일단 막타 친 사람만 보상..
             // 보스몬스터의 경우 hitter list로 보상 분배하도록 처리해야됨.
-            caster.AddExperience(target.data->reward.exp);
+            caster.AddExperience(target.data->reward.exp, growthTable);
             if (target.data->id <= 1) GrantMonsterReward(caster, target.data->reward.gold);
             characters.AddToDirtyList(caster);
         }
@@ -321,7 +322,7 @@ namespace Core {
             });
             return CharacterHitResult::Parried;
         }
-        damage = character.DamageAfterDefense(damage);
+        damage = character.DamageAfterDefense(damage, items);
         character.hp = damage >= static_cast<uint64_t>(character.hp) ? 0 : character.hp - static_cast<int>(damage);
         if (character.hp <= 0) {
             character.hp = 0;
@@ -336,9 +337,9 @@ namespace Core {
 
     void ZoneSkillProcessor::GrantMonsterReward(const CharacterState& character, uint64_t gold) {
         const auto sessionID = character.sessionID;
-        if (cacheCommands->EnqueueGoldDeposit(sessionID, character.characterID, gold) == Base::EnqueueResult::Rejected) {
+        if (cacheCommands.EnqueueGoldDeposit(sessionID, character.characterID, gold) == Base::EnqueueResult::Rejected) {
             errorLogger->LogError("ZoneSkillProcessor", "gold deposit queue rejected", {{"func", __func__}, {"sessionID", sessionID}, {"characterID", character.characterID}, {"gold", gold}});
-            responses->Enqueue(sessionID, writer->WriteGoldReward(0));
+            responses.Enqueue(sessionID, writer.WriteGoldReward(0));
         }
     }
     void ZoneSkillProcessor::RegisterMonsterSkill(MonsterState& monster, uint16_t skillID) {

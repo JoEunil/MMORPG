@@ -10,6 +10,7 @@ import <memory>;
 import <optional>;
 import <vector>;
 
+import Core.Data;
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message;
 import Core.Cache.Message.Pool;
@@ -25,6 +26,10 @@ import Core.Interface.ICachedClock;
 import Core.Interface.IMessage;
 import Core.Interface.IProfileCache;
 import Core.Interface.ProfileEntry;
+
+namespace TestSupport {
+    const Data::GameData& GetGameData();
+}
 
 // Profile Cache 통합테스트
 // GAME_TEST_DATABASE=1일 때만 실행한다. 전용 테스트 DB와 Resources/DB/createCharacter.sql 시딩 필요.
@@ -98,7 +103,7 @@ protected:
         if (Cache::GetEnvVar("GAME_TEST_DATABASE") != "1") {
             GTEST_SKIP() << "Requires a seeded test DB; opt in with GAME_TEST_DATABASE=1";
         }
-        init.emplace(clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/profile-cache-test/redo");
+        init.emplace(clock, messagePool, responseWriter, TestSupport::GetGameData().items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/profile-cache-test/redo");
         init->InjectDependencies(&mockMQ);
         init->Start();
         recvMQ = init->GetMessageQueue();

@@ -9,7 +9,6 @@ import <array>;
 import <stop_token>;
 import <thread>;
 import <new>;
-import Core.Initializer;
 
 import Core.LoggerGlobal;
 import Core.World.Config;
@@ -17,50 +16,28 @@ import Core.World.Config;
 export namespace Core {
     struct alignas(std::hardware_destructive_interference_size) ZonePerfData {// per sec
         // single thread access
-        std::atomic<uint64_t> packetProcessed;
-        std::atomic<uint64_t> tick;
-        std::atomic<uint64_t> actionFieldCount;
-        std::atomic<uint64_t> deltaFieldCount;
-        std::atomic<uint64_t> characterCount;
-        std::atomic<uint64_t> monsterDeltaFieldCount;
-        std::atomic<uint64_t> monsterCount;
-        std::atomic<uint64_t> hitCount;
-        std::atomic<uint64_t> zoneWorkDropCnt;
+        std::atomic<uint64_t> packetProcessed{0};
+        std::atomic<uint64_t> tick{0};
+        std::atomic<uint64_t> actionFieldCount{0};
+        std::atomic<uint64_t> deltaFieldCount{0};
+        std::atomic<uint64_t> characterCount{0};
+        std::atomic<uint64_t> monsterDeltaFieldCount{0};
+        std::atomic<uint64_t> monsterCount{0};
+        std::atomic<uint64_t> hitCount{0};
+        std::atomic<uint64_t> zoneWorkDropCnt{0};
     };
 
     class CorePerfCollector {
         std::array<ZonePerfData,ZONE_COUNT> zones;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> chatSendCnt;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastEnqueuCnt;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastPopCnt;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastSendCnt;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastDropCnt;
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> chatSendCnt{0};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastEnqueuCnt{0};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastPopCnt{0};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastSendCnt{0};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastDropCnt{0};
         char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
 
         std::jthread m_thread;
 
-        void Initialize() {
-            chatSendCnt.store(0, std::memory_order_relaxed);
-            broadcastEnqueuCnt.store(0, std::memory_order_relaxed);
-            broadcastPopCnt.store(0, std::memory_order_relaxed);
-            broadcastDropCnt.store(0, std::memory_order_relaxed);
-            for (int i = 0; i < ZONE_COUNT; i++)
-            {
-                zones[i].packetProcessed.store(0, std::memory_order_relaxed);
-                zones[i].tick.store(0, std::memory_order_relaxed);
-                zones[i].actionFieldCount.store(0, std::memory_order_relaxed);
-                zones[i].deltaFieldCount.store(0, std::memory_order_relaxed);
-                zones[i].characterCount.store(0, std::memory_order_relaxed);
-                zones[i].monsterDeltaFieldCount.store(0, std::memory_order_relaxed);
-                zones[i].monsterCount.store(0, std::memory_order_relaxed);
-                zones[i].hitCount.store(0, std::memory_order_relaxed);
-                zones[i].zoneWorkDropCnt.store(0, std::memory_order_relaxed);
-            }
-        }
-        bool IsReady() {
-            return true;
-        }
-        friend class Initializer;
     public:
         void Start() {
             m_thread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });

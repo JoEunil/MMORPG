@@ -2,7 +2,6 @@
 #include <cstdint>
 
 export module Core.World.Runtime.Handler;
-import Core.Initializer;
 
 import Core.Interface.IPacketView;
 import Core.World.Runtime.Event;
@@ -13,54 +12,16 @@ import Core.World.ZoneState;
 import Core.Response.Worker.IServerResponseQueue;
 import Core.Packet.Writer;
 import Core.World.Runtime.EventHandler;
-import Core.LoggerGlobal;
 import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 
 export namespace Core {
     class ZoneHandler {
-        IServerResponseQueue* responses = nullptr;
-        PacketWriter* writer = nullptr;
-        SessionManager* sessionManager = nullptr;
-        IZoneTransfer* zoneTransfer = nullptr;
-        IZoneRequestQueue* zoneRequests = nullptr;
-        ZoneEventHandler* events = nullptr;
-
-        void Initialize(SessionManager* m, IServerResponseQueue& responseQueue, PacketWriter& packetWriter, IZoneTransfer& transfer, IZoneRequestQueue& requests, ZoneEventHandler& eventHandler) {
-            sessionManager = m;
-            responses = &responseQueue;
-            writer = &packetWriter;
-            zoneTransfer = &transfer;
-            zoneRequests = &requests;
-            events = &eventHandler;
-        }
-
-        bool IsReady() const {
-            if (sessionManager == nullptr) {
-                sysLogger->LogError("ZoneHandler", "sessionManager not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (writer == nullptr) {
-                sysLogger->LogError("ZoneHandler", "packet writer not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (responses == nullptr) {
-                sysLogger->LogError("ZoneHandler", "response queue not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (zoneRequests == nullptr) {
-                sysLogger->LogError("ZoneHandler", "zone request queue not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (zoneTransfer == nullptr) {
-                sysLogger->LogError("ZoneHandler", "zone transfer not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (events == nullptr) {
-                sysLogger->LogError("ZoneHandler", "zone event handler not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
+        IServerResponseQueue& responses;
+        PacketWriter& writer;
+        SessionManager& sessionManager;
+        IZoneTransfer& zoneTransfer;
+        IZoneRequestQueue& zoneRequests;
+        ZoneEventHandler& events;
 
         void ProcessAction(ZoneState& zone, const ActionRequestBody& action, uint64_t sessionID);
         void ProcessItemUse(ZoneState& zone, IPacketView* packet);
@@ -80,9 +41,12 @@ export namespace Core {
             size_t operator()(const ZoneRespawnEvent& event) const;
         };
 
-        friend class Initializer;
-
       public:
+        ZoneHandler(SessionManager& sessionManager, IServerResponseQueue& responses, PacketWriter& writer,
+            IZoneTransfer& zoneTransfer, IZoneRequestQueue& zoneRequests, ZoneEventHandler& events)
+            : responses(responses), writer(writer), sessionManager(sessionManager), zoneTransfer(zoneTransfer),
+              zoneRequests(zoneRequests), events(events) {}
+
         size_t ProcessEvent(ZoneState& zone, ZoneEvent& event);
         void SaveRemainingCharacters(ZoneState& zone);
         void Process(ZoneState& zone, IPacketView* p);

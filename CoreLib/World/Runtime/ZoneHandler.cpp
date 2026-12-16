@@ -26,32 +26,32 @@ namespace Core {
     }
 
     size_t ZoneHandler::EventVisitor::operator()(const ZoneTransferEvent& event) const {
-        handler.events->ProcessZoneTransfer(zone, event.transfer, false);
+        handler.events.ProcessZoneTransfer(zone, event.transfer, false);
         return 0;
     }
 
     size_t ZoneHandler::EventVisitor::operator()(const ZoneTransferRejectedEvent& event) const {
-        handler.events->ProcessZoneTransfer(zone, event.transfer, true);
+        handler.events.ProcessZoneTransfer(zone, event.transfer, true);
         return 0;
     }
 
     size_t ZoneHandler::EventVisitor::operator()(const ZoneProfileVersionEvent& event) const {
-        handler.events->ApplyProfileVersion(zone, event.update);
+        handler.events.ApplyProfileVersion(zone, event.update);
         return 0;
     }
 
     size_t ZoneHandler::EventVisitor::operator()(const ZoneBootstrapEvent& event) const {
-        handler.events->ProcessBootstrap(zone, event);
+        handler.events.ProcessBootstrap(zone, event);
         return 0;
     }
 
     size_t ZoneHandler::EventVisitor::operator()(const ZoneLobbyEntryEvent& event) const {
-        handler.events->ProcessLobbyEntry(zone, event);
+        handler.events.ProcessLobbyEntry(zone, event);
         return 0;
     }
 
     size_t ZoneHandler::EventVisitor::operator()(const ZoneRespawnEvent& event) const {
-        handler.events->ProcessRespawn(zone, event);
+        handler.events.ProcessRespawn(zone, event);
         return 0;
     }
 
@@ -59,16 +59,16 @@ namespace Core {
         if (!std::isfinite(action.aimAngle) || action.aimAngle < 0 || action.aimAngle >= 360)
             return;
         std::optional<ZoneRequestRoute> resync;
-        if (!sessionManager->CheckZoneAction(ZoneSessionContext{.sessionID = sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = action.ownershipEpoch}, resync)) {
+        if (!sessionManager.CheckZoneAction(ZoneSessionContext{.sessionID = sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = action.ownershipEpoch}, resync)) {
             if (resync)
-                zoneRequests->TryEnqueueBootstrap(ZoneSessionContext{.sessionID = sessionID, .zoneID = resync->zoneID, .ownershipEpoch = resync->ownershipEpoch}, true);
+                zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = sessionID, .zoneID = resync->zoneID, .ownershipEpoch = resync->ownershipEpoch}, true);
             return;
         }
-        zone.ApplyAction(sessionID, action, *zoneTransfer);
+        zone.ApplyAction(sessionID, action, zoneTransfer);
     }
 
     ParryResponseBody ZoneHandler::ProcessParry(ZoneState& zone, uint64_t sessionID, const ParryRequestBody& request) {
-        if (const auto rejection = sessionManager->GetParryRejection(sessionID, zone.GetZoneID(), request))
+        if (const auto rejection = sessionManager.GetParryRejection(sessionID, zone.GetZoneID(), request))
             return ParryResponseBody{
                 .requestID = request.requestID,
                 .ownershipEpoch = request.ownershipEpoch,
@@ -89,7 +89,7 @@ namespace Core {
             .remainingQuantity = 0,
             .cooldownRemainingTicks = 0
         });
-        responses->Enqueue(p->GetSessionID(), writer->WriteItemUseResponse(result));
+        responses.Enqueue(p->GetSessionID(), writer.WriteItemUseResponse(result));
     }
 
     void ZoneHandler::ProcessEquipment(ZoneState& zone, IPacketView* p) {
@@ -116,18 +116,18 @@ namespace Core {
             .status = static_cast<uint8_t>(EquipmentStatus::Invalid),
             .slot = slot
         };
-        const auto check = sessionManager->CheckEquipment(p->GetSessionID(), zoneID, requestID, epoch, write, slot, itemID, result);
+        const auto check = sessionManager.CheckEquipment(p->GetSessionID(), zoneID, requestID, epoch, write, slot, itemID, result);
         if (check == SessionRequestStatus::Ready) {
             if (const auto applied = zone.Equipment(p->GetSessionID(), requestID, epoch, write, slot, itemID)) {
                 result = *applied;
                 if (write)
-                    sessionManager->RememberEquipment(p->GetSessionID(), zoneID, itemID, result);
+                    sessionManager.RememberEquipment(p->GetSessionID(), zoneID, itemID, result);
             }
         } else if (check == SessionRequestStatus::StaleOwnership)
             result.status = static_cast<uint8_t>(EquipmentStatus::StaleOwnership);
         else if (check == SessionRequestStatus::StaleRequest)
             result.status = static_cast<uint8_t>(EquipmentStatus::StaleRequest);
-        responses->Enqueue(p->GetSessionID(), writer->WriteEquipmentResponse(result));
+        responses.Enqueue(p->GetSessionID(), writer.WriteEquipmentResponse(result));
     }
 
     void ZoneHandler::Process(ZoneState& zone, IPacketView* p) {
@@ -142,7 +142,7 @@ namespace Core {
             break;
         case OP::PARRY: {
             const auto result = ProcessParry(zone, p->GetSessionID(), *parseBody<ParryRequestBody>(p->GetPtr()));
-            responses->Enqueue(p->GetSessionID(), writer->WriteParryResponse(result));
+            responses.Enqueue(p->GetSessionID(), writer.WriteParryResponse(result));
             break;
         }
         case OP::ACTION:
@@ -155,10 +155,10 @@ namespace Core {
     }
 
     void ZoneHandler::ProcessDisconnect(ZoneState& zone, const ZoneDisconnectEvent& request) {
-        events->ProcessDisconnect(zone, request);
+        events.ProcessDisconnect(zone, request);
     }
 
     void ZoneHandler::SaveRemainingCharacters(ZoneState& zone) {
-        events->SaveRemainingCharacters(zone);
+        events.SaveRemainingCharacters(zone);
     }
 }

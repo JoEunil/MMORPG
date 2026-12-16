@@ -17,6 +17,7 @@
 
 import <memory>;
 import <iostream>;
+import <optional>;
 import <filesystem>;
 import <format>;
 import <stdexcept>;
@@ -26,17 +27,13 @@ import Core.Initializer;
 import Core.Cache.DurableLogger;
 import Core.Cache.Message.Pool;
 import Core.Cache.Message.Writer;
-import Core.Data.Item;
-import Core.Data.Growth;
-import Core.Data.Skill;
-import Core.Data.HuntingZone;
+import Core.Data;
 import Cache.Initializer;
 import Core.LoggerGlobal;
 import External.Logger;
 import External.Logger.JsonFormatter;
 import External.SessionAuth;
 import External.CachedClock;
-import Core.Data.Monster;
 import Cache.Config;
 import MainServer.IntegrationTestBazaar;
 import MainServer.IntegrationTestCache;
@@ -50,18 +47,17 @@ namespace {
 }
 
 static ServerRunResult RunServer(const char* executablePath) {
+    std::optional<Data::GameData> loadedData;
     try {
         const auto dataDirectory = std::filesystem::absolute(executablePath).parent_path() / "Data";
-        Data::InitializeItemData(dataDirectory / "Items");
-        Data::InitializeGrowthData(dataDirectory / "Growth/Growth.csv");
-        Data::InitializeSkillData(dataDirectory / "Skills");
-        Data::InitializeMonsterData(dataDirectory / "Monsters");
-        Data::InitializeHuntingData(dataDirectory / "Monsters");
+        loadedData.emplace(dataDirectory);
     }
     catch (const std::exception& error) {
         std::cerr << "Game data load failed: " << error.what() << '\n';
         return {EXIT_FAILURE};
     }
+    const auto& data = *loadedData;
+
     // Redis, the DB pools, and the integration modes also use Winsock.
     Net::Initializer::Winsock winsock;
     if (const int error = winsock.GetStartupError(); error != 0) {
@@ -90,14 +86,14 @@ static ServerRunResult RunServer(const char* executablePath) {
         int result = EXIT_FAILURE;
         try {
             if (testBazaar) {
-                Test::RunAll();
+                Test::RunAll(data.items);
                 result = EXIT_SUCCESS;
             }
             else if (testCache) {
-                result = Cache::RunAllCacheTests();
+                result = Cache::RunAllCacheTests(data.items);
             }
             else {
-                result = Cache::RunCacheDurabilityTest();
+                result = Cache::RunCacheDurabilityTest(data.items);
             }
         }
         catch (const sql::SQLException& e) {
@@ -129,8 +125,9 @@ static ServerRunResult RunServer(const char* executablePath) {
         // 제약: Core는 Net·Cache를 직접 참조하고 소멸자에서도 종료 함수를 다시 호출하므로 Net·Cache보다 먼저 소멸해야 한다.
         //       Net·Cache는 Core를 중계 객체로만 참조하며, Shutdown 이후에는 호출하지 않는다.
         Net::Initializer net(clock);
-        Cache::Initializer cache(clock, cacheMessagePool, cacheResponseWriter, durableLogReady ? &durableLogger : nullptr);
-        Core::Initializer core;
+        Cache::Initializer cache(clock, cacheMessagePool, cacheResponseWriter, data.items, durableLogReady ? &durableLogger : nullptr);
+        Core::Initializer core(*net.GetNetworkSender(), *net.GetPacketPoolManager(), auth,
+            *cache.GetMessageQueue(), data, cache.GetProfileCache(), cache.GetInventoryOperations());
 
         struct Shutdown {
             External::SessionAuth& auth;
@@ -156,14 +153,10 @@ static ServerRunResult RunServer(const char* executablePath) {
             .cache = cache
         };
 
-        core.Initialize();
-
-        core.InjectDependencies1(net.GetNetworkSender(), net.GetPacketPoolManager());
         cache.InjectDependencies(core.GetMessageQueue());
-        core.InjectDependencies2(net.GetNetworkSender(), &auth, cache.GetMessageQueue(), cache.GetProfileCache(), cache.GetInventoryOperations());
         net.InjectDependencies(core.GetPacketDispatcher(), core.GetPingPacketWriter());
 
-        if (net.CheckReady() && core.CheckReady() && cache.CheckReady()) {
+        if (net.CheckReady() && cache.CheckReady()) {
             cache.Start();
             core.Start();
             if (!net.Start())
@@ -175,19 +168,12 @@ static ServerRunResult RunServer(const char* executablePath) {
             result = EXIT_FAILURE;
             if (!net.CheckReady())
                 std::cout << "net 체크 실패" << std::endl;
-            if (!core.CheckReady())
-                std::cout << "core 체크 실패" << std::endl;
             if (!cache.CheckReady())
                 std::cout << "cache 체크 실패" << std::endl;
         }
         std::cout << "서버 종료" << std::endl;
         Core::sysLogger->LogInfo("MainServer", "server stop", {{"func", "main"}});
-        // === Graceful shutdown ===
-        // 자원 소유/의존 순서에 맞춰 정리한다. 특히 종료 시점의 캐릭터 상태는
-        // sessionManager.CleanUp()(core.CleanUp2) 에서 cache 큐로 enqueue → cache.CleanUp()의
-        // recvMQ drain → dbWorker drain 경로로 유실 없이 DB에 기록된다.
-        // 각 Stop()/CleanUp()은 idempotent(running.exchange) + 로거 null-safe 이며,
-        // DB 워커는 큐를 drain한 뒤 종료한다. 상세: GracefulShutdown.md
+        // 제약: Core가 남은 캐릭터의 저장을 요청한 뒤 Cache 큐와 DB 워커를 종료한다.
         shutdown.Run();
     }
     catch (const std::exception& e) {

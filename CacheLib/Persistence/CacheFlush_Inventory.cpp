@@ -22,7 +22,7 @@ namespace Cache {
         const InventoryKey key{ std::any_cast<uint64_t>(command->params[1]) };
         const auto shardIndex = static_cast<uint16_t>(key.characterID & SHARD_SIZE_MASK);
         auto& blob = std::any_cast<std::vector<std::byte>&>(command->params[0]);
-        const auto inventory = DecodeInventory(blob.data(), blob.size());
+        const auto inventory = DecodeInventory(blob.data(), blob.size(), items);
         if (!TryWriteStorage(*command, cache_inventory, key, shardIndex, blob))
             return;
 

@@ -31,7 +31,7 @@ namespace Core {
             return std::nullopt;
         auto& character = *member;
         if (!Data::IsValidEquipmentSlot(static_cast<Data::EquipmentSlot>(slot)) || (!write && slot != 0) ||
-            (write && !Data::CanEquip(static_cast<Data::EquipmentSlot>(slot), itemID)))
+            (write && !items.CanEquip(static_cast<Data::EquipmentSlot>(slot), itemID)))
             result.status = static_cast<uint8_t>(EquipmentStatus::Unsupported);
         else if (write && character.hp <= 0)
             result.status = static_cast<uint8_t>(EquipmentStatus::Dead);
@@ -41,8 +41,8 @@ namespace Core {
             const auto state = write ? inventory->EquipItem(character.characterID, slot, itemID) : inventory->GetEquipmentState(character.characterID);
             switch (state.status) {
             case EquipmentOperationStatus::Success:
-                if (!Data::CanEquip(Data::EquipmentSlot::Weapon, state.weaponID) || !Data::CanEquip(Data::EquipmentSlot::Shield, state.shieldID) ||
-                    !Data::CanEquip(Data::EquipmentSlot::Body, state.bodyID) ||
+                if (!items.CanEquip(Data::EquipmentSlot::Weapon, state.weaponID) || !items.CanEquip(Data::EquipmentSlot::Shield, state.shieldID) ||
+                    !items.CanEquip(Data::EquipmentSlot::Body, state.bodyID) ||
                     (write && (slot == 0      ? state.weaponID
                                   : slot == 1 ? state.shieldID
                                               : state.bodyID) != itemID)) {
@@ -70,10 +70,10 @@ namespace Core {
             result.weaponID = character.equipment.WeaponID();
             result.shieldID = character.equipment.ShieldID();
             result.bodyID = character.equipment.BodyID();
-            result.defensePercent = character.equipment.DefensePercent();
+            result.defensePercent = character.equipment.DefensePercent(items);
             result.baseAttack = character.attack;
-            result.bonusAttack = character.equipment.AttackBonus();
-            result.effectiveAttack = character.EffectiveAttack();
+            result.bonusAttack = character.equipment.AttackBonus(items);
+            result.effectiveAttack = character.EffectiveAttack(items);
         }
         return result;
     }
