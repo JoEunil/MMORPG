@@ -29,14 +29,14 @@ namespace Net {
             return false;
         }
         if (valid == PacketValidation::Invalid) {
-			m_gameSession.store(false, std::memory_order_release);
+			m_gameSession = false;
             return false;
         }
 
         PacketView* packet = packetViewPool.Allocate();
         if (!packet) {
             Core::errorLogger->LogWarn("ClientContext", "packetViewPool empty", {{"func", __func__}});
-            m_gameSession.store(false, std::memory_order_release);
+            m_gameSession = false;
             return false;
         }
 
@@ -44,17 +44,17 @@ namespace Net {
         std::unique_ptr<Core::IPacketView, Core::PacketViewDeleter> pv(static_cast<Core::IPacketView*>(packet), Core::PacketViewDeleter{});
 
         m_accumulatedBuf.Pop(header.length);
-        m_workingCnt.fetch_add(1, std::memory_order_seq_cst);
+        ++m_workingCnt;
 
         if (!packetFilter.TryDispatch(std::move(pv), m_jitter, pongRTT)) {
-            m_gameSession.store(false, std::memory_order_release);
+            m_gameSession = false;
             return false;
         }
         return true;
     }
     std::span<std::byte> ClientContext::BeginRecvIO(uint64_t expectedSessionID) {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (!m_connected.load(std::memory_order_seq_cst) || m_sessionID != expectedSessionID)
+        if (!m_connected || m_sessionID != expectedSessionID)
             return {};
 
         const std::span<std::byte> fragment = m_buffer.TryAcquireBuffer(RECV_BUFFER_SIZE);
@@ -63,28 +63,27 @@ namespace Net {
             return {};
         }
 
-        m_pendingIOCnt.fetch_add(1, std::memory_order_seq_cst);
+        ++m_pendingIOCnt;
         return fragment;
     }
 
     void ClientContext::CompleteRecvIO(uint64_t expectedSessionID) {
+        std::lock_guard<std::recursive_mutex> lock(m_mutex);
         if (m_sessionID != expectedSessionID) {
             Core::errorLogger->LogError("ClientContext", "pending IO session mismatch", {{"func", __func__}, {"expected", expectedSessionID}, {"actual", m_sessionID}});
             return;
         }
-
-        int16_t previous = m_pendingIOCnt.fetch_sub(1, std::memory_order_seq_cst);
-        if (previous <= 0) {
-            m_pendingIOCnt.fetch_add(1, std::memory_order_seq_cst);
-            Core::errorLogger->LogError("ClientContext", "pending IO counter underflow", {{"func", __func__}, {"sessionID", expectedSessionID}, {"previous", previous}});
+        if (m_pendingIOCnt <= 0) {
+            Core::errorLogger->LogError("ClientContext", "pending IO counter underflow", {{"func", __func__}, {"sessionID", expectedSessionID}, {"previous", m_pendingIOCnt}});
             return;
         }
+        --m_pendingIOCnt;
     }
 
     bool ClientContext::IsValidEnqueueLocked(uint64_t expectedSessionID, std::byte* ptr, size_t len) {
-        if (!m_connected.load(std::memory_order_seq_cst) or m_sessionID != expectedSessionID)
+        if (!m_connected or m_sessionID != expectedSessionID)
             return false;
-        if (!m_gameSession.load(std::memory_order_acquire) or len == 0 or len > RECV_BUFFER_SIZE)
+        if (!m_gameSession or len == 0 or len > RECV_BUFFER_SIZE)
             return false;
         if (!m_accumulatedBuf.IsNextPos(ptr))
             return false;
@@ -101,7 +100,7 @@ namespace Net {
 
         std::optional<uint64_t> pongRTT;
         while (DequeueRecvQLocked(pongRTT)) {}
-        bool valid = m_gameSession.load(std::memory_order_acquire);
+        bool valid = m_gameSession;
         // 제약: shard 락을 잡는 PongReceived 전에 m_mutex를 먼저 풀어야 한다.
         //       락을 푼 뒤에도 이 호출의 pending RECV 참조가 남아 있어 컨텍스트는 재사용되지 않는다.
         lock.unlock();
@@ -125,25 +124,24 @@ namespace Net {
 
     void ClientContext::ReleaseBuffer(PacketView* pv) {
         std::lock_guard<std::recursive_mutex> lock(m_mutex);
-        if (m_connected.load(std::memory_order_seq_cst))
+        if (m_connected)
             EnqueueReleaseQ(pv->GetBufferInfo());
-        int16_t previous = m_workingCnt.fetch_sub(1, std::memory_order_seq_cst);
+        --m_workingCnt;
         pv->Clear();
         packetViewPool.Deallocate(pv);
-        if (previous == 1)
+        if (m_workingCnt == 0)
             TryNotifyDisconnectLocked();
     }
 
     void ClientContext::TryNotifyDisconnectLocked() {
-        if (m_connected.load(std::memory_order_seq_cst) || m_workingCnt.load(std::memory_order_seq_cst) != 0)
+        if (m_connected || m_workingCnt != 0)
             return;
-        auto expected = DisconnectNotification::Waiting;
-        if (!m_disconnectNotification.compare_exchange_strong(expected, DisconnectNotification::Sending,
-            std::memory_order_acq_rel))
+        if (m_disconnectNotification != DisconnectNotification::Waiting)
             return;
+        m_disconnectNotification = DisconnectNotification::Sending;
         // 마지막 PacketView가 workingCnt를 0으로 만든 뒤에도 종료 통지 완료 전에는
         // pool이 Clear로 새 session ID를 덮어쓰지 못하게 한다. 통지는 정확히 한 번이다.
         packetFilter.Disconnect(m_sessionID);
-        m_disconnectNotification.store(DisconnectNotification::Done, std::memory_order_release);
+        m_disconnectNotification = DisconnectNotification::Done;
     }
 }

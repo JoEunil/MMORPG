@@ -84,6 +84,9 @@
     <ClCompile Include="NetLib\SessionSocket.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="NetLib\NetPacketFilter.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="NetLib\PacketPoolManager.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

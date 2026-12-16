@@ -8,12 +8,14 @@ import <new>;
 import Base.SpinLockGuard;
 
 export namespace Base {
+    // 정책: 생성자에서 T를 Size개 미리 만들고, 풀이 소멸할 때까지 해제하지 않고 재사용한다. 반환해도 소멸자를 부르지 않으며, 비어 있으면 nullptr을 반환한다.
+    // 동기화: freeList는 spin lock으로 보호한다. 임계 구역이 포인터 하나를 넣고 빼는 정도로 짧아서 mutex보다 spin lock이 낫다.
     template<typename T, size_t Size>
     class FixedObjectPool {
-        struct alignas(T) Slot { unsigned char data[sizeof(T)]; };  // 생성자 호출 없이 메모리 예약하기 위함.
+        struct alignas(T) Slot { unsigned char data[sizeof(T)]; };  // 생성자 호출 없이 메모리만 예약
         std::unique_ptr<Slot[]> m_storage;
         std::vector<T*> freeList;
-        alignas(std::hardware_destructive_interference_size) mutable std::atomic_flag lock; // 임계영역이 극단적으로 짧은 케이스, mutex보다 spin lock이 적절함.
+        alignas(std::hardware_destructive_interference_size) mutable std::atomic_flag lock;
 
         char padding[std::hardware_destructive_interference_size - sizeof(std::atomic_flag)];
     public:
@@ -23,10 +25,10 @@ export namespace Base {
             freeList.reserve(Size);
             try {
                 for (size_t i = 0; i < Size; i++)
-                    freeList.push_back(std::construct_at(reinterpret_cast<T*>(m_storage[i].data), args...)); // 예약한 Slot 주소에 T 생성
+                    freeList.push_back(std::construct_at(reinterpret_cast<T*>(m_storage[i].data), args...));
             }
             catch (...) {
-                // 생성에 실패한 풀의 소멸자는 호출되지 않으므로 완료된 객체만 정리한다.
+                // 제약: 생성자에서 예외가 나면 풀의 소멸자가 불리지 않으므로, 이미 만든 객체만 여기서 정리한다.
                 for (auto it = freeList.rbegin(); it != freeList.rend(); ++it)
                     std::destroy_at(*it);
                 throw;
@@ -34,10 +36,9 @@ export namespace Base {
         }
 
         ~FixedObjectPool() {
+            // 제약: Slot 주소를 캐스트한 포인터는 표준상 여전히 바이트 배열을 가리키므로, launder로 그 자리의 T를 가리키게 한 뒤 소멸자를 부른다.
             for (size_t i = 0; i < Size; i++)
                 std::destroy_at(std::launder(reinterpret_cast<T*>(m_storage[i].data)));
-            // Slot 주소를 cast한 포인터는 '표준상' 여전히 char 배열을 가리켜, 그대로 소멸자를 호출하면 UB다.
-            // launder로 그 자리에 생성된 T 객체를 가리키게 한다.
         }
 
         T* Allocate() {

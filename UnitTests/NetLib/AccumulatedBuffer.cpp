@@ -37,6 +37,15 @@ TEST(AccumulatedBufferTest, NextPos) {
     EXPECT_TRUE(buf.IsNextPos(&testPtr[30]));
 }
 
+TEST(AccumulatedBufferTest, EmptyAfterPopEverything) {
+    Net::AccumulatedBuffer buf(&testPtr[0]);
+    EXPECT_EQ(buf.GetLen(), 0);
+    buf.Push(30);
+    buf.Pop(30);
+    EXPECT_EQ(buf.GetLen(), 0);
+    EXPECT_TRUE(buf.IsNextPos(&testPtr[30]));
+}
+
 TEST(AccumulatedBufferTest, WrapAround) {
     Net::AccumulatedBuffer buf(&testPtr[0]);
     buf.Push(Net::RING_BUFFER_SIZE / 2);

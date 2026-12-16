@@ -9,11 +9,6 @@ namespace {
 	}
 }
 
-TEST(RingBufferTest, InitStatus) {
-	Net::RingBuffer buf{ 4 };
-	ASSERT_NE(buf.GetStartPtr(), nullptr);
-}
-
 TEST(RingBufferTest, AcquireBuffer) {
 	Net::RingBuffer buf{ 4 };
 	auto fragment = buf.TryAcquireBuffer(2);

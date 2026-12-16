@@ -1,4 +1,5 @@
-﻿#include <gtest/gtest.h>
+#include <cstdint>
+#include <gtest/gtest.h>
 
 import <array>;
 import <memory>;
@@ -8,36 +9,43 @@ import Net.PacketPool;
 import Net.Config;
 import Core.Interface.IPacketPoolManager;
 
-TEST(PacketPoolManagerTest, ReturnToOriginPool) {
-    auto manager = std::make_unique<Net::PacketPoolManager>();
-    const std::array<std::pair<Core::PacketPoolType, uint32_t>, 3> cases{{
-        {Core::PacketPoolType::Normal, Net::NORMAL_PACKET_LENGTH},
-        {Core::PacketPoolType::Big, Net::BIG_PACKET_LENGTH},
-        {Core::PacketPoolType::Giant, Net::GIANT_PACKET_LENGTH}
-    }};
-    std::array<size_t, 3> poolCapacity{};
+namespace {
+	constexpr std::array<std::pair<Core::PacketPoolType, uint32_t>, 3> POOLS{{
+		{Core::PacketPoolType::Normal, Net::NORMAL_PACKET_LENGTH},
+		{Core::PacketPoolType::Big, Net::BIG_PACKET_LENGTH},
+		{Core::PacketPoolType::Giant, Net::GIANT_PACKET_LENGTH}
+	}};
+}
 
-    for (int i = 0; i < cases.size(); i++) {
-        const auto [type, capacity] = cases[i];
-        const auto before = manager->GetPoolSize(type);
-		poolCapacity[i] = before;
-        auto unique = manager->AcquireUnique(type);
-        ASSERT_NE(unique, nullptr);
-        EXPECT_EQ(unique->GetCapacity(), capacity);
-        EXPECT_EQ(unique->GetLength(), 0);
-        EXPECT_EQ(manager->GetPoolSize(type), before - 1);
-    }
+class PacketPoolManagerTest : public ::testing::Test {
+protected:
+	std::unique_ptr<Net::PacketPoolManager> manager = std::make_unique<Net::PacketPoolManager>();
+};
 
-    for (int i = 0; i < cases.size(); i++) {
-        const auto [type, capacity] = cases[i];
-        EXPECT_EQ(manager->GetPoolSize(type), poolCapacity[i]);
-    }
-    for (int i = 0; i < cases.size(); i++) {
-        const auto [type, capacity] = cases[i];
-        auto unique = manager->AcquireUnique(type);
-        ASSERT_NE(unique, nullptr);
-        EXPECT_EQ(unique->GetCapacity(), capacity);
-        EXPECT_EQ(unique->GetLength(), 0);
-    }
+TEST_F(PacketPoolManagerTest, UniquePacketReturnsToItsPool) {
+	for (const auto& [type, capacity] : POOLS) {
+		const size_t before = manager->GetPoolSize(type);
+		{
+			auto packet = manager->AcquireUnique(type);
+			ASSERT_NE(packet, nullptr);
+			EXPECT_EQ(packet->GetCapacity(), capacity);
+			EXPECT_EQ(packet->GetLength(), 0);
+			EXPECT_EQ(manager->GetPoolSize(type), before - 1);
+		}
+		EXPECT_EQ(manager->GetPoolSize(type), before);
+	}
+}
 
+TEST_F(PacketPoolManagerTest, SharedPacketReturnsAfterLastOwner) {
+	for (const auto& [type, capacity] : POOLS) {
+		const size_t before = manager->GetPoolSize(type);
+		auto packet = manager->Acquire(type);
+		ASSERT_NE(packet, nullptr);
+		EXPECT_EQ(packet->GetCapacity(), capacity);
+		auto copy = packet;
+		packet.reset();
+		EXPECT_EQ(manager->GetPoolSize(type), before - 1);
+		copy.reset();
+		EXPECT_EQ(manager->GetPoolSize(type), before);
+	}
 }

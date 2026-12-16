@@ -1,13 +1,46 @@
 ﻿#include <gtest/gtest.h>
 import <iostream>;
 import <filesystem>;
+import <initializer_list>;
+import <memory>;
 import <optional>;
+import <string>;
 
 import Core.Data;
+import Core.LoggerGlobal;
+import Core.Interface.ILogger;
+import Core.Interface.LogRecord;
 
 namespace TestSupport {
     namespace {
         const Data::GameData* gameData = nullptr;
+
+        // 실패 경로가 로그를 남겨도 테스트가 멈추지 않도록 전역 로거 자리를 채운다.
+        class NullLogger final : public Core::ILogger {
+        public:
+            void CreateSink(const std::string&) override {}
+            void LogInfo(const std::string&) override {}
+            void LogError(const std::string&) override {}
+            void LogWarn(const std::string&) override {}
+            void Flush() override {}
+            void LogInfo(const std::string&, const std::string&, std::initializer_list<Core::LogField>) override {}
+            void LogError(const std::string&, const std::string&, std::initializer_list<Core::LogField>) override {}
+            void LogWarn(const std::string&, const std::string&, std::initializer_list<Core::LogField>) override {}
+        };
+
+        void InstallNullLoggers() {
+            Core::sysLogger = std::make_unique<NullLogger>();
+            Core::gameLogger = std::make_unique<NullLogger>();
+            Core::errorLogger = std::make_unique<NullLogger>();
+            Core::perfLogger = std::make_unique<NullLogger>();
+        }
+
+        void ResetLoggers() {
+            Core::sysLogger.reset();
+            Core::gameLogger.reset();
+            Core::errorLogger.reset();
+            Core::perfLogger.reset();
+        }
     }
 
     const Data::GameData& GetGameData() { return *gameData; }
@@ -24,8 +57,10 @@ int main(int argc, char** argv) {
         return 1;
     }
     TestSupport::gameData = &*data;
+    TestSupport::InstallNullLoggers();
     ::testing::InitGoogleTest(&argc, argv);
     const int result = RUN_ALL_TESTS();
+    TestSupport::ResetLoggers();
     TestSupport::gameData = nullptr;
     return result;
 }

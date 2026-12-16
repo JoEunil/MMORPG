@@ -1,10 +1,9 @@
-module;
+﻿module;
 
 #include <cstdint>
 #include <winsock2.h>
 
 export module Net.Session.Ping;
-import <stop_token>;
 import <thread>;
 import Net.Session;
 import Net.IOCP.IAbortSocket;

@@ -14,6 +14,7 @@ import Net.Config;
 import Net.ClientContext.Pool;
 import Net.ClientContext;
 import Net.Session.Socket;
+import Net.Session.SocketPool;
 import :State;
 import Core.LoggerGlobal;
 

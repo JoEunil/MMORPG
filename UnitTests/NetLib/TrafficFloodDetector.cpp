@@ -1,42 +1,37 @@
-﻿#include <gtest/gtest.h>
-
-import <thread>;
+#include <cstdint>
+#include <gtest/gtest.h>
 
 import Net.Session.FloodDetect;
 import Net.Config;
 
-import External.CachedClock;
+namespace {
+	constexpr uint64_t START_MS = 1000;
+	constexpr uint64_t RECVS_PER_BUCKET = Net::RECV_TOKEN_CAPACITY / Net::RECV_UNIT;
+}
 
-class FloodDetectTest : public::testing::Test {
-public:
+TEST(FloodDetectTest, RecvFloodWithinSameTime) {
 	Net::TrafficFloodDetector detector;
-	External::CachedClock clock;
-};
-
-TEST_F(FloodDetectTest, tinyPacketAttack) {
-	auto fixedTime = clock.GetTimeMS();
-	for (int i = 0; i < Net::RECV_TOKEN_CAPACITY; i++) {
-		detector.ByteReceived(10, fixedTime);
-	}
-	EXPECT_TRUE(detector.ByteReceived(10, fixedTime));
+	for (uint64_t i = 0; i < RECVS_PER_BUCKET; i++)
+		EXPECT_FALSE(detector.ByteReceived(10, START_MS));
+	EXPECT_TRUE(detector.ByteReceived(10, START_MS));
 }
 
-TEST_F(FloodDetectTest, tinyPacketSleep) {
-	for (int i = 0; i < Net::RECV_TOKEN_CAPACITY; i++) {
-		detector.ByteReceived(10, clock.GetTimeMS());
-	}
-	std::this_thread::sleep_for(std::chrono::milliseconds(100));
-	EXPECT_FALSE(detector.ByteReceived(10, clock.GetTimeMS()));
+TEST(FloodDetectTest, RecvTokensRefillOverTime) {
+	Net::TrafficFloodDetector detector;
+	for (uint64_t i = 0; i < RECVS_PER_BUCKET; i++)
+		detector.ByteReceived(10, START_MS);
+	const uint64_t oneRecvLater = START_MS + Net::RECV_UNIT / Net::RECV_TOKEN_REFILL_RATE;
+	EXPECT_FALSE(detector.ByteReceived(10, oneRecvLater));
 }
 
-TEST_F(FloodDetectTest, bigPacketAttack) {
-	auto fixedTime = clock.GetTimeMS();
-	detector.ByteReceived(Net::BYTES_TOKEN_CAPACITY, fixedTime);
-	EXPECT_TRUE(detector.ByteReceived(2, fixedTime));
+TEST(FloodDetectTest, BytesFloodWithinSameTime) {
+	Net::TrafficFloodDetector detector;
+	EXPECT_FALSE(detector.ByteReceived(Net::BYTES_TOKEN_CAPACITY, START_MS));
+	EXPECT_TRUE(detector.ByteReceived(1, START_MS));
 }
 
-TEST_F(FloodDetectTest, bigPacketSleep) {
-	detector.ByteReceived(Net::BYTES_TOKEN_CAPACITY, clock.GetTimeMS());
-	std::this_thread::sleep_for(std::chrono::milliseconds(40)); // cached clock 오차
-	EXPECT_FALSE(detector.ByteReceived(2, clock.GetTimeMS()));
+TEST(FloodDetectTest, BytesTokensRefillOverTime) {
+	Net::TrafficFloodDetector detector;
+	detector.ByteReceived(Net::BYTES_TOKEN_CAPACITY, START_MS);
+	EXPECT_FALSE(detector.ByteReceived(Net::BYTES_TOKEN_REFILL_RATE, START_MS + 1));
 }

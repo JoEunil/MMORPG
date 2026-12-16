@@ -5,6 +5,7 @@ export module Net.Session.FloodDetect;
 import <algorithm>;
 import Net.Config;
 export namespace Net {
+	// 정책: 수신 횟수와 수신 바이트를 각각 토큰 버킷으로 제한하고, 어느 한쪽이라도 모자라면 Flood로 판정한다.
 	class TrafficFloodDetector {
 
 		uint64_t m_recvTokens = RECV_TOKEN_CAPACITY; // tiny packet 방지, recv/s 제한

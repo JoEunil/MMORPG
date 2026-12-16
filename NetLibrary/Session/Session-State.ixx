@@ -8,6 +8,8 @@ import Net.Session.FloodDetect;
 import Core.LoggerGlobal;
 
 namespace Net {
+    // 정책: Ping 미응답 횟수, Flood, 컨텍스트 유효 여부로 세션의 생존을 판정한다. Flood는 한 번 감지되면 세션이 끝날 때까지 유지한다.
+    // 동기화: 자체 동기화가 없다. 모든 접근이 SessionManager의 shard 락 아래에서 일어난다.
     class SessionState {
         uint64_t m_sessionID = 0;
         // 네트워크(소켓) -> 게임 로직(세션)
@@ -18,10 +20,6 @@ namespace Net {
         bool m_flood = false;
         bool m_contextStatus = false;
         TrafficFloodDetector m_floodDetector{};
-        // SessionState는 자체 동기화를 두지 않는다.
-        // 모든 접근이 SessionManager의 shard mutex 아래에서만 일어나므로
-        // 멤버를 atomic으로 둘 필요가 없다. (SessionManager::CheckSession/PongReceived/
-        // PreparePing 등 진입점 전부가 shard mutex를 먼저 잡는다)
 
     public:
         uint64_t GetSessionID() const {
@@ -63,7 +61,7 @@ namespace Net {
         }
 
         uint64_t GetRtt() const {
-            // 직전 pong 기준이라 실제보다 낡을 수 있다. 표시·로깅용이라 무해.
+            // 직전 Pong으로 잰 값이라 실제보다 늦을 수 있다. 다음 Ping에 담아 클라이언트 표시용으로만 보낸다.
             return m_rtt;
         }
 

@@ -26,7 +26,7 @@ export namespace Net {
             if (ctx == nullptr || !ctx->IsSessionAlive(sessionID))
                 return;
             const bool validNetwork = sessionManager.UpdateFlood(sock, sessionID, len);
-            const bool validPacket = validNetwork && ctx->CheckGameSession() && ctx->EnqueueRecvQ(sessionID, buf, len);
+            const bool validPacket = validNetwork && ctx->EnqueueRecvQ(sessionID, buf, len);
             if (!validPacket) {
                 sessionManager.SetContextInvalid(sock, sessionID);
                 Core::sysLogger->LogInfo("NetHandler", "game session died", {{"func", __func__}, {"socket", sock}});

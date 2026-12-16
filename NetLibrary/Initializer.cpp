@@ -22,7 +22,7 @@ import Net.PacketFilter;
 import Net.IOCP.IAbortSocket;
 import Net.Session.Ping;
 import Net.Session;
-import Net.Session.Socket;
+import Net.Session.SocketPool;
 import Net.PerfCollector;
 import Core.LoggerGlobal;
 

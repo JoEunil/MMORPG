@@ -52,6 +52,9 @@
     <ClCompile Include="Session\Session.Socket.ixx">
       <Filter>Session</Filter>
     </ClCompile>
+    <ClCompile Include="Session\Session.SocketPool.ixx">
+      <Filter>Session</Filter>
+    </ClCompile>
     <ClCompile Include="IOCP\IOCP.Handler.ixx">
       <Filter>IOCP</Filter>
     </ClCompile>
