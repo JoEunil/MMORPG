@@ -11,7 +11,7 @@ namespace Net {
         std::byte* m_buffer;
         uint32_t m_length; 
         uint32_t m_capacity;
-        Core::IPacketPool* owner;
+        Core::IPacketPool& owner;
 
     public:
         Packet(const Packet&) = delete;
@@ -20,11 +20,10 @@ namespace Net {
         Packet(Packet&&) = delete;
         Packet& operator=(Packet&&) = delete;
 
-        Packet(uint32_t size, Core::IPacketPool* o) {
+        Packet(uint32_t size, Core::IPacketPool& o) : owner(o) {
             m_buffer = new std::byte[size];
             m_length = 0;
             m_capacity = size;
-            owner = o;
         };
         ~Packet() {
             delete[] m_buffer;

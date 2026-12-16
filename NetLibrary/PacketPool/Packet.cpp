@@ -2,7 +2,6 @@
 import Core.Interface.IPacketPool;
 namespace Net {
 	void Packet::Release() {
-		if (owner)
-			owner->Return(this);
+		owner.Return(this);
 	}
 }

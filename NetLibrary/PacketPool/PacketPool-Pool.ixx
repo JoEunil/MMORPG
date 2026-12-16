@@ -6,6 +6,7 @@ export module Net.PacketPool:Pool;
 import <atomic>;
 import <vector>;
 import <mutex>;
+import <functional>;
 import :Packet;
 import Base.FixedObjectPool;
 import Core.Interface.IPacket;
@@ -17,7 +18,8 @@ namespace Net {
     class PacketPool : public Core::IPacketPool {
         const uint32_t m_packetLen;
 
-        Base::FixedObjectPool<Packet, PoolSize> m_fixedPool{ m_packetLen, this };
+        // 제약: FixedObjectPool은 생성 인자를 const&로 받으므로, 풀 참조는 std::ref로 넘긴다.
+        Base::FixedObjectPool<Packet, PoolSize> m_fixedPool{ m_packetLen, std::ref(*this) };
         std::atomic<bool> m_exhausted = false;
 
         Packet* Allocate() {
