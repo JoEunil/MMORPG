@@ -49,9 +49,10 @@ IOCP와 NetHandler는 `IReceiveContext`로 수신 버퍼 확보·수신 처리·
 
 ### 송신 큐 접근
 
-- IOCP는 `SessionManager::GetSendQueue()`로 소켓과 세션 ID가 일치하는 송신 큐를 조회하고, 큐의 `Enqueue()`·`TakeNext()`·`Complete()`를 직접 호출한다.
-- 조회 결과는 샤드 잠금을 함께 보유해 큐 접근 중 접속 종료·Context 재사용을 막는다. 큐 접근이 끝나면 잠금을 해제한 뒤 실제 송신을 요청한다.
-- `SessionManager`와 `ClientContext`의 송신 enqueue·dequeue 전달 메서드는 제거했다.
+- IOCP는 `SessionManager::GetSendQueue()`로 소켓과 세션 ID가 일치하는 송신 큐를 조회하고, 반환된 `SendQueue::Access`로 `Enqueue()`·`TakeNext()`·`Complete()`를 호출한다.
+- 샤드 잠금은 조회에만 쓴다. `SendQueue::Access`는 세션별 송신 큐 잠금을 보유하고, 큐가 그 세션의 것일 때만 만들어진다. 그래서 Context가 재사용된 뒤 도착한 이전 세션의 송신 요청과 완료 통지는 버려진다.
+- 큐 접근이 끝나면 잠금을 해제한 뒤 `SessionSocket`에 실제 송신을 요청한다.
+- 송신 I/O는 Context의 버퍼가 아니라 Overlapped가 보유한 패킷을 커널에 넘긴다. 그래서 재사용 조건은 수신 I/O(`pendingIOCnt`)만 기다린다.
 
 ## 6. 참고
 - [ClientContext.PacketView.ixx](../../NetLibrary/ClientContext/ClientContext.PacketView.ixx)

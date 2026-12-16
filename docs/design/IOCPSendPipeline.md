@@ -36,14 +36,17 @@ Overlapped WSASend는 송신 버퍼가 가득 차면 요청을 보류했다가 �
 `SendDataChunks`는 헤더 패킷과 Cell별 Chunk 버퍼를 하나의 Overlapped에 담아 `PostSend`에 전달한다. 이 버퍼들은 한 번의 `WSASend`로 보낸다.
 
 ### 3.2 Send Queue와 송신 담당
-`GetSendQueue(socket, sessionID)`는 현재 세션이 맞는지 검증하고, 반환한 접근 객체가 살아 있는 동안 세션 락을 유지한다. 큐 접수와 다음 항목 선택은 이 범위 안에서 수행하고, 실제 송신은 락을 놓은 뒤 시작한다.
+`SessionManager`는 소켓과 세션 ID로 세션을 찾을 때만 shard 잠금을 잡는다. 큐 접수와 다음 항목 선택은 세션별 송신 큐 잠금 안에서 수행하고, 실제 송신은 그 잠금을 놓은 뒤 `SessionSocket`에 요청한다. 다른 세션끼리는 잠금을 공유하지 않는다.
+
+- `SendQueue::Lock(sessionID)`는 큐가 지금 그 세션의 것일 때만 접근 객체(`SendQueue::Access`)를 반환한다. Context가 다른 세션에 재사용된 뒤 도착한 이전 세션의 송신 요청과 완료 통지는 여기서 버려진다.
+- `SessionSocket`은 소켓 핸들과 현재 세션 ID를 소유하고, `WSASend`·`WSARecv` 제출과 소켓 닫기를 자기 잠금으로 직렬화한다. 세션 ID가 맞고 소켓이 열려 있을 때만 제출하므로, 이미 닫힌 소켓이나 그 핸들 값을 재사용한 새 연결에는 송신이 걸리지 않는다.
 
 [SendQueue](../../NetLibrary/ClientContext/ClientContext.SendQueue.ixx)는 진행 중인 송신 수와 송신 담당 여부를 함께 관리한다.
 - `Enqueue`: 큐에 넣을 공간이 없으면 `QueueFull`을 반환한다. 등록에 성공하면 송신 담당이 없고 진행 중인 송신에 여유가 있을 때 호출자가 담당이 된다(`Ready`). 그 외에는 `Queued`를 반환한다.
 - `TakeNext`: 담당자만 호출한다. 빈 슬롯이 있으면 큐 앞 항목을 꺼내고, 큐가 비었거나 슬롯이 모두 차면 담당을 놓는다.
 - `Complete`: 완료 통지가 슬롯 하나를 비운다. 담당자가 없고 대기 항목이 있으면 완료를 처리한 스레드가 담당이 된다.
 
-WSASend는 담당자만 호출하므로 등록 순서가 큐 순서와 같다. 아래는 [IOCP_Send.cpp](../../NetLibrary/IOCP/IOCP_Send.cpp)의 핵심 경로다.
+WSASend는 담당자만 호출하므로 등록 순서가 큐 순서와 같다. 송신 큐 잠금을 놓은 뒤 WSASend를 호출해도, 담당자가 세션마다 하나뿐이라 순서가 섞이지 않는다. 아래는 [IOCP_Send.cpp](../../NetLibrary/IOCP/IOCP_Send.cpp)의 핵심 경로다.
 
 ```cpp
 void IOCP::HandleSendCompletion(STOverlappedEx* work, DWORD bytesTransferred) {
@@ -51,39 +54,60 @@ void IOCP::HandleSendCompletion(STOverlappedEx* work, DWORD bytesTransferred) {
     const uint64_t sessionID = work->sessionID;
     if (static_cast<int>(bytesTransferred) < work->totalBytes) {
         // log
-        overlappedExPool->Return(work);
+        overlappedExPool.Return(work);
         CleanUpSocket(sock, sessionID);
         return;
     }
-    overlappedExPool->Return(work);
+    overlappedExPool.Return(work);
     bool posting = false;
+    bool closeReady = false;
     {
-        SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
-        if (target.queue)
-            posting = target.queue->Complete();
+        SendQueue::Access target = sessionManager.GetSendQueue(sock, sessionID);
+        if (target)
+            posting = target.Complete(closeReady);
     }
     if (posting)
         DrainSendQueue(sock, sessionID);
+    else if (closeReady)
+        CleanUpSocket(sock, sessionID);
 }
 
 void IOCP::DrainSendQueue(SOCKET sock, uint64_t sessionID) {
+    const std::optional<SessionRef> session = sessionManager.FindSession(sock, sessionID);
+    if (!session)
+        return;
     while (true) {
+        bool closeReady = false;
         std::optional<STOverlappedEx*> next;
         {
-            SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
-            if (target.queue)
-                next = target.queue->TakeNext();
+            SendQueue::Access queue = session->context.LockSendQueue(sessionID);
+            if (!queue)
+                return;
+            next = queue.TakeNext(closeReady);
         }
-        if (!next || !BeginSend(*next))
+        if (!next) {
+            if (closeReady)
+                CleanUpSocket(sock, sessionID);
             return;
+        }
+        const SocketPostResult result = BeginSend(session->socket, *next); // 송신 큐 잠금 밖에서 WSASend
+        if (result == SocketPostResult::Posted)
+            continue;
+        if (result == SocketPostResult::Failed)
+            CleanUpSocket(sock, sessionID);
+        return;
     }
 }
 ```
 
-`PostSend`는 `Enqueue` 결과가 `Ready`일 때 같은 `DrainSendQueue`를 호출한다.
+`PostSend`는 `Enqueue` 결과가 `Ready`일 때 같은 `DrainSendQueue`를 호출한다. `closeReady`는 `CloseAfterSend`로 닫기를 요청한 세션의 남은 송신이 모두 끝났다는 뜻이다.
 
 ### 3.3 부분 완료와 연결 종료
-`BeginSend`는 WSABUF 길이의 합을 `totalBytes`에 기록한다. 완료 통지의 transferred bytes가 이보다 작으면 남은 바이트를 이어 보내지 않고 경고를 남긴 뒤 연결을 정리한다. WSASend가 즉시 실패한 경우에도 연결을 정리하고 송신 담당 루프를 멈춘다.
+`BeginSend`는 WSABUF 길이의 합을 `totalBytes`에 기록한다. 완료 통지의 transferred bytes가 이보다 작으면 남은 바이트를 이어 보내지 않고 경고를 남긴 뒤 연결을 정리한다.
+
+`SessionSocket::Send`의 결과에 따라 송신 담당 루프를 멈춘다.
+- `Failed`: WSASend가 즉시 실패했다. 연결을 정리한다.
+- `Closed`: 소켓이 이미 닫혔거나 다른 세션에 재사용됐다. 연결 정리는 이미 진행 중이므로 루프만 멈춘다.
 
 ### 3.4 제로 카피와 송신 슬롯 수
 기본 송신 버퍼에서는 WSASend가 유저 버퍼를 커널 송신 버퍼로 복사하고, 복사가 끝나면 완료를 통지한다. Chunk를 여러 세션이 공유해도 커널 복사는 수신자 수만큼 발생한다.  

@@ -115,8 +115,9 @@ ZoneState 내부는 입퇴장·전환, 게임 상태 갱신, 스냅샷 전파로
 ### 3.3 소켓과 세션, 수신 버퍼
 
 - **연결 종료.** Ping 응답이 끊기면 IOCP에 소켓 종료를 요청한다.
-- **세션 조회.** `SessionManager`가 소켓과 세션 ID 양방향 조회를 제공한다.
-- **버퍼 수명.** `ClientContext`는 패킷 참조와 미완료 I/O가 모두 끝난 뒤에만 재사용한다.
+- **세션 조회.** `SessionManager`가 소켓과 세션 ID 양방향 조회를 제공한다. 조회에 쓰는 샤드 잠금은 송수신 제출과 공유하지 않는다.
+- **소켓 수명.** 소켓 핸들과 송수신 제출, 닫기는 세션별 `SessionSocket`이 맡는다. 세션 ID가 맞을 때만 제출하므로, 닫힌 소켓의 핸들 값을 OS가 새 연결에 재사용해도 이전 세션의 I/O가 섞이지 않는다.
+- **버퍼 수명.** `ClientContext`는 패킷 참조와 미완료 수신 I/O가 모두 끝난 뒤에만 재사용한다.
 
 [Ping 처리](PingLoop.md) · [ClientContext](ClientContext.md) · [세션 데드락 디버깅](../testing/SessionManagerDeadLock.md)
 

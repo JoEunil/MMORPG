@@ -123,7 +123,7 @@ void Stop() {
 - 의존 관계: `X`가 `Y`의 자원을 보유하면 `Y`가 `X`보다 나중에 소멸해야 함 (= 먼저 선언)
   - `overlappedExPool`(STOverlappedEx) → 패킷 보유(스마트 포인터)
   - `clientContextPool`(ClientContext) → overlappedExPool의 overlapped 보유 (Send Queue)
-- 현재 선언 순서는 `packetPoolManager` → `overlappedExPool` → `clientContextPool`이다. 패킷 풀은 `PacketPoolManager`가 소유하며, Overlapped와 Context가 소멸한 뒤 해제된다.
+- 현재 선언 순서는 `packetPoolManager` → `overlappedExPool` → `sessionSocketPool` → `clientContextPool`이다. 패킷 풀은 `PacketPoolManager`가 소유하며, Overlapped와 Context가 소멸한 뒤 해제된다.
 
 ### 3. 로거 파괴 시 `spdlog` async flush 에러 — *spdlog 에러 로그*
 
