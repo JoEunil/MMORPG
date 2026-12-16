@@ -10,9 +10,10 @@ import Core.Interface.IPacketPoolManager;
 import Core.Interface.ICachedClock;
 import Core.Interface.IPingPacketWriter;
 import Core.Interface.IPacketDispatcher;
+export import :Relay; // :Relay exports no declarations; the relays stay hidden
 
 export namespace Net {
-    // 정책: pimpl 패턴으로 모듈인터페이스 순환 의존 제거.
+    // 정책: 컴포넌트는 구현 단위의 Components에 모아 감추고 힙에 둔다. main은 공개 API에만 의존하고 main의 스택을 쓰지 않는다.
     class Initializer {
         struct Components;
         std::unique_ptr<Components> m;
@@ -37,10 +38,9 @@ export namespace Net {
             int GetStartupError() const { return startupError; }
         };
 
-        Initializer();
+        explicit Initializer(Core::ICachedClock& clock);
         ~Initializer();
 
-        void Initialize(Core::ICachedClock* clock);
         void StopProducers();
         void FinishShutdown();
         void InjectDependencies(Core::IPacketDispatcher* packetDispatcher, Core::IPingPacketWriter* pingPacketWriter);

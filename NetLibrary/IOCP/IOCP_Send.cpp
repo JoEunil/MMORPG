@@ -23,15 +23,15 @@ namespace Net {
         if (static_cast<int>(bytesTransferred) < work->totalBytes) {
             Core::errorLogger->LogWarn("IOCP", "partial send completion, disconnect", {{"func", __func__}, {"session", sessionID},
                 {"sent", bytesTransferred}, {"total", work->totalBytes}});
-            overlappedExPool->Return(work);
+            overlappedExPool.Return(work);
             CleanUpSocket(sock, sessionID);
             return;
         }
-        overlappedExPool->Return(work);
+        overlappedExPool.Return(work);
         bool posting = false;
         bool closeReady = false;
         {
-            SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
+            SendQueueAccess target = sessionManager.GetSendQueue(sock, sessionID);
             if (target.queue)
                 posting = target.queue->Complete(closeReady);
         }
@@ -46,7 +46,7 @@ namespace Net {
             std::optional<STOverlappedEx*> next;
             bool closeReady = false;
             {
-                SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
+                SendQueueAccess target = sessionManager.GetSendQueue(sock, sessionID);
                 if (target.queue)
                     next = target.queue->TakeNext(closeReady);
             }
@@ -61,12 +61,12 @@ namespace Net {
     }
 
     void IOCP::CloseAfterSend(uint64_t sessionID) {
-        const SOCKET sock = sessionManager->GetSocket(sessionID);
+        const SOCKET sock = sessionManager.GetSocket(sessionID);
         if (sock == INVALID_SOCKET)
             return;
         bool closeNow = false;
         {
-            SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
+            SendQueueAccess target = sessionManager.GetSendQueue(sock, sessionID);
             if (!target.queue)
                 return;
             closeNow = target.queue->RequestClose();
@@ -79,7 +79,7 @@ namespace Net {
         const SOCKET sock = pOverlappedEx->clientSocket;
         EnqueueSendResult status = EnqueueSendResult::Failed;
         {
-            SendQueueAccess target = sessionManager->GetSendQueue(sock, sessionID);
+            SendQueueAccess target = sessionManager.GetSendQueue(sock, sessionID);
             if (target.queue)
                 status = target.queue->Enqueue(pOverlappedEx);
         }
@@ -87,22 +87,22 @@ namespace Net {
             DrainSendQueue(sock, sessionID);
         }
         else if (status == EnqueueSendResult::Failed) {
-            overlappedExPool->Return(pOverlappedEx);
+            overlappedExPool.Return(pOverlappedEx);
         }
         else if (status == EnqueueSendResult::QueueFull) {
             Core::errorLogger->LogWarn("IOCP", "send queue full, packet dropped", {{"func", __func__}, {"session", sessionID}});
-            overlappedExPool->Return(pOverlappedEx);
+            overlappedExPool.Return(pOverlappedEx);
         }
     }
 
     STOverlappedEx* IOCP::PrepareSend(uint64_t sessionID) {
         if (!m_isRunning.load(std::memory_order_relaxed))
             return nullptr;
-        SOCKET clientSocket = sessionManager->GetSocket(sessionID);
+        SOCKET clientSocket = sessionManager.GetSocket(sessionID);
         if (clientSocket == INVALID_SOCKET) {
             return nullptr;
         }
-        STOverlappedEx* pOverlappedEx = overlappedExPool->Acquire();
+        STOverlappedEx* pOverlappedEx = overlappedExPool.Acquire();
         if (!pOverlappedEx)
             return nullptr;
         pOverlappedEx->op = IOOperation::SEND;
@@ -154,8 +154,8 @@ namespace Net {
         std::shared_lock lock(m_socketOperations);
         const SOCKET sock = pOverlappedEx->clientSocket;
         const uint64_t sessionID = pOverlappedEx->sessionID;
-        if (!m_isRunning.load(std::memory_order_relaxed) || sessionManager->GetSession(sock) != sessionID) {
-            overlappedExPool->Return(pOverlappedEx);
+        if (!m_isRunning.load(std::memory_order_relaxed) || sessionManager.GetSession(sock) != sessionID) {
+            overlappedExPool.Return(pOverlappedEx);
             return false;
         }
 
@@ -170,7 +170,7 @@ namespace Net {
         int err = WSAGetLastError();
         if (err == WSA_IO_PENDING)
             return true;
-        overlappedExPool->Return(pOverlappedEx);
+        overlappedExPool.Return(pOverlappedEx);
         lock.unlock();
         CleanUpSocket(sock, sessionID);
         Core::errorLogger->LogWarn("IOCP", "WSASend failed: ", {{"func", __func__}, {"socket", sock}, {"error message", std::to_string(err)}});

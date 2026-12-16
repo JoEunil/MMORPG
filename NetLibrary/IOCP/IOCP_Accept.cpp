@@ -14,7 +14,7 @@ import Net.Config;
 namespace Net {
     void IOCP::HandleAcceptCompletion(STOverlappedEx* work) {
         const SOCKET clientSocket = work->clientSocket;
-        overlappedExPool->ReturnAcceptBuf(work->wsaBuf[0].buf);
+        overlappedExPool.ReturnAcceptBuf(work->wsaBuf[0].buf);
         std::shared_lock lock(m_socketOperations);
         if (!m_receiving.load(std::memory_order_relaxed) || !m_isRunning.load(std::memory_order_relaxed)) {
             closesocket(clientSocket);
@@ -33,14 +33,14 @@ namespace Net {
             closesocket(clientSocket);
             return;
         }
-        if (!netHandler->OnAccept(clientSocket)) {
+        if (!netHandler.OnAccept(clientSocket)) {
             closesocket(clientSocket);
             lock.unlock();
             PostAccept();
             return;
         }
 
-        const uint64_t sessionID = sessionManager->GetSession(clientSocket);
+        const uint64_t sessionID = sessionManager.GetSession(clientSocket);
         lock.unlock();
         if (!PostRecv(clientSocket, sessionID)) {
             Core::errorLogger->LogWarn("IOCP", "Post Receive Failed(accept)", {{"func", __func__}, {"socket", clientSocket}});
@@ -60,7 +60,7 @@ namespace Net {
             return;
         }
 
-        STOverlappedEx* pOverlappedEx = overlappedExPool->Acquire();
+        STOverlappedEx* pOverlappedEx = overlappedExPool.Acquire();
         if (!pOverlappedEx) {
             Core::errorLogger->LogWarn("IOCP", "failed to acquire overlappedEx", {{"func", __func__}});
             closesocket(clientSocket);
@@ -71,11 +71,11 @@ namespace Net {
         pOverlappedEx->op = IOOperation::ACCEPT;
         pOverlappedEx->clientSocket = clientSocket;
         pOverlappedEx->wsaBuf.resize(1);
-        pOverlappedEx->wsaBuf[0].buf = overlappedExPool->AcquireAcceptBuffer();
+        pOverlappedEx->wsaBuf[0].buf = overlappedExPool.AcquireAcceptBuffer();
         if (pOverlappedEx->wsaBuf[0].buf == nullptr) {
             // PREPOSTED_ACCEPT 만큼만 PostAccept가 유지되기 때문에 발생할 일이 없음. Accept가 실패될 순 있어도 PostAccept가 실패될 순 없음
             Core::errorLogger->LogError("IOCP", "Failed to acquire Accept Buffer", {{"func", __func__}});
-            overlappedExPool->Return(pOverlappedEx);
+            overlappedExPool.Return(pOverlappedEx);
             closesocket(clientSocket);
             return;
         }
@@ -96,10 +96,10 @@ namespace Net {
             int err = WSAGetLastError();
             if (err != ERROR_IO_PENDING) {
                 Core::errorLogger->LogError("IOCP", "Critical: failed to post AcceptEx", {{"func", __func__}, {"error", err}});
-                fatalError->store(true, std::memory_order_relaxed);
-                cv->notify_one();
-                overlappedExPool->ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
-                overlappedExPool->Return(pOverlappedEx);
+                fatalError.store(true, std::memory_order_relaxed);
+                cv.notify_one();
+                overlappedExPool.ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
+                overlappedExPool.Return(pOverlappedEx);
                 closesocket(clientSocket);
                 CompleteIO();
             }

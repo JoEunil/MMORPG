@@ -128,7 +128,7 @@ static ServerRunResult RunServer(const char* executablePath) {
         const bool durableLogReady = durableLogger.Initialize();
         Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> cacheMessagePool;
         Core::MessageWriter cacheResponseWriter;
-        Net::Initializer net;
+        Net::Initializer net(clock);
         Core::Initializer core;
         Cache::Initializer cache;
         // Preserve the same shutdown order on normal exit and exception unwinding.
@@ -158,7 +158,6 @@ static ServerRunResult RunServer(const char* executablePath) {
 
         cache.Initialize(&clock);
         core.Initialize();
-        net.Initialize(&clock);
 
         core.InjectDependencies1(net.GetNetworkSender(), net.GetPacketPoolManager());
         cache.InjectDependencies(core.GetMessageQueue(), cacheMessagePool, cacheResponseWriter, durableLogReady ? &durableLogger : nullptr);

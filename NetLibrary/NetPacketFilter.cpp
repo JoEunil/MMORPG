@@ -11,7 +11,6 @@ import <utility>;
 import Net.Config;
 import Net.ClientContext.Jitter;
 import Net.ClientContext.AccumulatedBuffer;
-import Net.PerfCollector;
 import Core.Interface.IPacketView;
 
 namespace Net {
@@ -70,25 +69,25 @@ namespace Net {
         return PacketValidation::Complete;
 	}
 
-    bool NetPacketFilter::TryDispatch(std::unique_ptr<Core::IPacketView, Core::PacketViewDeleter> pv, Jitter& jitter, std::optional<uint64_t>& pongRTT) {
+    bool NetPacketFilter::TryDispatch(std::unique_ptr<Core::IPacketView, Core::PacketViewDeleter> pv, Jitter& jitter, std::optional<uint64_t>& pongRTT) const {
         auto session = pv->GetSessionID();
         auto op = pv->GetOpcode();
         if (op == PONG_OPCODE) {
             Pong body;
             std::memcpy(&body, pv->GetPtr() + PACKET_HEADER_SIZE, sizeof(body));
-            uint64_t now = clock->GetTimeMS();
+            uint64_t now = clock.GetTimeMS();
             uint64_t rtt = body.serverTimeMs <= now ? now - body.serverTimeMs : 0;
             if (jitter.IsSpike(rtt))
-                perfCollector->AddJitterCnt();
+                jitterCounter.AddJitterCnt();
             pongRTT = rtt;
             return true;
         }
 
-        uint8_t health = packetDispatcher->HealthCheck(session);
+        uint8_t health = packetDispatcher.HealthCheck(session);
 
         if (!(health & MASK_EXIST)) {
             if (op == AUTH_OPCODE) {
-                packetDispatcher->Process(std::move(pv));
+                packetDispatcher.Process(std::move(pv));
                 return true;
             }
             Core::gameLogger->LogWarn("NetPacketFilter", "session not exist", {{"func", __func__}, {"session", session}});
@@ -108,7 +107,7 @@ namespace Net {
             return false;
         }
 
-        packetDispatcher->Process(std::move(pv));
+        packetDispatcher.Process(std::move(pv));
 
         return true;
         

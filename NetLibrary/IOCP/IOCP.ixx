@@ -15,7 +15,6 @@ import <memory>;
 import <shared_mutex>;
 import <vector>;
 import <mutex>;
-import Net.Initializer;
 import Net.IOCP.IAbortSocket;
 import Net.Session.ISessionSocketCloser;
 import Net.IOCP.Overlapped;
@@ -39,51 +38,15 @@ export namespace Net {
         std::shared_mutex m_socketOperations;
         std::atomic<unsigned> m_pendingIO = 0;
 
-        std::atomic<bool>* fatalError = nullptr;
-        std::condition_variable* cv = nullptr;
+        std::atomic<bool>& fatalError;
+        std::condition_variable& cv;
 
-        OverlappedExPool* overlappedExPool = nullptr;
-        NetHandler* netHandler = nullptr;
-        SessionManager* sessionManager = nullptr;
-        ISessionSocketCloser* sessionSocketCloser = nullptr;
-        NetPerfCollector* perfCollector = nullptr;
-        void Initialize(OverlappedExPool* o, NetHandler* n, SessionManager* s, ISessionSocketCloser* sc,
-            std::atomic<bool>* f, std::condition_variable* c, NetPerfCollector* p) {
-            overlappedExPool = o;
-            netHandler = n;
-            sessionManager = s;
-            sessionSocketCloser = sc;
-            fatalError = f;
-            cv = c;
-            perfCollector = p;
-        }
-        bool IsReady() const {
-            if (overlappedExPool == nullptr) {
-                Core::sysLogger->LogError("IOCP", "overlappedExPool not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (netHandler == nullptr) {
-                Core::sysLogger->LogError("IOCP", "netHandler not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (sessionSocketCloser == nullptr) {
-                Core::sysLogger->LogError("IOCP", "sessionSocketCloser not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (fatalError == nullptr) {
-                Core::sysLogger->LogError("IOCP", "fatalError not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (cv == nullptr) {
-                Core::sysLogger->LogError("IOCP", "cv not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (perfCollector == nullptr) {
-                Core::sysLogger->LogError("IOCP", "perfCollector not initialized", {{"func", __func__}});
-                return false;
-            }
-           return true;
-        }
+        OverlappedExPool& overlappedExPool;
+        NetHandler& netHandler;
+        SessionManager& sessionManager;
+        ISessionSocketCloser& sessionSocketCloser;
+        NetPerfCollector& perfCollector;
+
         void WorkerThreadFunc(int index);
         void HandleRecvCompletion(STOverlappedEx* work, DWORD bytesTransferred, int index);
         void HandleAcceptCompletion(STOverlappedEx* work);
@@ -92,12 +55,6 @@ export namespace Net {
         bool CreateWorkerThread();
 
         void CleanUpSocket(SOCKET clientSocket, uint64_t expectedSessionID);
-
-        bool Start();
-        void StopReceive() {
-            m_receiving.store(false);
-        }
-        void CleanUp();
         void CompleteIO();
 
         void PostAccept();
@@ -107,11 +64,20 @@ export namespace Net {
         void DrainSendQueue(SOCKET sock, uint64_t sessionID);
         bool BeginSend(STOverlappedEx* o);
 
-        friend class Initializer;
     public:
+        IOCP(OverlappedExPool& o, NetHandler& n, SessionManager& s, ISessionSocketCloser& sc,
+            std::atomic<bool>& f, std::condition_variable& c, NetPerfCollector& p)
+            : fatalError(f), cv(c), overlappedExPool(o), netHandler(n), sessionManager(s),
+              sessionSocketCloser(sc), perfCollector(p)
+        {}
         ~IOCP() {
             CleanUp();
         }
+        bool Start();
+        void StopReceive() {
+            m_receiving.store(false);
+        }
+        void CleanUp();
         void SendData(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet) override;
         void SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet, std::vector<std::shared_ptr<Core::IPacket>>& chunks) override;
         void SendDataUnique(uint64_t sessionID, std::unique_ptr<Core::IPacket, Core::PacketDeleter> packet) override;

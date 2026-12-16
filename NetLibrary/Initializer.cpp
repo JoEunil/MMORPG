@@ -27,35 +27,38 @@ import Core.LoggerGlobal;
 
 namespace Net {
     struct Initializer::Components {
-        IOCP iocp;
+        PacketDispatcherRelay dispatcherRelay;
+        PingPacketWriterRelay pingWriterRelay;
         PacketPoolManager packetPoolManager;
         OverlappedExPool overlappedExPool;
-        NetHandler netHandler;
-        std::atomic<bool> fatalError;
-        ClientContextPool clientContextPool;
-        std::condition_variable cv;
-        std::mutex mutex;
-        PingManager pingManager;
         SessionManager sessionManager;
         NetPerfCollector perfCollector;
-        Core::ICachedClock* clock = nullptr;
+        NetPacketFilter packetFilter;
+        ClientContextPool clientContextPool;
+        std::atomic<bool> fatalError = false;
+        std::condition_variable cv;
+        std::mutex mutex;
+        IOCP iocp;
+        NetHandler netHandler;
+        PingManager pingManager;
+
+        explicit Components(Core::ICachedClock& clock)
+            : sessionManager(clientContextPool, clock)
+            , perfCollector(sessionManager, packetPoolManager, overlappedExPool, clientContextPool)
+            , packetFilter(dispatcherRelay, perfCollector, clock)
+            , clientContextPool(packetFilter, overlappedExPool, sessionManager)
+            , iocp(overlappedExPool, netHandler, sessionManager, sessionManager, fatalError, cv, perfCollector)
+            , netHandler(sessionManager, iocp)
+            , pingManager(iocp, sessionManager, iocp, clock, pingWriterRelay) {
+        }
     };
 
-    Initializer::Initializer() : m(std::make_unique<Components>()) {
+    Initializer::Initializer(Core::ICachedClock& clock) : m(std::make_unique<Components>(clock)) {
     }
 
     Initializer::~Initializer() {
         StopProducers();
         FinishShutdown();
-    }
-
-    void Initializer::Initialize(Core::ICachedClock* clock) {
-        auto& c = *m;
-        c.clock = clock;
-        ClientContext::Initialize(&c.overlappedExPool, &c.sessionManager);
-        c.sessionManager.Initialize(&c.clientContextPool, c.clock);
-        c.netHandler.Initialize(&c.sessionManager, &c.iocp);
-        c.perfCollector.Initialize(&c.sessionManager, &c.packetPoolManager, &c.overlappedExPool, &c.clientContextPool);
     }
 
     void Initializer::StopProducers() {
@@ -71,10 +74,8 @@ namespace Net {
 
     void Initializer::InjectDependencies(Core::IPacketDispatcher* packetDispatcher, Core::IPingPacketWriter* pingPacketWriter) {
         auto& c = *m;
-        c.iocp.Initialize(&c.overlappedExPool, &c.netHandler, &c.sessionManager, &c.sessionManager, &c.fatalError, &c.cv, &c.perfCollector);
-        c.pingManager.Initialize(static_cast<IAbortSocket*>(&c.iocp), &c.sessionManager,
-            static_cast<Core::INetworkSender*>(&c.iocp), c.clock, pingPacketWriter);
-        NetPacketFilter::Initialize(packetDispatcher, &c.perfCollector, c.clock);
+        c.dispatcherRelay.Bind(packetDispatcher);
+        c.pingWriterRelay.Bind(pingPacketWriter);
     }
 
     bool Initializer::Start() {
@@ -96,19 +97,7 @@ namespace Net {
 
     bool Initializer::CheckReady() const {
         const auto& c = *m;
-        if (c.clock == nullptr
-            or !c.overlappedExPool.IsReady()
-            or !c.packetPoolManager.IsReady()
-            or !c.iocp.IsReady()
-            or !c.netHandler.IsReady()
-            or !c.pingManager.IsReady()
-            or !c.sessionManager.IsReady()
-            or !c.perfCollector.IsReady()
-            or !ClientContext::IsReady()
-            or !NetPacketFilter::IsReady()) {
-            return false;
-        }
-        return true;
+        return c.dispatcherRelay.IsBound() and c.pingWriterRelay.IsBound();
     }
 
     bool Initializer::WaitCloseSignal() {

@@ -13,7 +13,6 @@ import <functional>;
 import <utility>;
 import <array>;
 import <vector>;
-import Net.Initializer;
 export import :State; // :State exports no declarations; SessionState stays hidden
 import Net.ClientContext;
 import Net.ClientContext.Pool;
@@ -25,8 +24,6 @@ import Core.Interface.ICachedClock;
 import Core.LoggerGlobal;
 
 export namespace Net{
-    // 등록과 해제는 정방향·역방향 샤드를 함께 잠가 일관성을 유지한다.
-
     struct SessionEntry {
         SessionState state;
         ClientContext* context;
@@ -56,6 +53,9 @@ export namespace Net{
             : m_lock(std::move(lock)), queue(target) {}
     };
 
+    // 정책: 세션 ID는 1부터 증가시키며 재사용하지 않는다. 소켓 핸들은 OS가 재사용하므로, 소켓으로 찾은 항목은 세션 ID까지 비교한다.
+    // 동기화: 소켓 기준 shard와 세션 ID 기준 reverse shard로 나눠 잠근다. 등록과 해제는 두 shard를 함께 잠근다.
+    // 동기화: 잠금 순서는 shard 락 → ClientContextPool 락 → ClientContext 락이다.
     class SessionManager : public IPongReceiver, public ISessionSocketCloser {
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_connectionCnt = 0;
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_sessionGenerator = 1;
@@ -65,34 +65,17 @@ export namespace Net{
         // AddSession과 Disconnect에 의해서만 추가, 제거가 처리됨.
         // 외부에서 절대 참조할 수 없도록 해야함
 
-        void Initialize(ClientContextPool* c, Core::ICachedClock* cl) {
-            for (int i = 0; i < SESSION_SHARD_SIZE; i++)
-            {
-                auto& shard = m_sessionShard[i];
-                shard.sessions.reserve(MAX_CLIENT_CONNECTION / SESSION_SHARD_SIZE);
-            }
-            for (int i = 0; i < SESSION_SHARD_SIZE; i++)
-            {
-                auto& shard = m_reverseShard[i];
-                shard.socketMap.reserve(MAX_CLIENT_CONNECTION / SESSION_SHARD_SIZE);
-            }
-            contextPool = c;
-            clock = cl;
-        }
-
-        bool IsReady() const {
-            if (contextPool == nullptr || clock == nullptr) {
-                Core::sysLogger->LogError("SessionManager", "contextPool or clock not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        ClientContextPool* contextPool = nullptr;
-        Core::ICachedClock* clock = nullptr;
-        // ISessionSocketCloser를 통해서만 호출되도록 private으로 둔다.
+        ClientContextPool& contextPool;
+        Core::ICachedClock& clock;
+        // ISessionSocketCloser 인터페이스를 통해서만 호출됨
         void CloseSockets() override;
-        friend class Initializer;
     public:
+        SessionManager(ClientContextPool& c, Core::ICachedClock& cl) : contextPool(c), clock(cl) {
+            for (auto& shard : m_sessionShard)
+                shard.sessions.reserve(MAX_CLIENT_CONNECTION / SESSION_SHARD_SIZE);
+            for (auto& shard : m_reverseShard)
+                shard.socketMap.reserve(MAX_CLIENT_CONNECTION / SESSION_SHARD_SIZE);
+        }
 
         // session
         uint64_t GetSession(SOCKET sock) const {
@@ -122,7 +105,7 @@ export namespace Net{
                 return false;
             // Ping 임계치 판정은 다음 Ping loop가 담당한다. 이번 PONG이
             // 카운트를 초기화할 기회를 수신 경로에서 먼저 차단하지 않는다.
-            return it->second.state.BufferReceived(byte, clock->GetTimeMS());
+            return it->second.state.BufferReceived(byte, clock.GetTimeMS());
         }
 
         ClientContext* GetContext(SOCKET  sock) const {

@@ -10,11 +10,11 @@ import <array>;
 import <new>;
 import <chrono>;
 import <sstream>;
-import Net.Initializer;
 import Net.Session;
 import Net.PacketPool;
 import Net.IOCP.Overlapped.Pool;
 import Net.ClientContext.Pool;
+import Net.PerfCollector.IJitterCounter;
 import Net.Config;
 import Core.LoggerGlobal;
 import Core.Interface.IPacketPoolManager;
@@ -25,43 +25,20 @@ export namespace Net {
     };
     
     // 정책: 이벤트 횟수는 각 컴포넌트가 Collector에 기록, 현재 상태는 Collector가 직접 조회.
-    class NetPerfCollector {
+    class NetPerfCollector : public IJitterCounter {
         std::array<PaddedAtomicU64, IOCP_THREADPOOL_SIZE> m_recvCount{};
         alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> jitter;
         char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
-        SessionManager* sessionManager = nullptr;
-        PacketPoolManager* packetPoolManager = nullptr;
-        OverlappedExPool* overlappedPool = nullptr;
-        ClientContextPool* contextPool = nullptr;
+        SessionManager& sessionManager;
+        PacketPoolManager& packetPoolManager;
+        OverlappedExPool& overlappedPool;
+        ClientContextPool& contextPool;
         std::jthread m_thread;
 
-        void Initialize(SessionManager* s, PacketPoolManager* p, OverlappedExPool* o, ClientContextPool* c) {
-            sessionManager = s;
-            packetPoolManager = p;
-            overlappedPool = o;
-            contextPool = c;
-        }
-        bool IsReady() const {
-            if (sessionManager == nullptr) {
-                Core::sysLogger->LogError("NetPerfCollector", "sessionManager not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (packetPoolManager == nullptr) {
-                Core::sysLogger->LogError("NetPerfCollector", "packetPool not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (overlappedPool == nullptr) {
-                Core::sysLogger->LogError("NetPerfCollector", "overlappedPool not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (contextPool == nullptr) {
-                Core::sysLogger->LogError("NetPerfCollector", "contextPool not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        friend class Initializer;
     public:
+        NetPerfCollector(SessionManager& s, PacketPoolManager& p, OverlappedExPool& o, ClientContextPool& c)
+            : sessionManager(s), packetPoolManager(p), overlappedPool(o), contextPool(c) {
+        }
         void Start() {
             m_thread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
         }
@@ -84,13 +61,13 @@ export namespace Net {
         }
 
         void Flush() {
-            auto connection = sessionManager->GetConnectionCnt();
-            auto pPool = packetPoolManager->GetPoolSize(Core::PacketPoolType::Normal);
-            auto bPool = packetPoolManager->GetPoolSize(Core::PacketPoolType::Big);
-            auto gPool = packetPoolManager->GetPoolSize(Core::PacketPoolType::Giant);
-            auto oPool = overlappedPool->GetPoolSize();
-            auto cPool = contextPool->GetContextPoolSize();
-            auto flush = contextPool->GetFlushQueueSize();
+            auto connection = sessionManager.GetConnectionCnt();
+            auto pPool = packetPoolManager.GetPoolSize(Core::PacketPoolType::Normal);
+            auto bPool = packetPoolManager.GetPoolSize(Core::PacketPoolType::Big);
+            auto gPool = packetPoolManager.GetPoolSize(Core::PacketPoolType::Giant);
+            auto oPool = overlappedPool.GetPoolSize();
+            auto cPool = contextPool.GetContextPoolSize();
+            auto flush = contextPool.GetFlushQueueSize();
             auto jit = jitter.exchange(0, std::memory_order_relaxed);
             Core::perfLogger->LogInfo(
                 "NetPerfCollector",
@@ -118,7 +95,7 @@ export namespace Net {
             }
             m_recvCount[index].v.fetch_add(1, std::memory_order_relaxed);
         }
-        void AddJitterCnt() {
+        void AddJitterCnt() override {
             jitter.fetch_add(1, std::memory_order_relaxed);
         }
     };

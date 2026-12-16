@@ -30,23 +30,23 @@ namespace Net {
             for (int i = 0; i < SESSION_SHARD_SIZE; i++)
             {
                 clientList.clear();
-                sessionManager->PreparePing(i, clientList);
+                sessionManager.PreparePing(i, clientList);
                 // shard lock 아래에서 이번 ping의 미응답 카운트도 증가한다.
 
-                auto now = clock->GetTimeMS();
+                auto now = clock.GetTimeMS();
                 for (PingStruct& st: clientList)
                 {
                     if (st.isAlive) {
-                        auto p = writer->GetPingPacket(st.rtt, now);
+                        auto p = writer.GetPingPacket(st.rtt, now);
                         if (!p) {
                             ++missingPingPackets;
                             continue;
                         }
-                        networkSender->SendDataUnique(st.session, std::move(p));
+                        networkSender.SendDataUnique(st.session, std::move(p));
                     }
                     else {
                         Core::errorLogger->LogInfo("PingManager", "not alive", {{"func", __func__}, {"socket", st.socket}});
-                        abortSocket->AbortSocket(st.socket, st.session);
+                        abortSocket.AbortSocket(st.socket, st.session);
                     }
                 }
             }

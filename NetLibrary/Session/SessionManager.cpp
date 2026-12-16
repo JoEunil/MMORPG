@@ -39,7 +39,7 @@ namespace Net {
             auto& reverse = m_reverseShard[session & SESSION_SHARD_MASK];
             std::scoped_lock lock(shard.mutex, reverse.mutex);
             assert(!shard.sessions.contains(sock));
-            auto ctx = contextPool->Acquire(session);
+            auto ctx = contextPool.Acquire(session);
             if (ctx == nullptr) {
                 m_connectionCnt.fetch_sub(1, std::memory_order_relaxed);
                 return false;
@@ -69,7 +69,7 @@ namespace Net {
             auto reverseIt = reverse.socketMap.find(session);
             assert(reverseIt != reverse.socketMap.end() && reverseIt->second == sock);
             stateIt->second.context->Disconnect();
-            contextPool->Return(stateIt->second.context);
+            contextPool.Return(stateIt->second.context);
             shard.sessions.erase(stateIt);
             reverse.socketMap.erase(reverseIt);
             m_connectionCnt.fetch_sub(1, std::memory_order_relaxed);

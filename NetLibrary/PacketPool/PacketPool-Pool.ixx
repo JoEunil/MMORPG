@@ -6,7 +6,6 @@ export module Net.PacketPool:Pool;
 import <atomic>;
 import <vector>;
 import <mutex>;
-import Net.Initializer;
 import :Packet;
 import Base.FixedObjectPool;
 import Core.Interface.IPacket;
@@ -34,16 +33,6 @@ namespace Net {
             return packet;
         }
 
-        bool IsReady() const {
-            if (m_fixedPool.GetPoolSize() < PoolSize / 2) {
-                Core::sysLogger->LogError("PacketPool", "m_fixedPool not initialized", {{"func", __func__}});
-                return false;
-			}
-            return true;
-        }
-
-        friend class Initializer;
-        friend class PacketPoolManager;
     public:
 		explicit PacketPool(uint32_t packetLen) :m_packetLen(packetLen) {
         }

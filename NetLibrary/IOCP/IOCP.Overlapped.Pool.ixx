@@ -8,7 +8,6 @@ import <deque>;
 import <mutex>;
 import <memory>;
 import <vector>;
-import Net.Initializer;
 import Net.Config;
 import Net.IOCP.Overlapped;
 import Base.FixedObjectPool;
@@ -23,20 +22,8 @@ export namespace Net {
         std::vector<char*> m_acceptBuffers;
         std::mutex m_mutex;
 
-        ~OverlappedExPool();
-        bool IsReady() const {
-            if (m_acceptBuffers.empty()) {
-                Core::sysLogger->LogError("OverlappedExPool", "m_acceptBuffers not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (m_fixedPool.GetPoolSize() < OVERLAPPEDPOOL_SIZE / 2) {
-                Core::sysLogger->LogError("OverlappedExPool", "m_fixedPool not initialized", {{"func", __func__}});
-                return false;
-			}
-            return true;
-        }
-        friend class Initializer;
     public:
+        ~OverlappedExPool();
 
         OverlappedExPool() {
             m_ownedAcceptBuffers.reserve(PREPOSTED_ACCEPTS * 3);

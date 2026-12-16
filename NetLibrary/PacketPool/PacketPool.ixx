@@ -5,7 +5,6 @@
 
 export module Net.PacketPool;
 import <memory>;
-import Net.Initializer;
 import Net.Config;
 import Core.Interface.IPacket;
 import Core.Interface.IPacketPoolManager;
@@ -18,11 +17,6 @@ export namespace Net {
         PacketPool<PACKETPOOL_SIZE> m_normalPool{ NORMAL_PACKET_LENGTH };
         PacketPool<BPACKETPOOL_SIZE> m_bigPool{ BIG_PACKET_LENGTH };
         PacketPool<GPACKETPOOL_SIZE> m_giantPool{ GIANT_PACKET_LENGTH };
-
-        bool IsReady() const {
-            return m_normalPool.IsReady() && m_bigPool.IsReady() && m_giantPool.IsReady();
-        }
-        friend class Initializer;
 
     public:
         std::shared_ptr<Core::IPacket> Acquire(Core::PacketPoolType type) override {

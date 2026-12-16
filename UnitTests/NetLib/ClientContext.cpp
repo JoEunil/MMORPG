@@ -1,11 +1,44 @@
 ﻿#include <cstddef>
 #include <gtest/gtest.h>
 
+import <memory>;
 import Net.ClientContext;
+import Net.PacketFilter;
+import Net.PerfCollector.IJitterCounter;
+import Net.Session.IPongReceiver;
+import Net.IOCP.Overlapped.Pool;
 import Net.Config;
 import Core.Packet.Types;
+import Core.Interface.IPacketDispatcher;
+import Core.Interface.IPacketView;
+import Core.Interface.ICachedClock;
 
 namespace {
+	class FakeDispatcher : public Core::IPacketDispatcher {
+	public:
+		void Process(std::unique_ptr<Core::IPacketView, Core::PacketViewDeleter>) override {}
+		void Disconnect(uint64_t) override {}
+		uint8_t HealthCheck(uint64_t) override { return 0; }
+	};
+	class FakeJitterCounter : public Net::IJitterCounter {
+	public:
+		void AddJitterCnt() override {}
+	};
+	class FakeClock : public Core::ICachedClock {
+	public:
+		uint64_t GetTimeMS() const override { return 0; }
+	};
+	class FakePongReceiver : public Net::IPongReceiver {
+	public:
+		void PongReceived(uint64_t, uint64_t) override {}
+	};
+
+	// overlapped 8만 개를 미리 만드는 풀이라 테스트마다 새로 만들지 않고 공유한다.
+	Net::OverlappedExPool& SharedOverlappedPool() {
+		static Net::OverlappedExPool pool;
+		return pool;
+	}
+
 	Core::PacketStruct<Core::EnterWorldRequestBody> GetTestPacket() {
 		Core::PacketStruct<Core::EnterWorldRequestBody> packet;
 		packet.header.opcode = Core::OP::ENTER_WORLD;
@@ -19,7 +52,13 @@ namespace {
 
 class ClientContextTest : public ::testing::Test {
 public:
-	Net::ClientContext context;
+	FakeDispatcher dispatcher;
+	FakeJitterCounter jitterCounter;
+	FakeClock clock;
+	FakePongReceiver pongReceiver;
+	Net::NetPacketFilter filter{ dispatcher, jitterCounter, clock };
+	Net::PacketViewPool packetViews;
+	Net::ClientContext context{ filter, packetViews, SharedOverlappedPool(), pongReceiver };
 	ClientContextTest() {
 		context.InitSession(12345);
 	}

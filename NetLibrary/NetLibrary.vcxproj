@@ -229,6 +229,8 @@
   <ItemGroup>
     <ClCompile Include="Initializer.cpp" />
     <ClCompile Include="Initializer.ixx" />
+    <ClCompile Include="Initializer-Relay.ixx" />
+    <ClCompile Include="PerfCollector.IJitterCounter.ixx" />
     <ClCompile Include="IOCP\IOCP.ixx" />
     <ClCompile Include="Session\Session.Ping.ixx" />
     <ClCompile Include="IOCP\IOCP.Handler.ixx" />

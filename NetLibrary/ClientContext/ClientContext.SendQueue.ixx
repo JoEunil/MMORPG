@@ -78,11 +78,11 @@ export namespace Net
             return TakeCloseLocked();
         }
 
-        void Clear(OverlappedExPool* overlappedExPool) {
+        void Clear(OverlappedExPool& overlappedExPool) {
             std::lock_guard<std::mutex> lock(m_mutex);
             STOverlappedEx* pending = nullptr;
             while (m_sendQueue.pop(pending))
-                overlappedExPool->Return(pending);
+                overlappedExPool.Return(pending);
             m_inFlight = 0;
             m_posting = false;
             m_closing = false;

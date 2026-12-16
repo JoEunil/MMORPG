@@ -46,7 +46,7 @@ namespace Net {
         m_accumulatedBuf.Pop(header.length);
         m_workingCnt.fetch_add(1, std::memory_order_seq_cst);
 
-        if (!NetPacketFilter::TryDispatch(std::move(pv), m_jitter, pongRTT)) {
+        if (!packetFilter.TryDispatch(std::move(pv), m_jitter, pongRTT)) {
             m_gameSession.store(false, std::memory_order_release);
             return false;
         }
@@ -106,7 +106,7 @@ namespace Net {
         //       락을 푼 뒤에도 이 호출의 pending RECV 참조가 남아 있어 컨텍스트는 재사용되지 않는다.
         lock.unlock();
         if (pongRTT)
-            pongReceiver->PongReceived(expectedSessionID, *pongRTT);
+            pongReceiver.PongReceived(expectedSessionID, *pongRTT);
         return valid;
     }
 
@@ -143,7 +143,7 @@ namespace Net {
             return;
         // 마지막 PacketView가 workingCnt를 0으로 만든 뒤에도 종료 통지 완료 전에는
         // pool이 Clear로 새 session ID를 덮어쓰지 못하게 한다. 통지는 정확히 한 번이다.
-        NetPacketFilter::Disconnect(m_sessionID);
+        packetFilter.Disconnect(m_sessionID);
         m_disconnectNotification.store(DisconnectNotification::Done, std::memory_order_release);
     }
 }

@@ -149,7 +149,7 @@ namespace Net {
                 m_listenSock = INVALID_SOCKET;
             }
             if (wasRunning)
-                sessionSocketCloser->CloseSockets();
+                sessionSocketCloser.CloseSockets();
         }
 
         // Socket close initiates cancellation. Buffers remain borrowed until completion.
@@ -207,8 +207,8 @@ namespace Net {
                 Core::errorLogger->LogError("IOCP", "GQCS failed without completion", {{"func", __func__}, {"error", GetLastError()}});
                 // GQCS 호출 자체가 실패해서 완료를 하나도 꺼내지 못한 경우
                 // 포트가 닫힌 경우여서 종료 처리
-                fatalError->store(true, std::memory_order_relaxed);
-                cv->notify_one();
+                fatalError.store(true, std::memory_order_relaxed);
+                cv.notify_one();
                 break;
             }
 
@@ -217,7 +217,7 @@ namespace Net {
 
             if (!m_isRunning.load(std::memory_order_relaxed)) {
                 if (pOverlappedEx->op == IOOperation::ACCEPT) {
-                    overlappedExPool->ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
+                    overlappedExPool.ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
                     closesocket(clientSocket);
                 }
             }
@@ -227,7 +227,7 @@ namespace Net {
                 Core::errorLogger->LogWarn("IOCP", "GetQueuedCompletionStatus failed", {{"func", __func__}, {"error code", std::to_string(err)}, {"socket", clientSocket}});
 
                 if (pOverlappedEx->op == IOOperation::ACCEPT) {
-                    overlappedExPool->ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
+                    overlappedExPool.ReturnAcceptBuf(pOverlappedEx->wsaBuf[0].buf);
                     closesocket(clientSocket); // 세션 등록 전 소켓 — 직접 닫기
                     if (m_isRunning.load(std::memory_order_relaxed))
                         PostAccept();          // accept 슬롯 보충
@@ -249,7 +249,7 @@ namespace Net {
             }
             if (pOverlappedEx->op == IOOperation::RECV && pOverlappedEx->receiveContext != nullptr)
                 pOverlappedEx->receiveContext->CompleteRecvIO(pOverlappedEx->sessionID);
-            overlappedExPool->Return(pOverlappedEx);
+            overlappedExPool.Return(pOverlappedEx);
             CompleteIO();
         }
     }
@@ -257,7 +257,7 @@ namespace Net {
     void IOCP::CleanUpSocket(SOCKET clientSocket, uint64_t expectedSessionID)
     {
         std::unique_lock lock(m_socketOperations);
-        if (m_isRunning.load(std::memory_order_relaxed) && netHandler->OnDisconnect(clientSocket, expectedSessionID))
+        if (m_isRunning.load(std::memory_order_relaxed) && netHandler.OnDisconnect(clientSocket, expectedSessionID))
         {
             // 여러 스레드에서 동시에 호출될 수 있지만,
             // NetHandler가 Disconnect를 단일 책임으로 관리하여 멱등성이 보장됨.

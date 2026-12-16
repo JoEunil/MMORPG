@@ -41,6 +41,8 @@
   <ItemGroup>
     <ClCompile Include="Initializer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Initializer-Relay.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="PerfCollector.IJitterCounter.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="IOCP\IOCP.ixx">
       <Filter>IOCP</Filter>
     </ClCompile>
