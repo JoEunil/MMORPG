@@ -14,7 +14,7 @@ import Cache.Config;
 import Cache.Storage;
 import Cache.Bazaar.Result;
 import Cache.DB.Config;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.StatementId;
 
 namespace Cache {
@@ -23,7 +23,7 @@ namespace Cache {
         const auto finish = [this, header, queueError](const Response& response) {
             CacheResponseSender::Result result;
             try {
-                result = responses->Send(header, response);
+                result = responses.Send(header, response);
             }
             catch (const std::exception& e) {
                 // The queue may already have accepted the response before throwing.
@@ -45,7 +45,7 @@ namespace Cache {
                 Core::errorLogger->LogError("BazaarHandler", queueError, {{"func", __func__}, {"sessionID", header.sessionID}});
         };
         const auto failed = [finish, failureBody] { finish(failureBody); };
-        const auto outcome = dbWorkerBazaar->Enqueue([finish, work = std::move(work)](DBConnectionBazaar* conn) {
+        const auto outcome = dbWorkerBazaar.Enqueue([finish, work = std::move(work)](DBConnectionBazaar* conn) {
             finish(work(*conn));
         }, failed);
         if (outcome != DBEnqueueResult::Queued)
@@ -89,11 +89,11 @@ namespace Cache {
             if (completed->exchange(true))
                 return;
             const Core::MsgBazaarRegisterResBody response{.resStatus = static_cast<uint8_t>(status), .requestID = requestID, .characterID = characterID};
-            if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_REGISTER_RES}, response);
+            if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_REGISTER_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("BazaarHandler", "register response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
-        bazaarRegistration->Register(BazaarRegistrationRequest{
+        bazaarRegistration.Register(BazaarRegistrationRequest{
             .characterID = request.characterID,
             .quantity = request.quantity,
             .price = request.price,
@@ -105,21 +105,21 @@ namespace Cache {
 
         // Cancellation and its return event commit together in the Bazaar DB.
         // Inventory capacity/cache availability can delay delivery, but cannot lose the item.
-        dbWorkerBazaar->Enqueue([this, sessionID, request](DBConnectionBazaar* conn) {
+        dbWorkerBazaar.Enqueue([this, sessionID, request](DBConnectionBazaar* conn) {
             uint64_t characterID = request.characterID;
             auto res = conn->ExecuteSelect(StatementId::CancelBazaarListing, request.listingID, characterID);
             uint8_t result = 0;
             if (res && res->next()) {
                 result = static_cast<uint8_t>(res->getUInt("result"));
                 if (result == 1 && res->getUInt("delivery_pending") != 0) {
-                    auto status = cache_inventory->DeliverItem(characterID, res->getUInt64("event_id"),
+                    auto status = cache_inventory.DeliverItem(characterID, res->getUInt64("event_id"),
                         res->getUInt("item_id"), res->getUInt("quantity"));
                     if (status != CACHE_STATUS::AVAILABLE && status != CACHE_STATUS::DUPLICATED)
                         Core::gameLogger->LogInfo("BazaarHandler", "cancel return pending in outbox", {{"func", __func__}, {"char_id", characterID}});
                 }
             }
             const Core::MsgBazaarCancelResBody response{.resStatus = static_cast<uint8_t>(result == 1)};
-            responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CANCEL_RES}, response);
+            responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CANCEL_RES}, response);
         });
     }
 
@@ -132,7 +132,7 @@ namespace Cache {
             response.requestID = request.requestID;
             response.listingID = request.listingID;
             response.characterID = request.characterID;
-            if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_BUY_RES}, response);
+            if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_BUY_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("BazaarHandler", "buy response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
@@ -141,7 +141,7 @@ namespace Cache {
             response.resStatus = 5;
             finish(response);
         };
-        const auto outcome = dbWorkerBazaar->Enqueue([request, finish](DBConnectionBazaar* conn) {
+        const auto outcome = dbWorkerBazaar.Enqueue([request, finish](DBConnectionBazaar* conn) {
             auto result = conn->ExecuteSelect(StatementId::BuyBazaarListing, request.listingID, request.characterID);
             Core::MsgBazaarBuyResBody response{};
             ParseBazaarBuyResult(result.get(), response);
@@ -159,7 +159,7 @@ namespace Cache {
             response.requestID = request.requestID;
             response.listingID = request.listingID;
             response.characterID = request.characterID;
-            if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CANCEL_LISTING_RES}, response);
+            if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CANCEL_LISTING_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("BazaarHandler", "cancel response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
@@ -168,12 +168,12 @@ namespace Cache {
             response.resStatus = 5;
             finish(response);
         };
-        const auto outcome = dbWorkerBazaar->Enqueue([this, request, finish](DBConnectionBazaar* conn) {
+        const auto outcome = dbWorkerBazaar.Enqueue([this, request, finish](DBConnectionBazaar* conn) {
             auto result = conn->ExecuteSelect(StatementId::CancelBazaarListing, request.listingID, request.characterID);
             Core::MsgBazaarCancelListingResBody response{};
             response.resStatus = 5;
             Cache::ParseBazaarCancelResult(result.get(), [this, characterID = request.characterID](uint64_t eventID, uint32_t itemID, uint32_t quantity) {
-                return cache_inventory->DeliverItem(characterID, eventID, itemID, quantity);
+                return cache_inventory.DeliverItem(characterID, eventID, itemID, quantity);
             }, response);
             finish(response);
         }, failed);
@@ -189,12 +189,12 @@ namespace Cache {
             response.requestID = request.requestID;
             response.listingID = request.listingID;
             response.characterID = request.characterID;
-            if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CLAIM_RES}, response);
+            if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CLAIM_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("BazaarHandler", "claim response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
         const auto failed = [finish] { finish(Core::MsgBazaarClaimResBody{}); };
-        const auto outcome = dbWorkerBazaar->Enqueue([request, finish](DBConnectionBazaar* conn) {
+        const auto outcome = dbWorkerBazaar.Enqueue([request, finish](DBConnectionBazaar* conn) {
             auto result = conn->ExecuteSelect(StatementId::ClaimBazaarProceeds, request.listingID, request.characterID);
             Core::MsgBazaarClaimResBody response{};
             ParseBazaarClaimResult(result.get(), response);
@@ -212,14 +212,14 @@ namespace Cache {
                 return;
             response.requestID = request.requestID;
             response.characterID = request.characterID;
-            if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_OUTBOX_LIST_RES}, response);
+            if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_OUTBOX_LIST_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("BazaarHandler", "outbox list response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
         const auto failed = [finish] { finish(Core::MsgBazaarOutboxListResBody{}); };
-        const auto outcome = dbWorkerBazaar->Enqueue([this, request, finish](DBConnectionBazaar* conn) {
+        const auto outcome = dbWorkerBazaar.Enqueue([this, request, finish](DBConnectionBazaar* conn) {
             auto result = conn->ExecuteSelect(StatementId::SelectBuyerOutbox, request.characterID);
-            const auto inventory = cache_inventory->Getter(request.characterID);
+            const auto inventory = cache_inventory.Getter(request.characterID);
             Core::MsgBazaarOutboxListResBody response{};
             ParseBazaarOutboxListResult(result.get(), inventory, response);
             finish(response);
@@ -235,16 +235,16 @@ namespace Cache {
                 return;
             response.requestID = request.requestID;
             response.characterID = request.characterID;
-            if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CHECK_OUTBOX_RES}, response);
+            if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CHECK_OUTBOX_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("BazaarHandler", "outbox response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
         const auto failed = [finish] { finish(Core::MsgBazaarCheckOutboxResBody{}); };
-        const auto outcome = dbWorkerBazaar->Enqueue([this, request, finish](DBConnectionBazaar* conn) {
+        const auto outcome = dbWorkerBazaar.Enqueue([this, request, finish](DBConnectionBazaar* conn) {
             auto result = conn->ExecuteSelect(StatementId::SelectBuyerOutbox, request.characterID);
             Core::MsgBazaarCheckOutboxResBody response{};
             DeliverBazaarOutboxResult(result.get(), [this, characterID = request.characterID](uint64_t eventID, uint32_t itemID, uint32_t quantity) {
-                const auto status = cache_inventory->DeliverItem(characterID, eventID, itemID, quantity);
+                const auto status = cache_inventory.DeliverItem(characterID, eventID, itemID, quantity);
                 if (status == CACHE_STATUS::AVAILABLE) CrashPoint("DELIVER");
                 return status;
             }, response);

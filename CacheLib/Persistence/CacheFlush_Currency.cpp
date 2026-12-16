@@ -15,9 +15,9 @@ namespace Cache {
         const CurrencyKey key{ std::any_cast<uint64_t>(command->params[1]) };
         const auto shardIndex = static_cast<uint16_t>(key.characterID & SHARD_SIZE_MASK);
         auto& gold = std::any_cast<uint64_t&>(command->params[0]);
-        if (!TryWriteStorage(*command, *cache_currency, key, shardIndex, gold))
+        if (!TryWriteStorage(*command, cache_currency, key, shardIndex, gold))
             return;
 
-        cache_currency->WriteDone(shardIndex, key, command->generation);
+        cache_currency.WriteDone(shardIndex, key, command->generation);
     }
 }

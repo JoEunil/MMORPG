@@ -131,9 +131,8 @@ namespace Test {
         Cache::Initializer cache;
 
         explicit CacheNode(const std::string& nodeName = "single")
-            : cache(Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/bazaar-test/" + nodeName + "/redo") {
-            cache.Initialize(&clock);
-            cache.InjectDependencies(&mq, messagePool, responseWriter);
+            : cache(clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/bazaar-test/" + nodeName + "/redo") {
+            cache.InjectDependencies(&mq);
             cache.Start();
         }
         ~CacheNode() {

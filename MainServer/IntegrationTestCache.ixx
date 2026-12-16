@@ -139,9 +139,8 @@ namespace Cache {
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
-		init.Initialize(&clock);
-		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 
@@ -166,9 +165,8 @@ namespace Cache {
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
-		init.Initialize(&clock);
-		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 
@@ -200,9 +198,8 @@ namespace Cache {
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
-		init.Initialize(&clock);
-		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 		// 캐시 채우기
@@ -283,9 +280,8 @@ namespace Cache {
 			External::CachedClock clock;
 			Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 			Core::MessageWriter responseWriter;
-			Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
-			init.Initialize(&clock);
-			init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+			Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+			init.InjectDependencies(&mockMQ);
 			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
 
@@ -312,9 +308,8 @@ namespace Cache {
 			External::CachedClock clock;
 			Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 			Core::MessageWriter responseWriter;
-			Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
-			init.Initialize(&clock);
-			init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+			Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+			init.InjectDependencies(&mockMQ);
 			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
 			{
@@ -369,9 +364,8 @@ namespace Cache {
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
-		init.Initialize(&clock);
-		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-integration/redo" };
+		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 

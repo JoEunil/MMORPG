@@ -9,7 +9,7 @@ import <mutex>;
 import <shared_mutex>;
 import <tuple>;
 import <functional>;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.Config;
 import Cache.DB.StatementId;
 import Cache.DB.IResultReader;
@@ -25,7 +25,7 @@ namespace Cache {
             if (status != CACHE_STATUS::EMPTY) return status;
         }
 
-        const auto enqueueResult = dbWorker->Enqueue([=](DBConnectionGame* conn) {
+        const auto enqueueResult = dbWorker.Enqueue([=](DBConnectionGame* conn) {
             Result result;
             auto res = conn->ExecuteSelect(StatementId::SelectCurrency, key.characterID);
             if (!res) {

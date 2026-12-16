@@ -15,6 +15,9 @@ import <unordered_map>;
 import Cache.Storage;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;
+import Cache.DB.Config;
+import Cache.DB.IWorker;
+import Core.Interface.ICachedClock;
 import Core.Cache.Message.Types;
 import Core.Interface.IInventoryOperations;
 
@@ -81,6 +84,9 @@ export namespace Cache {
         CACHE_STATUS GetOrLoad(uint16_t shardIndex, const Key& key, Result& outResult);
         CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
     public:
+        CacheStorageInventory(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock)
+            : CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>(worker, clock) {
+        }
         // WALManager가 기동 시 WAL 기록 함수를 연결하고 복구 레코드를 재생할 때 사용한다.
         void SetWalFn(std::function<uint64_t(uint64_t, const InventoryData&)> f) {
             m_walFn = std::move(f);

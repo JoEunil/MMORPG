@@ -145,6 +145,7 @@
   <ItemGroup>
     <ClCompile Include="Initializer.cpp" />
     <ClCompile Include="Initializer.ixx" />
+    <ClCompile Include="Initializer-Relay.ixx" />
     <ClCompile Include="Message\Message.Queue.ixx" />
     <ClCompile Include="Message\Message.Dispatcher.ixx" />
     <ClCompile Include="Handler\Handler.Character.ixx" />
@@ -163,6 +164,8 @@
     <ClCompile Include="Config.ixx" />
     <ClCompile Include="DB\DB.StatementId.ixx" />
     <ClCompile Include="DB\DB.IResultReader.ixx" />
+    <ClCompile Include="DB\DB.IWorker.ixx" />
+    <ClCompile Include="Persistence\Persistence.IFlushQueue.ixx" />
     <ClCompile Include="DB\DB.Queries.ixx" />
     <ClCompile Include="DB\DB.Config-ResultAdapter.ixx" />
     <ClCompile Include="DB\DB.Config-Connection.ixx" />

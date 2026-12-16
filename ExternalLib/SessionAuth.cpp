@@ -38,9 +38,7 @@ namespace External {
         }
     }
 
-    void SessionAuth::Initialize() {
-        if (m_eventBase)
-            throw std::logic_error("SessionAuth is already initialized");
+    SessionAuth::SessionAuth() {
         static std::once_flag threading;
         std::call_once(threading, [] {
             if (evthread_use_windows_threads() != 0)

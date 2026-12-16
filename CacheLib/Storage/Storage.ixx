@@ -14,9 +14,8 @@ import <functional>;
 import <deque>;
 import <iterator>;
 import <new>;
-import Cache.Initializer;
 import Cache.DB.Config;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.Config;
 import Core.Interface.ICachedClock;
 import Core.LoggerGlobal;
@@ -58,26 +57,9 @@ export namespace Cache {
 
     template<typename Key, typename Result, typename KeyHash>
     class CacheStorage {
-        void Initialize(DBWorker<DBConnectionGame>* d, Core::ICachedClock* clock);
-        bool IsReady() {
-            if (clock == nullptr) {
-                Core::sysLogger->LogError("CacheStorage", "clock not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (!m_flushFn) {
-                Core::sysLogger->LogError("CacheStorage", "m_flushFn not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (dbWorker == nullptr) {
-                Core::sysLogger->LogError("CacheStorage", "dbWorker not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        friend class Initializer;
     protected:
-        Core::ICachedClock* clock = nullptr;
-        DBWorker<DBConnectionGame>* dbWorker = nullptr;
+        Core::ICachedClock& clock;
+        IDBWorker<DBConnectionGame>& dbWorker;
         std::deque<CacheShard<Key, Result, KeyHash>> m_shards;
         std::function<FlushEnqueueResult(const Key&, Result&)> m_flushFn;
 
@@ -92,6 +74,9 @@ export namespace Cache {
         void RestoreEvictingEntryLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& result);
 
     public:
+        CacheStorage(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& cachedClock)
+            : clock(cachedClock), dbWorker(worker), m_shards(SHARD_SIZE) {
+        }
         virtual ~CacheStorage() = default;
 
         void SetFlushFn(std::function<FlushEnqueueResult(const Key&, Result&)> f) {
@@ -109,12 +94,6 @@ export namespace Cache {
 }
 
 namespace Cache {
-    template<typename Key, typename Result, typename KeyHash>
-    void CacheStorage<Key, Result, KeyHash>::Initialize(DBWorker<DBConnectionGame>* c, Core::ICachedClock* clock) {
-        m_shards.resize(SHARD_SIZE);
-        dbWorker = c;
-        this->clock = clock;
-    }
 
     template<typename Key, typename Result, typename KeyHash>
     CACHE_STATUS CacheStorage<Key, Result, KeyHash>::TryGet(uint16_t shardIndex, const Key& key, Result& outResult) {
@@ -151,7 +130,7 @@ namespace Cache {
 
         auto& item = it->second;
         item.data = result.data;
-        item.lastModified = clock->GetTimeMS();
+        item.lastModified = clock.GetTimeMS();
         item.status = CACHE_STATUS::AVAILABLE;
 
         TryEvictAfterInsertLocked(shard, key);
@@ -231,7 +210,7 @@ namespace Cache {
 
     template<typename Key, typename Result, typename KeyHash>
     void CacheStorage<Key, Result, KeyHash>::MarkDirtyLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& result) {
-        result.lastModified = clock->GetTimeMS();
+        result.lastModified = clock.GetTimeMS();
         shard.dirty_list.insert(key);
     }
 

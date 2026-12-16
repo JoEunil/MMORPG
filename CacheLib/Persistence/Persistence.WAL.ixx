@@ -16,7 +16,6 @@ import <mutex>;
 import <unordered_map>;
 import <string>;
 import <utility>;
-import Cache.Initializer;
 import Base.WAL;
 import Cache.Storage.Inventory;
 import Cache.Storage.InventoryCodec;
@@ -55,8 +54,8 @@ export namespace Cache {
 		inline static constexpr std::chrono::seconds TRUNCATE_INTERVAL{ 5 };
 
 		std::unordered_map<uint64_t, std::pair<uint64_t, WalInventoryRecord>> m_lastImageInventory;
-		CacheStorageInventory* cache_inventory = nullptr;
-		DBConnectionPool<DBConnectionGame>* connectionPoolGame = nullptr;
+		CacheStorageInventory& cache_inventory;
+		DBConnectionPool<DBConnectionGame>& connectionPoolGame;
 
         void CollectInventory(const Base::WALHeader& header, const std::byte* payload) {
             WalInventoryRecord rec{};
@@ -75,7 +74,7 @@ export namespace Cache {
 		void RestoreInventory() {
 			if (m_lastImageInventory.empty())
 				return;
-			auto conn = connectionPoolGame->AcquireScoped();   // 부팅 시점 동기 접근 — 블로킹 OK
+			auto conn = connectionPoolGame.AcquireScoped();   // 부팅 시점 동기 접근 — 블로킹 OK
 			if (conn == nullptr)
 				throw std::runtime_error("Cannot read DB inventory during WAL recovery.");
 			for (auto& [key, val] : m_lastImageInventory) {
@@ -101,7 +100,7 @@ export namespace Cache {
                         m_unflushedInventory[key] = lsn;
                         m_segRefCnt[static_cast<uint32_t>(lsn >> 32)]++;
                     }
-					if (!cache_inventory->RestoreEntry(key, rec.data))
+					if (!cache_inventory.RestoreEntry(key, rec.data))
                         throw std::runtime_error("Cannot restore inventory WAL image into cache.");
 				}
 			}
@@ -149,33 +148,6 @@ export namespace Cache {
 			Core::sysLogger->LogInfo("WALManager", "WAL manager thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
 		}
 
-		void Initialize(CacheStorageInventory* ci, DBConnectionPool<DBConnectionGame>* p) {
-			cache_inventory = ci;
-			connectionPoolGame = p;
-			m_wal.emplace(m_prefix, 1000000, [this](const Base::WALHeader& h, const std::byte* p) { Collect(h, p); });
-			if (m_wal->ReplayDegraded()) {
-				// 손상 파일은 새 세그먼트에서 재개한다.
-				// 유실 범위는 "flush 안 된 변경분"으로 한정되고 DB 반영분은 무사하므로 로그를 남기고 서비스는 진행한다.
-				Core::errorLogger->LogError("WALManager",
-					"closed WAL segment corrupted on replay - quarantined, resuming on a fresh segment", {{"func", __func__}});
-			}
-			cache_inventory->SetWalFn([this](uint64_t id, const InventoryData& d) {
-				return this->WriteInventory(id, d);
-				});
-		}
-
-		void Start() {
-			Restore(); // 복구 중 eviction은 먼저 시작한 flush 워커가 처리한다.
-			m_fsyncThread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
-		}
-
-		bool IsReady() {
-			if (!cache_inventory) {
-				Core::sysLogger->LogError("WALManager", "cache_inventory not Initialized", {{"func", __func__}});
-				return false;
-			}
-			return true;
-		}
 		uint64_t Write(const std::byte* payload, size_t len, uint16_t type, uint64_t minimumLsn) {
 			if (m_blocked.load(std::memory_order_relaxed))
 				return 0;
@@ -201,21 +173,37 @@ export namespace Cache {
 			}
 			m_wal->TruncateBefore(boundary);
 		}
+	public:
+		// 생성 시 기존 WAL을 재생해 복구 대상을 모으고, 인벤토리 저장소에 WAL 기록 함수를 연결한다.
+		WALManager(CacheStorageInventory& inventory, DBConnectionPool<DBConnectionGame>& pool,
+			std::chrono::milliseconds fsyncInterval = DEFAULT_WAL_FSYNC_INTERVAL, std::string prefix = "redo")
+			: m_fsyncInterval(fsyncInterval), m_prefix(std::move(prefix)), cache_inventory(inventory), connectionPoolGame(pool) {
+			if (m_fsyncInterval.count() <= 0)
+				throw std::invalid_argument("WAL fsync interval must be greater than zero");
+			if (m_prefix.empty())
+				throw std::invalid_argument("WAL prefix must not be empty");
+			m_wal.emplace(m_prefix, 1000000, [this](const Base::WALHeader& h, const std::byte* p) { Collect(h, p); });
+			if (m_wal->ReplayDegraded()) {
+				// 손상 파일은 새 세그먼트에서 재개한다.
+				// 유실 범위는 "flush 안 된 변경분"으로 한정되고 DB 반영분은 무사하므로 로그를 남기고 서비스는 진행한다.
+				Core::errorLogger->LogError("WALManager",
+					"closed WAL segment corrupted on replay - quarantined, resuming on a fresh segment", {{"func", __func__}});
+			}
+			cache_inventory.SetWalFn([this](uint64_t id, const InventoryData& d) {
+				return this->WriteInventory(id, d);
+				});
+		}
+
+		void Start() {
+			Restore(); // 복구 중 eviction은 먼저 시작한 flush 워커가 처리한다.
+			m_fsyncThread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
+		}
 		void Stop() {
 			if (!m_fsyncThread.joinable())
 				return;
 
 			m_fsyncThread.request_stop();
 			m_fsyncThread.join();
-		}
-		friend class Initializer;
-	public:
-		explicit WALManager(std::chrono::milliseconds fsyncInterval = DEFAULT_WAL_FSYNC_INTERVAL, std::string prefix = "redo")
-			: m_fsyncInterval(fsyncInterval), m_prefix(std::move(prefix)) {
-			if (m_fsyncInterval.count() <= 0)
-				throw std::invalid_argument("WAL fsync interval must be greater than zero");
-			if (m_prefix.empty())
-				throw std::invalid_argument("WAL prefix must not be empty");
 		}
 		~WALManager()
 		{

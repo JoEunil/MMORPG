@@ -5,7 +5,7 @@
 module Cache.Handler.Diamond;
 import Cache.Message.ResponseSender;
 import Cache.DB.Config;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.StatementId;
 
 namespace Cache {
@@ -13,7 +13,7 @@ namespace Cache {
 
         const uint64_t characterID = request.characterID;
         const uint32_t requestID = request.requestID;
-        dbWorkerBazaar->Enqueue([this, sessionID, characterID, requestID](DBConnectionBazaar* conn) {
+        dbWorkerBazaar.Enqueue([this, sessionID, characterID, requestID](DBConnectionBazaar* conn) {
             auto res = conn->ExecuteSelect(StatementId::SelectDiamond, characterID);
             const Core::MsgHeader header{.sessionID = sessionID, .messageType = Core::MSG_DIAMOND_RES};
             Core::MsgDiamondResBody response{};
@@ -21,7 +21,7 @@ namespace Cache {
             response.characterID = characterID;
 
             if (!res || !res->next()) {
-                responses->Send(header, response);
+                responses.Send(header, response);
                 Core::gameLogger->LogInfo("DiamondHandler", "diamond read failed", {{"func", __func__}, {"sessionID", sessionID}, {"char_id", characterID}});
                 return;
             }
@@ -30,19 +30,19 @@ namespace Cache {
             response.diamond = res->getUInt64("diamond");
             response.totalEarned = res->getUInt64("total_earned");
             response.totalSpent = res->getUInt64("total_spent");
-            responses->Send(header, response);
+            responses.Send(header, response);
             });
     }
 
     void DiamondHandler::Deposit(uint64_t sessionID, Core::MsgDiamondDepositBody request) {
 
-        dbWorkerBazaar->Enqueue([this, sessionID, request](DBConnectionBazaar* conn) {
+        dbWorkerBazaar.Enqueue([this, sessionID, request](DBConnectionBazaar* conn) {
             int affected = conn->ExecuteUpdate(StatementId::DepositDiamond, request.diamond, request.diamond, request.characterID);
             const Core::MsgHeader header{.sessionID = sessionID, .messageType = Core::MSG_DIAMOND_DEPOSIT_RES};
             Core::MsgDiamondDepositResBody response{};
 
             if (affected <= 0) {
-                responses->Send(header, response);
+                responses.Send(header, response);
                 Core::gameLogger->LogInfo("DiamondHandler", "diamond deposit failed", {{"func", __func__}, {"sessionID", sessionID}, {"char_id", request.characterID}});
                 return;
             }
@@ -54,7 +54,7 @@ namespace Cache {
                 response.resStatus = 1;
                 response.diamond = res->getUInt64("diamond");
             }
-            responses->Send(header, response);
+            responses.Send(header, response);
             });
     }
 }

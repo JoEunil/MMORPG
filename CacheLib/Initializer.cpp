@@ -26,14 +26,23 @@ import Cache.Handler.Diamond;
 import Cache.Handler.Inventory;
 import Cache.Handler.Character;
 import Cache.Persistence.WAL;
+import Core.LoggerGlobal;
 
 namespace Cache {
+    // 제약: 선언 순서가 생성 순서다. 인터페이스 포인터로 넘기는 멤버(sendRelay)는 받는 멤버보다 먼저 선언해야 한다.
     struct Initializer::Components {
-        CacheFlush flush;
-        FlushDispatcher dispatcher;
+        MessageQueueRelay sendRelay;
+        DBConnectionPool<DBConnectionGame> connectionPoolGame;
+        DBConnectionPool<DBConnectionBazaar> connectionPoolBazaar;
+        DBWorker<DBConnectionGame> dbWorkerGame;
+        DBWorker<DBConnectionBazaar> dbWorkerBazaar;
         CacheStorageInventory cache_inventory;
         CacheStorageCurrency cache_currency;
         ProfileCache cache_profile;
+        BazaarRegistration bazaarRegistration;
+        CacheFlush flush;
+        FlushDispatcher dispatcher;
+        WALManager walManager;
         CacheResponseSender responses;
         BazaarHandler bazaarHandler;
         CurrencyHandler currencyHandler;
@@ -42,57 +51,44 @@ namespace Cache {
         CharacterHandler characterHandler;
         MessageDispatcher messageDispatcher;
         InMemoryQueue recvMQ;
-        DBConnectionPool<DBConnectionGame> connectionPoolGame;
-        DBConnectionPool<DBConnectionBazaar> connectionPoolBazaar;
-        DBWorker<DBConnectionGame> dbWorkerGame;
-        DBWorker<DBConnectionBazaar> dbWorkerBazaar;
-        BazaarRegistration bazaarRegistration;
-        WALManager walManager;
+        Core::IDurableLog* const durableLogger;
 
-        Components(std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
-            : walManager(walFsyncInterval, std::move(walPrefix)) {
-        }
+        Components(Core::ICachedClock& clock, Core::IMessagePool& messagePool, const Core::ICacheResponseWriter& responseWriter,
+            Core::IDurableLog* durableLog, std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
+            : dbWorkerGame(connectionPoolGame, GAME_DB_WORKER_THREADPOOL_SIZE)
+            , dbWorkerBazaar(connectionPoolBazaar, BAZAAR_DB_WORKER_THREADPOOL_SIZE)
+            , cache_inventory(dbWorkerGame, clock)
+            , cache_currency(dbWorkerGame, clock)
+            , cache_profile(dbWorkerGame)
+            , bazaarRegistration(cache_inventory, cache_currency, dbWorkerBazaar)
+            , flush(connectionPoolGame, connectionPoolBazaar, cache_inventory, cache_currency,
+                [this](uint64_t characterID, uint64_t flushedLsn) { walManager.OnInventoryFlushed(characterID, flushedLsn); })
+            , dispatcher(flush, cache_inventory, cache_currency, clock)
+            , walManager(cache_inventory, connectionPoolGame, walFsyncInterval, std::move(walPrefix))
+            , responses(sendRelay, responseWriter, messagePool)
+            , bazaarHandler(responses, dbWorkerBazaar, cache_inventory, bazaarRegistration)
+            , currencyHandler(responses, cache_currency)
+            , diamondHandler(responses, dbWorkerBazaar)
+            , inventoryHandler(responses, cache_inventory)
+            , characterHandler(responses, dbWorkerGame, cache_inventory, cache_profile)
+            , messageDispatcher(bazaarHandler, currencyHandler, diamondHandler, inventoryHandler, characterHandler)
+            , recvMQ(messageDispatcher, messagePool, durableLog)
+            , durableLogger(durableLog) 
+        {}
     };
 
-    Initializer::Initializer(std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
-        : m(std::make_unique<Components>(walFsyncInterval, std::move(walPrefix))) {
+    Initializer::Initializer(Core::ICachedClock& clock, Core::IMessagePool& messagePool,
+        const Core::ICacheResponseWriter& responseWriter, Core::IDurableLog* durableLogger,
+        std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
+        : m(std::make_unique<Components>(clock, messagePool, responseWriter, durableLogger, walFsyncInterval, std::move(walPrefix))) {
     }
 
     Initializer::~Initializer() {
         Shutdown();
     }
 
-    void Initializer::Initialize(Core::ICachedClock* clock) {
-        auto& c = *m;
-        c.connectionPoolGame.Initialize();
-        c.connectionPoolBazaar.Initialize();
-        c.dbWorkerGame.Initialize(&c.connectionPoolGame, GAME_DB_WORKER_THREADPOOL_SIZE);
-        c.dbWorkerBazaar.Initialize(&c.connectionPoolBazaar, BAZAAR_DB_WORKER_THREADPOOL_SIZE);
-        c.cache_inventory.Initialize(&c.dbWorkerGame, clock);
-        c.cache_currency.Initialize(&c.dbWorkerGame, clock);
-        c.cache_profile.Initialize(&c.dbWorkerGame);
-        c.bazaarRegistration.Initialize(&c.cache_inventory, &c.cache_currency, &c.dbWorkerBazaar);
-
-        c.flush.Initialize(&c.connectionPoolGame, &c.connectionPoolBazaar, &c.cache_inventory, &c.cache_currency);
-        c.flush.SetInvFlushedFn([&c](uint64_t characterID, uint64_t flushedLsn) {
-            c.walManager.OnInventoryFlushed(characterID, flushedLsn);
-            });
-        c.dispatcher.Initialize(&c.flush, &c.cache_inventory, &c.cache_currency, clock);
-        c.walManager.Initialize(&c.cache_inventory, &c.connectionPoolGame);
-    }
-
-    void Initializer::InjectDependencies(Core::IMessageQueue* sendMQ, Core::IMessagePool& messagePool,
-        const Core::ICacheResponseWriter& responseWriter, Core::IDurableLog* durableLogger)
-    {
-        auto& c = *m;
-        c.responses.Initialize(sendMQ, &responseWriter, &messagePool);
-        c.bazaarHandler.Initialize(&c.responses, &c.dbWorkerBazaar, &c.cache_inventory, &c.bazaarRegistration);
-        c.currencyHandler.Initialize(&c.responses, &c.cache_currency);
-        c.diamondHandler.Initialize(&c.responses, &c.dbWorkerBazaar);
-        c.inventoryHandler.Initialize(&c.responses, &c.cache_inventory);
-        c.characterHandler.Initialize(&c.responses, &c.dbWorkerGame, &c.cache_inventory, &c.cache_profile);
-        c.messageDispatcher.Initialize(&c.bazaarHandler, &c.currencyHandler, &c.diamondHandler, &c.inventoryHandler, &c.characterHandler);
-        c.recvMQ.Initialize(&c.messageDispatcher, &messagePool, durableLogger);
+    void Initializer::InjectDependencies(Core::IMessageQueue* sendMQ) {
+        m->sendRelay.Bind(sendMQ);
     }
 
     void Initializer::Start() {
@@ -107,26 +103,11 @@ namespace Cache {
 
     bool Initializer::CheckReady() {
         auto& c = *m;
-        if (!c.dispatcher.IsReady()
-            or !c.flush.IsReady()
-            or !c.recvMQ.IsReady()
-            or !c.cache_inventory.IsReady()
-            or !c.cache_currency.IsReady()
-            or !c.cache_profile.IsReady()
-            or !c.bazaarRegistration.IsReady()
-            or !c.responses.IsReady()
-            or !c.bazaarHandler.IsReady()
-            or !c.currencyHandler.IsReady()
-            or !c.diamondHandler.IsReady()
-            or !c.inventoryHandler.IsReady()
-            or !c.characterHandler.IsReady()
-            or !c.messageDispatcher.IsReady()
-            or !c.dbWorkerGame.IsReady()
-            or !c.dbWorkerBazaar.IsReady()
-            or !c.walManager.IsReady()) {
+        if (c.durableLogger == nullptr) {
+            Core::sysLogger->LogError("Initializer", "durable logger not provided", {{"func", __func__}});
             return false;
         }
-        return true;
+        return c.sendRelay.IsBound();
     }
 
     void Initializer::Shutdown() {

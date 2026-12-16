@@ -40,9 +40,9 @@ namespace Cache {
         if (command->params.size() > 1) {
             if (const auto* id = std::any_cast<uint64_t>(&command->params[1])) {
                 if (command->stmtID == StatementId::UpdateInventory)
-                    cache_inventory->Rollback(*id & SHARD_SIZE_MASK, InventoryKey{ *id }, command->generation);
+                    cache_inventory.Rollback(*id & SHARD_SIZE_MASK, InventoryKey{ *id }, command->generation);
                 else if (command->stmtID == StatementId::UpsertCurrency)
-                    cache_currency->Rollback(*id & SHARD_SIZE_MASK, CurrencyKey{ *id }, command->generation);
+                    cache_currency.Rollback(*id & SHARD_SIZE_MASK, CurrencyKey{ *id }, command->generation);
             }
         }
     }
@@ -92,13 +92,6 @@ namespace Cache {
         // 마지막 dirty snapshot을 발행하기 전에 기존 flush 작업의 완료를 확인한다.
         // DB 응답이 지연되면 종료도 대기한다.
         m_drainCv.wait(lock, [&] { return m_flushQ->empty() && m_inFlight == 0; });
-    }
-
-    void CacheFlush::Initialize(DBConnectionPool<DBConnectionGame>* pg, DBConnectionPool<DBConnectionBazaar>* pb, CacheStorageInventory* c5, CacheStorageCurrency* c7) {
-        connectionPoolGame = pg;
-        connectionPoolBazaar = pb;
-        cache_inventory = c5;
-        cache_currency = c7;
     }
 
     void CacheFlush::Start() {

@@ -7,7 +7,7 @@ import <algorithm>;
 import <mutex>;
 import <shared_mutex>;
 import <utility>;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.Config;
 import Cache.DB.StatementId;
 import Core.Interface.ProfileEntry;
@@ -64,7 +64,7 @@ namespace Cache {
             lock.unlock();
             onDone(false, 0);
         };
-        const auto enqueueResult = dbWorker->Enqueue([this, profileId, name, nextVersion, onDone](DBConnectionGame* conn) {
+        const auto enqueueResult = dbWorker.Enqueue([this, profileId, name, nextVersion, onDone](DBConnectionGame* conn) {
             bool success = conn->ExecuteUpdate(StatementId::RenameProfile, name, profileId) > 0;
 
             std::unique_lock lock(m_mutex);

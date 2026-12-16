@@ -1,11 +1,10 @@
-module;
+﻿module;
 
 
 export module Cache.Message.Queue;
 import <atomic>;
 import <thread>;
 import <vector>;
-import Cache.Initializer;
 import Base.Queue.BlockingBackPressure;
 import Base.Queue.BackPressurePolicy;
 import Cache.Config;
@@ -22,46 +21,26 @@ export namespace Cache {
         Base::BlockingBackPressureQueue<Core::ScopedMessage, MQ_SIZE, MQ_DEFER_SIZE, true> m_workQueue;
 
         std::atomic<bool> m_running = false;
-        MessageDispatcher* messageDispatcher = nullptr;
-        Core::IMessagePool* messagePool = nullptr;
-        Core::IDurableLog* durableLogger = nullptr;
+        MessageDispatcher& messageDispatcher;
+        Core::IMessagePool& messagePool;
+        // 정책: 복구 로그는 선택이다. null이면 큐가 넘칠 때 durable 요청도 버린다. .
+        Core::IDurableLog* const durableLogger;
 
         bool AppendRecoveryLog(const Core::IMessage* message);
         Base::EnqueueResult AppendIfDurable(const Core::IMessage* message, Base::Priority priority);
 
-        void Initialize(MessageDispatcher* h, Core::IMessagePool* m, Core::IDurableLog* d) {
-            messageDispatcher = h;
-            messagePool = m;
-            durableLogger = d;
+        void ThreadFunc();
+
+    public:
+        InMemoryQueue(MessageDispatcher& dispatcher, Core::IMessagePool& pool, Core::IDurableLog* durableLog)
+            : messageDispatcher(dispatcher), messagePool(pool), durableLogger(durableLog) {
             m_workQueue.SetDurableLog([this](const Core::ScopedMessage& message) {
                 return AppendRecoveryLog(message.get())
                     ? Base::EnqueueResult::AppendedToRecoveryLog : Base::EnqueueResult::Rejected;
             });
         }
-
-        bool IsReady() {
-            if (messageDispatcher == nullptr) {
-                Core::sysLogger->LogError("InMemoryQueue", "message dispatcher not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (messagePool == nullptr) {
-                Core::sysLogger->LogError("InMemoryQueue", "messagePool not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (durableLogger == nullptr) {
-                Core::sysLogger->LogError("InMemoryQueue", "durable logger not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-
         void Start();
         void Stop();
-
-        void ThreadFunc();
-        friend class Initializer;
-
-    public:
         ~InMemoryQueue() {
             Stop();
         }

@@ -13,7 +13,7 @@ namespace Cache {
     void InventoryHandler::Request(uint64_t sessionID, Core::MsgInventoryReqBody request) {
 
         const auto characterID = request.characterID;
-        InventoryCacheItem res = cache_inventory->Getter(characterID);
+        InventoryCacheItem res = cache_inventory.Getter(characterID);
         Core::MsgInventoryResBody response{};
         if (res.status == CACHE_STATUS::AVAILABLE) {
             response.resStatus = 1;
@@ -27,13 +27,13 @@ namespace Cache {
             }
             response.itemCount = n;
         }
-        responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_INVENTORY_RES}, response);
+        responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_INVENTORY_RES}, response);
     }
 
     void InventoryHandler::Update(uint64_t sessionID, Core::MsgInventoryUpdateBody request) {
 
         const auto characterID = request.characterID;
-        const auto [status, itemID, slot, quantity] = cache_inventory->PartialUpdate(characterID, request.itemID, request.op, request.change);
+        const auto [status, itemID, slot, quantity] = cache_inventory.PartialUpdate(characterID, request.itemID, request.op, request.change);
         const Core::MsgInventoryUpdateResBody response{
             .resStatus = static_cast<uint8_t>(status == CACHE_STATUS::AVAILABLE),
             .characterID = characterID,
@@ -41,6 +41,6 @@ namespace Cache {
             .itemQuantity = quantity,
             .slot = slot
         };
-        responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_INVENTORY_UPDATE_RES}, response);
+        responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_INVENTORY_UPDATE_RES}, response);
     }
 }

@@ -42,9 +42,8 @@ namespace Cache {
 		External::CachedClock clock;
 		Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 		Core::MessageWriter responseWriter;
-		Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
-		init.Initialize(&clock);
-		init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+		Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
+		init.InjectDependencies(&mockMQ);
 		init.Start();
 		auto* recvMQ = init.GetMessageQueue();
 
@@ -115,9 +114,9 @@ namespace Cache {
 			External::CachedClock clock;
 			Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 			Core::MessageWriter responseWriter;
-			Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
-			init.Initialize(&clock); // Restore: WAL last image의 lsn > DB lastLsn -> 캐시 재적용
-			init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+			Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
+			// Restore:WAL last image의 lsn > DB lastLsn -> 캐시 재적용
+			init.InjectDependencies(&mockMQ);
 			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
 
@@ -149,9 +148,9 @@ namespace Cache {
 			External::CachedClock clock;
 			Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
 			Core::MessageWriter responseWriter;
-			Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
-			init.Initialize(&clock); // Restore 재실행 — lsn > dbLSN 불충족 -> 스킵
-			init.InjectDependencies(&mockMQ, messagePool, responseWriter);
+			Cache::Initializer init{ clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/cache-durable/redo" };
+			// Restore 재실행 — lsn > dbLSN 불충족 -> 스킵
+			init.InjectDependencies(&mockMQ);
 			init.Start();
 			auto* recvMQ = init.GetMessageQueue();
 

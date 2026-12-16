@@ -14,7 +14,7 @@ import <condition_variable>;
 import <sstream>;
 import <exception>;
 import <utility>;
-import Cache.Initializer;
+export import Cache.DB.IWorker;
 import Cache.DB.Config;
 import Base.Queue.Ring;
 import Core.LoggerGlobal;
@@ -27,16 +27,22 @@ export namespace Cache {
         std::vector<T*> m_conns;
         std::mutex m_mutex;
 
-        void Initialize() {
-            m_conns.resize(DB_CONN_POOL);
-            for (int i = 0; i < DB_CONN_POOL; i++)
-            {
-                m_conns[i] = new T;
-                m_conns[i]->Initialize();
+    public:
+        explicit DBConnectionPool(size_t connectionCount = DB_CONN_POOL) {
+            m_conns.reserve(connectionCount);
+            try {
+                for (size_t i = 0; i < connectionCount; i++) {
+                    m_conns.push_back(new T);
+                    m_conns.back()->Initialize();
+                }
+            }
+            catch (...) {
+                // 생성자가 실패하면 소멸자가 호출되지 않으므로 이미 만든 연결을 정리한다.
+                for (auto* c : m_conns)
+                    delete c;
+                throw;
             }
         }
-        friend class Initializer;
-    public:
         struct ReturnToPool {
             DBConnectionPool* pool;
             void operator()(T* conn) const { if (conn) pool->Return(conn); }
@@ -68,25 +74,14 @@ export namespace Cache {
 }
 
 export namespace Cache {
-	enum class DBEnqueueResult : uint8_t {
-		Queued,
-		Rejected,
-	};
-
     template<typename T>
         requires requires(T& conn) {
             typename DBConnectionPool<T>;
             conn.ClearResults();
         }
-    class DBWorker {
-    public:
-        enum class FailureReason : uint8_t {
-            NotStarted,
-            ExecutionUnknown,
-        };
-
-    private:
-        using Work = std::function<void(T*)>;
+    class DBWorker : public IDBWorker<T> {
+        using Work = typename IDBWorker<T>::Work;
+        using FailureReason = DBFailureReason;
         struct QueuedWork {
             Work work;
             std::function<void(FailureReason)> onFailure;
@@ -96,37 +91,9 @@ export namespace Cache {
 
         std::atomic<bool> m_running = false;
         std::mutex m_mutex;
-        size_t m_threadPoolSize = 0;
+        const size_t m_threadPoolSize;
         std::condition_variable m_cv;
-        DBConnectionPool<T>* connectionPool = nullptr;
-
-        void Initialize(DBConnectionPool<T>* c, size_t threadPoolSize) {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            connectionPool = c;
-			m_threadPoolSize = threadPoolSize;
-        }
-
-        void Start() {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_threads.resize(m_threadPoolSize);
-            m_running.store(true, std::memory_order_relaxed);
-            for (size_t i = 0; i < m_threadPoolSize; ++i) {
-                m_threads[i] = std::thread(&DBWorker::ThreadFunc, this);
-            }
-        }
-
-        bool IsReady() {
-            if (connectionPool == nullptr) {
-                Core::sysLogger->LogError("DBWorker", "connectionPool not initilaized", {{"func", __func__}});
-                return false;
-            }
-            if (m_threadPoolSize == 0) {
-                Core::sysLogger->LogError("DBWorker", "invalid thread size", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-
+        DBConnectionPool<T>& connectionPool;
 
         void ThreadFunc() {
             auto tid = std::this_thread::get_id();
@@ -153,12 +120,12 @@ export namespace Cache {
             Core::sysLogger->LogInfo("DBWorker", "DB worker thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
         }
         void ExecuteWork(const QueuedWork& work) {
-            T* conn = connectionPool->Acquire();
+            T* conn = connectionPool.Acquire();
             const bool succeeded = TryExecuteWork(work, conn);
 
             if (conn != nullptr) {
                 ClearResults(*conn);
-                connectionPool->Return(conn);
+                connectionPool.Return(conn);
             }
 
             if (!succeeded && work.onFailure) {
@@ -203,6 +170,23 @@ export namespace Cache {
         }
 
 
+    public:
+        DBWorker(DBConnectionPool<T>& pool, size_t threadPoolSize)
+            : m_threadPoolSize(threadPoolSize), connectionPool(pool) {
+        }
+        ~DBWorker() {
+            Stop();
+        }
+
+        void Start() {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_threads.resize(m_threadPoolSize);
+            m_running.store(true, std::memory_order_relaxed);
+            for (size_t i = 0; i < m_threadPoolSize; ++i) {
+                m_threads[i] = std::thread(&DBWorker::ThreadFunc, this);
+            }
+        }
+
         void Stop() {
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
@@ -219,20 +203,9 @@ export namespace Cache {
                     m_threads[i].join();
             }
         }
-        friend class Initializer;
-    public:
-        ~DBWorker() {
-            Stop();
-        }
 
-        DBEnqueueResult Enqueue(Work work, std::function<void()> onFailure) {
-            return Enqueue(std::move(work), [onFailure = std::move(onFailure)](FailureReason) {
-                if (onFailure)
-                    onFailure();
-            });
-        }
-
-        DBEnqueueResult Enqueue(Work work, std::function<void(FailureReason)> onFailure = {}) {
+        using IDBWorker<T>::Enqueue;
+        DBEnqueueResult Enqueue(Work work, std::function<void(FailureReason)> onFailure) override {
             {
                 std::lock_guard<std::mutex> lock(m_mutex);
                 if (m_running.load(std::memory_order_relaxed) && m_queue->push(QueuedWork{.work = std::move(work), .onFailure = std::move(onFailure)})) {

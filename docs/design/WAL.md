@@ -144,12 +144,12 @@ truncate는 5초 주기로 fsync 스레드에서 실행한다. append와 최신 
 삭제 경계를 캡처할 때 활성 세그먼트로 상한을 고정하므로 이후 append/rotation이 일어나도 안전하다. 디렉토리 스캔과 파일 삭제는 그 mutex 밖에서 실행한다.
 
 **Restore와의 관계.** 재기동 복구로 캐시에 되살린 key는 아직 flush되지 않은 상태이므로, 복구에 성공하면 두 장부에도 등록해야 한다.  
-등록하지 않으면 truncate가 DB에 아직 없는 유일한 사본(WAL)을 지울 수 있다. 그래서 `Initialize()`는 `Restore()`를 마친 뒤에 fsync/truncate 스레드를 시작한다.
+등록하지 않으면 truncate가 DB에 아직 없는 유일한 사본(WAL)을 지울 수 있다. 그래서 WAL 재생은 `WALManager` 생성 시점에 하고, `Start()`는 `Restore()`를 마친 뒤에 fsync/truncate 스레드를 시작한다.
 
 ### 노드별 파일 소유권과 LSN
 
 기본 prefix는 `redo`이며, **WAL 경로(prefix)마다 한 시점에 하나의 인스턴스만 소유한다는 전제**다.  
-여러 서버나 테스트 노드를 같은 작업 디렉토리에서 실행할 때는 `Initializer(interval, prefix)`로 `wal/node-a/redo`, `wal/node-b/redo`처럼 서로 다른 경로를 지정해야 한다. 부모 디렉토리는 자동 생성하지만, 같은 prefix의 중복 실행은 파일 잠금으로 검사하지 않는다.  
+여러 서버나 테스트 노드를 같은 작업 디렉토리에서 실행할 때는 `Cache::Initializer` 생성자의 `walPrefix` 인자로 `wal/node-a/redo`, `wal/node-b/redo`처럼 서로 다른 경로를 지정해야 한다. 부모 디렉토리는 자동 생성하지만, 같은 prefix의 중복 실행은 파일 잠금으로 검사하지 않는다.  
 크래시 복구는 이전 실행과 같은 prefix를 사용해야 하며, DB에 `lastLsn`이 남은 채 WAL만 삭제하면 안 된다.
 
 다른 노드에서 저장된 캐릭터를 로드하면 해당 blob의 `lastLsn`보다 큰 LSN을 발급하도록 로컬 세그먼트를 전진시킨다. 캐릭터 하나의 캐시 소유자는 한 시점에 한 노드라는 전제이며, 여러 노드가 같은 캐릭터를 동시에 수정하는 분산 소유권 제어는 구현 범위 밖이다.

@@ -8,8 +8,7 @@ import <functional>;
 import <unordered_map>;
 import <shared_mutex>;
 import <mutex>;
-import Cache.Initializer;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.Config;
 import Core.Interface.IProfileCache;
 import Core.LoggerGlobal;
@@ -26,26 +25,16 @@ export namespace Cache {
     };
 
     class ProfileCache : public Core::IProfileCache {
-        DBWorker<DBConnectionGame>* dbWorker = nullptr;
+        IDBWorker<DBConnectionGame>& dbWorker;
 
         // 읽기가 대부분이라 shared_mutex. 샤딩은 프로필 쓰기 빈도를 보고 나중에 판단.
         std::unordered_map<uint32_t, ProfileData> m_profiles;
         std::shared_mutex m_mutex;
 
-        void Initialize(DBWorker<DBConnectionGame>* d) {
-            dbWorker = d;
+    public:
+        explicit ProfileCache(IDBWorker<DBConnectionGame>& worker) : dbWorker(worker) {
             m_profiles.reserve(Core::MAX_USER_CAPACITY);
         }
-        bool IsReady() {
-            if (dbWorker == nullptr) {
-                Core::sysLogger->LogError("ProfileCache", "dbWorker not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        friend class Initializer;
-
-    public:
         uint16_t GetBatch(const uint32_t* profileIds, uint16_t count, Core::ProfileEntry* out) override;
         void Load(uint32_t profileId, uint32_t version, const std::string& name);
         void Unload(uint32_t profileId);

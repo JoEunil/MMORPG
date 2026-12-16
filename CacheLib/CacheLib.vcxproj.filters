@@ -35,6 +35,7 @@
   <ItemGroup>
     <ClCompile Include="Initializer.cpp"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Initializer.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="Initializer-Relay.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="Message\Message.Queue.ixx">
       <Filter>Message</Filter>
     </ClCompile>
@@ -114,6 +115,8 @@
     <ClCompile Include="Config.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="DB\DB.StatementId.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.IResultReader.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\DB.IWorker.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="Persistence\Persistence.IFlushQueue.ixx"><Filter>Persistence</Filter></ClCompile>
     <ClCompile Include="DB\DB.Queries.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.Config-ResultAdapter.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.Config-Connection.ixx"><Filter>DB</Filter></ClCompile>

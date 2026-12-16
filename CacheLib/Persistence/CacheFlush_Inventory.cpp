@@ -23,13 +23,13 @@ namespace Cache {
         const auto shardIndex = static_cast<uint16_t>(key.characterID & SHARD_SIZE_MASK);
         auto& blob = std::any_cast<std::vector<std::byte>&>(command->params[0]);
         const auto inventory = DecodeInventory(blob.data(), blob.size());
-        if (!TryWriteStorage(*command, *cache_inventory, key, shardIndex, blob))
+        if (!TryWriteStorage(*command, cache_inventory, key, shardIndex, blob))
             return;
 
         CrashPoint("CLAIM"); // 인벤토리 blob durable 이후, outbox CLAIM 전
 
         const bool retryClaim = ClaimPendingOutboxEvents(key, shardIndex, inventory);
-        cache_inventory->WriteDone(shardIndex, key, command->generation, retryClaim);
+        cache_inventory.WriteDone(shardIndex, key, command->generation, retryClaim);
         if (m_invFlushedFn)
             m_invFlushedFn(key.characterID, inventory.lastLsn);
     }
@@ -41,7 +41,7 @@ namespace Cache {
         if (pendingCnt == 0)
             return false;
 
-        auto bazaarConn = connectionPoolBazaar->AcquireScoped();
+        auto bazaarConn = connectionPoolBazaar.AcquireScoped();
         if (!bazaarConn) {
             // 인벤토리 저장 결과는 유지하고 남은 claim은 다음 flush에서 재시도한다.
             Core::errorLogger->LogError("CacheFlush", "bazaar connection acquire failed case 6", {{"func", __func__}, {"char_id", key.characterID}});
@@ -63,7 +63,7 @@ namespace Cache {
         bazaarConn.reset();
 
         // WriteDone 전에 성공한 만큼 head를 전진시켜 다음 flush에서 저장되도록 한다.
-        if (claimedCnt > 0 && !cache_inventory->AdvanceInboxHead(shardIndex, key, inventory.head, claimedCnt))
+        if (claimedCnt > 0 && !cache_inventory.AdvanceInboxHead(shardIndex, key, inventory.head, claimedCnt))
             Core::gameLogger->LogInfo("CacheFlush", "inbox advance failed", {{"func", __func__}, {"char_id", key.characterID}});
         return claimedCnt < pendingCnt;
     }

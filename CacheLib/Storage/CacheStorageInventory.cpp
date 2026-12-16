@@ -16,7 +16,7 @@ import <shared_mutex>;
 import <tuple>;
 import <array>;
 import <functional>;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.Config;
 import Cache.DB.StatementId;
 import Cache.DB.IResultReader;
@@ -56,7 +56,7 @@ namespace Cache {
         if (status != CACHE_STATUS::EMPTY) // READING
             return status;
 
-        const auto enqueueResult = dbWorker->Enqueue([=](DBConnectionGame* conn) {
+        const auto enqueueResult = dbWorker.Enqueue([=](DBConnectionGame* conn) {
             Result result;
             auto res = conn->ExecuteSelect(StatementId::SelectInventory, key.characterID);
             if (!res) {

@@ -7,6 +7,7 @@ import <condition_variable>;
 import <chrono>;
 import <thread>;
 import <memory>;
+import <optional>;
 import <vector>;
 
 import Core.Interface.IMessageQueue;
@@ -17,6 +18,8 @@ import Core.Cache.Message.Types;
 import Cache.Initializer;
 import Cache.Profile;
 import Cache.Config;
+import Cache.DB.Config;
+import Cache.DB.Worker;
 import Base.Queue.BackPressurePolicy;
 import Core.Interface.ICachedClock;
 import Core.Interface.IMessage;
@@ -85,7 +88,8 @@ protected:
     TestCachedClock clock;
     Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> messagePool;
     Core::MessageWriter responseWriter;
-    Cache::Initializer init{ Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/profile-cache-test/redo" };
+    // 생성 시 DB에 연결하므로 DB 사용 여부를 확인한 뒤 SetUp에서 만든다.
+    std::optional<Cache::Initializer> init;
     Core::IMessageQueue* recvMQ = nullptr;
     Core::IProfileCache* cache = nullptr;
     uint64_t nextSessionID = 1;
@@ -94,11 +98,11 @@ protected:
         if (Cache::GetEnvVar("GAME_TEST_DATABASE") != "1") {
             GTEST_SKIP() << "Requires a seeded test DB; opt in with GAME_TEST_DATABASE=1";
         }
-        init.Initialize(&clock);
-        init.InjectDependencies(&mockMQ, messagePool, responseWriter);
-        init.Start();
-        recvMQ = init.GetMessageQueue();
-        cache = init.GetProfileCache();
+        init.emplace(clock, messagePool, responseWriter, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/profile-cache-test/redo");
+        init->InjectDependencies(&mockMQ);
+        init->Start();
+        recvMQ = init->GetMessageQueue();
+        cache = init->GetProfileCache();
     }
 
     // EnterWorld 흐름을 흉내내 DB에서 실제 profile_id/version/name을 읽어 캐시에 적재한다.
@@ -164,7 +168,10 @@ TEST_F(ProfileCacheTest, UnloadRemovesEntry) {
 }
 
 TEST(ProfileCacheStandaloneTest, LoadTwiceOverwritesWithLatestVersion) {
-    Cache::ProfileCache profiles;
+    // Load와 GetBatch는 DB를 쓰지 않으므로 연결 없는 풀로 만든다.
+    Cache::DBConnectionPool<Cache::DBConnectionGame> pool{ 0 };
+    Cache::DBWorker<Cache::DBConnectionGame> worker{ pool, 1 };
+    Cache::ProfileCache profiles{ worker };
     profiles.Load(1, 1, "old_name");
     profiles.Load(1, 2, "new_name");
 

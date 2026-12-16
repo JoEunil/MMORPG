@@ -4,10 +4,9 @@ module;
 
 export module Cache.Bazaar.Registration;
 import <functional>;
-import Cache.Initializer;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.Config;
 import Core.LoggerGlobal;
 
@@ -32,36 +31,14 @@ export namespace Cache {
     class BazaarRegistration {
         class Operation;
 
-        CacheStorageInventory* inventory = nullptr;
-        CacheStorageCurrency* currency = nullptr;
-        DBWorker<DBConnectionBazaar>* worker = nullptr;
-
-        void Initialize(CacheStorageInventory* items, CacheStorageCurrency* gold,
-            DBWorker<DBConnectionBazaar>* dbWorker) {
-            inventory = items;
-            currency = gold;
-            worker = dbWorker;
-        }
-
-        bool IsReady() const {
-            if (inventory == nullptr) {
-                Core::sysLogger->LogError("BazaarRegistration", "inventory not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (currency == nullptr) {
-                Core::sysLogger->LogError("BazaarRegistration", "currency not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (worker == nullptr) {
-                Core::sysLogger->LogError("BazaarRegistration", "DB worker not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-
-        friend class Initializer;
+        CacheStorageInventory& inventory;
+        CacheStorageCurrency& currency;
+        IDBWorker<DBConnectionBazaar>& worker;
 
     public:
+        BazaarRegistration(CacheStorageInventory& items, CacheStorageCurrency& gold, IDBWorker<DBConnectionBazaar>& dbWorker)
+            : inventory(items), currency(gold), worker(dbWorker) {
+        }
         using Completion = std::function<void(BazaarRegistrationStatus)>;
 
         void Register(BazaarRegistrationRequest request, Completion completed);

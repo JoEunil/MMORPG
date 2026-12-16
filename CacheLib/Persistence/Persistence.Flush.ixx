@@ -13,7 +13,7 @@ import <functional>;
 import <thread>;
 import <vector>;
 import <utility>;
-import Cache.Initializer;
+import Cache.Persistence.IFlushQueue;
 import Base.Queue.Ring;
 import Cache.DB.Worker;
 import Cache.DB.Config;
@@ -26,45 +26,20 @@ import Core.LoggerGlobal;
 
 export namespace Cache {
     class DBConnectinon;
-    class CacheFlush {
+    class CacheFlush : public IFlushQueue {
         std::vector<std::thread> m_threads;
         std::mutex m_mutex;
         std::condition_variable m_cv;
         std::condition_variable m_drainCv;   // 큐가 비고 진행 중인 DBWrite도 없을 때 통지
         std::unique_ptr<Base::RingQueue<std::unique_ptr<FlushCommand>, FLUSH_QUEUE_SIZE>> m_flushQ = std::make_unique<Base::RingQueue<std::unique_ptr<FlushCommand>, FLUSH_QUEUE_SIZE>>();
         uint32_t m_inFlight = 0;             // pop 후 DBWrite 실행 중인 command 수
-        std::function<void(uint64_t, uint64_t)> m_invFlushedFn;
+        const std::function<void(uint64_t, uint64_t)> m_invFlushedFn;
 
         std::atomic<bool> m_running = false;
-        DBConnectionPool<DBConnectionGame>* connectionPoolGame = nullptr;
-        DBConnectionPool<DBConnectionBazaar>* connectionPoolBazaar = nullptr;
-        CacheStorageInventory* cache_inventory = nullptr;
-        CacheStorageCurrency* cache_currency = nullptr;
-        void Initialize(DBConnectionPool<DBConnectionGame>* pg, DBConnectionPool<DBConnectionBazaar>* pb, CacheStorageInventory* c5, CacheStorageCurrency* c7);
-        void Start();
-        void SetInvFlushedFn(std::function<void(uint64_t, uint64_t)> f) {
-            m_invFlushedFn = std::move(f);
-        }
-        bool IsReady() {
-            if (connectionPoolGame == nullptr) {
-                Core::sysLogger->LogError("CacheFlush", "connectionPoolGame not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (connectionPoolBazaar == nullptr) {
-                Core::sysLogger->LogError("CacheFlush", "connectionPoolBazaar not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (cache_inventory == nullptr) {
-                Core::sysLogger->LogError("CacheFlush", "cache_inventory not initialized", {{"func", __func__}});
-                return false;
-            }
-            if (cache_currency == nullptr) {
-                Core::sysLogger->LogError("CacheFlush", "cache_currency not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        void Stop();
+        DBConnectionPool<DBConnectionGame>& connectionPoolGame;
+        DBConnectionPool<DBConnectionBazaar>& connectionPoolBazaar;
+        CacheStorageInventory& cache_inventory;
+        CacheStorageCurrency& cache_currency;
 
         void DBWrite(FlushCommand* command);
         void FlushInventory(FlushCommand* command);
@@ -77,7 +52,7 @@ export namespace Cache {
             requires requires { storage.Rollback(shardIndex, key, command.generation); }
         {
             const auto stmtID = static_cast<uint16_t>(command.stmtID);
-            auto conn = connectionPoolGame->AcquireScoped();
+            auto conn = connectionPoolGame.AcquireScoped();
             if (!conn) {
                 storage.Rollback(shardIndex, key, command.generation);
                 Core::errorLogger->LogError("CacheFlush", "connection acquire failed",
@@ -108,11 +83,17 @@ export namespace Cache {
 
         void ExecuteWrite(FlushCommand* command);
         void ThreadFunc();
-        friend class Initializer;
     public:
-        FlushEnqueueResult EnqueueFlushQ(std::unique_ptr<FlushCommand> c);
-        // 큐가 비고 진행 중인 DBWrite도 끝날 때까지 블록한다.
-        // 워커 스레드가 살아있는 동안(= Stop() 이전)에만 의미가 있다.
-        void WaitUntilDrained();
+        // invFlushedFn: 인벤토리 flush가 끝날 때 (characterID, flushedLsn)으로 호출된다.
+        CacheFlush(DBConnectionPool<DBConnectionGame>& pg, DBConnectionPool<DBConnectionBazaar>& pb,
+            CacheStorageInventory& inventory, CacheStorageCurrency& currency,
+            std::function<void(uint64_t, uint64_t)> invFlushedFn)
+            : m_invFlushedFn(std::move(invFlushedFn)), connectionPoolGame(pg), connectionPoolBazaar(pb),
+              cache_inventory(inventory), cache_currency(currency) {
+        }
+        void Start();
+        void Stop();
+        FlushEnqueueResult EnqueueFlushQ(std::unique_ptr<FlushCommand> c) override;
+        void WaitUntilDrained() override;
     };
 }

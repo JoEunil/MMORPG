@@ -24,8 +24,8 @@ export namespace External {
         bool m_accepting = false;
         void ProcessRequests();
     public:
+        SessionAuth();
         ~SessionAuth() { Stop(); }
-        void Initialize();
         void Stop();
         void CheckSession(Core::SessionCallbackData* privdata) override;
     };

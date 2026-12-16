@@ -1,40 +1,32 @@
+module;
+
+#include <cstdint>
+
 export module Cache.Handler.Bazaar;
-import Cache.Initializer;
 import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Bazaar.Registration;
 import Cache.DB.Config;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Core.Cache.Message.Types;
 import Core.LoggerGlobal;
 
 export namespace Cache {
 
     class BazaarHandler {
-        CacheResponseSender* responses = nullptr;
-        DBWorker<DBConnectionBazaar>* dbWorkerBazaar = nullptr;
-        CacheStorageInventory* cache_inventory = nullptr;
-        BazaarRegistration* bazaarRegistration = nullptr;
+        CacheResponseSender& responses;
+        IDBWorker<DBConnectionBazaar>& dbWorkerBazaar;
+        CacheStorageInventory& cache_inventory;
+        BazaarRegistration& bazaarRegistration;
 
         template<typename Response, typename Work>
         void EnqueueQuery(Core::MsgHeader header, const Response& failureBody, const char* queueError, Work work);
 
-        void Initialize(CacheResponseSender* sender, DBWorker<DBConnectionBazaar>* worker,
-            CacheStorageInventory* inventory, BazaarRegistration* registration) {
-            responses = sender;
-            dbWorkerBazaar = worker;
-            cache_inventory = inventory;
-            bazaarRegistration = registration;
-        }
-        bool IsReady() const {
-            if (!responses || !dbWorkerBazaar || !cache_inventory || !bazaarRegistration) {
-                Core::sysLogger->LogError("BazaarHandler", "dependencies not initialized", {{"func", __func__}});
-                return false;
-            }
-            return true;
-        }
-        friend class Initializer;
     public:
+        BazaarHandler(CacheResponseSender& sender, IDBWorker<DBConnectionBazaar>& worker,
+            CacheStorageInventory& inventory, BazaarRegistration& registration)
+            : responses(sender), dbWorkerBazaar(worker), cache_inventory(inventory), bazaarRegistration(registration) {
+        }
         void MyList(uint64_t sessionID, Core::MsgBazaarMyListBody request);
         void Search(uint64_t sessionID, Core::MsgBazaarSearchBody request);
         void Register(uint64_t sessionID, Core::MsgBazaarRegisterBody request);

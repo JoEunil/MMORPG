@@ -14,7 +14,7 @@ namespace Cache {
 
         const uint64_t characterID = request.characterID;
         const uint32_t requestID = request.requestID;
-        const CurrencyCacheItem res = cache_currency->Getter(characterID);
+        const CurrencyCacheItem res = cache_currency.Getter(characterID);
         const bool available = res.status == CACHE_STATUS::AVAILABLE;
         const Core::MsgCurrencyResBody response{
             .resStatus = static_cast<uint8_t>(available),
@@ -22,13 +22,13 @@ namespace Cache {
             .requestID = requestID,
             .characterID = characterID
         };
-        responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CURRENCY_RES}, response);
+        responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CURRENCY_RES}, response);
     }
 
     void CurrencyHandler::Deposit(uint64_t sessionID, Core::MsgCurrencyDepositBody request) {
 
         const auto completed = std::make_shared<std::atomic_bool>(false);
-        cache_currency->GrantCurrency(request.characterID, request.gold,
+        cache_currency.GrantCurrency(request.characterID, request.gold,
             [this, completed, request, sessionID](CACHE_STATUS status, uint64_t gold) {
                 if (completed->exchange(true))
                     return;
@@ -37,7 +37,7 @@ namespace Cache {
                 };
                 if (status != CACHE_STATUS::AVAILABLE)
                     Core::errorLogger->LogWarn("CurrencyHandler", "currency deposit failed", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});
-                if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CURRENCY_DEPOSIT_RES}, response);
+                if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CURRENCY_DEPOSIT_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                     Core::errorLogger->LogError("CurrencyHandler", "currency deposit response rejected", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});
             });

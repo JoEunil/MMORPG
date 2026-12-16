@@ -55,7 +55,7 @@ spdlog::shutdown();
 |---|---|---|
 | 1. 입력 중단 | `net.StopProducers()` → `auth.Stop()` | 수신·Ping과 인증 이벤트 루프의 생산을 멈춘다 |
 | 2. 남은 입력 처리 | `core.StopProducers()` | NonSimulation 큐를 drain한 뒤 Zone 워커를 정지한다. Zone은 남은 Disconnect를 처리하고, 이어 Broadcast·Chat·성능 집계를 정지한다 |
-| 3. 내부 상태 저장 | `core.FinishShutdown()` | Core 응답 큐를 정지하고 `sessionManager.CleanUp()`에서 남은 캐릭터와 이동 중 상태의 저장을 요청한다 |
+| 3. 내부 상태 저장 | `core.FinishShutdown()` | Core 응답 큐를 정지하고, 로비에 남은 캐릭터(`lobbyZone.TakeCharacter()`)와 `sessionManager.Shutdown()`이 돌려준 이동 중 상태의 저장을 요청한다 |
 | 4. DB 반영 | `cache.Shutdown()` | 요청 큐와 DB 워커를 drain한 뒤, DB 콜백이 바꾼 상태까지 최종 dirty flush에 반영하고 WAL을 정리한다 |
 
 ### 캐릭터 상태 저장 프로세스 
@@ -65,7 +65,7 @@ spdlog::shutdown();
 각 큐/워커의 drain은 접수된 작업을 처리하고 종료하기 위한 것이며, DB 쓰기 성공을 뜻하지는 않는다.
 
 ```
-[3. 내부 상태 저장]  sessionManager.CleanUp()          (core.FinishShutdown)
+[3. 내부 상태 저장]  lobbyZone.TakeCharacter(), sessionManager.Shutdown()  (core.FinishShutdown)
                        → cache recvMQ.EnqueueMessage()  (이 시점 cache 살아있음)
 [4. DB 반영]         cache recvMQ.Stop() → drain        (cache.Shutdown)
                        → MessageDispatcher::Process() → CharacterHandler::SaveState()
@@ -167,5 +167,6 @@ running=false 이후엔 producer(recvMQ, dispatcher)가 먼저 멈춰 새 작업
 - 정상·예외 종료 모두 지역 객체의 정지·소멸을 먼저 완료하고 전역 로거를 reset한다. 소멸자에서 로그를 남길 때도 로거가 살아있도록 수명을 정한다.
 - 로거는 spdlog 스레드풀보다 먼저 파괴한다. async 로거가 살아있는 풀로 flush해야 하기 때문이다.
 - 자원을 제공하는 풀을 먼저 선언하고, 그 자원을 보유하는 쪽(소비자)을 나중에 선언한다. 멤버는 선언 역순으로 소멸하므로 소비자가 먼저 소멸해 살아있는 풀에 자원을 반납할 수 있다. 순서를 바꿀 때는 이 의존 관계를 주석으로 남긴다.
+- main의 Initializer는 Net → Cache → Core 순서로 선언해, 소멸은 Core → Cache → Net 순서로 일어난다. 참조는 양방향이지만 Net·Cache는 Core를 중계 객체로만 참조하고 `Shutdown` 이후에는 호출하지 않는다. 반면 Core는 Net·Cache를 직접 참조하고 소멸자에서도 종료 함수를 다시 호출하므로 먼저 소멸해야 한다. 명시적 정지 순서는 위 `Shutdown`이 정하고, 선언 순서는 그 뒤에 실행되는 소멸자의 순서만 정한다.
 - 종료 순서는 producer-consumer 관계로 결정된다. drain 대상으로 정한 파이프라인(net → core → cache, 그리고 내부의 recvMQ → dbWorker)에서는 상류를 먼저 멈춰 새 입력을 끊고, 하류가 남은 것을 drain한 뒤 종료한다. 뒤집히면 유실이나 무한 대기가 된다.
 - 큐·워커마다 hard stop(남은 것 버림)인지 graceful drain(비울 때까지 처리)인지 명시한다. DB write처럼 유실이 곧 데이터 손실인 경로는 반드시 drain이다.

@@ -44,7 +44,7 @@ set CRASH_VERIFY=1
 ## 4. 시나리오
 
 1단계에서 인벤토리에 아이템을 추가(qty=5)한다. 이 시점에 캐시와 WAL에는 반영되지만, write-back 주기(30초)에는 한참 못 미쳐 **DB에는 아직 반영되지 않은 상태**에서 `CrashPoint("WAL_DIRTY")`로 프로세스를 abort시킨다.  
-2단계는 같은 WAL 파일을 그대로 둔 채 재기동한다. `Initializer::Initialize()`가 부팅 시 WAL을 replay하여 "DB에 반영된 적 없는(lsn > blob.lastLsn) 최신 이미지"를 캐시에 되살리고, 이어서 조회로 수량이 살아있는지 확인한다.   
+2단계는 같은 WAL 파일을 그대로 둔 채 재기동한다. `Cache::Initializer`를 생성할 때 WAL을 replay하고 `Start()`에서 "DB에 반영된 적 없는(lsn > blob.lastLsn) 최신 이미지"를 캐시에 되살리고, 이어서 조회로 수량이 살아있는지 확인한다.   
 이후 노드를 한 번 더 띄워 같은 WAL을 재복구시켜, 이번엔 direct flush로 DB의 `lastLsn`이 레코드를 따라잡아 restore가 스킵되고 수량이 그대로인지(멱등성) 확인한다.  
 
 ## 5. 결과

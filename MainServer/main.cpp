@@ -121,17 +121,17 @@ static ServerRunResult RunServer(const char* executablePath) {
     try {
         External::CachedClock clock;
         External::SessionAuth auth;
-        auth.Initialize();
 
         Core::DurableLogger durableLogger;
-        // 복구 로그를 열지 못하면 cache.CheckReady()가 실패해 서버가 뜨지 않는다.
         const bool durableLogReady = durableLogger.Initialize();
         Core::MessagePool<Cache::MSGPOOL_SIZE, Cache::MESSAGE_LEN> cacheMessagePool;
         Core::MessageWriter cacheResponseWriter;
+        // 제약: Core는 Net·Cache를 직접 참조하고 소멸자에서도 종료 함수를 다시 호출하므로 Net·Cache보다 먼저 소멸해야 한다.
+        //       Net·Cache는 Core를 중계 객체로만 참조하며, Shutdown 이후에는 호출하지 않는다.
         Net::Initializer net(clock);
+        Cache::Initializer cache(clock, cacheMessagePool, cacheResponseWriter, durableLogReady ? &durableLogger : nullptr);
         Core::Initializer core;
-        Cache::Initializer cache;
-        // Preserve the same shutdown order on normal exit and exception unwinding.
+
         struct Shutdown {
             External::SessionAuth& auth;
             Core::Initializer& core;
@@ -156,11 +156,10 @@ static ServerRunResult RunServer(const char* executablePath) {
             .cache = cache
         };
 
-        cache.Initialize(&clock);
         core.Initialize();
 
         core.InjectDependencies1(net.GetNetworkSender(), net.GetPacketPoolManager());
-        cache.InjectDependencies(core.GetMessageQueue(), cacheMessagePool, cacheResponseWriter, durableLogReady ? &durableLogger : nullptr);
+        cache.InjectDependencies(core.GetMessageQueue());
         core.InjectDependencies2(net.GetNetworkSender(), &auth, cache.GetMessageQueue(), cache.GetProfileCache(), cache.GetInventoryOperations());
         net.InjectDependencies(core.GetPacketDispatcher(), core.GetPingPacketWriter());
 

@@ -11,6 +11,9 @@ import <string>;
 import Cache.Config;
 import Cache.Storage;
 import Cache.Persistence.FlushCommand;
+import Cache.DB.Config;
+import Cache.DB.IWorker;
+import Core.Interface.ICachedClock;
 
 export namespace Cache {
     struct CurrencyData {
@@ -48,6 +51,9 @@ export namespace Cache {
         std::tuple<CACHE_STATUS, uint64_t> DepositLocked(uint16_t index, Key key, uint64_t gold);
         void CompleteLoad(uint16_t index, Key key, const Result* loaded);
     public:
+        CacheStorageCurrency(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock)
+            : CacheStorage<CurrencyKey, CurrencyCacheItem, CurrencyKeyHash>(worker, clock) {
+        }
         CurrencyCacheItem Getter(uint64_t characterID);
         void GrantCurrency(uint64_t characterID, uint64_t gold, std::function<void(CACHE_STATUS, uint64_t)> completed);
         std::tuple<CACHE_STATUS, uint64_t> DepositCurrency(uint64_t characterID, uint64_t deposit);

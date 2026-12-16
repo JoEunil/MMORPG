@@ -13,7 +13,7 @@ import Cache.CoreConfig;
 import Cache.Storage;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.Config;
 import Cache.DB.StatementId;
 import Cache.Bazaar.Result;
@@ -49,7 +49,7 @@ namespace Cache {
     class BazaarRegistration::Operation : public std::enable_shared_from_this<Operation> {
         CacheStorageInventory& inventory;
         CacheStorageCurrency& currency;
-        DBWorker<DBConnectionBazaar>& worker;
+        IDBWorker<DBConnectionBazaar>& worker;
         const BazaarRegistrationRequest request;
         const uint32_t itemID;
         const std::optional<uint16_t> itemType;
@@ -90,8 +90,8 @@ namespace Cache {
             completed(static_cast<BazaarRegistrationStatus>(status));
         }
 
-        void HandleDatabaseFailure(DBWorker<DBConnectionBazaar>::FailureReason reason) {
-            if (reason == DBWorker<DBConnectionBazaar>::FailureReason::NotStarted) {
+        void HandleDatabaseFailure(IDBWorker<DBConnectionBazaar>::FailureReason reason) {
+            if (reason == IDBWorker<DBConnectionBazaar>::FailureReason::NotStarted) {
                 CompleteNotStarted();
                 return;
             }
@@ -109,7 +109,7 @@ namespace Cache {
 
     public:
         Operation(CacheStorageInventory& items, CacheStorageCurrency& gold,
-            DBWorker<DBConnectionBazaar>& dbWorker, BazaarRegistrationRequest registration,
+            IDBWorker<DBConnectionBazaar>& dbWorker, BazaarRegistrationRequest registration,
             uint32_t selectedItemID, std::optional<uint16_t> selectedItemType, uint64_t registrationFee,
             Completion completion)
             : inventory(items), currency(gold), worker(dbWorker), request(registration), itemID(selectedItemID),
@@ -130,7 +130,7 @@ namespace Cache {
                 const auto operation = shared_from_this();
                 const auto outcome = worker.Enqueue([operation](DBConnectionBazaar* conn) {
                     operation->InsertListing(*conn);
-                }, [operation](DBWorker<DBConnectionBazaar>::FailureReason reason) {
+                }, [operation](IDBWorker<DBConnectionBazaar>::FailureReason reason) {
                     operation->HandleDatabaseFailure(reason);
                 });
                 if (outcome != DBEnqueueResult::Queued)
@@ -145,7 +145,7 @@ namespace Cache {
     };
 
     void BazaarRegistration::Register(BazaarRegistrationRequest request, Completion completed) {
-        const auto selection = ValidateSelection(request, inventory->Getter(request.characterID));
+        const auto selection = ValidateSelection(request, inventory.Getter(request.characterID));
         if (selection.itemID == 0) {
             completed(selection.failure);
             return;
@@ -155,7 +155,7 @@ namespace Cache {
         constexpr uint64_t BAZAAR_FEE_MIN = 10;
         constexpr uint64_t BAZAAR_FEE_RATE = 10;
         const uint64_t fee = std::max(BAZAAR_FEE_MIN, request.price / BAZAAR_FEE_RATE);
-        const auto operation = std::make_shared<Operation>(*inventory, *currency, *worker,
+        const auto operation = std::make_shared<Operation>(inventory, currency, worker,
             request, selection.itemID, itemType, fee, std::move(completed));
         operation->Start();
     }

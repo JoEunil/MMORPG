@@ -26,6 +26,8 @@ import Net.PerfCollector;
 import Core.LoggerGlobal;
 
 namespace Net {
+    // 제약: 선언 순서가 생성 순서이고, 소멸은 그 역순이다.
+    //       자원을 빌려주는 풀(packetPool → overlapped → contextPool)과 인터페이스로 넘기는 멤버(중계 객체, sessionManager, perfCollector, iocp)는 받는 멤버보다 먼저 선언한다.
     struct Initializer::Components {
         PacketDispatcherRelay dispatcherRelay;
         PingPacketWriterRelay pingWriterRelay;

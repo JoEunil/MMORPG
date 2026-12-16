@@ -16,7 +16,7 @@ import Cache.Profile;
 import Cache.DB.IResultReader;
 import Cache.Config;
 import Cache.DB.Config;
-import Cache.DB.Worker;
+import Cache.DB.IWorker;
 import Cache.DB.StatementId;
 import Core.Interface.IMessage;
 import Core.Config;
@@ -42,12 +42,12 @@ namespace Cache {
 
     void CharacterHandler::List(uint64_t sessionID, Core::MsgCharacterListReqBody request) {
 
-        dbWorkerGame->Enqueue([this, sessionID, request](DBConnectionGame* conn) {
+        dbWorkerGame.Enqueue([this, sessionID, request](DBConnectionGame* conn) {
             auto res = conn->ExecuteSelect(StatementId::SelectCharacterList, request.userID, request.channelID);
             const auto response = ReadCharacterList(res.get());
             if (!response.resStatus)
                 Core::gameLogger->LogInfo("CharacterHandler", "character list read failed", {{"func", __func__}, {"sessionID", sessionID}, {"user_id", request.userID}, {"channel_id", request.channelID}});
-            responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_LIST_RES}, response);
+            responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_LIST_RES}, response);
             });
     }
 
@@ -57,12 +57,12 @@ namespace Cache {
         const auto finish = [this, sessionID, completed](const Core::MsgCharacterStateResBody& response) {
             if (completed->exchange(true))
                 return;
-            if (const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_STATE_RES}, response);
+            if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_STATE_RES}, response);
                 result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("CharacterHandler", "character state response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
         const auto failed = [finish] { finish(Core::MsgCharacterStateResBody{}); };
-        const auto outcome = dbWorkerGame->Enqueue([this, request, finish](DBConnectionGame* conn) {
+        const auto outcome = dbWorkerGame.Enqueue([this, request, finish](DBConnectionGame* conn) {
             auto res = conn->ExecuteSelect(StatementId::SelectCharacterState, request.characterID, request.userID, request.channelID);
             if (!res || !res->next()) { finish(Core::MsgCharacterStateResBody{}); return; }
             Core::MsgCharacterStateResBody response{};
@@ -72,7 +72,7 @@ namespace Cache {
             response.profileId = res->getUInt("profile_id");
             response.profileVersion = res->getUInt("profile_version");
             std::memcpy(response.name, name.c_str(), std::min(name.size(), sizeof(response.name) - 1));
-            cache_profile->Load(response.profileId, response.profileVersion, name);
+            cache_profile.Load(response.profileId, response.profileVersion, name);
             response.attack = res->getUInt("attack");
             response.level = res->getUInt("level");
             response.exp = res->getUInt("exp");
@@ -84,7 +84,7 @@ namespace Cache {
             response.currentZone = res->getUInt("zone_id");
             response.startX = static_cast<float>(res->getDouble("last_pos_x"));
             response.startY = static_cast<float>(res->getDouble("last_pos_y"));
-            cache_inventory->LoadEquipmentState(response.charID, [finish, response](Core::EquipmentStateResult equipment) mutable {
+            cache_inventory.LoadEquipmentState(response.charID, [finish, response](Core::EquipmentStateResult equipment) mutable {
                 if (equipment.status != Core::EquipmentOperationStatus::Success
                     || (equipment.weaponID != 0 && equipment.weaponID != 3)
                     || (equipment.shieldID != 0 && equipment.shieldID != 4)
@@ -107,9 +107,9 @@ namespace Cache {
         const auto sessionID = header->sessionID;
         const auto* body = Core::parseMsgBody<Core::MsgCharacterStateUpdateBody>(msg->GetBuffer());
 
-        cache_profile->Unload(body->profileId);
+        cache_profile.Unload(body->profileId);
         const auto state = *body;
-        const auto outcome = dbWorkerGame->Enqueue([state, sessionID](DBConnectionGame* conn) {
+        const auto outcome = dbWorkerGame.Enqueue([state, sessionID](DBConnectionGame* conn) {
             auto res = conn->ExecuteUpdate(StatementId::UpdateCharacterState, state.attack, state.level, state.exp, state.hp, state.mp, state.maxHp, state.maxMp, state.dir, state.x, state.y, state.lastZone, state.charID);
 
             if (!res) {
@@ -135,13 +135,13 @@ namespace Cache {
         std::string name(reinterpret_cast<const char*>(request.name),
             strnlen(reinterpret_cast<const char*>(request.name), Core::MAX_CHARNAME_LEN));
 
-        cache_profile->Rename(profileId, name, [this, sessionID, profileId](bool success, uint32_t version) {
+        cache_profile.Rename(profileId, name, [this, sessionID, profileId](bool success, uint32_t version) {
             if (!success) {
                 Core::gameLogger->LogInfo("CharacterHandler", "profile rename failed",
                     {{"func", __func__}, {"sessionID", sessionID}, {"profile_id", profileId}});
             }
             const Core::MsgProfileRenameResBody response{.resStatus = static_cast<uint8_t>(success), .profileId = profileId, .version = version};
-            const auto result = responses->Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_PROFILE_RENAME_RES}, response);
+            const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_PROFILE_RENAME_RES}, response);
             if (result == CacheResponseSender::Result::PoolExhausted) {
                 Core::errorLogger->LogError("CharacterHandler", "failed to acquire message for rename response",
                     {{"func", __func__}, {"sessionID", sessionID}, {"profile_id", profileId}, {"success", success}});

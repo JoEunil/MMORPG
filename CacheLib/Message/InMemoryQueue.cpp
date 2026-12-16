@@ -77,7 +77,7 @@ namespace Cache {
         Core::ScopedMessage work;
         while (m_workQueue.Dequeue(work))
         {
-            messageDispatcher->Process(std::move(work));
+            messageDispatcher.Process(std::move(work));
         }
         Core::sysLogger->LogInfo("InMemoryQueue", "mq thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
     }
@@ -113,7 +113,7 @@ namespace Cache {
         // 종료 순서상 core가 먼저 멈추므로 늦게 온 요청만 여기에 온다.
         if (!m_running.load(std::memory_order_relaxed))
             return AppendIfDurable(msg, priority);
-        auto cacheMsg = messagePool->AcquireScoped();
+        auto cacheMsg = messagePool.AcquireScoped();
         if (!cacheMsg) {
             const auto result = AppendIfDurable(msg, priority);
             if (result == Base::EnqueueResult::Rejected)
