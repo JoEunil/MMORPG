@@ -6,6 +6,8 @@
 module Core.World.Monster.Controller;
 import <algorithm>;
 import <stdexcept>;
+import <optional>;
+import <utility>;
 
 import Core.World.Storage.Monster;
 import Core.World.Character.Skill;
@@ -26,20 +28,30 @@ namespace Core {
         constexpr float MONSTER_CHASE_SPEED_SCALE = 0.75f;
         constexpr float MONSTER_ARRIVAL_DISTANCE = 0.05f;
 
+        std::optional<std::pair<float, float>> TrySpawnAt(int x, int y) {
+            const float spawnX = static_cast<float>(x);
+            const float spawnY = static_cast<float>(y);
+            if (!WorldMap::CanStandAt(spawnX, spawnY))
+                return std::nullopt;
+            return std::pair{spawnX, spawnY};
+        }
+
         std::pair<float, float> ChooseSpawn(const CellArea& area) {
             const int minX = static_cast<int>(area.x_min) + Data::MONSTER_SPAWN_EDGE_INSET;
             const int minY = static_cast<int>(area.y_min) + Data::MONSTER_SPAWN_EDGE_INSET;
             const int width = static_cast<int>(area.x_max - area.x_min - Data::MONSTER_SPAWN_EDGE_INSET);
             const int height = static_cast<int>(area.y_max - area.y_min - Data::MONSTER_SPAWN_EDGE_INSET);
-            const int x = minX + rand() % width;
+            if (width <= 0 || height <= 0)
+                throw std::runtime_error("Monster spawn cell is smaller than the spawn edge inset.");
+
+            const int x = minX + rand() % width; // 제약: x를 먼저 뽑는다. 인자 안에서 뽑으면 평가 순서가 정해지지 않는다.
             const int y = minY + rand() % height;
-            if (WorldMap::CanTraverse(x, y, x, y))
-                return {static_cast<float>(x), static_cast<float>(y)};
-            // Retain the authored count and owning cell; no extra random draws on the existing layout.
+            if (const auto spawn = TrySpawnAt(x, y))
+                return *spawn;
             for (int row = minY; row < minY + height; ++row)
                 for (int column = minX; column < minX + width; ++column)
-                    if (WorldMap::CanTraverse(column, row, column, row))
-                        return {static_cast<float>(column), static_cast<float>(row)};
+                    if (const auto spawn = TrySpawnAt(column, row))
+                        return *spawn;
             throw std::runtime_error("World map has no legal monster spawn in an authored cell.");
         }
 
