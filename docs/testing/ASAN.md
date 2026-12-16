@@ -52,7 +52,7 @@ PowerShell에서 위 명령으로 ASan 결과를 수집한다.
 
 Debug x64 [MainServer](../../MainServer/main.cpp)는 서버 실행과 종료를 맡은 `RunServer()`가 반환한 뒤 `_CrtSetDbgFlag`로 `_CRTDBG_LEAK_CHECK_DF`를 켠다. CRT는 정적 객체 소멸까지 끝난 프로세스 종료 시점에 남은 블록을 표준 오류와 디버그 출력으로 보고한다. 남은 블록이 없으면 `[MainServer] Normal shutdown complete.` 뒤에 아무것도 출력되지 않는다. [CRT 라이브러리로 메모리 누수 찾기](https://learn.microsoft.com/ko-kr/cpp/c-runtime-library/find-memory-leaks-using-the-crt-library)
 
-`main` 안에서 `_CrtDumpMemoryLeaks()`를 직접 호출하면 아이템·스킬 데이터와 MySQL Connector 드라이버 같은 정적 저장소가 아직 살아 있어 누수가 아닌 블록까지 보고된다. MySQL Connector만 초기화한 단독 프로그램에서 직접 호출은 블록 64개를 보고했고, 종료 시점 자동 검사는 보고하지 않았다.
+게임 데이터는 `RunServer()`의 지역 객체로 관리하며, Core·Cache가 소멸한 뒤 `RunServer()`가 반환되기 전에 해제한다. MySQL Connector 드라이버처럼 프로세스 수명을 따르는 객체는 정적 소멸까지 살아 있을 수 있으므로, 누수 판정에는 프로세스 종료 시점의 자동 보고를 사용한다.
 
 ### 발견하고 수정한 미해제 블록
 

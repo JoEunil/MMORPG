@@ -140,7 +140,7 @@ __종료 처리__
 ## 5. 특징
 
 - __샤드 기반 lock 분리__ — CacheStorage 내부적으로 샤드 단위로 mutex를 분리하여 lock 경합을 최소화
-- __순환 의존 방지__ — 의존성 주입 대신 함수 객체(function object) 사용으로 구조적 순환 의존을 방지
+- **의존성 연결.** Cache의 내부 컴포넌트는 생성자에서 필요한 참조를 받는다. `CacheFlush`는 인벤토리 flush 완료 콜백으로 WAL에 LSN을 알린다. Core로 돌아가는 응답은 Core 생성 후 연결한 중계 객체를 거친다. 인벤토리 검증과 WAL 재생에는 서버가 제공한 읽기 전용 아이템 테이블을 사용한다.
 - __TOCTOU 처리__ — 캐시 조회 후 lock 획득 시 상태를 다시 확인하는 구조로 Time-of-check to time-of-use 경쟁 상황을 방지하였다
 - __LRU eviction__ — eviction 발생 시 데이터를 즉시 제거하지 않고 LRU 리스트에서만 제거 후 DB write-back 완료 후 최종 제거. 
 - __WAL 기반 장애 복구__ — 인벤토리 변경과 WAL append를 하나의 shard 임계구역에서 처리하며, 장애 후 파일에 남은 유효 레코드로 Dirty 데이터를 복원한다. 비동기 fsync 이전 tail과 Gold는 보장 범위에서 구분한다. 상세 설계는 WAL 설계 문서 참고

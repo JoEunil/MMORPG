@@ -2,20 +2,19 @@
 
 ## 1. 개요
 
-**요약.** 서버 종료 시 입력 중단부터 DB 반영까지의 정리 순서와, ASan 부하 테스트에서 찾은 종료 버그와 자원 정리 규칙을 정리한다.  
-**현재 상태.** 입력 중단 → 수락된 입력 정리 → 캐릭터 저장 요청 → Cache·DB 큐 처리 → 자원 해제 순서로 종료한다. 저장 등록 거절과 DB 쓰기 실패는 자동 재시도하지 않는다.  
+**요약.** 서버 컴포넌트의 생성·시작 순서와 종료 시 입력 중단부터 DB 반영까지의 정리 순서를 다룬다.
+
+**현재 상태.** 입력 중단 → 수락된 입력 정리 → 캐릭터 저장 요청 → Cache·DB 큐 처리 → 자원 해제 순서로 종료한다. 캐릭터 저장 시 작업 등록이 거절되거나 DB 쓰기가 실패하면 오류를 기록한다.
 
 > 메모리 안전성·누수 검증 수치는 [ASAN.md](../testing/ASAN.md)에 별도로 정리했다.
 
-## 2. 배경
+## 2. 서버 시작
 
-원래 종료 시 캐릭터 상태를 DB에 안전하게 저장하는 graceful shutdown 경로를 설계해 두었으나, 이후
+1. `RunServer()`가 게임 데이터를 한 번 로드해 소유한다. Core는 게임 데이터, Cache는 아이템 테이블을 읽기 전용 참조로 받는다.
+2. `main`은 `Net::Initializer` → `Cache::Initializer` → `Core::Initializer` 순서로 생성한다. 각 Initializer는 내부 컴포넌트의 의존성을 생성자로 전달한다. Core는 먼저 생성된 Net·Cache·SessionAuth의 인터페이스를 받는다.
+3. Core 생성 후 Net은 패킷 분배기와 Ping 패킷 작성기를, Cache는 Core 응답 큐를 각자의 중계 객체에 연결한다. Net의 `CheckReady()`는 두 중계 객체를 검사하고, Cache의 `CheckReady()`는 응답 큐 연결과 `DurableLogger` 제공 여부를 확인한다.
+4. 준비 확인을 통과하면 `cache.Start()` → `core.Start()` → `net.Start()` 순서로 시작한다. Cache는 DB 워커와 `CacheFlush`를 시작한 뒤 WAL로 인벤토리를 복구하고, 이어 `FlushDispatcher`와 요청 큐 워커를 시작한다. Net은 IOCP를 시작한 뒤 Ping과 성능 집계를 시작한다.
 
-- 로거를 전역(global) `unique_ptr`로 전환
-- DB 워커(`DBWorker`)를 나중에 추가
-
-하는 과정에서 종료 경로가 흐트러졌고, graceful shutdown이 잠시 방치된 상태가 되었다.
-이후 ASan([ASAN.md](../testing/ASAN.md))으로 더미 클라이언트 2000명 부하 테스트를 돌리면서 종료 시 발생하던 크래시/데이터 유실을 하나씩 잡아 자원 정리 순서를 다시 정립했다.
 
 ## 3. 종료 파이프라인 (`MainServer/main.cpp`)
 
@@ -29,19 +28,19 @@
 
 > P-C 역전이 두 곳 있어 다음과 같이 종료 정책을 나눴다.
 > - core → net (send): `net.StopProducers()`로 수신·Ping 생산을 먼저 멈추고, IOCP의 정리는 Core 종료 뒤 `net.FinishShutdown()`에서 처리한다.
-> - cache → core (응답): consumer(core)가 producer(cache)보다 먼저 정리되지만, core 큐의 `m_running` 체크로 방어. 종료 중 도착하는 응답은 버려도 되므로(나가는 클라이언트 대상) 무해.
+> - cache → core (응답): Core의 `InMemoryQueue`가 Cache보다 먼저 정지하며, 정지 후 Cache에서 도착한 응답은 접수를 거절한다.
 
 ```cpp
 // try 범위 내부: Shutdown::Run()의 호출 순서
 net.StopProducers();   // 수신·Ping·네트워크 성능 집계 정지
 auth.Stop();          // 인증 이벤트 루프 정지
 core.StopProducers(); // NonSimulation drain → Zone 정지 → Broadcast·Chat·성능 집계 정지
-core.FinishShutdown(); // Core 응답 큐 정지 → SessionManager의 남은 캐릭터 저장 요청
+core.FinishShutdown(); // Core의 Cache 응답 수신 큐 정지 → 송신 응답 drain → 로비·이동 중 캐릭터 저장 요청
 net.FinishShutdown();  // IOCP 정리
-cache.Shutdown();     // 요청 큐 → DB 워커 → 최종 dirty flush → WAL 정리
+cache.Shutdown();     // 요청 큐 → Bazaar DB 워커 → Game DB 워커 → 최종 dirty flush → WAL 정리
 
-// 위 종료 호출과 Initializer 등 지역 객체의 소멸은 try 범위 안에서 완료된다.
-// 범위를 빠져나온 뒤 로거를 파괴하고, 그 다음 spdlog를 정지한다.
+// Initializer는 Core → Cache → Net 순서로 소멸한다.
+// try 범위를 빠져나온 뒤 로거를 해제하고 spdlog를 정지한다.
 Core::sysLogger.reset();
 Core::gameLogger.reset();
 Core::errorLogger.reset();
@@ -55,8 +54,8 @@ spdlog::shutdown();
 |---|---|---|
 | 1. 입력 중단 | `net.StopProducers()` → `auth.Stop()` | 수신·Ping과 인증 이벤트 루프의 생산을 멈춘다 |
 | 2. 남은 입력 처리 | `core.StopProducers()` | NonSimulation 큐를 drain한 뒤 Zone 워커를 정지한다. Zone은 남은 Disconnect를 처리하고, 이어 Broadcast·Chat·성능 집계를 정지한다 |
-| 3. 내부 상태 저장 | `core.FinishShutdown()` | Core 응답 큐를 정지하고, 로비에 남은 캐릭터(`lobbyZone.TakeCharacter()`)와 `sessionManager.Shutdown()`이 돌려준 이동 중 상태의 저장을 요청한다 |
-| 4. DB 반영 | `cache.Shutdown()` | 요청 큐와 DB 워커를 drain한 뒤, DB 콜백이 바꾼 상태까지 최종 dirty flush에 반영하고 WAL을 정리한다 |
+| 3. 내부 상태 저장 | `core.FinishShutdown()` | `InMemoryQueue`에 남은 Cache 응답을 폐기하고, `ServerResponseWorker`가 수락한 응답은 Net에 송신을 요청한다. 그 뒤 로비와 이동 중 캐릭터의 저장을 요청한다 |
+| 4. IOCP 정리 및 DB 반영 | `net.FinishShutdown()` → `cache.Shutdown()` | IOCP를 정리한 뒤 Cache 요청 큐와 Bazaar·Game DB 워커를 차례로 drain한다. `FlushDispatcher`가 DB 콜백이 바꾼 상태까지 최종 flush 대상으로 발행하고 처리 완료를 기다린 뒤 `CacheFlush`와 WAL을 정지한다 |
 
 ### 캐릭터 상태 저장 프로세스 
 
@@ -80,7 +79,7 @@ spdlog::shutdown();
 
 필드의 Disconnect는 Zone의 Disconnect 전용 큐에 등록한다. Zone 워커는 세션과 `ownershipEpoch`를 확인하고 캐릭터를 이탈시킨 뒤 `CacheCommandSender`로 저장을 요청한다. 이동 중인 세션은 `ZoneTransfer`에 보관한 캐릭터 상태를 저장한다.
 
-로비 접속 종료와 서버 종료 시 남은 캐릭터도 `SessionManager → CacheCommandSender → Cache InMemoryQueue → MessageDispatcher → CharacterHandler::SaveState → DBWorker` 경로로 저장을 요청한다.
+로비 접속 종료는 `SessionLifecycleHandler::Disconnect()`가 저장을 요청한다. 서버 종료 시에는 `Core::Initializer::FinishShutdown()`이 `LobbyZone::TakeCharacter()`로 꺼낸 로비 캐릭터와 `SessionManager::Shutdown()`이 반환한 이동 중 캐릭터의 저장을 요청한다. 두 경우 모두 `CacheCommandSender → Cache InMemoryQueue → MessageDispatcher → CharacterHandler::SaveState → Game DBWorker` 경로를 사용한다.
 현재 [CharacterHandler::SaveState](../../CacheLib/Handler/CharacterHandler.cpp)는 DB 작업의 접수 결과를 검사해 거절 시 오류 로그를 남긴다. DB 갱신이 실패 결과를 반환하면 작업 내부에서 로그를 남기지만 실패 콜백은 지정하지 않으며, 자동 재시도는 없다.
 인벤토리·골드 캐시의 dirty 복원과 flush 재시도는 별도 경로이므로 캐릭터 상태 저장에 적용되지 않는다.
 
@@ -91,9 +90,9 @@ Cache InMemoryQueue의 `DurableOnOverflow` 메시지(캐릭터 상태 저장, �
 
 ### Queue 종료 정책
 
-- **전체 drain**은 NonSimulation에서 수락한 Work·Disconnect·LobbyReturn, Cache recvMQ, CacheFlush `flushQ`, DBWorker 큐에 적용한다.
+- **전체 drain**은 NonSimulation에서 수락한 Work·Disconnect·LobbyReturn, ServerResponseWorker의 송신 응답, Cache recvMQ, CacheFlush `flushQ`, DBWorker 큐에 적용한다.
 - **Zone 종료**는 틱 루프를 멈춘 뒤 Disconnect 전용 큐를 처리한다. 기본 큐와 지연 큐의 다른 이벤트는 해제한다.
-- **HardStop**은 Core recvMQ, Broadcast, Chat 큐에 적용한다.
+- **HardStop**은 Cache 응답을 받는 Core recvMQ와 Broadcast·Chat 큐에 적용한다.
 
 
 ## 4. 종료 시 발견·수정한 문제들
@@ -124,8 +123,7 @@ void Stop() {
 - 의존 관계: `X`가 `Y`의 자원을 보유하면 `Y`가 `X`보다 나중에 소멸해야 함 (= 먼저 선언)
   - `overlappedExPool`(STOverlappedEx) → 패킷 보유(스마트 포인터)
   - `clientContextPool`(ClientContext) → overlappedExPool의 overlapped 보유 (Send Queue)
-- 필요한 선언 순서: packetPool, bigPacketPool → overlappedExPool → clientContextPool
-- 조치: 두 패킷 풀을 `overlappedExPool` 앞으로 이동
+- 현재 선언 순서는 `packetPoolManager` → `overlappedExPool` → `clientContextPool`이다. 패킷 풀은 `PacketPoolManager`가 소유하며, Overlapped와 Context가 소멸한 뒤 해제된다.
 
 ### 3. 로거 파괴 시 `spdlog` async flush 에러 — *spdlog 에러 로그*
 
@@ -155,9 +153,7 @@ while (true) {
 }
 ```
 
-`Stop()`이 `join()`으로 블록하므로 main 스레드는 워커의 drain 완료를 기다린다.
-running=false 이후엔 producer(recvMQ, dispatcher)가 먼저 멈춰 새 작업이 안 들어오므로
-큐는 단조 감소 → 반드시 비게 되어 종료가 보장된다.
+Cache 요청 큐를 먼저 drain해 DB 작업을 등록하는 요청 처리를 마친다. `DBWorker::Stop()`은 새 작업 접수를 닫고, 이미 수락한 작업과 콜백을 마칠 때까지 `join()`으로 기다린다. `FlushDispatcher`는 두 DB 워커가 멈춘 뒤 최종 dirty flush를 수행하며, `CacheFlush`는 이때 DB 연결 풀을 직접 사용한다.
 
 > 현재 `DBWorker::Enqueue`는 락 안에서 `m_running`과 큐 접수 성공 여부를 검사한다. 정지 상태이거나 큐가 가득 차면 로그를 남기고 `DBEnqueueResult::Rejected`를 반환한다.
 
@@ -168,6 +164,6 @@ running=false 이후엔 producer(recvMQ, dispatcher)가 먼저 멈춰 새 작업
 - 로거는 spdlog 스레드풀보다 먼저 파괴한다. async 로거가 살아있는 풀로 flush해야 하기 때문이다.
 - 자원을 제공하는 풀을 먼저 선언하고, 그 자원을 보유하는 쪽(소비자)을 나중에 선언한다. 멤버는 선언 역순으로 소멸하므로 소비자가 먼저 소멸해 살아있는 풀에 자원을 반납할 수 있다. 순서를 바꿀 때는 이 의존 관계를 주석으로 남긴다.
 - main이 소유한 게임 데이터는 부팅 시 한 번 로드된다. Core와 Cache는 읽기 전용 참조를 쓰며, 두 Initializer가 소멸한 뒤 게임 데이터가 해제된다.
-- main은 Net → Cache → Core 순서로 Initializer를 생성한다. Core는 생성자에서 Net·Cache·SessionAuth의 인터페이스를 받는다. Net과 Cache는 Core가 생성된 뒤 중계 객체에 Core 인터페이스를 연결하고 준비 상태를 확인한다. 명시적 정지는 `Shutdown::Run()`의 순서를 따르며, 소멸은 Core → Cache → Net 순서로 진행된다. Core는 소멸자에서 종료 함수를 다시 호출하므로 Net과 Cache가 그때까지 살아 있어야 한다.
+- Initializer는 생성의 역순인 Core → Cache → Net 순서로 소멸한다. Core 소멸자는 종료 함수를 다시 호출하므로 Net과 Cache가 그때까지 살아 있어야 한다.
 - 종료 순서는 producer-consumer 관계로 결정된다. drain 대상으로 정한 파이프라인(net → core → cache, 그리고 내부의 recvMQ → dbWorker)에서는 상류를 먼저 멈춰 새 입력을 끊고, 하류가 남은 것을 drain한 뒤 종료한다. 뒤집히면 유실이나 무한 대기가 된다.
 - 큐·워커마다 hard stop(남은 것 버림)인지 graceful drain(비울 때까지 처리)인지 명시한다. DB write처럼 유실이 곧 데이터 손실인 경로는 반드시 drain이다.
