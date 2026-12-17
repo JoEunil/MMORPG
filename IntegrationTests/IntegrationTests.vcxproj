@@ -159,6 +159,7 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
     <ClCompile Include="CacheLib\ProfileCacheTest.cpp" />
     <ClCompile Include="CacheLib\InventoryCodecTest.cpp" />
     <ClCompile Include="ExternalLib\CachedClock.cpp" />
+    <ClCompile Include="ExternalLib\Logger.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BaseLib\BaseLib.vcxproj">

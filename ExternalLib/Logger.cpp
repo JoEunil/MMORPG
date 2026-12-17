@@ -22,12 +22,11 @@ namespace External {
         std::string filePath = "logs/" + logFileName + ".log";
         std::error_code dirError;
         std::filesystem::create_directories("logs", dirError); 
+        // 정책: 기존 로그 파일을 덮어쓰고, 메모장에서 UTF-8로 읽을 수 있도록 BOM을 쓴다.
         std::ofstream out(filePath, std::ios::out | std::ios::binary);
         const char* bom = "\xEF\xBB\xBF";
         out.write(bom, 3);
         out.close();
-        // BOM은 텍스트 파일 맨 앞의 바이트 시퀀스, 인코딩을 나타내기 위함
-        // 메모장에서 자동으로 인식
         auto sink = std::make_shared<spdlog::sinks::basic_file_sink_mt>(filePath, false);
         m_logger = std::make_shared<spdlog::async_logger>(
             logFileName,
@@ -36,10 +35,8 @@ namespace External {
             spdlog::async_overflow_policy::block
         );
         m_logger->set_level(spdlog::level::info);
-        // 출력할 로그의 최소 레벨 기준
         m_logger->flush_on(spdlog::level::err);
-        m_logger->set_pattern("%v");  // 포맷 없이 메시지만 출력
-        // flush 할 로그의 레벨
+        m_logger->set_pattern("%v");
         spdlog::register_logger(m_logger);
         m_running.store(true, std::memory_order_relaxed);
     }

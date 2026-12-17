@@ -12,7 +12,9 @@ import Core.Interface.LogRecord;
 export namespace External {
     struct JsonLogValue {
         template<typename T>
-        nlohmann::json operator()(const T& value) const { return value; }
+        nlohmann::json operator()(const T& value) const { 
+            return nlohmann::json(value); 
+        }
     };
 
     class JsonUtility final : public Core::ILogFormatter {

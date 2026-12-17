@@ -12,12 +12,10 @@
 module External.SessionAuth;
 import <stdexcept>;
 import <utility>;
-import <string>;
 import <thread>;
 import <memory>;
 import <mutex>;
 import <vector>;
-import External.Config;
 import Core.LoggerGlobal;
 
 namespace External {
@@ -26,10 +24,14 @@ namespace External {
             data->callbackFunc(data->sessionID, result, data->userID);
         }
 
-        void RedisCallback(redisAsyncContext*, void* response, void* privdata) {
+        void RedisCallback(redisAsyncContext* context, void* response, void* privdata) {
             std::unique_ptr<Core::SessionCallbackData> data(static_cast<Core::SessionCallbackData*>(privdata));
+            // 제약: redisAsyncFree가 호출한 콜백은 요청 데이터만 해제한다.
+            if (context->c.flags & REDIS_FREEING)
+                return;
+
             const auto* reply = static_cast<redisReply*>(response);
-            // Login/routes/auth.js stores a 36-byte UUID; the wire field adds a trailing zero.
+            // 제약: Redis에는 UUID 36바이트를 저장하고, 패킷 토큰은 끝에 널 문자를 붙인다.
             const size_t tokenLength = data->sessionToken.size() - 1;
             const bool matches = reply && reply->type == REDIS_REPLY_STRING && reply->str
                 && reply->len == tokenLength && data->sessionToken.back() == 0
@@ -38,12 +40,10 @@ namespace External {
         }
     }
 
-    SessionAuth::SessionAuth() {
-        static std::once_flag threading;
-        std::call_once(threading, [] {
-            if (evthread_use_windows_threads() != 0)
-                throw std::runtime_error("Failed to initialize libevent threading");
-        });
+    // 제약: 이벤트 루프를 생성하기 전에 libevent의 스레드 지원을 설정한다.
+    SessionAuth::SessionAuth(const char* host, uint16_t port) {
+        if (evthread_use_windows_threads() != 0)
+            throw std::runtime_error("Failed to initialize libevent threading");
         try {
             m_eventBase = event_base_new();
             if (!m_eventBase)
@@ -55,7 +55,7 @@ namespace External {
             if (!m_commandEvent)
                 throw std::runtime_error("Failed to create authentication command event");
 
-            m_context = redisAsyncConnect(REDIS_AUTH_HOST, REDIS_AUTH_PORT);
+            m_context = redisAsyncConnect(host, port);
             if (!m_context || m_context->err)
                 throw std::runtime_error("Redis authentication connection failed");
             m_context->data = this;
@@ -72,9 +72,8 @@ namespace External {
             }) != REDIS_OK)
                 throw std::runtime_error("Failed to register Redis authentication callbacks");
 
-            m_accepting = true;
             m_thread = std::thread([this] {
-                // Keep servicing failed requests even after Redis removes its last event.
+                // 제약: Redis 연결이 끊긴 뒤 들어오는 요청에도 실패를 응답할 수 있도록 루프를 유지한다.
                 event_base_loop(m_eventBase, EVLOOP_NO_EXIT_ON_EMPTY);
             });
         }
@@ -84,61 +83,62 @@ namespace External {
         }
     }
 
+    // 동기화: 요청을 꺼낸 뒤 Redis 제출과 결과 콜백은 락 밖에서 실행한다.
     void SessionAuth::ProcessRequests() {
         std::vector<std::unique_ptr<Core::SessionCallbackData>> pending;
-        bool stopping;
         {
             std::lock_guard<std::mutex> lock(m_mutex);
+            if (m_stopping) {
+                event_base_loopbreak(m_eventBase);
+                return;
+            }
             pending.swap(m_pending);
-            stopping = !m_accepting;
         }
-        // The Redis context is accessed only on this loop, or after the thread has joined.
         for (auto& data : pending) {
-            if (!stopping && m_context && redisAsyncCommand(m_context, RedisCallback, data.get(),
+            if (m_context && redisAsyncCommand(m_context, RedisCallback, data.get(),
                 "GET %llu", static_cast<unsigned long long>(data->userID)) == REDIS_OK) {
-                data.release(); // hiredis now owns delivery of the completion callback.
+                // 제약: 등록된 요청 데이터는 Redis 콜백에서 회수한다.
+                data.release();
             }
             else {
                 Complete(std::move(data), 0);
             }
         }
-        if (stopping) {
-            if (auto* context = std::exchange(m_context, nullptr))
-                redisAsyncFree(context); // Outstanding commands complete with a null reply.
-            if (m_eventBase)
-                event_base_loopbreak(m_eventBase);
-        }
     }
 
+    // 동기화: 요청 등록과 루프 알림을 같은 락에서 처리해 종료 중 이벤트 해제와 겹치지 않게 한다.
     void SessionAuth::CheckSession(Core::SessionCallbackData* privdata) {
         std::unique_ptr<Core::SessionCallbackData> data(privdata);
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            if (m_accepting) {
-                m_pending.push_back(std::move(data));
-                event_active(m_commandEvent, 0, 0);
-                return;
-            }
-        }
-        Complete(std::move(data), 0);
+        std::lock_guard<std::mutex> lock(m_mutex);
+        if (m_stopping)
+            return;
+        m_pending.push_back(std::move(data));
+        event_active(m_commandEvent, 0, 0);
     }
 
+    // 제약: 새 요청을 차단하고 루프 스레드가 끝난 뒤 Redis와 이벤트 자원을 해제한다.
     void SessionAuth::Stop() {
         {
             std::lock_guard<std::mutex> lock(m_mutex);
-            m_accepting = false;
+            m_stopping = true;
             if (m_commandEvent)
                 event_active(m_commandEvent, 0, 0);
         }
         if (m_thread.joinable())
             m_thread.join();
-        ProcessRequests(); // Also covers initialization failure or an event-loop error.
+        DiscardEvents();
+    }
+
+    void SessionAuth::DiscardEvents() {
+        m_pending.clear();
+        if (auto* context = std::exchange(m_context, nullptr))
+            redisAsyncFree(context); // 미응답 명령의 콜백을 호출하고 Redis 연결을 해제한다.
         if (m_commandEvent) {
-            event_free(m_commandEvent);
+            event_free(m_commandEvent); // 이벤트를 루프에서 제거하고 해제한다.
             m_commandEvent = nullptr;
         }
         if (m_eventBase) {
-            event_base_free(m_eventBase);
+            event_base_free(m_eventBase); // 이벤트 루프를 관리하는 event_base를 해제한다.
             m_eventBase = nullptr;
         }
     }

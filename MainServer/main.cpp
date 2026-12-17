@@ -34,6 +34,7 @@ import External.Logger;
 import External.Logger.JsonFormatter;
 import External.SessionAuth;
 import External.CachedClock;
+import External.Config;
 import Cache.Config;
 import MainServer.IntegrationTestBazaar;
 import MainServer.IntegrationTestCache;
@@ -116,7 +117,7 @@ static ServerRunResult RunServer(const char* executablePath) {
     bool requestedShutdown = false;
     try {
         External::CachedClock clock;
-        External::SessionAuth auth;
+        External::SessionAuth auth(External::REDIS_AUTH_HOST, External::REDIS_AUTH_PORT);
 
         Core::DurableLogger durableLogger;
         const bool durableLogReady = durableLogger.Initialize();

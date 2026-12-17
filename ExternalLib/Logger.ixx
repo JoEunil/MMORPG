@@ -16,6 +16,8 @@ import Core.Interface.ILogFormatter;
 import Core.Interface.LogRecord;
 
 export namespace External {
+    // 정책: 모든 로거가 하나의 비동기 큐를 공유하며, 큐가 가득 차면 호출 스레드가 대기한다.
+    //       소멸 시 flush를 요청하고, main은 모든 로거가 소멸한 뒤 공유 스레드풀을 종료한다.
     class Logger : public Core::ILogger
     {
         std::shared_ptr<spdlog::logger> m_logger;
@@ -23,6 +25,7 @@ export namespace External {
         std::shared_ptr<const Core::ILogFormatter> m_formatter;
 
         void WriteStructured(const Core::LogRecord& record) {
+            // 제약: 큐에 넘기기 전에 LogRecord가 빌린 문자열과 필드를 포맷한다.
             const auto message = m_formatter->Format(record);
             switch (record.level) {
             case Core::LogLevel::Info: LogInfo(message); break;
@@ -45,10 +48,6 @@ export namespace External {
                 m_logger->flush();
                 m_running.store(false, std::memory_order_relaxed);
             }
-            // 전역 spdlog 스레드풀은 모든 로거가 공유하므로 여기서 내리지 않는다.
-            // 인스턴스마다 spdlog::shutdown()을 부르면 첫 로거 파괴 시 풀이 사라져
-            // 나머지 로거의 flush가 "thread pool doesn't exist" 에러를 낸다.
-            // 풀 종료는 main에서 모든 로거 reset 후 한 번만 spdlog::shutdown()으로 수행.
         }
         void CreateSink(const std::string& logFileName);
 
@@ -60,17 +59,16 @@ export namespace External {
 
         void LogError(const std::string& msg) override {
             if (m_running.load(std::memory_order_relaxed)) {
-                m_logger->info(msg);
+                m_logger->error(msg);
             }
         }
 
         void LogWarn(const std::string& msg) override {
             if (m_running.load(std::memory_order_relaxed)) {
-                m_logger->info(msg);
+                m_logger->warn(msg);
             }
         }
-        void LogInfo(const std::string& event, const std::string& msg,
-            std::initializer_list<Core::LogField> fields = {}) override {
+        void LogInfo(const std::string& event, const std::string& msg, std::initializer_list<Core::LogField> fields = {}) override {
             WriteStructured(Core::LogRecord{
                 .level = Core::LogLevel::Info,
                 .event = event,
@@ -78,8 +76,7 @@ export namespace External {
                 .fields = {fields.begin(), fields.size()}
             });
         }
-        void LogError(const std::string& event, const std::string& msg,
-            std::initializer_list<Core::LogField> fields = {}) override {
+        void LogError(const std::string& event, const std::string& msg, std::initializer_list<Core::LogField> fields = {}) override {
             WriteStructured(Core::LogRecord{
                 .level = Core::LogLevel::Error,
                 .event = event,
@@ -87,8 +84,7 @@ export namespace External {
                 .fields = {fields.begin(), fields.size()}
             });
         }
-        void LogWarn(const std::string& event, const std::string& msg,
-            std::initializer_list<Core::LogField> fields = {}) override {
+        void LogWarn(const std::string& event, const std::string& msg, std::initializer_list<Core::LogField> fields = {}) override {
             WriteStructured(Core::LogRecord{
                 .level = Core::LogLevel::Warning,
                 .event = event,
