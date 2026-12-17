@@ -186,7 +186,7 @@ export namespace Cache {
 			if (m_prefix.empty())
 				throw std::invalid_argument("WAL prefix must not be empty");
 			m_wal.emplace(m_prefix, 1000000, [this](const Base::WALHeader& h, const std::byte* p) { Collect(h, p); });
-			if (m_wal->ReplayDegraded()) {
+			if (m_wal->HadReplayFailures()) {
 				// 손상 파일은 새 세그먼트에서 재개한다.
 				// 유실 범위는 "flush 안 된 변경분"으로 한정되고 DB 반영분은 무사하므로 로그를 남기고 서비스는 진행한다.
 				Core::errorLogger->LogError("WALManager",

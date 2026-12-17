@@ -25,7 +25,7 @@ namespace Core {
 
         explicit State(const std::string& fileName)
             : wal(fileName, SEGMENT_SIZE, [](const Base::WALHeader&, const std::byte*) {}) {
-            if (wal.ReplayDegraded()) {
+            if (wal.HadReplayFailures()) {
                 errorLogger->LogError("DurableLogger", "closed durable log segment corrupted - quarantined, resuming on a fresh segment", {{"func", __func__}});
             }
             flushWorker = std::jthread([this](std::stop_token stop) {

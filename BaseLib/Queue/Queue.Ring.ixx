@@ -6,11 +6,8 @@ import <array>;
 import <bit>;
 
 export namespace Base {
-	// 고정 크기 bounded ring queue. thread-safe하지 않으므로 동시 접근은 호출자가 동기화한다.
-	// front == rear를 empty 상태로 사용하므로 실제 수용량은 SIZE - 1이다.
-	// push/pop은 full/empty에서 false를 반환하며 기존 원소나 출력값을 변경하지 않는다.
-	// ClientContext에서 SendQueue, pending 중 큐잉하기 위해 사용.
-	// ClientContextPool에서 FlushQueue, 최대 크기 고정된 케이스.
+	// 정책: 한 슬롯을 비워 빈 상태와 가득 찬 상태를 구분한다. 실제 용량은 SIZE - 1이다.
+	// 동기화: 공유 접근은 외부에서 직렬화한다.
 	template <typename T, uint32_t SIZE>
 		requires (SIZE >= 2 && std::has_single_bit(SIZE))
 	class RingQueue {

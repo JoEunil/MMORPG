@@ -30,7 +30,7 @@ TEST(DurableLoggerTest, ReplaysRecordsAfterImmediateShutdown) {
             ASSERT_EQ(header.length, payload.size());
             EXPECT_TRUE(std::equal(payload.begin(), payload.end(), data));
         });
-        EXPECT_FALSE(wal.ReplayDegraded());
+        EXPECT_FALSE(wal.HadReplayFailures());
     }
     EXPECT_EQ(records, 1);
     std::filesystem::remove(segment);

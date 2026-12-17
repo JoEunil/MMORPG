@@ -12,10 +12,9 @@ import Base.DrainableSemaphore;
 
 export namespace Base
 {
-	// 별도 degraded 상태를 추적하지 않는다.
-	// Primary queue가 full인 순간의 중요 작업만 defer queue에 넣는다.
-	// 중요 작업의 처리 우선권을 보장하기 위해 defer queue를 먼저 소비하며,
-	// 따라서 전체 FIFO는 보장하지 않는다.
+	// 정책: 기본 큐 포화 시 중요도에 따라 defer 큐나 복구 로그를 사용한다.
+	//       소비자는 두 큐에서 defer 큐를 먼저 확인한다.
+	// 동기화: 두 큐가 permit을 공유한다. Drain 시 permit 발행은 Stop 전에 끝나야 한다.
 	template <typename T, size_t Size, size_t DeferSize, bool Drain>
 	class BlockingBackPressureQueue {
 		MPMCQueue<T, Size> m_queue;
@@ -24,7 +23,6 @@ export namespace Base
 		std::function<EnqueueResult(const T&)> m_durableLog;
 
 	public:
-		// 두 큐가 모두 거절한 DurableOnOverflow 작업에만 호출된다.
 		void SetDurableLog(std::function<EnqueueResult(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
 
 		void Stop() {
@@ -52,7 +50,6 @@ export namespace Base
 			return EnqueueResult::Queued;
 		}
 
-		// 전체 FIFO는 보장하지 않는다.
 		bool Dequeue(T& out) {
 			if (!m_semaphore.Acquire())
 				return false;
@@ -65,7 +62,7 @@ export namespace Base
 				if (m_queue.pop(out)) {
 					break;
 				}
-				std::this_thread::yield();
+				std::this_thread::yield(); // permit을 얻은 뒤에도 큐의 첫 슬롯이 아직 발행되지 않았을 수 있다.
 			}
 			return true;
 		}

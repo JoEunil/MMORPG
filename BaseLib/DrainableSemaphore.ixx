@@ -6,19 +6,15 @@ import <atomic>;
 import <new>;
 
 export namespace Base {
-	// closing 상태, publish가 끝난 permit을 하나의 protocol로 관리한다.
-	// Drain 정책은 close 전에 수락한 작업을 모두 소비한 뒤 종료하고,
-	// HardStop 정책은 close를 관측하면 남은 작업을 처리하지 않고 종료한다.
-	// Drain 사용 전제:
-	// 모든 producer의 push 호출이 끝난 뒤 Stop을 호출해야 한다.
-	// Stop과 push의 동시 실행은 지원하지 않는다.
-
 	constexpr uint64_t CLOSING_FLAG = 1ULL << 63;
 	constexpr uint64_t COUNT_MASK = (1ULL << 63) - 1;
+
+	// 정책: Close 이후 새 permit 발행을 막는다. Drain은 남은 permit을 소진하고, HardStop은 획득을 중단한다.
+	// 동기화: 종료 상태와 permit 수를 하나의 원자 값에서 갱신한다.
 	template <bool Drain>
 	class alignas(std::hardware_destructive_interference_size) DrainableSemaphore
 	{
-		std::atomic<uint64_t> m_semaphore{ 0 }; // 상위 1비트: Closing flag, 하위 63비트: permit count
+		std::atomic<uint64_t> m_semaphore{ 0 }; // 최상위 1비트는 종료 플래그, 하위 63비트는 permit 수
 	public:
 		void Close() {
 			while (true)
@@ -41,10 +37,11 @@ export namespace Base {
 				uint64_t oldValue = m_semaphore.load(std::memory_order_acquire);
 
 				if (count > COUNT_MASK - (oldValue & COUNT_MASK))
-					return; // overflow 방지
+					return;
 
 				if (CLOSING_FLAG & oldValue) {
-					return; // 신규 유입 차단.
+					// 제약: 큐 삽입과 permit 발행 사이에 Close가 끼면 Drain 뒤에도 큐에 작업이 남을 수 있다.
+					return;
 				}
 				if (m_semaphore.compare_exchange_weak(oldValue, oldValue + count, std::memory_order_acq_rel, std::memory_order_relaxed)) {
 					if (count == 1) {
@@ -61,20 +58,17 @@ export namespace Base {
 		void Release() {
 			Release(1);
 		}
-		// HardStop:
-		// Close 이후에는 새로운 permit을 획득하지 않는다.
-		// Close 전에 permit을 획득한 consumer는 현재 작업을 완료할 수 있다.
 		bool Acquire() {
 			while (true)
 			{
-				m_semaphore.wait(0, std::memory_order_relaxed); // permit이 0이면 block (C++20 이상)
+				m_semaphore.wait(0, std::memory_order_relaxed); // permit이 없고 종료 전일 때만 대기한다.
 				uint64_t oldValue = m_semaphore.load(std::memory_order_acquire);
 				if ((oldValue & COUNT_MASK) > 0) {
 					if (!Drain && oldValue & CLOSING_FLAG) {
-						return false; // hard stop
+						return false;
 					}
 					if (m_semaphore.compare_exchange_weak(oldValue, oldValue - 1, std::memory_order_acquire, std::memory_order_relaxed)) {
-						return true; // permit 획득 성공
+						return true;
 					}
 				}
 				else if (oldValue & CLOSING_FLAG) {

@@ -471,7 +471,7 @@ TEST(WALTest, QuarantineCorruptedClosedSegment)
     uint64_t newLsn = 0;
     {
         Base::WAL wal(filename, 350, ApplyCollect);
-        EXPECT_TRUE(wal.ReplayDegraded());
+        EXPECT_TRUE(wal.HadReplayFailures());
 
         WalRecordTestA rec = { 26, 26, 26, 26 };
         newLsn = wal.Write(reinterpret_cast<std::byte*>(&rec), sizeof(rec), typeA);

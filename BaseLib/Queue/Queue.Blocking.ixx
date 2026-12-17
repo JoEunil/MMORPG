@@ -7,14 +7,9 @@ import <thread>;
 import Base.Queue.MPMC;
 import Base.DrainableSemaphore;
 
-// Vyukov bounded MPMC queue와 semaphore를 결합한 blocking queue 래퍼.
-// Producer의 push는 대기하지 않으며, queue가 가득 차면 즉시 false를 반환한다.
-// Consumer의 pop은 작업이 들어오거나 Stop()이 호출될 때까지 blocking된다.
-// 종료 시 남은 작업 drain을 위해 DrainableSemaphore을 사용한다.
-//
-// Stop() 호출 이후 push는 queue에는 들어가지만 semaphore에서는 차단되어, pop되지 않는다.
-
 export namespace Base {
+	// 정책: 생산자는 포화 시 바로 실패하고, 소비자는 작업 발행이나 종료 알림까지 대기한다.
+	// 동기화: Drain 시 큐 삽입과 permit 발행은 Stop 전에 끝나야 한다.
 	template <typename T, size_t Size, bool Drain>
 	class BlockingQueue {
 		MPMCQueue<T, Size> m_queue;
@@ -35,7 +30,7 @@ export namespace Base {
 			if (!m_semaphore.Acquire())
 				return false;
 			while (!m_queue.pop(item)) {
-				std::this_thread::yield();
+				std::this_thread::yield(); // 앞선 슬롯의 데이터가 아직 발행되지 않았을 수 있다.
 			}
 			return true;
 		}

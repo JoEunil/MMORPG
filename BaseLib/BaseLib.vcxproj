@@ -143,7 +143,6 @@
     <ClCompile Include="Queue\Queue.BlockingBackPressure.ixx" />
     <ClCompile Include="Queue\Queue.Blocking.ixx" />
     <ClCompile Include="DrainableSemaphore.ixx" />
-    <ClCompile Include="Exception.ixx" />
     <ClCompile Include="FixedObjectPool.ixx" />
     <ClCompile Include="Queue\Queue.MPMC.ixx" />
     <ClCompile Include="Queue\Queue.NonBlockingBackPressure.ixx" />

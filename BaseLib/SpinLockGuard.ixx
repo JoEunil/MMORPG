@@ -2,9 +2,9 @@
 import <atomic>;
 
 export namespace Base {
+	// 정책: 락을 얻을 때까지 스핀하고, 스코프를 벗어나면 락을 해제한다.
 	class SpinLockGuard {
-		// lock_guard 처럼 쓸수 있게 RAII 적용
-		std::atomic_flag& lock; // lock 용도만을 위해 존재하는 atomic 타입, 내부적으로 boolean 타입 (false는 unlocked, true는 locked)
+		std::atomic_flag& lock;
 	public:
 		SpinLockGuard(const SpinLockGuard&) = delete;
 		SpinLockGuard& operator=(const SpinLockGuard&) = delete;
@@ -13,9 +13,7 @@ export namespace Base {
 
 		explicit SpinLockGuard(std::atomic_flag& lo) : lock(lo)
 		{
-			while (lock.test_and_set(std::memory_order_acquire)) {}
-			// test_and_set: 1.이전값 반환, 2. 값을 true로 설정 이 두개 명령을 원자적으로 수행
-			// 내부적으로 CAS(compare and swap) 계열 명령 사용
+			while (lock.test_and_set(std::memory_order_acquire)) {} // 이미 잠겨 있었으면 재시도하고, 풀려 있었으면 이 호출로 락을 얻는다.
 		}
 		~SpinLockGuard()
 		{

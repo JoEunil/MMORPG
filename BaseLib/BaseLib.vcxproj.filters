@@ -30,9 +30,6 @@
     <ClCompile Include="DrainableSemaphore.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Exception.ixx">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="FixedObjectPool.ixx">
       <Filter>소스 파일</Filter>
     </ClCompile>

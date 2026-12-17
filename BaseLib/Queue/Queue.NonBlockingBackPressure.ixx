@@ -10,6 +10,8 @@ import Base.Queue.BackPressurePolicy;
 import Base.Queue.MPMC;
 
 export namespace Base {
+	// 정책: 기본 큐가 포화되면 degraded 상태로 전환해 중요 작업을 defer 큐에 넣는다.
+	//       degraded 상태에서는 기본 큐부터 소비하고, 두 큐에서 꺼낼 작업을 찾지 못하면 정상 상태로 돌아간다.
 	template <typename T, size_t Size, size_t DeferSize>
 	class NonBlockingBackPressureQueue {
 		MPMCQueue<T, Size> m_queue;
@@ -18,10 +20,8 @@ export namespace Base {
 		std::atomic<bool> m_degraded{ false };
 
 	public:
-		// 두 큐가 모두 거절한 DurableOnOverflow 작업에만 호출된다.
 		void SetDurableLog(std::function<EnqueueResult(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
 
-		// Use primary capacity first; preserve this work in defer under congestion.
 		EnqueueResult EnqueueDeferred(T& item) { return Enqueue(item, Priority::Important); }
 		EnqueueResult EnqueueDeferred(T&& item) { return Enqueue(item, Priority::Important); }
 
@@ -47,7 +47,6 @@ export namespace Base {
 			return EnqueueResult::Queued;
 		}
 
-		// 전체 FIFO는 보장하지 않는다.
 		bool Dequeue(T& out) {
 			if (m_degraded.load(std::memory_order_relaxed)) {
 				if (m_queue.pop(out)) {
@@ -61,8 +60,7 @@ export namespace Base {
 				return false;
 			}
 
-			// 복구 전환과 concurrent producer의 defer push는 직렬화되지 않는다.
-			// 전환 직후 늦게 publish된 defer 작업을 먼저 회수한다.
+			// 제약: 정상 전환과 defer 발행이 겹칠 수 있어 정상 상태에서도 defer 큐를 먼저 확인한다.
 			if (m_deferQueue.pop(out)) {
 				return true;
 			}

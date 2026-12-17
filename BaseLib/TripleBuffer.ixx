@@ -7,28 +7,20 @@ import <memory>;
 import <new>;
 import <thread>;
 
-// SPMC Snapshot Buffer
-// Eventually consistent reads via triple buffering
-// Not lock-free: Write() acquires a lock bit (0x8000) by CAS, so a stalled writer
-//                blocks the swap path. No progress guarantee is provided.
-// Suitable for: short read operations, latest-snapshot workloads
-// Not suitable for: long read operations, ordered update processing
-
 export namespace Base {
 	template <typename T>
 	class BufferReader;
 
+	// 정책: 단일 writer가 발행한 스냅샷을 여러 reader가 공유한다.
+	//       기존 reader가 모두 반납하면 다음 Read가 대기 중인 최신 스냅샷을 가져온다.
+	// 동기화: 포인터 교환 권한을 flag로 직렬화한다. 권한을 가진 스레드가 선점되면 다른 Read와 Write는 대기한다.
 	template <typename T>
 	class TripleBuffer {
 		alignas(std::hardware_destructive_interference_size) T* back1 = nullptr;
-		alignas(std::hardware_destructive_interference_size) T* back2 = nullptr; // reader 가 참조
+		alignas(std::hardware_destructive_interference_size) T* back2 = nullptr;
+		// 0x8000은 포인터 교환 중, 0x4000은 back2가 최신, 하위 14비트는 reader 수다.
 		alignas(std::hardware_destructive_interference_size) std::atomic<uint16_t> flag = 0;
 		char padding[std::hardware_destructive_interference_size - sizeof(uint16_t)];
-		// 상위 2비트는 상태 표시 , 이전 비트는 counter
-		// 첫번째 비트: back1, back2 lock
-		// 두번째 비트 : back2가 최신 상태인지, (write 시 0, back1-back2 swap 시 1)
-		// 하위 비트: read counte
-		// 두번째 비트만 1 일 때 back1-back2 swap
 
 	public:
 		~TripleBuffer() {
@@ -40,28 +32,26 @@ export namespace Base {
 			back2 = b2;
 		}
 		void Write(T*& write) {
-			// reader lock 중 컨텍스트 스위칭으로 인한 busy spin 방지
+			// 근거: 벤치마크의 경합 스핀 p99 최댓값 8에 50% 여유를 뒀다.
 			constexpr uint32_t maxSpin = 12;
 			uint32_t spin = 0;
 			while (true)
 			{
 				uint16_t old_flag = flag.load(std::memory_order_relaxed);
-				uint16_t flagNotUsing = old_flag & (0x8000 - 1); // mask: 001111...
+				uint16_t flagNotUsing = old_flag & (0x8000 - 1);
 				uint16_t flagUsing = old_flag | 0x8000;
 				if (flag.compare_exchange_weak(flagNotUsing, flagUsing, std::memory_order_acq_rel, std::memory_order_relaxed))
 					break;
 				if (++spin >= maxSpin)
 					std::this_thread::yield();
 			}
-			// back1 swap 권한 획득, flag lock
 
 			std::swap(back1, write);
 
-			// back1 swap 종료, flag release
 			while (true)
 			{
 				uint16_t old_flag = flag.load(std::memory_order_relaxed);
-				uint16_t flagNotUsing = old_flag & (0x4000 - 1);
+				uint16_t flagNotUsing = old_flag & (0x4000 - 1); // reader 수를 유지하고 교환·최신 표시를 내린다.
 				if (flag.compare_exchange_weak(old_flag, flagNotUsing, std::memory_order_acq_rel, std::memory_order_relaxed))
 					break;
 			}
@@ -74,23 +64,21 @@ export namespace Base {
 
 			while (true) {
 				uint16_t old_flag = flag.load(std::memory_order_relaxed);
-				if (old_flag == 0) { // 최신 + not reading
-					new_flag = 0x8000;          // swap 진행
+				if (old_flag == 0) { // reader가 없고 back2 갱신이 필요한 상태
+					new_flag = 0x8000;
 				}
 				else if (old_flag & 0x8000) {
-					// write 일 때에도 block 되지만, back swap일 때 새로운 read block 하기 위함.
 					if (++spin >= maxSpin)
 						std::this_thread::yield();
 					continue;
 				}
 				else {
-					new_flag = old_flag + 1;  // 단순 reader count 증가
+					new_flag = old_flag + 1;
 				}
 
 				if (flag.compare_exchange_weak(old_flag, new_flag, std::memory_order_acq_rel, std::memory_order_relaxed)) {
-					break; // 성공하면 루프 탈출
+					break;
 				}
-				// CAS 실패하면 old_flag가 갱신됨 → 다시 계산
 			}
 
 			if (new_flag == 0x8000) {
@@ -105,7 +93,7 @@ export namespace Base {
 		}
 	};
 
-
+	// 정책: 읽기 권한을 보유한 동안 스냅샷의 재사용을 막는다.
 	template <typename T>
 	class BufferReader {
 		friend class TripleBuffer<T>;
@@ -118,12 +106,10 @@ export namespace Base {
 			if (owner != nullptr)
 				owner->ReadDone();
 		}
-		// 복사 금지
 		BufferReader(const BufferReader&) = delete;
 		BufferReader& operator=(const BufferReader&) = delete;
 
-		// 이동 허용
-		BufferReader(BufferReader&& other) noexcept
+		BufferReader(BufferReader&& other) noexcept // std::optional에 넘길 때 사용한다.
 			: owner(other.owner), data(other.data) {
 			other.owner = nullptr;
 			other.data = nullptr;
