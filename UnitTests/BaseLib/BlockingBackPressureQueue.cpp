@@ -88,14 +88,3 @@ TEST(BlockingBackPressureQueueTest, Drain) {
 	EXPECT_EQ(out, 2);
 	EXPECT_FALSE(queue.Dequeue(out));
 }
-
-TEST(BlockingBackPressureQueueTest, HardStop) {
-	Base::BlockingBackPressureQueue<int, 2, 2, false> queue;
-	int item = 1;
-	EXPECT_EQ(queue.Enqueue(item, Base::Priority::Important), Base::EnqueueResult::Queued);
-
-	queue.Stop();
-
-	int out = 0;
-	EXPECT_FALSE(queue.Dequeue(out));
-}

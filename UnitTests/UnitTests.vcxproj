@@ -157,7 +157,6 @@
     <ClCompile Include="BaseLib\FixedObjectPool.cpp" />
     <ClCompile Include="NetLib\AccumulatedBuffer.cpp" />
     <ClCompile Include="NetLib\ClientContext.cpp" />
-    <ClCompile Include="ExternalLib\CachedClock.cpp" />
     <ClCompile Include="NetLib\PacketView.cpp" />
     <ClCompile Include="NetLib\RingBuffer.cpp" />
     <ClCompile Include="BaseLib\RingQueue.cpp" />

@@ -42,9 +42,6 @@
     <ClCompile Include="NetLib\PacketView.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="ExternalLib\CachedClock.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="CoreLib\CharacterGrowth.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

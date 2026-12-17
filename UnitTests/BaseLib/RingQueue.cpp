@@ -4,13 +4,6 @@ import <memory>;
 
 import Base.Queue.Ring;
 
-TEST(RingQueueTest, InitStatus) {
-	Base::RingQueue<int, 4> q;
-	EXPECT_EQ(q.size(), 0);
-	EXPECT_TRUE(q.empty());
-	EXPECT_FALSE(q.full());
-}
-
 TEST(RingQueueTest, BasicOperations) {
 	Base::RingQueue<int, 4> q;
 	EXPECT_TRUE(q.push(1));

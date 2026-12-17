@@ -10,6 +10,9 @@
     <Filter Include="CacheLib">
       <UniqueIdentifier>{0f6b4d1e-6a43-4c55-9f0e-2b3f6e8a1c03}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ExternalLib">
+      <UniqueIdentifier>{0f6b4d1e-6a43-4c55-9f0e-2b3f6e8a1c04}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
@@ -24,6 +27,9 @@
     </ClCompile>
     <ClCompile Include="CacheLib\InventoryCodecTest.cpp">
       <Filter>CacheLib</Filter>
+    </ClCompile>
+    <ClCompile Include="ExternalLib\CachedClock.cpp">
+      <Filter>ExternalLib</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

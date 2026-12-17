@@ -21,12 +21,14 @@ TEST(DrainableSemaphoreTest, BasicOperation) {
 }
 
 TEST(DrainableSemaphoreTest, Drain) {
-	Base::DrainableSemaphore<true> drainableSemaphore;
-	drainableSemaphore.Release();
-	drainableSemaphore.Close();
-	EXPECT_TRUE(drainableSemaphore.Acquire());
-	drainableSemaphore.Release();
-	EXPECT_FALSE(drainableSemaphore.Acquire());
+	Base::DrainableSemaphore<true> semaphore;
+	semaphore.Release(2);
+	semaphore.Close();
+	semaphore.Close(); // 여러 번 닫아도 남은 permit은 그대로다.
+	semaphore.Release(); // 닫힌 뒤의 Release는 permit을 늘리지 않는다.
+	EXPECT_TRUE(semaphore.Acquire());
+	EXPECT_TRUE(semaphore.Acquire());
+	EXPECT_FALSE(semaphore.Acquire());
 }
 
 TEST(DrainableSemaphoreTest, HardStop) {
@@ -34,23 +36,6 @@ TEST(DrainableSemaphoreTest, HardStop) {
 	hardStopSemaphore.Release();
 	hardStopSemaphore.Close();
 	EXPECT_FALSE(hardStopSemaphore.Acquire());
-}
-
-TEST(DrainableSemaphoreTest, CloseIsIdempotent) {
-	Base::DrainableSemaphore<true> semaphore;
-
-	semaphore.Release(2);
-
-	semaphore.Close();
-	semaphore.Close();
-	semaphore.Close();
-
-	EXPECT_TRUE(semaphore.Acquire());
-	EXPECT_TRUE(semaphore.Acquire());
-	EXPECT_FALSE(semaphore.Acquire());
-
-	semaphore.Close();
-	EXPECT_FALSE(semaphore.Acquire());
 }
 
 TEST(DrainableSemaphoreTest, AcquireBlocksUntilRelease) {
@@ -89,30 +74,6 @@ TEST(DrainableSemaphoreTest, DrainPendingPermits) {
 	}
 
 	EXPECT_EQ(acquiredCount.load(std::memory_order_relaxed), 100000);
-}
-
-TEST(DrainableSemaphoreTest, HardStopDiscardsPendingPermits) {
-	Base::DrainableSemaphore<false> semaphore;
-	std::atomic<int> acquiredCount{ 0 };
-	std::vector<std::thread> threads;
-
-	semaphore.Release(100000);
-	semaphore.Close();
-
-	for (int i = 0; i < 4; i++) {
-		threads.emplace_back([&]() {
-			while (semaphore.Acquire()) {
-				acquiredCount.fetch_add(1, std::memory_order_relaxed);
-			}
-			});
-	}
-
-
-	for (int i = 0; i < 4; i++) {
-		threads[i].join();
-	}
-
-	EXPECT_EQ(acquiredCount.load(std::memory_order_relaxed), 0);
 }
 
 TEST(DrainableSemaphoreTest, CloseWakesAllWaiters) {

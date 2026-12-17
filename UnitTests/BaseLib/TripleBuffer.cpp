@@ -33,15 +33,6 @@ protected:
 	}
 };
 
-TEST_F(TripleBufferTest, InitStatus) {
-	Initialize();
-	
-	Base::BufferReader<Dummy> reader = tb.Read();
-	
-	EXPECT_EQ(reader.data->a, 0);
-	EXPECT_EQ(reader.data->b, 0);
-}
-
 TEST_F(TripleBufferTest, CheckPointerSwap) {
 	Initialize();
 

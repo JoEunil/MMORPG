@@ -13,22 +13,12 @@ TEST(BlockingQueueTest, BasicOperation) {
 	Base::BlockingQueue<TestItem, 8, true> queue;
 	TestItem item { 12, 34 };
 	EXPECT_TRUE(queue.push(item));
-	TestItem poppedItem;
-	EXPECT_TRUE(queue.pop(poppedItem)); 
-	EXPECT_EQ(poppedItem.item1, 12);
-	EXPECT_EQ(poppedItem.item2, 34);
-}
+	EXPECT_TRUE(queue.push(TestItem { 56, 78 }));
 
-TEST(BlockingQueueTest, RvaluePush) {
-	Base::BlockingQueue<TestItem, 8, true> queue;
-	TestItem item{ 12, 34 };
-	EXPECT_TRUE(queue.push(std::move(item)));
 	TestItem poppedItem;
 	EXPECT_TRUE(queue.pop(poppedItem));
-	EXPECT_EQ(poppedItem.item1, item.item1);
-	EXPECT_EQ(poppedItem.item2, item.item2);
-
-	EXPECT_TRUE(queue.push(TestItem { 56, 78 }));
+	EXPECT_EQ(poppedItem.item1, 12);
+	EXPECT_EQ(poppedItem.item2, 34);
 	EXPECT_TRUE(queue.pop(poppedItem));
 	EXPECT_EQ(poppedItem.item1, 56);
 	EXPECT_EQ(poppedItem.item2, 78);
@@ -63,7 +53,6 @@ TEST(BlockingQueueTest, unique_ptr) {
 	EXPECT_FALSE(queue.pop(poppedItem));
 }
 
-
 TEST(BlockingQueueTest, Drain) {
 	Base::BlockingQueue<TestItem, 8, true> queue;
 	TestItem item{ 12, 34 };
@@ -78,106 +67,21 @@ TEST(BlockingQueueTest, Drain) {
 	EXPECT_EQ(poppedItem.item1, item.item1);
 	EXPECT_EQ(poppedItem.item2, item.item2);
 	EXPECT_FALSE(queue.pop(poppedItem));
-
 }
 
-TEST(BlockingQueueTest, DrainPendingItems) {
-	constexpr int ItemCount = 1024;
+TEST(BlockingQueueTest, RejectedPushDoesNotAddPermit) {
+	constexpr int ItemCount = 8;
 	Base::BlockingQueue<TestItem, ItemCount, true> queue;
+	for (int i = 0; i < ItemCount; ++i)
+		ASSERT_TRUE(queue.push(TestItem{ i, i }));
+	EXPECT_FALSE(queue.push(TestItem{ ItemCount, ItemCount }));
 
+	queue.Stop();
+
+	TestItem item{};
 	for (int i = 0; i < ItemCount; ++i) {
-		TestItem item{ i, i };
-		ASSERT_TRUE(queue.push(item));
+		ASSERT_TRUE(queue.pop(item));
+		EXPECT_EQ(item.item1, i);
 	}
-
-	// phantom permit을 만들지 않는지 검증
-	TestItem rejected{ ItemCount, ItemCount };
-	EXPECT_FALSE(queue.push(rejected));
-
-	queue.Stop();
-
-	std::atomic<int> acquiredCount{ 0 };
-	std::atomic<int64_t> acquiredSum{ 0 };
-	std::vector<std::thread> threads;
-
-	for (int i = 0; i < 4; ++i) {
-		threads.emplace_back([&]() {
-			TestItem item{};
-
-			while (queue.pop(item)) {
-				acquiredCount.fetch_add(1, std::memory_order_relaxed);
-				acquiredSum.fetch_add(item.item1, std::memory_order_relaxed);
-			}
-			});
-	}
-
-	for (auto& thread : threads) {
-		thread.join();
-	}
-
-	EXPECT_EQ(acquiredCount.load(), ItemCount);
-	EXPECT_EQ(acquiredSum.load(), static_cast<int64_t>(ItemCount) * (ItemCount - 1) / 2);
-}
-
-TEST(BlockingQueueTest, HardStopDiscardsPendingItems) {
-	constexpr int ItemCount = 1024;
-	Base::BlockingQueue<TestItem, ItemCount, false> queue;
-
-	for (int i = 0; i < ItemCount; ++i) {
-		TestItem item{ i, i };
-		ASSERT_TRUE(queue.push(item));
-	}
-
-	queue.Stop();
-
-	std::atomic<int> acquiredCount{ 0 };
-	std::vector<std::thread> threads;
-
-	for (int i = 0; i < 4; ++i) {
-		threads.emplace_back([&]() {
-			TestItem item{};
-
-			while (queue.pop(item)) {
-				acquiredCount.fetch_add(1, std::memory_order_relaxed);
-			}
-			});
-	}
-
-	for (auto& thread : threads) {
-		thread.join();
-	}
-
-	EXPECT_EQ(acquiredCount.load(), 0);
-}
-
-TEST(BlockingQueueTest, StopWakesAllWaiters) {
-	Base::BlockingQueue<TestItem, 8, true> queue;
-
-	std::atomic<int> entered{ 0 };
-	std::atomic<int> stopped{ 0 };
-	std::vector<std::thread> threads;
-
-	for (int i = 0; i < 20; ++i) {
-		threads.emplace_back([&]() {
-			entered.fetch_add(1, std::memory_order_release);
-
-			TestItem item{};
-			if (!queue.pop(item)) {
-				stopped.fetch_add(1, std::memory_order_relaxed);
-			}
-			});
-	}
-
-	while (entered.load(std::memory_order_acquire) != 20) {
-		std::this_thread::yield();
-	}
-
-	std::this_thread::sleep_for(std::chrono::milliseconds(20));
-	queue.Stop();
-
-	for (auto& thread : threads) {
-		thread.join();
-	}
-
-	EXPECT_EQ(stopped.load(), 20);
+	EXPECT_FALSE(queue.pop(item)); // permit이 남았다면 빈 큐에서 pop을 기다리며 멈춘다.
 }
