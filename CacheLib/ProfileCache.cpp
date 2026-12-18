@@ -52,11 +52,9 @@ namespace Cache {
                 return;
             }
             it->second.renaming = true;
-            nextVersion = it->second.version + 1;
+            nextVersion = it->second.version + 1; // DB도 이름 변경 시 버전을 1 증가시킨다.
         }
 
-        // in-flight를 1개로 제한했으므로 UPDATE가 성공하면 nextVersion이 곧 DB 확정값이다.
-        // 재조회 없이 그대로 캐시에 반영한다.
         auto onFailure = [this, profileId, onDone] {
             std::unique_lock lock(m_mutex);
             auto it = m_profiles.find(profileId);

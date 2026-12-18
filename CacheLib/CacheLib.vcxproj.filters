@@ -60,6 +60,9 @@
     <ClCompile Include="Bazaar\Bazaar.Registration.ixx">
       <Filter>Bazaar</Filter>
     </ClCompile>
+    <ClCompile Include="Bazaar\Bazaar.Registration-Operation.ixx">
+      <Filter>Bazaar</Filter>
+    </ClCompile>
     <ClCompile Include="Persistence\Persistence.WAL.ixx">
       <Filter>Persistence</Filter>
     </ClCompile>

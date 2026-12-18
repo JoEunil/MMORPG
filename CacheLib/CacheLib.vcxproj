@@ -154,6 +154,7 @@
     <ClCompile Include="Handler\Handler.Currency.ixx" />
     <ClCompile Include="Handler\Handler.Bazaar.ixx" />
     <ClCompile Include="Bazaar\Bazaar.Registration.ixx" />
+    <ClCompile Include="Bazaar\Bazaar.Registration-Operation.ixx" />
     <ClCompile Include="Persistence\Persistence.WAL.ixx" />
     <ClCompile Include="Persistence\Persistence.Dispatcher.ixx" />
     <ClCompile Include="Persistence\Persistence.Flush.ixx" />

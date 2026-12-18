@@ -114,10 +114,10 @@ namespace Cache {
         c.recvMQ.Stop();
         c.dbWorkerBazaar.Stop();
         c.dbWorkerGame.Stop();
-        // DB callbacks can mutate inventory/currency (e.g. registration rollback).
-        // Finish them before taking the final dirty snapshots.
-        c.dispatcher.Stop();
-        c.flush.Stop();
+        // 제약: DB 콜백에서도 인벤토리·재화가 변경될 수 있다(예: 판매 등록 롤백).
+        // 최종 dirty 스냅샷을 생성하기 전에 DB 콜백 처리를 완료한다.
+        c.dispatcher.Stop();  // 인벤토리·재화의 최종 dirty 데이터 저장
+        c.flush.Stop();  // 잔여 flush 작업 처리
         c.walManager.Stop();
     }
 

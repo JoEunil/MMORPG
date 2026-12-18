@@ -16,18 +16,18 @@ import Core.Config;
 import Core.Interface.ProfileEntry;
 
 export namespace Cache {
-    // 이름 조회용 write-through 캐시.
-
     struct ProfileData {
         uint32_t version;
         std::string name;
         bool renaming = false;
     };
 
+    // 정책: 캐릭터 상태 조회 시 프로필을 적재하고 접속 종료 시 제거한다.
+    //       이름 조회는 캐시에서만 수행하고, 이름 변경은 DB 성공 후 반영한다(write-through).
+    // 동기화: 읽기 비중이 높아 shared_mutex을 사용한다.
     class ProfileCache : public Core::IProfileCache {
         IDBWorker<DBConnectionGame>& dbWorker;
 
-        // 읽기가 대부분이라 shared_mutex. 샤딩은 프로필 쓰기 빈도를 보고 나중에 판단.
         std::unordered_map<uint32_t, ProfileData> m_profiles;
         std::shared_mutex m_mutex;
 

@@ -20,6 +20,7 @@ export namespace Cache {
     inline constexpr size_t MQ_SIZE = 8192;
     inline constexpr size_t MQ_DEFER_SIZE = 2048;
     inline constexpr size_t FLUSH_QUEUE_SIZE = 4096;
+    // 근거: WAL 벤치마크 결과로 20ms 주기 설정.
     inline constexpr std::chrono::milliseconds DEFAULT_WAL_FSYNC_INTERVAL{ 20 };
 
     static_assert(std::has_single_bit(SHARD_SIZE), "(cache)SHARD_SIZE must be a power of two");

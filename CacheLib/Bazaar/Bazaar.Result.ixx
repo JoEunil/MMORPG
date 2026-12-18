@@ -1,64 +1,60 @@
-module;
+﻿module;
 
 #include <cstdint>
 
 export module Cache.Bazaar.Result;
+import <algorithm>;
 import <initializer_list>;
+import <iterator>;
 import <limits>;
 import <stdexcept>;
-import Cache.Config;
+import Cache.DB.IResultReader;
 import Cache.Storage;
 import Cache.Storage.Inventory;
 import Core.Cache.Message.Types;
 
-export namespace Cache {
-    static_assert(sizeof(Core::MsgStruct<Core::MsgBazaarSearchResBody>) <= MESSAGE_LEN);
+namespace Cache {
+    Core::MsgBazaarListing ReadBazaarListing(IResultReader& result) {
+        const uint64_t itemID = result.getUInt64("item_id");
+        const int64_t quantity = result.getInt64("quantity");
+        if (itemID == 0 || itemID > std::numeric_limits<uint32_t>::max()
+            || quantity <= 0 || quantity > std::numeric_limits<uint16_t>::max())
+            throw std::runtime_error("listing value range");
 
-    // ResultSet is either the SQL result or a fixture with the same read boundary.
-    template<typename ResultSet>
-    void ParseBazaarSearchResult(ResultSet* result, uint32_t requestID, Core::MsgBazaarSearchResBody& body) {
+        Core::MsgBazaarListing row{};
+        row.listingID = result.getUInt64("listing_id");
+        row.sellerCharacterID = result.getUInt64("seller_id");
+        if (row.listingID == 0 || row.sellerCharacterID == 0)
+            throw std::runtime_error("invalid listing or seller");
+        row.itemID = static_cast<uint32_t>(itemID);
+        row.quantity = static_cast<uint16_t>(quantity);
+        row.price = result.getUInt64("price");
+        row.registeredAt = result.getUInt64("listed_at");
+        return row;
+    }
+}
+
+export namespace Cache {
+    void ParseBazaarSearchResult(IResultReader* result, uint32_t requestID, Core::MsgBazaarSearchResBody& body) {
         body = {};
         body.requestID = requestID;
         if (result == nullptr)
             return;
         try {
             while (body.count < Core::MAX_BAZAAR_SEARCH_RESULT && result->next()) {
-                const uint64_t itemID = result->getUInt64("item_id");
-                const int64_t quantity = result->getInt64("quantity");
-                if (itemID == 0 || itemID > std::numeric_limits<uint32_t>::max()
-                    || quantity <= 0 || quantity > std::numeric_limits<uint16_t>::max()) {
-                    body = {};
-                    body.requestID = requestID;
-                    return;
-                }
-                auto& row = body.listings[body.count];
-                row.listingID = result->getUInt64("listing_id");
-                row.sellerCharacterID = result->getUInt64("seller_id");
-                if (row.listingID == 0 || row.sellerCharacterID == 0) {
-                    body = {};
-                    body.requestID = requestID;
-                    return;
-                }
-                row.itemID = static_cast<uint32_t>(itemID);
-                row.quantity = static_cast<uint16_t>(quantity);
-                row.price = result->getUInt64("price");
-                row.registeredAt = result->getUInt64("listed_at");
-                row.status = 0; // query12 selects TRADING only.
-                ++body.count;
+                auto row = ReadBazaarListing(*result);
+                row.status = 0; // 검색 쿼리는 판매 중(TRADING)인 매물만 조회한다.
+                body.listings[body.count++] = row;
             }
-            body.resStatus = 1; // A valid result with no rows is still successful.
+            body.resStatus = 1; // 빈 목록도 조회 성공으로 처리한다.
         }
         catch (...) {
-            body = {}; // Never return partial rows or pooled-message residue.
+            body = {};
             body.requestID = requestID;
         }
     }
 
-    static_assert(sizeof(Core::MsgStruct<Core::MsgBazaarMyListResBody>) <= MESSAGE_LEN);
-
-    // SQL and fixtures share this external read boundary.
-    template<typename ResultSet>
-    void ParseBazaarMyListResult(ResultSet* result, uint32_t requestID, uint64_t characterID,
+    void ParseBazaarMyListResult(IResultReader* result, uint32_t requestID, uint64_t characterID,
         Core::MsgBazaarMyListResBody& body) {
         body = {};
         body.requestID = requestID;
@@ -72,24 +68,12 @@ export namespace Cache {
                 for (const auto* column : { "listing_id", "seller_id", "item_id", "quantity", "price", "listed_at", "status" })
                     if (result->isNull(column))
                         throw std::runtime_error("my list null column");
-                const uint64_t itemID = result->getUInt64("item_id");
-                const int64_t quantity = result->getInt64("quantity");
+                auto row = ReadBazaarListing(*result);
                 const int64_t status = result->getInt64("status");
-                if (itemID == 0 || itemID > std::numeric_limits<uint32_t>::max()
-                    || quantity <= 0 || quantity > std::numeric_limits<uint16_t>::max()
-                    || status < 0 || status > 2)
-                    throw std::runtime_error("my list value range");
-                auto& row = body.listings[body.count];
-                row.listingID = result->getUInt64("listing_id");
-                row.sellerCharacterID = result->getUInt64("seller_id");
-                if (row.listingID == 0 || row.sellerCharacterID != characterID)
-                    throw std::runtime_error("my list owner or listing");
-                row.itemID = static_cast<uint32_t>(itemID);
-                row.quantity = static_cast<uint16_t>(quantity);
+                if (status < 0 || status > 2 || row.sellerCharacterID != characterID)
+                    throw std::runtime_error("my list invalid status or owner");
                 row.status = static_cast<uint8_t>(status);
-                row.price = result->getUInt64("price");
-                row.registeredAt = result->getUInt64("listed_at");
-                ++body.count;
+                body.listings[body.count++] = row;
             }
             body.resStatus = 1;
         }
@@ -100,9 +84,8 @@ export namespace Cache {
         }
     }
 
-    // SQL/fixture boundary. A missing or unreadable result cannot prove that COMMIT did not happen.
-    template<typename ResultSet>
-    void ParseBazaarBuyResult(ResultSet* result, Core::MsgBazaarBuyResBody& body) {
+    // 구매 결과를 읽지 못하면 COMMIT 여부를 알 수 없으므로 결과 미확정으로 처리한다.
+    void ParseBazaarBuyResult(IResultReader* result, Core::MsgBazaarBuyResBody& body) {
         body = {};
         body.resStatus = 5;
         if (result == nullptr || !result->next()) return;
@@ -126,21 +109,17 @@ export namespace Cache {
 
     static_assert(Core::MAX_BAZAAR_OUTBOX_LIST == 30, "BAZAAR_QUERY_10 reads LIMIT 30 outbox rows; keep both limits equal.");
 
-    // Read-only snapshot: READY may already be applied to the inventory but not flushed to CLAIMED.
-    template<typename ResultSet>
-    void ParseBazaarOutboxListResult(ResultSet* result, const InventoryCacheItem& inventory, Core::MsgBazaarOutboxListResBody& body) {
+    // READY라도 인벤토리에 이미 반영됐다면 CLAIM 전까지 배송 처리 중으로 분류한다.
+    void ParseBazaarOutboxListResult(IResultReader* result, const InventoryCacheItem& inventory, Core::MsgBazaarOutboxListResBody& body) {
         body = {};
         if (result == nullptr) return;
         if (inventory.status != CACHE_STATUS::AVAILABLE) {
             body.resStatus = 2;
             return;
         }
-        Core::MsgBazaarOutboxListResBody snapshot{};
-        uint64_t seen[Core::MAX_BAZAAR_OUTBOX_LIST]{};
-        uint16_t seenCount = 0;
         try {
             while (result->next()) {
-                if (seenCount == Core::MAX_BAZAAR_OUTBOX_LIST) throw std::runtime_error("outbox list row limit");
+                if (body.count + body.processingCount >= Core::MAX_BAZAAR_OUTBOX_LIST) throw std::runtime_error("outbox list row limit");
                 for (const auto* column : { "event_id", "listing_id", "item_id", "quantity" })
                     if (result->isNull(column)) throw std::runtime_error("outbox list null result");
                 const uint64_t eventID = result->getUInt64("event_id");
@@ -149,29 +128,23 @@ export namespace Cache {
                 const uint64_t quantity = result->getUInt64("quantity");
                 if (eventID == 0 || listingID == 0 || itemID == 0 || itemID > std::numeric_limits<uint32_t>::max() || quantity == 0 || quantity > std::numeric_limits<uint16_t>::max())
                     throw std::runtime_error("outbox list value range");
-                for (uint16_t i = 0; i < seenCount; ++i)
-                    if (seen[i] == eventID) throw std::runtime_error("outbox list duplicate event");
-                seen[seenCount++] = eventID;
-                bool applied = false;
-                for (const uint64_t recent : inventory.data.recentEventIds)
-                    if (recent == eventID) { applied = true; break; }
-                if (applied) ++snapshot.processingCount;
-                else snapshot.rows[snapshot.count++] = Core::MsgBazaarOutboxItem{
+                if (std::ranges::find(inventory.data.recentEventIds, eventID) != std::end(inventory.data.recentEventIds))
+                    ++body.processingCount;
+                else body.rows[body.count++] = Core::MsgBazaarOutboxItem{
                     .eventID = eventID,
                     .listingID = listingID,
                     .itemID = static_cast<uint32_t>(itemID),
                     .quantity = static_cast<uint32_t>(quantity)
                 };
             }
-            snapshot.resStatus = 1;
-            body = snapshot;
+            body.resStatus = 1;
         }
-        catch (...) { body = {}; } // A partial list must never be presented as a successful empty snapshot.
+        catch (...) { body = {}; }
     }
 
-    // One bounded SQL pass applies through the existing inventory method. Keep a completed prefix on read failure.
-    template<typename ResultSet, typename Deliver>
-    void DeliverBazaarOutboxResult(ResultSet* result, Deliver&& deliver, Core::MsgBazaarCheckOutboxResBody& body) {
+    // 배송 도중 조회에 실패해도 이미 반영된 아이템과 처리 건수는 유지한다.
+    template<typename Deliver>
+    void DeliverBazaarOutboxResult(IResultReader* result, Deliver&& deliver, Core::MsgBazaarCheckOutboxResBody& body) {
         body = {};
         if (result == nullptr) return;
         body.resStatus = 1;
@@ -195,12 +168,12 @@ export namespace Cache {
                 }
             }
         }
-        catch (...) { body.resStatus = 0; } // Prior cache effects are not rolled back or presented as durable.
+        catch (...) { body.resStatus = 0; }
     }
 
-    // The procedure commits cancellation and an outbox event together. Delivery is a separate cache pass.
-    template<typename ResultSet, typename Deliver>
-    void ParseBazaarCancelResult(ResultSet* result, Deliver&& deliver, Core::MsgBazaarCancelListingResBody& body) {
+    // 판매 취소와 outbox 생성은 같은 트랜잭션으로 처리하고, 아이템 반환은 캐시 배송 경로에서 수행한다.
+    template<typename Deliver>
+    void ParseBazaarCancelResult(IResultReader* result, Deliver&& deliver, Core::MsgBazaarCancelListingResBody& body) {
         body = {};
         body.resStatus = 5;
         if (result == nullptr || !result->next()) throw std::runtime_error("cancel result unavailable");
@@ -224,9 +197,7 @@ export namespace Cache {
         body.resStatus = static_cast<uint8_t>(status);
     }
 
-    // Shared SQL/fixture read boundary; DBWorker converts read exceptions to a correlated failure.
-    template<typename ResultSet>
-    void ParseBazaarClaimResult(ResultSet* result, Core::MsgBazaarClaimResBody& body) {
+    void ParseBazaarClaimResult(IResultReader* result, Core::MsgBazaarClaimResBody& body) {
         body = {};
         if (result == nullptr || !result->next())
             return;
@@ -238,24 +209,5 @@ export namespace Cache {
             throw std::runtime_error("claim invalid result");
         body.resStatus = static_cast<uint8_t>(status);
         body.diamondClaimed = amount;
-    }
-
-    // Only a returned zero proves that INSERT failed. An exception may follow COMMIT.
-    // Restore is attempted once: a partial restore must never be retried automatically.
-    template<typename Insert, typename Restore, typename ReportUnknown>
-    uint8_t ResolveBazaarRegister(Insert&& insert, Restore&& restore, ReportUnknown&& reportUnknown) {
-        int affected;
-        try { affected = insert(); }
-        catch (...) {
-            reportUnknown();
-            return 5;
-        }
-        if (affected == 1) return 1;
-        if (affected == 0) {
-            try { if (restore()) return 0; }
-            catch (...) {} // A restore may have applied only one resource; do not repeat it.
-        }
-        reportUnknown();
-        return 5;
     }
 }

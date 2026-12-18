@@ -3,7 +3,6 @@
 #include <cstdint>
 
 module Cache.Handler.Bazaar;
-import <exception>;
 import <atomic>;
 import <memory>;
 import <utility>;
@@ -21,21 +20,7 @@ namespace Cache {
     template <typename Response, typename Work>
     void BazaarHandler::EnqueueQuery(Core::MsgHeader header, const Response& failureBody, const char* queueError, Work work) {
         const auto finish = [this, header, queueError](const Response& response) {
-            CacheResponseSender::Result result;
-            try {
-                result = responses.Send(header, response);
-            }
-            catch (const std::exception& e) {
-                // The queue may already have accepted the response before throwing.
-                Core::errorLogger->LogError("BazaarHandler", "response enqueue threw",
-                    {{"func", __func__}, {"sessionID", header.sessionID}, {"requestID", response.requestID}, {"msg", e.what()}});
-                return;
-            }
-            catch (...) {
-                Core::errorLogger->LogError("BazaarHandler", "response enqueue threw",
-                    {{"func", __func__}, {"sessionID", header.sessionID}, {"requestID", response.requestID}});
-                return;
-            }
+            const auto result = responses.Send(header, response);
             if (result == CacheResponseSender::Result::PoolExhausted) {
                 Core::errorLogger->LogError("BazaarHandler", "response message pool exhausted",
                     {{"func", __func__}, {"sessionID", header.sessionID}, {"messageType", header.messageType}, {"requestID", response.requestID}});
