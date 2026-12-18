@@ -10,7 +10,7 @@ import <utility>;
 import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Bazaar.Registration;
-import Cache.Config;
+import Cache.TestSupport;
 import Cache.Storage;
 import Cache.Bazaar.Result;
 import Cache.DB.Config;
@@ -245,7 +245,7 @@ namespace Cache {
             Core::MsgBazaarCheckOutboxResBody response{};
             DeliverBazaarOutboxResult(result.get(), [this, characterID = request.characterID](uint64_t eventID, uint32_t itemID, uint32_t quantity) {
                 const auto status = cache_inventory.DeliverItem(characterID, eventID, itemID, quantity);
-                if (status == CACHE_STATUS::AVAILABLE) CrashPoint("DELIVER");
+                if (status == CACHE_STATUS::AVAILABLE) CrashPointForTest("DELIVER");
                 return status;
             }, response);
             finish(response); // Cache effects and event IDs flush together through the existing CacheFlush path.

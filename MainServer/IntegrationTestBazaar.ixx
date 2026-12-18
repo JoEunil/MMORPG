@@ -26,8 +26,9 @@ import Core.Cache.Message;
 import Core.Cache.Message.Types;
 import Core.Cache.Message.Pool;
 import Core.Cache.Message.Writer;
-import Core.Data.Item;
+import Core.Interface.IItemData;
 import Cache.Config;
+import Cache.TestSupport;
 import Cache.DB.Config;
 import Base.Queue.BackPressurePolicy;
 import Core.Interface.IMessage;
@@ -36,7 +37,7 @@ import Core.Interface.IMessageQueue;
 import Core.Packet.Config;
 
 // ================================================================
-// 크래시 테스트 — 재빌드 불필요, 환경변수로 제어 (Cache::CrashPoint)
+// 크래시 테스트 — Debug 빌드, 환경변수로 제어 (Cache::CrashPointForTest)
 //
 // 1단계 (크래시 유발):
 //   set CRASH_POINT=DELIVER   → 배송(DeliverItem) 반영 후 flush 전 abort
@@ -130,7 +131,7 @@ namespace Test {
         Core::MessageWriter responseWriter;
         Cache::Initializer cache;
 
-        explicit CacheNode(const Data::ItemTable& items, const std::string& nodeName = "single")
+        explicit CacheNode(const Core::IItemData& items, const std::string& nodeName = "single")
             : cache(clock, messagePool, responseWriter, items, nullptr, Cache::DEFAULT_WAL_FSYNC_INTERVAL, "wal/bazaar-test/" + nodeName + "/redo") {
             cache.InjectDependencies(&mq);
             cache.Start();
@@ -328,7 +329,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 1. 인벤토리 아이템 추가/제거
     // ----------------------------------------------------------------
-    inline void Test1_Inventory(const Data::ItemTable& items) {
+    inline void Test1_Inventory(const Core::IItemData& items) {
         std::cout << "\n=== [1] 인벤토리 추가/제거 ===\n";
         CacheNode node(items);
         WarmUp(node, CHAR_A, SESSION_A);
@@ -382,7 +383,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 2. Currency (Gold) 추가/조회
     // ----------------------------------------------------------------
-    inline void Test2_Currency(const Data::ItemTable& items) {
+    inline void Test2_Currency(const Core::IItemData& items) {
         std::cout << "\n=== [2] Currency (Gold) 추가/조회 ===\n";
         CacheNode node(items);
         WarmUp(node, CHAR_A, SESSION_A);
@@ -414,7 +415,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 3. Diamond 추가/조회
     // ----------------------------------------------------------------
-    inline void Test3_Diamond(const Data::ItemTable& items) {
+    inline void Test3_Diamond(const Core::IItemData& items) {
         std::cout << "\n=== [3] Diamond 추가/조회 ===\n";
         CacheNode node(items);
         WarmUp(node, CHAR_A, SESSION_A);
@@ -447,7 +448,7 @@ namespace Test {
     // 4. Bazaar 기본 동작 (REGISTER → BUY → CHECK_OUTBOX 배송 → CLAIM)
     //    + 중복 배송 방어 (CheckOutbox 2회 → 수량 불변)
     // ----------------------------------------------------------------
-    inline void Test4_BazaarBasic(const Data::ItemTable& items) {
+    inline void Test4_BazaarBasic(const Core::IItemData& items) {
         std::cout << "\n=== [4] Bazaar 기본 동작 (REGISTER → BUY → 배송 → CLAIM) ===\n";
 
         DBChecker db;
@@ -555,7 +556,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 5. Seller 종료 후 Buyer BUY + Seller 재접속 CLAIM
     // ----------------------------------------------------------------
-    inline void Test5_SellerOffline(const Data::ItemTable& items) {
+    inline void Test5_SellerOffline(const Core::IItemData& items) {
         std::cout << "\n=== [5] Seller 종료 후 동작 ===\n";
 
         DBChecker db;
@@ -658,7 +659,7 @@ namespace Test {
     }
 
     // ----------------------------------------------------------------
-    // 6. Crash 테스트 (exactly-once 배송 검증) — 재빌드 불필요
+    // 6. Crash 테스트 (exactly-once 배송 검증) — Debug 빌드
     //
     // 1단계: set CRASH_POINT=DELIVER 또는 CLAIM 후 실행 → abort
     //   DELIVER: 배송 반영 후 flush 전 → 기대 DB: 인벤토리에 아이템 없음 + outbox READY
@@ -667,7 +668,7 @@ namespace Test {
     //   기대: 수량 = 재시도 전 + delivered (유실/중복 없음), 종료 후 outbox CLAIMED
     //   (DELIVER 크래시였다면 delivered=1 재배송, CLAIM 크래시였다면 duplicated=1 스킵)
     // ----------------------------------------------------------------
-    inline void Test6_Crash(const Data::ItemTable& items) {
+    inline void Test6_Crash(const Core::IItemData& items) {
         DBChecker db;
 
         std::string crashPoint = Cache::GetEnvVar("CRASH_POINT");
@@ -762,7 +763,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 7. 동시 구매 경쟁
     // ----------------------------------------------------------------
-    inline void Test7_Race(const Data::ItemTable& items) {
+    inline void Test7_Race(const Core::IItemData& items) {
         std::cout << "\n=== [7] 동시 구매 경쟁 ===\n";
 
         constexpr int BUYER_COUNT = 10; // 동시 buyer (CHAR 20~29)
@@ -885,7 +886,7 @@ namespace Test {
     // ----------------------------------------------------------------
     // 8. 부하 테스트 - 단일 listing 최대 lock 경합
     // ----------------------------------------------------------------
-    inline void Test8_LockContention(const Data::ItemTable& items) {
+    inline void Test8_LockContention(const Core::IItemData& items) {
         std::cout << "\n=== [8] 부하 테스트 - lock 경합 ===\n";
 
         // mysql max connection 기본값 151
@@ -1044,8 +1045,8 @@ namespace Test {
     // ================================================================
     // 전체 실행
     // ================================================================
-    export void RunAll(const Data::ItemTable& items) {
-        // 실행 모드는 전부 환경변수로 제어 (재빌드 불필요)
+    export void RunAll(const Core::IItemData& items) {
+        // 실행 모드는 환경변수로 제어 (크래시 테스트는 Debug 빌드)
         // set CRASH_POINT=DELIVER|CLAIM → 크래시 1단계 / set CRASH_VERIFY=1 → 복구 검증(2단계)
         // set TEST_MODE=RACE → 동시 구매 경쟁 / set TEST_MODE=LOAD → lock 경합 부하
         if (!Cache::GetEnvVar("CRASH_POINT").empty() || !Cache::GetEnvVar("CRASH_VERIFY").empty()) {

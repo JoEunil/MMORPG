@@ -8,7 +8,7 @@ import <memory>;
 import <string>;
 import <utility>;
 
-import Core.Data.Item;
+import Core.Interface.IItemData;
 import Cache.Persistence.Dispatcher;
 import Cache.Persistence.Flush;
 import Cache.DB.Config;
@@ -55,7 +55,7 @@ namespace Cache {
         Core::IDurableLog* const durableLogger;
 
         Components(Core::ICachedClock& clock, Core::IMessagePool& messagePool, const Core::ICacheResponseWriter& responseWriter,
-            const Data::ItemTable& items, Core::IDurableLog* durableLog, std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
+            const Core::IItemData& items, Core::IDurableLog* durableLog, std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
             : dbWorkerGame(connectionPoolGame, GAME_DB_WORKER_THREADPOOL_SIZE)
             , dbWorkerBazaar(connectionPoolBazaar, BAZAAR_DB_WORKER_THREADPOOL_SIZE)
             , cache_inventory(dbWorkerGame, clock, items)
@@ -78,7 +78,7 @@ namespace Cache {
     };
 
     Initializer::Initializer(Core::ICachedClock& clock, Core::IMessagePool& messagePool,
-        const Core::ICacheResponseWriter& responseWriter, const Data::ItemTable& items, Core::IDurableLog* durableLogger,
+        const Core::ICacheResponseWriter& responseWriter, const Core::IItemData& items, Core::IDurableLog* durableLogger,
         std::chrono::milliseconds walFsyncInterval, std::string walPrefix)
         : m(std::make_unique<Components>(clock, messagePool, responseWriter, items, durableLogger, walFsyncInterval, std::move(walPrefix))) {}
 

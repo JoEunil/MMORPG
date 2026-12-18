@@ -6,7 +6,7 @@ module Cache.Handler.Inventory;
 import <tuple>;
 import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
-import Cache.Config;
+import Core.Packet.Config;
 import Cache.Storage;
 
 namespace Cache {
@@ -18,7 +18,7 @@ namespace Cache {
         if (res.status == CACHE_STATUS::AVAILABLE) {
             response.resStatus = 1;
             uint16_t n = 0;
-            for (int i = 0; i < MAX_INVENTORY && n < MAX_INVENTORY; i++) {
+            for (int i = 0; i < Core::MAX_INVENTORY_ITEMS && n < Core::MAX_INVENTORY_ITEMS; i++) {
                 if (res.data.items[i].itemID == 0) continue;
                 response.items[n].itemID = res.data.items[i].itemID;
                 response.items[n].quantity = res.data.items[i].quantity;

@@ -5,7 +5,7 @@
 export module MainServer.CacheDurabilityTest;
 import <iostream>;
 import <stdexcept>;
-import Core.Data.Item;
+import Core.Interface.IItemData;
 import MainServer.IntegrationTestCache;
 import External.CachedClock;
 import Core.Interface.IMessageQueue;
@@ -15,6 +15,7 @@ import Core.Cache.Message.Writer;
 import Core.Cache.Message.Types;
 import Cache.Initializer;
 import Cache.Config;
+import Cache.TestSupport;
 import Base.Queue.BackPressurePolicy;
 
 // ================================================================
@@ -36,7 +37,7 @@ namespace Cache {
 	constexpr uint32_t DUR_ITEM_ID = 77;
 	constexpr uint16_t DUR_ITEM_QTY = 5;
 
-	inline static int Test_Cache_Durability_Crash(const Data::ItemTable& items) {
+	inline static int Test_Cache_Durability_Crash(const Core::IItemData& items) {
 		std::cout << "=== Cache Durability 1단계: 크래시 유발 ===\n";
 
 		MockMessageQueue mockMQ;
@@ -101,12 +102,12 @@ namespace Cache {
 		// 이 대기 없이 abort하면 레코드가 유실되어 테스트가 성립하지 않음.
 		Block();
 
-		CrashPoint("WAL_DIRTY"); // abort — flush(30초) 훨씬 전
+		CrashPointForTest("WAL_DIRTY"); // abort — flush(30초) 훨씬 전
 		std::cout << "  크래시 미발생 — CRASH_POINT=WAL_DIRTY 설정 확인 필요\n";
 		return 1;
 	}
 
-	inline static int Test_Cache_Durability_Verify(const Data::ItemTable& items) {
+	inline static int Test_Cache_Durability_Verify(const Core::IItemData& items) {
 		std::cout << "=== Cache Durability 2단계: 복구 검증 ===\n";
 
 		// 1) WAL 복구 확인 — flush 못 한 변경이 살아 있어야 함
@@ -191,7 +192,7 @@ namespace Cache {
 		return 0;
 	}
 
-	export int RunCacheDurabilityTest(const Data::ItemTable& items) {
+	export int RunCacheDurabilityTest(const Core::IItemData& items) {
 		if (!Cache::GetEnvVar("CRASH_POINT").empty())
 			return Test_Cache_Durability_Crash(items);
 		if (!Cache::GetEnvVar("CRASH_VERIFY").empty())

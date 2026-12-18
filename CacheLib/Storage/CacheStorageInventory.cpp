@@ -21,7 +21,8 @@ import Cache.DB.Config;
 import Cache.DB.StatementId;
 import Cache.DB.IResultReader;
 import Cache.Config;
-import Cache.CoreConfig;
+import Core.Packet.Config;
+import Core.Interface.IItemData;
 import Cache.Storage;
 import Cache.Storage.Inventory;
 import Cache.Persistence.FlushCommand;
@@ -105,7 +106,7 @@ namespace Cache {
         // itemID가 이미 있으면 해당 슬롯(스택), 없으면 첫 빈 슬롯, 둘 다 없으면 -1
         int FindStackOrEmptySlot(const InventoryData& inv, uint32_t itemID) {
             int firstEmpty = -1;
-            for (int i = 0; i < MAX_INVENTORY; ++i) {
+            for (int i = 0; i < Core::MAX_INVENTORY_ITEMS; ++i) {
                 if (inv.items[i].itemID == itemID)
                     return i;
                 if (firstEmpty == -1 && inv.items[i].itemID == 0)
@@ -228,7 +229,8 @@ namespace Cache {
     }
 
     Core::EquipmentStateResult CacheStorageInventory::EquipItem(uint64_t characterID, uint8_t slot, uint32_t itemID) {
-        if (!CanEquipItem(items, slot, itemID))
+        const auto equipmentSlot = static_cast<Data::EquipmentSlot>(slot);
+        if (!items.CanEquip(equipmentSlot, itemID))
             return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Unsupported};
         const auto ready = GetEquipmentState(characterID);
         if (ready.status != Core::EquipmentOperationStatus::Success) return ready;
@@ -246,7 +248,7 @@ namespace Cache {
             if (!owned) return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Missing};
         }
         auto image = result.data;
-        uint32_t& equipped = slot == 0 ? image.equippedWeaponItemID : slot == 1 ? image.equippedShieldItemID : image.equippedBodyItemID;
+        uint32_t& equipped = equipmentSlot == Data::EquipmentSlot::Weapon ? image.equippedWeaponItemID : equipmentSlot == Data::EquipmentSlot::Shield ? image.equippedShieldItemID : image.equippedBodyItemID;
         if (equipped == itemID)
             return Core::EquipmentStateResult{
                 .status = Core::EquipmentOperationStatus::Success,

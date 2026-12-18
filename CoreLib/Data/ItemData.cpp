@@ -13,6 +13,7 @@ import <unordered_map>;
 import <filesystem>;
 
 import Core.Data.CsvReader;
+import Core.Interface.IItemData;
 
 namespace Data {
     ItemType ItemData::GetType() const {
@@ -105,6 +106,13 @@ namespace Data {
         if (found == items.end())
             return std::nullopt;
         return std::cref(found->second);
+    }
+
+    std::optional<ItemType> ItemTable::FindItemType(uint32_t itemID) const {
+        const auto item = FindItem(itemID);
+        if (!item)
+            return std::nullopt;
+        return item->get().GetType();
     }
 
     bool ItemTable::CanEquip(EquipmentSlot slot, uint32_t itemID) const {

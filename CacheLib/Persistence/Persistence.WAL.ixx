@@ -16,7 +16,7 @@ import <mutex>;
 import <unordered_map>;
 import <string>;
 import <utility>;
-import Core.Data.Item;
+import Core.Interface.IItemData;
 import Base.WAL;
 import Cache.Storage.Inventory;
 import Cache.Storage.InventoryCodec;
@@ -57,7 +57,7 @@ export namespace Cache {
 		std::unordered_map<uint64_t, std::pair<uint64_t, WalInventoryRecord>> m_lastImageInventory;
 		CacheStorageInventory& cache_inventory;
 		DBConnectionPool<DBConnectionGame>& connectionPoolGame;
-		const Data::ItemTable& items;
+		const Core::IItemData& items;
 
         void CollectInventory(const Base::WALHeader& header, const std::byte* payload) {
             WalInventoryRecord rec{};
@@ -177,7 +177,7 @@ export namespace Cache {
 		}
 	public:
 		// 생성 시 기존 WAL을 재생해 복구 대상을 모으고, 인벤토리 저장소에 WAL 기록 함수를 연결한다.
-		WALManager(CacheStorageInventory& inventory, DBConnectionPool<DBConnectionGame>& pool, const Data::ItemTable& items,
+		WALManager(CacheStorageInventory& inventory, DBConnectionPool<DBConnectionGame>& pool, const Core::IItemData& items,
 			std::chrono::milliseconds fsyncInterval = DEFAULT_WAL_FSYNC_INTERVAL, std::string prefix = "redo")
 			: m_fsyncInterval(fsyncInterval), m_prefix(std::move(prefix)), cache_inventory(inventory),
 			  connectionPoolGame(pool), items(items) {

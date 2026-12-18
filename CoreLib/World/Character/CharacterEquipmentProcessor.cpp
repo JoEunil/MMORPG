@@ -8,6 +8,7 @@ import <optional>;
 import Core.World.Storage.Character;
 import Core.Interface.IInventoryOperations;
 import Core.Data.Item;
+import Core.Interface.IItemData;
 import Core.World.Character.Equipment;
 
 namespace Core {

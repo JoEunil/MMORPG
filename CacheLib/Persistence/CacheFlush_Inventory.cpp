@@ -9,6 +9,7 @@ import <utility>;
 import <vector>;
 import Cache.Storage;
 import Cache.Config;
+import Cache.TestSupport;
 import Cache.Persistence.FlushCommand;
 import Cache.Storage.Inventory;
 import Cache.DB.Worker;
@@ -26,7 +27,7 @@ namespace Cache {
         if (!TryWriteStorage(*command, cache_inventory, key, shardIndex, blob))
             return;
 
-        CrashPoint("CLAIM"); // 인벤토리 blob durable 이후, outbox CLAIM 전
+        CrashPointForTest("CLAIM"); // 인벤토리 blob durable 이후, outbox CLAIM 전
 
         const bool retryClaim = ClaimPendingOutboxEvents(key, shardIndex, inventory);
         cache_inventory.WriteDone(shardIndex, key, command->generation, retryClaim);

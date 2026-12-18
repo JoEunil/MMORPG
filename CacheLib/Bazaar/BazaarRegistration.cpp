@@ -8,8 +8,8 @@ import <optional>;
 import <utility>;
 import <tuple>;
 import <functional>;
-import Cache.Config;
-import Cache.CoreConfig;
+import Core.Packet.Config;
+import Core.Interface.IItemData;
 import Cache.Storage;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
@@ -28,7 +28,7 @@ namespace Cache {
 
         RegistrationSelection ValidateSelection(
             const BazaarRegistrationRequest& request, const InventoryCacheItem& inventory) {
-            if (request.inventorySlot >= MAX_INVENTORY || inventory.status != CACHE_STATUS::AVAILABLE)
+            if (request.inventorySlot >= Core::MAX_INVENTORY_ITEMS || inventory.status != CACHE_STATUS::AVAILABLE)
                 return RegistrationSelection{.failure = BazaarRegistrationStatus::Failed};
 
             const auto& selected = inventory.data.items[request.inventorySlot];
@@ -38,7 +38,7 @@ namespace Cache {
                 return RegistrationSelection{.failure = BazaarRegistrationStatus::InventoryRejected};
 
             // Removal uses item ID, so duplicate stacks make slot selection ambiguous.
-            for (uint16_t slot = 0; slot < MAX_INVENTORY; ++slot) {
+            for (uint16_t slot = 0; slot < Core::MAX_INVENTORY_ITEMS; ++slot) {
                 if (slot != request.inventorySlot && inventory.data.items[slot].itemID == selected.itemID)
                     return RegistrationSelection{.failure = BazaarRegistrationStatus::InvalidRequest};
             }
@@ -52,7 +52,7 @@ namespace Cache {
         IDBWorker<DBConnectionBazaar>& worker;
         const BazaarRegistrationRequest request;
         const uint32_t itemID;
-        const std::optional<uint16_t> itemType;
+        const std::optional<Data::ItemType> itemType;
         const uint64_t fee;
         const Completion completed;
 
@@ -102,7 +102,7 @@ namespace Cache {
         void InsertListing(DBConnectionBazaar& conn) {
             const auto status = ResolveBazaarRegister([this, &conn] {
                 return conn.ExecuteUpdate(StatementId::InsertBazaarListing, itemID, request.characterID,
-                    *itemType, request.quantity, request.price);
+                    static_cast<uint16_t>(*itemType), request.quantity, request.price);
             }, [this] { return RestoreCosts(); }, [this] { ReportUnknown(); });
             completed(static_cast<BazaarRegistrationStatus>(status));
         }
@@ -110,7 +110,7 @@ namespace Cache {
     public:
         Operation(CacheStorageInventory& items, CacheStorageCurrency& gold,
             IDBWorker<DBConnectionBazaar>& dbWorker, BazaarRegistrationRequest registration,
-            uint32_t selectedItemID, std::optional<uint16_t> selectedItemType, uint64_t registrationFee,
+            uint32_t selectedItemID, std::optional<Data::ItemType> selectedItemType, uint64_t registrationFee,
             Completion completion)
             : inventory(items), currency(gold), worker(dbWorker), request(registration), itemID(selectedItemID),
               itemType(selectedItemType), fee(registrationFee), completed(std::move(completion)) {}
@@ -151,7 +151,7 @@ namespace Cache {
             return;
         }
 
-        const auto itemType = FindItemType(itemTable, selection.itemID);
+        const auto itemType = itemTable.FindItemType(selection.itemID);
         constexpr uint64_t BAZAAR_FEE_MIN = 10;
         constexpr uint64_t BAZAAR_FEE_RATE = 10;
         const uint64_t fee = std::max(BAZAAR_FEE_MIN, request.price / BAZAAR_FEE_RATE);

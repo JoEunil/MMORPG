@@ -6,6 +6,7 @@ import <utility>;
 
 import Core.Data;
 import Core.Data.Item;
+import Core.Interface.IItemData;
 import Core.Interface.IInventoryOperations;
 import Core.Packet.Types;
 import Core.World.Cell;
@@ -85,4 +86,16 @@ TEST(CharacterEquipmentProcessorTest, ResolvesEquippedIDsAgainstTheItemTable) {
     EXPECT_EQ(equipment.EffectiveAttack(10, items), 12u);
     EXPECT_EQ(equipment.DefensePercent(items), 5u);
     EXPECT_EQ(equipment.DamageAfterDefense(100, items), 95u);
+}
+
+TEST(ItemTableTest, ProvidesItemRulesThroughInterface) {
+    const Core::IItemData& items = TestSupport::GetGameData().items;
+    EXPECT_EQ(items.FindItemType(1), Data::ItemType::Potion);
+    EXPECT_EQ(items.FindItemType(3), Data::ItemType::WeaponShield);
+    EXPECT_EQ(items.FindItemType(4), Data::ItemType::WeaponShield);
+    EXPECT_EQ(items.FindItemType(5), Data::ItemType::Armor);
+    EXPECT_FALSE(items.FindItemType(0));
+    EXPECT_TRUE(items.CanEquip(Data::EquipmentSlot::Weapon, 3));
+    EXPECT_TRUE(items.CanEquip(Data::EquipmentSlot::Shield, 0));
+    EXPECT_FALSE(items.CanEquip(static_cast<Data::EquipmentSlot>(255), 0));
 }

@@ -12,9 +12,10 @@ import <iomanip>;
 import <sstream>;
 import <utility>;
 import <unordered_map>;
-import Core.Data.Item;
+import Core.Interface.IItemData;
 import Cache.Storage;
 import Cache.Config;
+import Core.Packet.Config;
 import Cache.Persistence.FlushCommand;
 import Cache.DB.Config;
 import Cache.DB.IWorker;
@@ -28,7 +29,7 @@ export namespace Cache {
     inline constexpr uint32_t INVENTORY_EQUIPMENT_TAG = 0x32514549; // IEQ2
     struct InventoryData {
         uint16_t count;
-        Core::MsgInventoryItem items[MAX_INVENTORY];
+        Core::MsgInventoryItem items[Core::MAX_INVENTORY_ITEMS];
         // blob 내부 필드라서 다른 자료구조 적용이 어려움.
         uint64_t recentEventIds[RING_SIZE];   // dedup ring (자동 truncate)
         uint8_t  head; // outbox CLAIMED 시 갱신
@@ -68,7 +69,7 @@ export namespace Cache {
         using Key = InventoryKey;
         using KeyHash = InventoryKeyHash;
         using Result = InventoryCacheItem;
-        const Data::ItemTable& items;
+        const Core::IItemData& items;
         // WAL 기록 실패 시에도 메모리 변경·dirty 등록을 유지하고 DB flush로 저장한다.
         std::function<uint64_t(uint64_t, const InventoryData&)>  m_walFn;
 
@@ -86,7 +87,7 @@ export namespace Cache {
         CACHE_STATUS GetOrLoad(uint16_t shardIndex, const Key& key, Result& outResult);
         CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
     public:
-        CacheStorageInventory(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock, const Data::ItemTable& items)
+        CacheStorageInventory(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock, const Core::IItemData& items)
             : CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>(worker, clock), items(items) {}
         // WALManager가 기동 시 WAL 기록 함수를 연결하고 복구 레코드를 재생할 때 사용한다.
         void SetWalFn(std::function<uint64_t(uint64_t, const InventoryData&)> f) {

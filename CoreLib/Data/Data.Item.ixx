@@ -8,6 +8,7 @@ import <optional>;
 import <string>;
 import <unordered_map>;
 import <variant>;
+import Core.Interface.IItemData;
 
 export namespace Data {
     enum class PotionType : uint8_t {
@@ -15,23 +16,6 @@ export namespace Data {
         MP = 1,
         Count = 2
     };
-
-    // Existing marketplace categories; weapon and shield share category 2.
-    enum class ItemType : uint16_t {
-        Potion = 1,
-        WeaponShield = 2,
-        Armor = 3
-    };
-
-    enum class EquipmentSlot : uint8_t {
-        Weapon = 0,
-        Shield = 1,
-        Body = 2
-    };
-
-    inline constexpr bool IsValidEquipmentSlot(EquipmentSlot slot) {
-        return slot == EquipmentSlot::Weapon || slot == EquipmentSlot::Shield || slot == EquipmentSlot::Body;
-    }
 
     struct ItemDataPotion {
         PotionType type = PotionType::HP;
@@ -62,12 +46,13 @@ export namespace Data {
     };
 
 
-    class ItemTable {
+    class ItemTable : public Core::IItemData {
         const std::unordered_map<uint32_t, ItemData> items;
 
     public:
         explicit ItemTable(const std::filesystem::path& directory);
         std::optional<std::reference_wrapper<const ItemData>> FindItem(uint32_t itemID) const;
-        bool CanEquip(EquipmentSlot slot, uint32_t itemID) const;
+        std::optional<ItemType> FindItemType(uint32_t itemID) const override;
+        bool CanEquip(EquipmentSlot slot, uint32_t itemID) const override;
     };
 }

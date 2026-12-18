@@ -471,6 +471,9 @@
     <ClCompile Include="Interface\Interface.IInventoryOperations.ixx">
       <Filter>Interface</Filter>
     </ClCompile>
+    <ClCompile Include="Interface\Interface.IItemData.ixx">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="Interface\Interface.LogRecord.ixx">
       <Filter>Interface</Filter>
     </ClCompile>

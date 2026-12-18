@@ -14,7 +14,7 @@ import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Profile;
 import Cache.DB.IResultReader;
-import Cache.Config;
+import Core.Packet.Config;
 import Cache.DB.Config;
 import Cache.DB.IWorker;
 import Cache.DB.StatementId;
@@ -29,7 +29,7 @@ namespace Cache {
             return response;
         response.resStatus = 1;
         do {
-            if (response.count >= MAX_CHARACTER_CNT) break;
+            if (response.count >= Core::MAX_CHARACTER) break;
             auto& info = response.characters[response.count];
             info.characterID = result->getUInt64("char_id");
             const std::string name = result->getString("name");

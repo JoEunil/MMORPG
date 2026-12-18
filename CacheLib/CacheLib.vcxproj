@@ -162,6 +162,7 @@
     <ClCompile Include="Persistence\Persistence.FlushCommand.ixx" />
     <ClCompile Include="Profile.ixx" />
     <ClCompile Include="Config.ixx" />
+    <ClCompile Include="TestSupport.ixx" />
     <ClCompile Include="DB\DB.StatementId.ixx" />
     <ClCompile Include="DB\DB.IResultReader.ixx" />
     <ClCompile Include="DB\DB.IWorker.ixx" />
@@ -170,7 +171,6 @@
     <ClCompile Include="DB\DB.Config-ResultAdapter.ixx" />
     <ClCompile Include="DB\DB.Config-Connection.ixx" />
     <ClCompile Include="DB\DB.Config.ixx" />
-    <ClCompile Include="CoreConfig.ixx" />
     <ClCompile Include="Bazaar\Bazaar.Result.ixx" />
     <ClCompile Include="Storage\Storage.InventoryCodec.ixx" />
     <ClCompile Include="DB\DB.Worker.ixx" />

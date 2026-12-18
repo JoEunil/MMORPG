@@ -238,6 +238,7 @@
     <ClCompile Include="Interface\Interface.ICachedClock.ixx" />
     <ClCompile Include="Interface\Interface.IDurableLog.ixx" />
     <ClCompile Include="Interface\Interface.IInventoryOperations.ixx" />
+    <ClCompile Include="Interface\Interface.IItemData.ixx" />
     <ClCompile Include="Interface\Interface.LogRecord.ixx" />
     <ClCompile Include="Interface\Interface.ISessionAuth.ixx" />
     <ClCompile Include="World\Session\Interface\World.Session.Manager.ICheatReporter.ixx" />

@@ -13,7 +13,7 @@ import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 import Core.Packet.Types;
 import Core.Response.Worker.IServerResponseQueue;
 import Core.Packet.Writer;
-import Core.Data.Item;
+import Core.Interface.IItemData;
 import Core.Packet.Header;
 
 namespace Core {

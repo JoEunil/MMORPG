@@ -36,6 +36,7 @@ import External.SessionAuth;
 import External.CachedClock;
 import External.Config;
 import Cache.Config;
+import Cache.TestSupport;
 import MainServer.IntegrationTestBazaar;
 import MainServer.IntegrationTestCache;
 import MainServer.CacheDurabilityTest;
@@ -86,6 +87,10 @@ static ServerRunResult RunServer(const char* executablePath) {
     if (testBazaar || testCache || testDurable) {
         int result = EXIT_FAILURE;
         try {
+#ifndef _DEBUG
+            if ((testBazaar || testDurable) && (!Cache::GetEnvVar("CRASH_POINT").empty() || !Cache::GetEnvVar("CRASH_VERIFY").empty()))
+                throw std::runtime_error("Crash recovery tests require a Debug build");
+#endif
             if (testBazaar) {
                 Test::RunAll(data.items);
                 result = EXIT_SUCCESS;

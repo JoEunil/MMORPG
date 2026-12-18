@@ -113,6 +113,7 @@
       <Filter>Handler</Filter>
     </ClCompile>
     <ClCompile Include="Config.ixx"><Filter>소스 파일</Filter></ClCompile>
+    <ClCompile Include="TestSupport.ixx"><Filter>소스 파일</Filter></ClCompile>
     <ClCompile Include="DB\DB.StatementId.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.IResultReader.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.IWorker.ixx"><Filter>DB</Filter></ClCompile>
@@ -121,9 +122,6 @@
     <ClCompile Include="DB\DB.Config-ResultAdapter.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.Config-Connection.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.Config.ixx"><Filter>DB</Filter></ClCompile>
-    <ClCompile Include="CoreConfig.ixx">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="Bazaar\Bazaar.Result.ixx">
       <Filter>Bazaar</Filter>
     </ClCompile>
