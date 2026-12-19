@@ -8,7 +8,6 @@ import <utility>;
 import <vector>;
 
 import Core.World.Storage.Character;
-import Core.LoggerGlobal;
 import Core.Data.Skill;
 import Core.Data.Growth;
 import Core.Data.Item;

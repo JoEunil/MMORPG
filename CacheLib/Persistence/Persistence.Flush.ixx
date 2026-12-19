@@ -17,7 +17,6 @@ import Core.Interface.IItemData;
 import Cache.Persistence.IFlushQueue;
 import Base.Queue.Ring;
 import Cache.DB.Worker;
-import Cache.DB.Config;
 import Cache.DB.Connection;
 import Cache.Config;
 import Cache.Persistence.FlushCommand;

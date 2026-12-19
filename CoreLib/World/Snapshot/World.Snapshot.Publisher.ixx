@@ -6,7 +6,6 @@ import <memory>;
 
 import Core.World.Storage.Character;
 import Core.World.Runtime.EventRouter.ISessionSnapshotReader;
-import Core.LoggerGlobal;
 import Core.World.Storage.Monster;
 import Core.World.Character.Lifecycle;
 import Core.World.Snapshot.CharacterDelta;

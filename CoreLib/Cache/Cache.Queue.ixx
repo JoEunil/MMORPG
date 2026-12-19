@@ -10,7 +10,6 @@ import Base.Queue.Ring;
 
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message.Pool;
-import Core.LoggerGlobal;
 import Core.Cache.Config;
 import Core.Cache.ResponseHandler;
 import Base.Queue.BackPressurePolicy;

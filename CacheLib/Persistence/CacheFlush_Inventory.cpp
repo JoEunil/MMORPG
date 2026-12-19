@@ -13,7 +13,6 @@ import Cache.TestSupport;
 import Cache.Persistence.FlushCommand;
 import Cache.Storage.Inventory;
 import Cache.DB.Worker;
-import Cache.DB.Config;
 import Cache.DB.StatementId;
 import Cache.Storage.InventoryCodec;
 import Core.LoggerGlobal;

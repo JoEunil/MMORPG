@@ -13,7 +13,6 @@ import Cache.Handler.Inventory;
 import Cache.Handler.Character;
 import Core.Cache.Message.Types;
 import Core.Interface.IMessagePool;
-import Core.LoggerGlobal;
 import Core.Interface.IMessage;
 
 export namespace Cache {

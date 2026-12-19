@@ -9,7 +9,6 @@ import <thread>;
 import <vector>;
 import Base.Queue.Blocking;
 
-import Core.LoggerGlobal;
 import Core.World.Config;
 import Core.Interface.INetworkSender;
 import Core.Interface.IPacket;

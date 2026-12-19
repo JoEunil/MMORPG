@@ -26,7 +26,6 @@ import Core.Packet.Config;
 import Core.Packet.Types;
 import Core.World.Runtime.EventRouter.ISessionSnapshotReader;
 import Core.World.Snapshot.BroadcastThreadPool;
-import Core.World.Config;
 import Core.Packet.Writer;
 import Core.World.Runtime.EventRouter.IZoneTransfer;
 import Core.Cache.CommandSender;

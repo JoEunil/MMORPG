@@ -13,7 +13,6 @@ import <functional>;
 import <deque>;
 import <new>;
 import <string>;
-import Cache.DB.Config;
 import Cache.DB.Connection;
 import Cache.DB.IWorker;
 import Cache.Config;

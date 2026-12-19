@@ -13,7 +13,6 @@ import <memory>;
 import Core.Data.HuntingZone;
 import Core.Interface.IPacket;
 import Core.Packet.Config;
-import Core.LoggerGlobal;
 import Core.World.Session.ZoneChangeResult;
 import Core.World.Character.State;
 import Core.World.Monster.State;

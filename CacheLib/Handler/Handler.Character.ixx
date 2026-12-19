@@ -6,7 +6,6 @@ export module Cache.Handler.Character;
 import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Profile;
-import Cache.DB.Config;
 import Cache.DB.Connection;
 import Cache.DB.IWorker;
 import Cache.DB.IResultReader;

@@ -14,7 +14,6 @@ import Core.World.Runtime.EventRouter.IZoneTransfer;
 export import :ZoneThread;
 import Core.NonSimulation.ThreadPool.ILobbyReturnQueue;
 export import :TickRunner;
-import Core.PerfCollector;
 import Core.Interface.IPacketView;
 import Core.World.Runtime.Event;
 import Core.World.Runtime.Handler;

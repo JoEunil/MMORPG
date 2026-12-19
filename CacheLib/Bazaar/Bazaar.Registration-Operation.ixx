@@ -13,7 +13,6 @@ import Cache.Storage;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
 import Cache.DB.IWorker;
-import Cache.DB.Config;
 import Cache.DB.Connection;
 import Cache.DB.StatementId;
 

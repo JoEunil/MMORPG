@@ -24,7 +24,6 @@ import Net.ClientContext.AccumulatedBuffer;
 import Net.ClientContext.SendQueue;
 import Net.Config;
 import Base.FixedObjectPool;
-import Core.LoggerGlobal;
 
 export namespace Net {
     inline const uint16_t EMPTY_SLOT = RING_BUFFER_SIZE;

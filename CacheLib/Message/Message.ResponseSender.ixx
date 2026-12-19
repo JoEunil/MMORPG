@@ -4,7 +4,6 @@ import Base.Queue.BackPressurePolicy;
 import Core.Interface.ICacheResponseWriter;
 import Core.Interface.IMessagePool;
 import Core.Interface.IMessageQueue;
-import Core.LoggerGlobal;
 import Core.Cache.Message.Types;
 import Core.Interface.IMessage;
 

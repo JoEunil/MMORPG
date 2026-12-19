@@ -9,7 +9,6 @@ import <mutex>;
 import <optional>;
 import Net.IOCP.Overlapped.Pool;
 import Net.IOCP.Handler;
-import Net.Session;
 import Net.Config;
 
 namespace Net {

@@ -13,7 +13,6 @@ import Core.NonSimulation.ThreadPool.ILobbyReturnQueue;
 import Core.NonSimulation.ThreadPool.INonSimulationQueue;
 import Core.Interface.IPacketView;
 import Core.NonSimulation.Config;
-import Core.LoggerGlobal;
 
 export namespace Core {
     // 게임틱 단위로 처리되지 않는 (zone 상태와 관련 없는) 요청 처리

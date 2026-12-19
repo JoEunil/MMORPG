@@ -23,7 +23,6 @@ import Net.ClientContext.SendQueue;
 import Net.Session.Socket;
 import Net.Session.SocketPool;
 import Core.Interface.ICachedClock;
-import Core.LoggerGlobal;
 
 export namespace Net{
     struct SessionEntry {
@@ -74,16 +73,6 @@ export namespace Net{
                 shard.sessions.reserve(MAX_CLIENT_CONNECTION / SESSION_SHARD_SIZE);
             for (auto& shard : m_reverseShard)
                 shard.socketMap.reserve(MAX_CLIENT_CONNECTION / SESSION_SHARD_SIZE);
-        }
-
-        // session
-        uint64_t GetSession(SOCKET sock) const {
-            auto& shard = m_sessionShard[(sock >> 2) & SESSION_SHARD_MASK];
-            std::lock_guard lock(shard.mutex);
-            auto it = shard.sessions.find(sock);
-            if (it == shard.sessions.end())
-                return 0;
-            return it->second.state.GetSessionID();
         }
 
         // Ping loop에서만 호출: 생존 상태를 복사하고 해당 tick의 미응답 수를 증가한다.

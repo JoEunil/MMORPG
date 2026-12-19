@@ -18,8 +18,6 @@ import Cache.Config;
 import Cache.Persistence.FlushCommand;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
-import Cache.DB.Worker;
-import Cache.DB.Config;
 import Cache.DB.StatementId;
 import Core.LoggerGlobal;
 

@@ -14,7 +14,7 @@ import <condition_variable>;
 import <sstream>;
 import <exception>;
 import <utility>;
-export import Cache.DB.IWorker;
+import Cache.DB.IWorker;
 import Cache.DB.Config;
 import Base.Queue.Ring;
 import Core.LoggerGlobal;

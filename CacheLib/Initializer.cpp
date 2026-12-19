@@ -14,7 +14,6 @@ import Cache.Persistence.Flush;
 import Cache.DB.Config;
 import Cache.DB.Connection;
 import Cache.DB.Worker;
-import Cache.Storage;
 import Cache.Storage.Inventory;
 import Cache.Storage.Currency;
 import Cache.Profile;
