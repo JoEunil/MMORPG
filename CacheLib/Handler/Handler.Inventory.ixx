@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstdint>
 
@@ -9,7 +9,6 @@ import Core.Cache.Message.Types;
 import Core.LoggerGlobal;
 
 export namespace Cache {
-
     class InventoryHandler {
         CacheResponseSender& responses;
         CacheStorageInventory& cache_inventory;

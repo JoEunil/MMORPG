@@ -5,16 +5,18 @@
 
 #include <External/mysqlconn/include/mysql/jdbc.h>
 
-export module Cache.DB.Config:Connection;
+export module Cache.DB.Connection;
 import <exception>;
 import <iostream>;
 import <string_view>;
 import <map>;
 import <memory>;
 import <sstream>;
+import <vector>;
+import Cache.DB.Config;
 import Cache.DB.StatementId;
-import :ResultAdapter;
 import Cache.DB.IResultReader;
+export import :ResultAdapter;
 
 namespace Cache {
     std::unique_ptr<sql::Connection> OpenDBConnection(const sql::SQLString& host,
@@ -23,8 +25,7 @@ namespace Cache {
         options["hostName"] = host;
         options["userName"] = user;
         options["password"] = password;
-        // UPDATE 반환값을 실제 변경 행 수에서 WHERE에 일치한 행 수로 바꾼다.
-        // 이미 같은 값인 행도 양수를 반환하므로, 대상 행 없음(0)과 구분된다.
+        // 제약: UPDATE가 변경 행 수가 아니라 일치 행 수를 돌려주게 한다. 값이 같은 행도 양수라서 대상 행 없음(0)과 구분된다.
         options["CLIENT_FOUND_ROWS"] = true;
         sql::Driver* driver = sql::mysql::get_driver_instance();
         return std::unique_ptr<sql::Connection>(driver->connect(options));
@@ -32,11 +33,13 @@ namespace Cache {
 }
 
 namespace Cache {
+    // 정책: Config마다 연결 하나와 준비된 쿼리를 소유한다. 
+    // 정책: 조회 중 예외는 여기서 기록하고 처리하며, 변경 중 예외는 DBWorker로 넘긴다.
     template<typename Config>
     class DBConnection {
         std::map<StatementId, std::unique_ptr<sql::PreparedStatement>> m_stmts;
         std::unique_ptr<sql::Connection> m_conn;
-        std::unique_ptr<std::istringstream> m_blobStream; // blob 처리용도, dangling pointer 방지
+        std::unique_ptr<std::istringstream> m_blobStream;
 
         void Connect(const sql::SQLString& host, const sql::SQLString& user,
             const sql::SQLString& password, const sql::SQLString& database) {
@@ -50,7 +53,6 @@ namespace Cache {
             if constexpr (sizeof...(rest) > 0)
                 BindParams(stmt, idx + 1, std::forward<Rest>(rest)...);
         }
-        // 재귀적으로 BindOne 호출
 
         void BindOne(sql::PreparedStatement& stmt, int idx, int value) { stmt.setInt(idx, value); }
         void BindOne(sql::PreparedStatement& stmt, int idx, int8_t value) { stmt.setInt(idx, static_cast<int>(value)); }
@@ -67,7 +69,8 @@ namespace Cache {
             std::string blobData(reinterpret_cast<const char*>(value.data()), value.size());
             m_blobStream = std::make_unique<std::istringstream>(blobData);
             m_blobStream->seekg(0);
-            stmt.setBlob(idx, m_blobStream.get()); // executeUpdate까지 살아있음
+            // 제약: setBlob은 스트림 포인터만 보관하므로, 실행이 끝날 때까지 스트림을 멤버로 유지한다.
+            stmt.setBlob(idx, m_blobStream.get());
         }
 
     public:
@@ -107,8 +110,6 @@ namespace Cache {
             return nullptr;
         }
 
-        // UPDATE는 일치 행 수, INSERT는 삽입 행 수를 반환한다.
-        // 미등록 ID는 -1, 등록됐지만 실행 유형이 다르면 0을 반환한다.
         template<typename... Args>
         int ExecuteUpdate(StatementId stmt_id, Args&&... args) {
             auto it = m_stmts.find(stmt_id);
@@ -133,4 +134,9 @@ namespace Cache {
         }
 
     };
+}
+
+export namespace Cache {
+    using DBConnectionGame = DBConnection<GameDbConfig>;
+    using DBConnectionBazaar = DBConnection<BazaarDbConfig>;
 }

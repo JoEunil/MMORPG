@@ -6,8 +6,6 @@
 export module Cache.DB.Config;
 import <bit>;
 
-export import :Connection;
-export import :ResultAdapter;
 import Cache.DB.Queries;
 import Cache.DB.StatementId;
 
@@ -48,7 +46,4 @@ export namespace Cache {
         static constexpr auto queryType = StatementType::BazaarQuery;
         static constexpr auto updateType = StatementType::BazaarUpdate;
     };
-
-    using DBConnectionGame = DBConnection<GameDbConfig>;
-    using DBConnectionBazaar = DBConnection<BazaarDbConfig>;
 }

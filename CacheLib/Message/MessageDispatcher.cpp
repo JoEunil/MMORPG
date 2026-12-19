@@ -12,7 +12,7 @@ import Cache.Handler.Character;
 import Core.Interface.IMessage;
 
 namespace Cache {
-    void MessageDispatcher::Process(ScopedMessage msg) {
+    void MessageDispatcher::Process(Core::ScopedMessage msg) {
         if (!msg || msg->GetLength() < sizeof(Core::MsgHeader)) {
             return;
         }

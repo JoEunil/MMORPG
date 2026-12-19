@@ -204,7 +204,6 @@ export namespace Cache {
             }
         }
 
-        using IDBWorker<T>::Enqueue;
         DBEnqueueResult Enqueue(Work work, std::function<void(FailureReason)> onFailure) override {
             {
                 std::lock_guard<std::mutex> lock(m_mutex);

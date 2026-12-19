@@ -12,6 +12,7 @@ import Core.Interface.IItemData;
 import Cache.Persistence.Dispatcher;
 import Cache.Persistence.Flush;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Cache.DB.Worker;
 import Cache.Storage;
 import Cache.Storage.Inventory;

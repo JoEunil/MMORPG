@@ -15,6 +15,7 @@ import <deque>;
 import <iterator>;
 import <new>;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Cache.DB.IWorker;
 import Cache.Config;
 import Core.Interface.ICachedClock;

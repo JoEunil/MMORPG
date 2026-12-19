@@ -10,6 +10,7 @@ import <shared_mutex>;
 import <mutex>;
 import Cache.DB.IWorker;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Core.Interface.IProfileCache;
 import Core.LoggerGlobal;
 import Core.Config;

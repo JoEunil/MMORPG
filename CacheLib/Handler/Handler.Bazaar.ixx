@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstdint>
 
@@ -7,12 +7,12 @@ import Cache.Message.ResponseSender;
 import Cache.Storage.Inventory;
 import Cache.Bazaar.Registration;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Cache.DB.IWorker;
 import Core.Cache.Message.Types;
 import Core.LoggerGlobal;
 
 export namespace Cache {
-
     class BazaarHandler {
         CacheResponseSender& responses;
         IDBWorker<DBConnectionBazaar>& dbWorkerBazaar;

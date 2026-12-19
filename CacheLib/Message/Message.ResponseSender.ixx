@@ -16,13 +16,12 @@ export namespace Cache {
 
     public:
         CacheResponseSender(Core::IMessageQueue& queue, const Core::ICacheResponseWriter& responseWriter, Core::IMessagePool& pool)
-            : messageQ(queue), writer(responseWriter), messagePool(pool) {
-        }
+            : messageQ(queue), writer(responseWriter), messagePool(pool) 
+        {}
         enum class Result { Queued, PoolExhausted, Rejected, AppendedToRecoveryLog };
 
         template<typename Body>
-            requires requires(const Core::ICacheResponseWriter& responseWriter, Core::IMessage& message,
-                              Core::MsgHeader header, const Body& body) {
+            requires requires(const Core::ICacheResponseWriter& responseWriter, Core::IMessage& message, Core::MsgHeader header, const Body& body) {
                 responseWriter.WriteResponse(message, header, body);
             } && (sizeof(Core::MsgStruct<Body>) <= MESSAGE_LEN)
         Result Send(Core::MsgHeader header, const Body& body) const {

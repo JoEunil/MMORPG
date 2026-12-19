@@ -11,7 +11,6 @@ import Cache.Storage;
 
 namespace Cache {
     void InventoryHandler::Request(uint64_t sessionID, Core::MsgInventoryReqBody request) {
-
         const auto characterID = request.characterID;
         InventoryCacheItem res = cache_inventory.Getter(characterID);
         Core::MsgInventoryResBody response{};

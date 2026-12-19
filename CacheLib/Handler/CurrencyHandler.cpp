@@ -11,7 +11,6 @@ import Cache.Storage;
 
 namespace Cache {
     void CurrencyHandler::Request(uint64_t sessionID, Core::MsgCurrencyReqBody request) {
-
         const uint64_t characterID = request.characterID;
         const uint32_t requestID = request.requestID;
         const CurrencyCacheItem res = cache_currency.Getter(characterID);
@@ -26,7 +25,6 @@ namespace Cache {
     }
 
     void CurrencyHandler::Deposit(uint64_t sessionID, Core::MsgCurrencyDepositBody request) {
-
         const auto completed = std::make_shared<std::atomic_bool>(false);
         cache_currency.GrantCurrency(request.characterID, request.gold,
             [this, completed, request, sessionID](CACHE_STATUS status, uint64_t gold) {

@@ -11,6 +11,7 @@ import <tuple>;
 import <functional>;
 import Cache.DB.IWorker;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Cache.DB.StatementId;
 import Cache.DB.IResultReader;
 import Cache.Config;

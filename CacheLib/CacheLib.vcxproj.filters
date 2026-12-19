@@ -82,9 +82,6 @@
       <Filter>Persistence</Filter>
     </ClCompile>
     <ClCompile Include="Profile.ixx"><Filter>소스 파일</Filter></ClCompile>
-    <ClCompile Include="DB\MySQLResultAdapter.cpp">
-      <Filter>DB</Filter>
-    </ClCompile>
     <ClCompile Include="Message\InMemoryQueue.cpp">
       <Filter>Message</Filter>
     </ClCompile>
@@ -122,8 +119,8 @@
     <ClCompile Include="DB\DB.IWorker.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="Persistence\Persistence.IFlushQueue.ixx"><Filter>Persistence</Filter></ClCompile>
     <ClCompile Include="DB\DB.Queries.ixx"><Filter>DB</Filter></ClCompile>
-    <ClCompile Include="DB\DB.Config-ResultAdapter.ixx"><Filter>DB</Filter></ClCompile>
-    <ClCompile Include="DB\DB.Config-Connection.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\DB.Connection-ResultAdapter.ixx"><Filter>DB</Filter></ClCompile>
+    <ClCompile Include="DB\DB.Connection.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="DB\DB.Config.ixx"><Filter>DB</Filter></ClCompile>
     <ClCompile Include="Bazaar\Bazaar.Result.ixx">
       <Filter>Bazaar</Filter>

@@ -5,6 +5,7 @@
 module Cache.Handler.Diamond;
 import Cache.Message.ResponseSender;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Cache.DB.IWorker;
 import Cache.DB.StatementId;
 

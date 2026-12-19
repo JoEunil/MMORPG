@@ -21,6 +21,7 @@ import Cache.Profile;
 import Cache.Config;
 import Cache.TestSupport;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Cache.DB.Worker;
 import Base.Queue.BackPressurePolicy;
 import Core.Interface.ICachedClock;

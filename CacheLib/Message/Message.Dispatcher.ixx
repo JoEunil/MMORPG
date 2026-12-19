@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstdint>
 
@@ -17,9 +17,7 @@ import Core.LoggerGlobal;
 import Core.Interface.IMessage;
 
 export namespace Cache {
-
     class MessageDispatcher {
-        using ScopedMessage = Core::ScopedMessage;
         BazaarHandler& bazaar;
         CurrencyHandler& currency;
         DiamondHandler& diamond;
@@ -32,7 +30,7 @@ export namespace Cache {
         }
 
         template<typename Body>
-        std::optional<Body> ReadRequest(ScopedMessage& msg) {
+        std::optional<Body> ReadRequest(Core::ScopedMessage& msg) {
             if (!msg || !CheckMessageLength<Body>(msg.get()))
                 return std::nullopt;
             const auto request = *Core::parseMsgBody<Body>(msg->GetBuffer());
@@ -43,9 +41,8 @@ export namespace Cache {
     public:
         MessageDispatcher(BazaarHandler& bazaarHandler, CurrencyHandler& currencyHandler,
             DiamondHandler& diamondHandler, InventoryHandler& inventoryHandler, CharacterHandler& characterHandler)
-            : bazaar(bazaarHandler), currency(currencyHandler), diamond(diamondHandler),
-              inventory(inventoryHandler), character(characterHandler) {
-        }
-        void Process(ScopedMessage msg);
+            : bazaar(bazaarHandler), currency(currencyHandler), diamond(diamondHandler), inventory(inventoryHandler), character(characterHandler) 
+        {}
+        void Process(Core::ScopedMessage msg);
     };
 }

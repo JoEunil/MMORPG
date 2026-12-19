@@ -1,4 +1,4 @@
-module;
+﻿module;
 
 #include <cstdint>
 
@@ -9,7 +9,6 @@ import <string>;
 import <string_view>;
 
 export namespace Cache {
-    // Consume the reader before its connection/statement is reused or returned to the pool.
     class IResultReader {
     public:
         virtual ~IResultReader() = default;

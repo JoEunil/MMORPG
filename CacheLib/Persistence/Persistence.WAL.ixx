@@ -22,6 +22,7 @@ import Cache.Storage.Inventory;
 import Cache.Storage.InventoryCodec;
 import Cache.DB.Worker;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Cache.DB.StatementId;
 import Cache.Config;
 import Core.LoggerGlobal;

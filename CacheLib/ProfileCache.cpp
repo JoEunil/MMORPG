@@ -9,6 +9,7 @@ import <shared_mutex>;
 import <utility>;
 import Cache.DB.IWorker;
 import Cache.DB.Config;
+import Cache.DB.Connection;
 import Cache.DB.StatementId;
 import Core.Interface.ProfileEntry;
 
