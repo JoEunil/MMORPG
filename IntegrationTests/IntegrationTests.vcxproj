@@ -159,6 +159,7 @@ xcopy /Y "$(SolutionDir)External\libevent\bin\Release\*.dll" "$(OutDir)"</Comman
     <ClCompile Include="CacheLib\ProfileCacheTest.cpp" />
     <ClCompile Include="CacheLib\InventoryCodecTest.cpp" />
     <ClCompile Include="CacheLib\CacheStorageTest.cpp" />
+    <ClCompile Include="CacheLib\InventoryChangeTest.cpp" />
     <ClCompile Include="ExternalLib\CachedClock.cpp" />
     <ClCompile Include="ExternalLib\Logger.cpp" />
   </ItemGroup>

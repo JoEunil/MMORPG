@@ -73,6 +73,23 @@ export namespace Cache {
         uint16_t quantity; // 변경 후 수량
     };
 
+    enum class ItemChangeStatus : uint8_t {
+        Applied,
+        Equipped,  // 장착 중인 아이템은 줄이지 않는다.
+        NotEnough,
+        NoSlot,
+        Overflow,
+    };
+
+    struct ItemChange {
+        ItemChangeStatus status;
+        uint16_t slot = 0;
+        uint16_t quantity = 0; // 적용했으면 변경 후 수량, 아니면 현재 수량
+    };
+
+    // 정책: 같은 아이템이 있는 슬롯에 쌓고, 없으면 첫 빈 슬롯을 쓴다. 0이 되면 슬롯을 비운다. 실패하면 이미지를 바꾸지 않는다.
+    ItemChange ApplyItemChange(InventoryData& inventory, uint32_t itemID, int32_t delta);
+
     // 정책: 변경마다 전체 이미지를 WAL에 남긴다. WAL 기록에 실패해도 메모리 변경과 dirty 등록은 유지하고 DB flush로 저장한다.
     // 정책: 배송은 event_id 링으로 중복을 막고, 링이 가득 차면 CLAIM이 끝날 때까지 배송을 막는다.
     class CacheStorageInventory : public CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>, public Core::IInventoryOperations {
@@ -89,10 +106,10 @@ export namespace Cache {
         };
         std::array<std::unordered_map<uint64_t, std::vector<PendingReward>>, SHARD_SIZE> pendingRewards;
         std::array<std::unordered_map<uint64_t, std::vector<std::function<void(Core::EquipmentStateResult)>>>, SHARD_SIZE> pendingEquipmentLoads;
-        Core::ItemOperationResult ChangeItemLocked(uint16_t shardIndex, Key key, uint32_t itemID, int32_t quantity);
-        bool AppendInventoryWal(uint64_t characterID, InventoryData& image);
-        void CommitInventoryLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& entry, InventoryData& image);
-        void CompleteLoad(uint16_t shardIndex, Key key, const Result* loaded);
+        Core::ItemOperationResult ChangeItem(Access& entry, uint32_t itemID, int32_t quantity);
+        void AppendInventoryWal(uint64_t characterID, InventoryData& image);
+        void Commit(Access& entry, InventoryData& image);
+        void CompleteLoad(uint16_t shardIndex, Key key, const InventoryData* loaded);
         InventoryRead GetOrLoad(uint16_t shardIndex, const Key& key);
         CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
         CACHE_STATUS StartLoad(uint16_t shardIndex, const Key& key);

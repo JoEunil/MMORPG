@@ -55,8 +55,8 @@ export namespace Cache {
             std::function<void(CurrencyResult)> completed;
         };
         std::array<std::unordered_map<uint64_t, std::vector<PendingDeposit>>, SHARD_SIZE> pendingDeposits;
-        CurrencyResult DepositLocked(uint16_t index, Key key, uint64_t gold);
-        void CompleteLoad(uint16_t index, Key key, const Result* loaded);
+        static CurrencyResult Deposit(Access& entry, uint64_t gold);
+        void CompleteLoad(uint16_t index, Key key, const CurrencyData* loaded);
     public:
         CacheStorageCurrency(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock)
             : CacheStorage<CurrencyKey, CurrencyCacheItem, CurrencyKeyHash>(worker, clock) {
