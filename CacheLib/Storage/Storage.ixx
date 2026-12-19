@@ -108,25 +108,68 @@ export namespace Cache {
     class CacheStorage {
     protected:
         using Shard = CacheShard<Key, Result, KeyHash>;
-        using Read = CacheRead<decltype(Result::data)>;
+        using Value = decltype(Result::data);
+        using Read = CacheRead<Value>;
+
+        // 동기화: 살아 있는 동안 한 키의 샤드 락을 잡는다. 같은 샤드의 Access를 안에서 또 만들면 교착된다.
+        class Access {
+        public:
+            Access(CacheStorage& storage, uint16_t shardIndex, const Key& key)
+                : m_storage(storage), m_shard(storage.m_shards[shardIndex]), m_lock(m_shard.mutex), m_key(key) {}
+
+            const Key& GetKey() const { return m_key; }
+            CACHE_STATUS Status() const {
+                const auto* item = Find();
+                return item ? ToStatus(item->state) : CACHE_STATUS::EMPTY;
+            }
+            Value* Available() {
+                auto* item = Find();
+                return item && item->state == EntryState::Available ? &item->data : nullptr;
+            }
+            LoadClaim BeginLoad() { return m_storage.BeginLoadLocked(m_shard, m_key); }
+            void ApplyLoadResult(const Value* loaded) { m_storage.ApplyLoadResultLocked(m_shard, m_key, loaded); }
+            bool InsertDirty(const Value& value) { return m_storage.InsertLocked(m_shard, m_key, value, true); }
+            void MarkDirty() {
+                if (auto* item = Find())
+                    m_storage.MarkDirtyLocked(m_shard, m_key, *item);
+            }
+            void RestoreEvicting() {
+                if (auto* item = Find())
+                    m_storage.RestoreEvictingEntryLocked(m_shard, m_key, *item);
+            }
+
+        private:
+            Result* Find() const {
+                const auto found = m_shard.cache_data.find(m_key);
+                return found == m_shard.cache_data.end() ? nullptr : &found->second;
+            }
+
+            CacheStorage& m_storage;
+            Shard& m_shard;
+            std::unique_lock<std::mutex> m_lock;
+            Key m_key;
+        };
 
         Core::ICachedClock& clock;
         IDBWorker<DBConnectionGame>& dbWorker;
+
+        Access Lock(uint16_t shardIndex, const Key& key) { return Access(*this, shardIndex, key); }
+        Read TryGet(uint16_t shardIndex, const Key& key);
+        LoadClaim BeginLoad(uint16_t shardIndex, const Key& key);
+        const Shard& ShardView(uint16_t shardIndex) const { return m_shards[shardIndex]; }
+
+    private:
         std::deque<Shard> m_shards;
         std::function<FlushEnqueueResult(const Key&, Result&)> m_flushFn;
         const size_t m_maxEntries;
 
-        Read TryGet(uint16_t shardIndex, const Key& key);
-        void InsertLocked(Shard& shard, const Key& key, const Result& result);
+        bool InsertLocked(Shard& shard, const Key& key, const Value& value, bool dirty);
         void EvictOverflowLocked(Shard& shard, const Key& insertedKey);
-
-        LoadClaim BeginLoad(uint16_t shardIndex, const Key& key);
         LoadClaim BeginLoadLocked(Shard& shard, const Key& key);
-        void ApplyLoadResultLocked(Shard& shard, const Key& key, const Result* loaded);
+        void ApplyLoadResultLocked(Shard& shard, const Key& key, const Value* loaded);
         void MarkDirtyLocked(Shard& shard, const Key& key, Result& result);
         void RestoreEvictingEntryLocked(Shard& shard, const Key& key, Result& result);
 
-    private:
         template<typename Submit>
         bool SubmitFlushLocked(Shard& shard, const Key& key, Result& result, Submit&& submit);
         bool QueueFlushLocked(Shard& shard, const Key& key, Result& result);
@@ -178,20 +221,23 @@ namespace Cache {
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    void CacheStorage<Key, Result, KeyHash>::InsertLocked(Shard& shard, const Key& key, const Result& result) {
+    bool CacheStorage<Key, Result, KeyHash>::InsertLocked(Shard& shard, const Key& key, const Value& value, bool dirty) {
         auto [it, inserted] = shard.cache_data.try_emplace(key);
         if (!inserted && it->second.state != EntryState::Reading) {
-            return;
+            return false;
         }
         shard.lru_list.push_front(key);
         shard.lru_pos[key] = shard.lru_list.begin();
 
         auto& item = it->second;
-        item.data = result.data;
+        item.data = value;
         item.lastModified = clock.GetTimeMS();
         item.state = EntryState::Available;
+        if (dirty)
+            shard.dirty_list.insert(key);
 
         EvictOverflowLocked(shard, key);
+        return true;
     }
 
     template<typename Key, typename Result, typename KeyHash>
@@ -247,9 +293,9 @@ namespace Cache {
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    void CacheStorage<Key, Result, KeyHash>::ApplyLoadResultLocked(Shard& shard, const Key& key, const Result* loaded) {
+    void CacheStorage<Key, Result, KeyHash>::ApplyLoadResultLocked(Shard& shard, const Key& key, const Value* loaded) {
         if (loaded) {
-            InsertLocked(shard, key, *loaded);
+            InsertLocked(shard, key, *loaded, false);
             return;
         }
 

@@ -37,15 +37,12 @@ namespace {
     public:
         TestStorage(Cache::IDBWorker<Cache::DBConnectionGame>& worker, Core::ICachedClock& clock, size_t maxEntries)
             : Base(worker, clock, maxEntries) {}
-        using Base::m_shards;
+        using Base::Lock;
         using Base::BeginLoad;
         using Base::TryGet;
-        using Base::ApplyLoadResultLocked;
-        using Base::MarkDirtyLocked;
-        using Base::RestoreEvictingEntryLocked;
+        using Base::ShardView;
     };
 
-    // 단일 스레드라 샤드 락 없이 *Locked 함수를 직접 호출한다.
     class CacheStorageTest : public ::testing::Test {
     protected:
         RejectingWorker worker;
@@ -62,7 +59,7 @@ namespace {
                 return Cache::FlushEnqueueResult::Queued;
             });
         }
-        auto& Shard() { return storage->m_shards[0]; }
+        const auto& Shard() { return storage->ShardView(0); }
         const Item* Find(uint64_t id) {
             const auto found = Shard().cache_data.find(Key{id});
             return found == Shard().cache_data.end() ? nullptr : &found->second;
@@ -71,11 +68,12 @@ namespace {
         bool IsDirty(uint64_t id) { return Shard().dirty_list.contains(Key{id}); }
 
         void Load(uint64_t id) {
-            ASSERT_EQ(storage->BeginLoad(0, Key{id}), Cache::LoadClaim::Claimed);
-            const Item loaded;
-            storage->ApplyLoadResultLocked(Shard(), Key{id}, &loaded);
+            auto entry = storage->Lock(0, Key{id});
+            ASSERT_EQ(entry.BeginLoad(), Cache::LoadClaim::Claimed);
+            const int loaded = 0;
+            entry.ApplyLoadResult(&loaded);
         }
-        void Modify(uint64_t id) { storage->MarkDirtyLocked(Shard(), Key{id}, Shard().cache_data.at(Key{id})); }
+        void Modify(uint64_t id) { storage->Lock(0, Key{id}).MarkDirty(); }
         void LoadDirty(uint64_t id) {
             Load(id);
             Modify(id);
@@ -132,8 +130,11 @@ TEST_F(CacheStorageTest, EntryRevivedDuringEvictionWriteIsKept) {
     Make(1);
     LoadDirty(1);
     Load(2);
-    storage->RestoreEvictingEntryLocked(Shard(), Key{1}, Shard().cache_data.at(Key{1}));
-    Modify(1);
+    {
+        auto entry = storage->Lock(0, Key{1});
+        entry.RestoreEvicting();
+        entry.MarkDirty();
+    }
 
     storage->WriteDone(0, Key{1}, generations.back());
 
@@ -147,7 +148,7 @@ TEST_F(CacheStorageTest, LoadClaimIsExclusiveAndFailureReleasesIt) {
     EXPECT_EQ(storage->BeginLoad(0, Key{1}), Cache::LoadClaim::Reading);
     EXPECT_EQ(storage->TryGet(0, Key{1}).status, Cache::CACHE_STATUS::DB_READING);
 
-    storage->ApplyLoadResultLocked(Shard(), Key{1}, nullptr);
+    storage->Lock(0, Key{1}).ApplyLoadResult(nullptr);
 
     EXPECT_EQ(storage->BeginLoad(0, Key{1}), Cache::LoadClaim::Claimed);
 }

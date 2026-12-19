@@ -31,27 +31,8 @@ import Core.LoggerGlobal;
 
 namespace Cache {
     bool CacheStorageInventory::RestoreEntry(uint64_t characterID, InventoryData& rec) {
-        Key key;
-        key.characterID = characterID;
-        auto shardIndex = characterID & SHARD_SIZE_MASK;
-        auto& shard = m_shards[shardIndex];
-        std::lock_guard<std::mutex> lock(shard.mutex);
-
-        auto it = shard.cache_data.find(key);
-        if (it != shard.cache_data.end()) {
-            return false;
-        }
-
-        shard.lru_list.push_front(key);
-        shard.lru_pos[key] = shard.lru_list.begin();
-
-        auto& item = shard.cache_data[key];
-        item.data = rec;
-        item.state = EntryState::Available;
-        MarkDirtyLocked(shard, key, item);
-
-        EvictOverflowLocked(shard, key);
-        return true;
+        auto entry = Lock(characterID & SHARD_SIZE_MASK, Key{characterID});
+        return entry.InsertDirty(rec);
     }
     CACHE_STATUS CacheStorageInventory::LoadFromDB(uint16_t shardIndex, const Key& key) {
         switch (BeginLoad(shardIndex, key)) {
@@ -64,21 +45,18 @@ namespace Cache {
 
     CACHE_STATUS CacheStorageInventory::StartLoad(uint16_t shardIndex, const Key& key) {
         const auto enqueueResult = dbWorker.Enqueue([this, shardIndex, key](DBConnectionGame* conn) {
-            Result result;
             auto res = conn->ExecuteSelect(StatementId::SelectInventory, key.characterID);
             if (!res) {
                 CompleteLoad(shardIndex, key, nullptr);
                 return;
             }
-            if (!res->next()) {
-                // 제약: 행이 없는 조회 성공은 빈 인벤토리다. 읽기 실패와 구분한다.
-                result.data = EMPTY_INVENTORY;
-            } else {
+            InventoryData loaded = EMPTY_INVENTORY; // 제약: 행이 없는 조회 성공은 빈 인벤토리다. 읽기 실패와 구분한다.
+            if (res->next()) {
                 std::unique_ptr<std::istream> blobStream(res->getBlob("inventory"));
                 if (!blobStream) throw std::runtime_error("Inventory blob is null.");
-                result.data = ReadInventory(*blobStream, items);
+                loaded = ReadInventory(*blobStream, items);
             }
-            CompleteLoad(shardIndex, key, &result);
+            CompleteLoad(shardIndex, key, &loaded);
         }, [this, shardIndex, key] { CompleteLoad(shardIndex, key, nullptr); });
         if (enqueueResult != DBEnqueueResult::Queued) {
             CompleteLoad(shardIndex, key, nullptr);
@@ -130,49 +108,76 @@ namespace Cache {
             inventory.equippedBodyItemID == itemID;
     }
 
-    bool CacheStorageInventory::AppendInventoryWal(uint64_t characterID, InventoryData& image) {
+    void CacheStorageInventory::AppendInventoryWal(uint64_t characterID, InventoryData& image) {
         if (!m_walFn)
-            return false;
-
-        const auto lsn = m_walFn(characterID, image);
-        if (lsn == 0)
-            return false;
-
-        image.lastLsn = lsn;
-        return true;
+            return;
+        if (const auto lsn = m_walFn(characterID, image); lsn != 0)
+            image.lastLsn = lsn;
     }
 
-    void CacheStorageInventory::CommitInventoryLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& entry, InventoryData& image) {
-        AppendInventoryWal(key.characterID, image);
+    void CacheStorageInventory::Commit(Access& entry, InventoryData& image) {
+        AppendInventoryWal(entry.GetKey().characterID, image);
 
-        entry.data = image;
-        MarkDirtyLocked(shard, key, entry);
+        *entry.Available() = image;
+        entry.MarkDirty();
     }
 
-    Core::ItemOperationResult CacheStorageInventory::ChangeItemLocked(uint16_t shardIndex, Key key, uint32_t itemID, int32_t quantity) {
-        auto& shard = m_shards[shardIndex];
-        auto found = shard.cache_data.find(key);
-        if (found == shard.cache_data.end() || found->second.state != EntryState::Available)
-            return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Busy};
-        auto& result = found->second;
-        if (quantity < 0 && IsEquipped(result.data, itemID))
-            return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Missing};
-        auto image = result.data;
-        const int slot = FindStackOrEmptySlot(image, itemID);
-        if (slot == NO_SLOT) return Core::ItemOperationResult{.status = quantity < 0 ? Core::ItemOperationStatus::Missing : Core::ItemOperationStatus::Full};
-        auto& item = image.items[slot];
-        const int current = item.itemID == itemID ? item.quantity : 0;
-        const int next = current + quantity;
-        if (next < 0) return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Missing, .remainingQuantity = static_cast<uint16_t>(current)};
-        if (next > std::numeric_limits<uint16_t>::max()) return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Full, .remainingQuantity = static_cast<uint16_t>(current)};
+    ItemChange ApplyItemChange(InventoryData& inventory, uint32_t itemID, int32_t delta) {
+        if (delta < 0 && IsEquipped(inventory, itemID))
+            return {ItemChangeStatus::Equipped};
+        const int slot = FindStackOrEmptySlot(inventory, itemID);
+        if (slot == NO_SLOT)
+            return {delta < 0 ? ItemChangeStatus::NotEnough : ItemChangeStatus::NoSlot};
+
+        auto& item = inventory.items[slot];
+        const bool exists = item.itemID == itemID;
+        const int32_t current = exists ? item.quantity : 0;
+        const int32_t next = current + delta;
+        const auto slotIndex = static_cast<uint16_t>(slot);
+        if (next < 0)
+            return {ItemChangeStatus::NotEnough, slotIndex, static_cast<uint16_t>(current)};
+        if (next > std::numeric_limits<uint16_t>::max())
+            return {ItemChangeStatus::Overflow, slotIndex, static_cast<uint16_t>(current)};
+
         if (next == 0) {
-            if (item.itemID != 0) { item = EMPTY_SLOT; --image.count; }
+            if (exists) {
+                item = EMPTY_SLOT;
+                --inventory.count;
+            }
         } else {
-            if (item.itemID == 0) { item.itemID = itemID; item.slot = static_cast<uint8_t>(slot); ++image.count; }
+            if (!exists) {
+                item.itemID = itemID;
+                item.slot = static_cast<uint8_t>(slot);
+                ++inventory.count;
+            }
             item.quantity = static_cast<uint16_t>(next);
         }
-        CommitInventoryLocked(shard, key, result, image);
-        return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Success, .remainingQuantity = static_cast<uint16_t>(next)};
+        return {ItemChangeStatus::Applied, slotIndex, static_cast<uint16_t>(next)};
+    }
+
+    Core::ItemOperationResult CacheStorageInventory::ChangeItem(Access& entry, uint32_t itemID, int32_t quantity) {
+        const auto* inventory = entry.Available();
+        if (!inventory)
+            return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Busy};
+        auto image = *inventory;
+        const auto change = ApplyItemChange(image, itemID, quantity);
+        switch (change.status) {
+        case ItemChangeStatus::Applied:
+            Commit(entry, image);
+            return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Success, .remainingQuantity = change.quantity};
+        case ItemChangeStatus::Equipped:
+        case ItemChangeStatus::NotEnough:
+            return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Missing, .remainingQuantity = change.quantity};
+        default:
+            return Core::ItemOperationResult{.status = Core::ItemOperationStatus::Full, .remainingQuantity = change.quantity};
+        }
+    }
+
+    static void LogRejectedChange(const char* func, uint64_t characterID, uint32_t itemID, ItemChangeStatus status) {
+        const char* reason = status == ItemChangeStatus::NoSlot ? "inventory full"
+            : status == ItemChangeStatus::NotEnough ? "not enough item"
+            : status == ItemChangeStatus::Overflow ? "quantity overflow" : "equipped item";
+        Core::gameLogger->LogInfo("CacheStorageInventory", reason, {{"func", func}, {"char_id", characterID}, {"item_id", itemID}});
     }
 
     Core::EquipmentStateResult CacheStorageInventory::GetEquipmentState(uint64_t characterID) {
@@ -187,17 +192,15 @@ namespace Cache {
         if (!completed) return;
         if (characterID == 0) { completed(Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Unsupported}); return; }
         const uint16_t index = characterID & SHARD_SIZE_MASK;
-        auto& shard = m_shards[index];
         bool load = false;
         Core::EquipmentStateResult result{.status = Core::EquipmentOperationStatus::Busy};
         const Key key{characterID};
         {
-            std::lock_guard lock(shard.mutex);
-            const auto claim = BeginLoadLocked(shard, key);
+            auto entry = Lock(index, key);
+            const auto claim = entry.BeginLoad();
             if (claim == LoadClaim::Present) {
-                const auto& entry = shard.cache_data.find(key)->second;
-                if (entry.state == EntryState::Available)
-                    result = EquipmentOf(entry.data);
+                if (const auto* inventory = entry.Available())
+                    result = EquipmentOf(*inventory);
             } else {
                 pendingEquipmentLoads[index][characterID].push_back(std::move(completed));
                 if (claim == LoadClaim::Reading) return;
@@ -217,54 +220,46 @@ namespace Cache {
             return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Unsupported};
         const auto ready = GetEquipmentState(characterID);
         if (ready.status != Core::EquipmentOperationStatus::Success) return ready;
-        const uint16_t index = characterID & SHARD_SIZE_MASK;
-        auto& shard = m_shards[index];
-        std::lock_guard lock(shard.mutex);
-        const auto found = shard.cache_data.find(Key{characterID});
-        if (found == shard.cache_data.end() || found->second.state != EntryState::Available)
+        auto entry = Lock(characterID & SHARD_SIZE_MASK, Key{characterID});
+        const auto* inventory = entry.Available();
+        if (!inventory)
             return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Busy};
-        auto& result = found->second;
         if (itemID != 0) {
             bool owned = false;
-            for (const auto& item : result.data.items)
+            for (const auto& item : inventory->items)
                 if (item.itemID == itemID && item.quantity > 0) { owned = true; break; }
             if (!owned) return Core::EquipmentStateResult{.status = Core::EquipmentOperationStatus::Missing};
         }
-        auto image = result.data;
+        auto image = *inventory;
         uint32_t& equipped = equipmentSlot == Data::EquipmentSlot::Weapon ? image.equippedWeaponItemID : equipmentSlot == Data::EquipmentSlot::Shield ? image.equippedShieldItemID : image.equippedBodyItemID;
         if (equipped == itemID)
             return EquipmentOf(image);
         equipped = itemID;
-        CommitInventoryLocked(shard, found->first, result, image);
+        Commit(entry, image);
         return EquipmentOf(image);
     }
 
     Core::ItemOperationResult CacheStorageInventory::ConsumeItem(uint64_t characterID, uint32_t itemID) {
-        const uint16_t index = characterID & SHARD_SIZE_MASK;
-        std::lock_guard lock(m_shards[index].mutex);
-        return ChangeItemLocked(index, Key{characterID}, itemID, -1);
+        auto entry = Lock(characterID & SHARD_SIZE_MASK, Key{characterID});
+        return ChangeItem(entry, itemID, -1);
     }
 
     void CacheStorageInventory::GrantItem(uint64_t characterID, uint32_t itemID, uint16_t quantity,
         std::function<void(Core::ItemOperationResult)> completed) {
         const uint16_t index = characterID & SHARD_SIZE_MASK;
-        auto& shard = m_shards[index];
         bool load = false;
         Core::ItemOperationResult result{.status = Core::ItemOperationStatus::StorageFailure};
-        {
-            std::lock_guard lock(shard.mutex);
-            if (characterID != 0 && itemID != 0 && quantity != 0) {
-                const Key key{characterID};
-                const auto claim = BeginLoadLocked(shard, key);
-                if (claim == LoadClaim::Present) {
-                    // 제약: 기록 중인 세대는 그대로 두고 LRU로만 되돌린다. 완료 콜백이 이 항목을 지우지 않게 된다.
-                    RestoreEvictingEntryLocked(shard, key, shard.cache_data.find(key)->second);
-                    result = ChangeItemLocked(index, key, itemID, quantity);
-                } else {
-                    pendingRewards[index][characterID].push_back(PendingReward{.itemID = itemID, .quantity = quantity, .completed = std::move(completed)});
-                    if (claim == LoadClaim::Reading) return;
-                    load = true;
-                }
+        if (characterID != 0 && itemID != 0 && quantity != 0) {
+            auto entry = Lock(index, Key{characterID});
+            const auto claim = entry.BeginLoad();
+            if (claim == LoadClaim::Present) {
+                // 제약: 기록 중인 세대는 그대로 두고 LRU로만 되돌린다. 완료 콜백이 이 항목을 지우지 않게 된다.
+                entry.RestoreEvicting();
+                result = ChangeItem(entry, itemID, quantity);
+            } else {
+                pendingRewards[index][characterID].push_back(PendingReward{.itemID = itemID, .quantity = quantity, .completed = std::move(completed)});
+                if (claim == LoadClaim::Reading) return;
+                load = true;
             }
         }
         if (load) {
@@ -274,18 +269,16 @@ namespace Cache {
         if (completed) completed(result);
     }
 
-    void CacheStorageInventory::CompleteLoad(uint16_t index, Key key, const Result* loaded) {
+    void CacheStorageInventory::CompleteLoad(uint16_t index, Key key, const InventoryData* loaded) {
         std::vector<PendingReward> rewards;
         std::vector<Core::ItemOperationResult> results;
         std::vector<std::function<void(Core::EquipmentStateResult)>> equipmentLoads;
         Core::EquipmentStateResult equipmentState{.status = Core::EquipmentOperationStatus::StorageFailure};
-        auto& shard = m_shards[index];
         {
-            std::lock_guard lock(shard.mutex);
-            ApplyLoadResultLocked(shard, key, loaded);
-            const auto current = shard.cache_data.find(key);
-            if (loaded && current != shard.cache_data.end() && current->second.state == EntryState::Available)
-                equipmentState = EquipmentOf(current->second.data);
+            auto entry = Lock(index, key);
+            entry.ApplyLoadResult(loaded);
+            if (const auto* inventory = entry.Available(); loaded && inventory)
+                equipmentState = EquipmentOf(*inventory);
             if (auto equipment = pendingEquipmentLoads[index].extract(key.characterID); equipment) {
                 equipmentLoads = std::move(equipment.mapped());
             }
@@ -293,7 +286,7 @@ namespace Cache {
                 rewards = std::move(pending.mapped());
                 results.reserve(rewards.size());
                 for (const auto& reward : rewards)
-                    results.push_back(loaded ? ChangeItemLocked(index, key, reward.itemID, reward.quantity)
+                    results.push_back(loaded ? ChangeItem(entry, reward.itemID, reward.quantity)
                         : Core::ItemOperationResult{.status = Core::ItemOperationStatus::StorageFailure});
             }
         }
@@ -302,20 +295,10 @@ namespace Cache {
         for (auto& completed : equipmentLoads) completed(equipmentState);
     }
 
-    static CACHE_STATUS ValidatePartialUpdate(const InventoryCacheItem& entry, uint32_t itemID, uint8_t op, int32_t change) {
-        if (entry.state != EntryState::Available)
-            return ToStatus(entry.state);
-
-        if (change < 0 && IsEquipped(entry.data, itemID))
-            return CACHE_STATUS::BLOCKED;
-        if (op != 1 && op != 2)
-            return CACHE_STATUS::BLOCKED;
-
-        return CACHE_STATUS::AVAILABLE;
-    }
-
     InventoryChange CacheStorageInventory::PartialUpdate(uint64_t characterID, uint32_t itemID, uint8_t op, int32_t change) {
-        if (itemID == 0 || change == 0 || change < -static_cast<int32_t>(std::numeric_limits<uint16_t>::max()) || change > std::numeric_limits<uint16_t>::max() || (op == 1 && change < 0))
+        const bool validOp = op == 1 ? change > 0 : op == 2;
+        if (itemID == 0 || change == 0 || !validOp
+            || change < -static_cast<int32_t>(std::numeric_limits<uint16_t>::max()) || change > std::numeric_limits<uint16_t>::max())
             return { CACHE_STATUS::BLOCKED, 0, 0, 0 };
         const Key key{characterID};
         const uint16_t shardIndex = characterID & SHARD_SIZE_MASK;
@@ -323,52 +306,19 @@ namespace Cache {
         if (status != CACHE_STATUS::AVAILABLE)
             return {status, 0, 0, 0};
 
-        auto& shard = m_shards[shardIndex];
-        std::unique_lock<std::mutex> lock(shard.mutex);
+        auto entry = Lock(shardIndex, key);
+        const auto* inventory = entry.Available();
+        if (!inventory)
+            return {entry.Status(), 0, 0, 0};
 
-        auto it = shard.cache_data.find(key);
-        if (it == shard.cache_data.end())
-            return { CACHE_STATUS::EMPTY, 0, 0, 0 };
-        auto& res = it->second;
-        if (const auto validation = ValidatePartialUpdate(res, itemID, op, change); validation != CACHE_STATUS::AVAILABLE)
-            return {validation, 0, 0, 0};
-
-        const int slot = FindStackOrEmptySlot(res.data, itemID);
-        if (slot == NO_SLOT) {
-            Core::gameLogger->LogInfo("CacheStorageInventory", "inventory full", {{"func", __func__}, {"char_id", characterID}});
+        auto image = *inventory;
+        const auto result = ApplyItemChange(image, itemID, change);
+        if (result.status != ItemChangeStatus::Applied) {
+            LogRejectedChange(__func__, characterID, itemID, result.status);
             return {CACHE_STATUS::BLOCKED, 0, 0, 0};
         }
-
-        auto& itemSlot = res.data.items[slot];
-        const bool exists = itemSlot.itemID == itemID;
-        const int32_t currentQuantity = exists ? itemSlot.quantity : 0;
-        const int32_t newQuantity = currentQuantity + change;
-        if (newQuantity < 0) {
-            Core::gameLogger->LogInfo("CacheStorageInventory", "not enough item", {{"func", __func__}, {"char_id", characterID}, {"item_id", itemID}});
-            return {CACHE_STATUS::BLOCKED, 0, 0, 0};
-        }
-        if (newQuantity > std::numeric_limits<uint16_t>::max()) {
-            Core::gameLogger->LogInfo("CacheStorageInventory", "quantity overflow", {{"func", __func__}, {"char_id", characterID}, {"item_id", itemID}});
-            return {CACHE_STATUS::BLOCKED, 0, 0, 0};
-        }
-
-        if (newQuantity == 0) {
-            if (exists) {
-                itemSlot = EMPTY_SLOT;
-                res.data.count--;
-            }
-        } else {
-            if (!exists) {
-                itemSlot.itemID = itemID;
-                itemSlot.slot = static_cast<uint8_t>(slot);
-                res.data.count++;
-            }
-            itemSlot.quantity = static_cast<uint16_t>(newQuantity);
-        }
-
-        AppendInventoryWal(key.characterID, res.data);
-        MarkDirtyLocked(shard, key, res);
-        return {CACHE_STATUS::AVAILABLE, itemID, static_cast<uint16_t>(slot), static_cast<uint16_t>(newQuantity)};
+        Commit(entry, image);
+        return {CACHE_STATUS::AVAILABLE, itemID, result.slot, result.quantity};
     }
 
     std::unique_ptr<FlushCommand> CacheStorageInventory::GetFlushCommand(Key key, Result result) const {
@@ -391,76 +341,51 @@ namespace Cache {
         if (status != CACHE_STATUS::AVAILABLE)
             return status;
 
-        auto& shard = m_shards[shardIndex];
-        std::unique_lock<std::mutex> lock(shard.mutex);
-
-        auto it = shard.cache_data.find(key);
-        if (it == shard.cache_data.end())
-            return CACHE_STATUS::EMPTY;
-        auto& res = it->second;
-        if (res.state != EntryState::Available)
-            return ToStatus(res.state);
+        auto entry = Lock(shardIndex, key);
+        const auto* inventory = entry.Available();
+        if (!inventory)
+            return entry.Status();
 
         // 제약: outbox 조회와 배송이 원자적이지 않고, CLAIM 뒤 head가 전진해 구간 밖으로 밀린 event_id도 다시 올 수 있어 링 전체를 검사한다.
-        if (std::ranges::find(res.data.recentEventIds, event_id) != std::end(res.data.recentEventIds)) {
+        if (std::ranges::find(inventory->recentEventIds, event_id) != std::end(inventory->recentEventIds)) {
             Core::gameLogger->LogInfo("CacheStorageInventory", "event duplicated", {{"func", __func__}, {"char_id", characterID}, {"event_id", event_id}});
             // 이미 반영된 배송이다. CLAIM은 flush가 맡으므로 다시 flush되게만 한다.
-            MarkDirtyLocked(shard, key, res);
+            entry.MarkDirty();
             return CACHE_STATUS::DUPLICATED;
         }
 
-        if (res.data.head == res.data.tail && res.data.lastOp) {
+        if (inventory->head == inventory->tail && inventory->lastOp) {
             Core::gameLogger->LogInfo("CacheStorageInventory", "event ring full", {{"func", __func__}, {"char_id", characterID}});
             return CACHE_STATUS::BLOCKED;
         }
 
-        const int slot = FindStackOrEmptySlot(res.data, itemID);
-        if (slot == NO_SLOT) {
-            Core::gameLogger->LogInfo("CacheStorageInventory", "inventory full", {{"func", __func__}, {"char_id", characterID}});
+        auto image = *inventory;
+        const auto result = ApplyItemChange(image, itemID, static_cast<int32_t>(quantity));
+        if (result.status != ItemChangeStatus::Applied) {
+            LogRejectedChange(__func__, characterID, itemID, result.status);
             return CACHE_STATUS::BLOCKED;
         }
-
-        auto& itemSlot = res.data.items[slot];
-        uint32_t newQuantity = (itemSlot.itemID == itemID ? itemSlot.quantity : 0) + quantity;
-        if (newQuantity > std::numeric_limits<uint16_t>::max()) {
-            Core::gameLogger->LogInfo("CacheStorageInventory", "quantity overflow", {{"func", __func__}, {"char_id", characterID}, {"item_id", itemID}});
-            return CACHE_STATUS::BLOCKED;
-        }
-
-        if (itemSlot.itemID != itemID) { // 새 슬롯
-            itemSlot.itemID = itemID;
-            itemSlot.slot = static_cast<uint8_t>(slot);
-            res.data.count++;
-        }
-        itemSlot.quantity = static_cast<uint16_t>(newQuantity);
 
         // 제약: event_id를 아이템과 같은 blob에 기록해야 flush 한 번에 함께 저장된다.
-        res.data.recentEventIds[res.data.tail] = event_id;
-        res.data.tail = (res.data.tail + 1) & RING_SIZE_MASK;
-        res.data.lastOp = true; // push
+        image.recentEventIds[image.tail] = event_id;
+        image.tail = (image.tail + 1) & RING_SIZE_MASK;
+        image.lastOp = true; // push
 
-        AppendInventoryWal(key.characterID, res.data);
-        MarkDirtyLocked(shard, key, res);
+        Commit(entry, image);
         return CACHE_STATUS::AVAILABLE;
     }
 
     bool CacheStorageInventory::AdvanceInboxHead(uint16_t shardIndex, Key key, uint8_t snapshotHead, uint8_t claimedCnt) {
-        auto& shard = m_shards[shardIndex];
-        std::lock_guard<std::mutex> lock(shard.mutex);
-        auto it = shard.cache_data.find(key);
-        if (it == shard.cache_data.end())
-            return false;
-        auto& res = it->second;
-        if (res.state != EntryState::Available)
-            return false;
+        auto entry = Lock(shardIndex, key);
+        const auto* inventory = entry.Available();
         // 제약: 다른 CLAIM 처리가 이미 head를 옮겼으면 적용하지 않는다. 두 번 전진하면 CLAIM되지 않은 event가 빠진다.
-        if (res.data.head != snapshotHead)
+        if (!inventory || inventory->head != snapshotHead)
             return false;
-        res.data.head = (snapshotHead + claimedCnt) & RING_SIZE_MASK;
-        res.data.lastOp = false;
+        auto image = *inventory;
+        image.head = (snapshotHead + claimedCnt) & RING_SIZE_MASK;
+        image.lastOp = false;
 
-        AppendInventoryWal(key.characterID, res.data);
-        MarkDirtyLocked(shard, key, res);
+        Commit(entry, image);
         return true;
     }
 }

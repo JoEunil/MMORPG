@@ -28,15 +28,14 @@ namespace Cache {
 
     CACHE_STATUS CacheStorageCurrency::StartLoad(uint16_t shardIndex, const Key& key) {
         const auto enqueueResult = dbWorker.Enqueue([=](DBConnectionGame* conn) {
-            Result result;
             auto res = conn->ExecuteSelect(StatementId::SelectCurrency, key.characterID);
             if (!res) {
                 CompleteLoad(shardIndex, key, nullptr);
                 return;
             }
             // 제약: 행이 없는 조회 성공은 새 지갑이다. 행은 이후 UPSERT flush가 만든다.
-            result.data.gold = res->next() ? static_cast<uint64_t>(res->getUInt64("gold")) : 0;
-            CompleteLoad(shardIndex, key, &result);
+            const CurrencyData loaded{.gold = res->next() ? static_cast<uint64_t>(res->getUInt64("gold")) : 0};
+            CompleteLoad(shardIndex, key, &loaded);
             }, [this, shardIndex, key] { CompleteLoad(shardIndex, key, nullptr); });
         if (enqueueResult != DBEnqueueResult::Queued) {
             CompleteLoad(shardIndex, key, nullptr);
@@ -58,38 +57,31 @@ namespace Cache {
         return GetOrLoad(characterID & SHARD_SIZE_MASK, Key{characterID});
     }
 
-    CurrencyResult CacheStorageCurrency::DepositLocked(uint16_t index, Key key, uint64_t gold) {
-        auto& shard = m_shards[index];
-        auto found = shard.cache_data.find(key);
-        if (found == shard.cache_data.end()) return {CACHE_STATUS::EMPTY, 0};
-        auto& entry = found->second;
-        if (entry.state != EntryState::Available) return {ToStatus(entry.state), 0};
-        if (gold > std::numeric_limits<uint64_t>::max() - entry.data.gold) return {CACHE_STATUS::BLOCKED, entry.data.gold};
-        entry.data.gold += gold;
-        MarkDirtyLocked(shard, key, entry);
-        return {CACHE_STATUS::AVAILABLE, entry.data.gold};
+    CurrencyResult CacheStorageCurrency::Deposit(Access& entry, uint64_t gold) {
+        auto* wallet = entry.Available();
+        if (!wallet) return {entry.Status(), 0};
+        if (gold > std::numeric_limits<uint64_t>::max() - wallet->gold) return {CACHE_STATUS::BLOCKED, wallet->gold};
+        wallet->gold += gold;
+        entry.MarkDirty();
+        return {CACHE_STATUS::AVAILABLE, wallet->gold};
     }
 
     void CacheStorageCurrency::GrantCurrency(uint64_t characterID, uint64_t gold,
         std::function<void(CurrencyResult)> completed) {
         const uint16_t index = characterID & SHARD_SIZE_MASK;
-        auto& shard = m_shards[index];
         bool load = false;
         CurrencyResult result{CACHE_STATUS::BLOCKED, 0};
-        {
-            std::lock_guard lock(shard.mutex);
-            if (characterID != 0 && gold != 0) {
-                const Key key{characterID};
-                // 제약: 대기 입금 등록과 읽기 선점을 같은 락 안에서 해야 로드 완료가 대기 입금을 놓치지 않는다.
-                const auto claim = BeginLoadLocked(shard, key);
-                if (claim == LoadClaim::Present) {
-                    RestoreEvictingEntryLocked(shard, key, shard.cache_data.find(key)->second);
-                    result = DepositLocked(index, key, gold);
-                } else {
-                    pendingDeposits[index][characterID].push_back(PendingDeposit{.gold = gold, .completed = std::move(completed)});
-                    if (claim == LoadClaim::Reading) return;
-                    load = true;
-                }
+        if (characterID != 0 && gold != 0) {
+            auto entry = Lock(index, Key{characterID});
+            // 제약: 대기 입금 등록과 읽기 선점을 같은 락 안에서 해야 로드 완료가 대기 입금을 놓치지 않는다.
+            const auto claim = entry.BeginLoad();
+            if (claim == LoadClaim::Present) {
+                entry.RestoreEvicting();
+                result = Deposit(entry, gold);
+            } else {
+                pendingDeposits[index][characterID].push_back(PendingDeposit{.gold = gold, .completed = std::move(completed)});
+                if (claim == LoadClaim::Reading) return;
+                load = true;
             }
         }
         if (load) {
@@ -99,18 +91,17 @@ namespace Cache {
         if (completed) completed(result);
     }
 
-    void CacheStorageCurrency::CompleteLoad(uint16_t index, Key key, const Result* loaded) {
+    void CacheStorageCurrency::CompleteLoad(uint16_t index, Key key, const CurrencyData* loaded) {
         std::vector<PendingDeposit> deposits;
         std::vector<CurrencyResult> results;
-        auto& shard = m_shards[index];
         {
-            std::lock_guard lock(shard.mutex);
-            ApplyLoadResultLocked(shard, key, loaded);
+            auto entry = Lock(index, key);
+            entry.ApplyLoadResult(loaded);
             if (auto pending = pendingDeposits[index].extract(key.characterID); pending) {
                 deposits = std::move(pending.mapped());
                 results.reserve(deposits.size());
                 for (const auto& deposit : deposits)
-                    results.push_back(loaded ? DepositLocked(index, key, deposit.gold)
+                    results.push_back(loaded ? Deposit(entry, deposit.gold)
                         : CurrencyResult{CACHE_STATUS::EMPTY, 0});
             }
         }
@@ -125,9 +116,8 @@ namespace Cache {
         if (status != CACHE_STATUS::AVAILABLE)
             return {status, 0};
 
-        auto& shard = m_shards[shardIndex];
-        std::unique_lock<std::mutex> lock(shard.mutex);
-        return DepositLocked(shardIndex, key, deposit);
+        auto entry = Lock(shardIndex, key);
+        return Deposit(entry, deposit);
     }
 
     CurrencyResult CacheStorageCurrency::TryWithdrawCurrency(uint64_t characterID, uint64_t withdraw) {
@@ -137,22 +127,16 @@ namespace Cache {
         if (status != CACHE_STATUS::AVAILABLE)
             return {status, 0};
 
-        auto& shard = m_shards[shardIndex];
-        std::unique_lock<std::mutex> lock(shard.mutex);
-        auto it = shard.cache_data.find(key);
-        if (it == shard.cache_data.end())
-            return { CACHE_STATUS::EMPTY, 0 };
-        auto& res = it->second;
+        auto entry = Lock(shardIndex, key);
+        auto* wallet = entry.Available();
+        if (!wallet)
+            return {entry.Status(), 0};
+        if (wallet->gold < withdraw)
+            return {CACHE_STATUS::BLOCKED, wallet->gold};
 
-        if (res.state != EntryState::Available)
-            return { ToStatus(res.state), 0 };
-
-        if (res.data.gold < withdraw)
-            return { CACHE_STATUS::BLOCKED, res.data.gold };
-
-        res.data.gold -= withdraw;
-        MarkDirtyLocked(shard, key, res);
-        return { CACHE_STATUS::AVAILABLE, res.data.gold };
+        wallet->gold -= withdraw;
+        entry.MarkDirty();
+        return {CACHE_STATUS::AVAILABLE, wallet->gold};
     }
 
     std::unique_ptr<FlushCommand> CacheStorageCurrency::GetFlushCommand(Key key, Result result) {
