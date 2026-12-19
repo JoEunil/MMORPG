@@ -9,6 +9,9 @@ import <chrono>;
 export namespace Cache {
     inline constexpr uint8_t FLUSH_THREADPOOL_SIZE = 2;
     inline constexpr size_t MAX_CACHE_SIZE = 1024; // 샤드별 LRU evict 기준
+    // 근거: 샤드 락 안에서 도는 정리 루프의 길이를 제한하면서, 기록 중인 항목이 몇 개 이어져도 그 앞을 볼 수 있는 크기.
+    inline constexpr size_t EVICT_SCAN_LIMIT = 8;
+    inline constexpr uint8_t FLUSH_ROLLBACK_LIMIT = 3; // 연속 롤백 횟수
     inline constexpr uint16_t SHARD_SIZE = 16;
     inline constexpr uint16_t SHARD_SIZE_MASK = SHARD_SIZE - 1;
 

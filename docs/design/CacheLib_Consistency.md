@@ -2,7 +2,7 @@
 # CacheLib 정합성 설계
 
 ## 1. 개요
-**요약.** 캐시 상태값(EVICTING·DB_READING)으로 캐시와 DB의 정합성을 유지하는 방식과, WAL로 복구할 수 있는 장애 범위를 정리한다.  
+**요약.** 캐시 항목 상태(읽는 중·사용 가능·내보내는 중)와 flush 세대로 캐시와 DB의 정합성을 유지하는 방식과, WAL로 복구할 수 있는 장애 범위를 정리한다.  
 **현재 상태.** 상태 전이와 WAL 복구는 인벤토리 캐시에 적용했고, 골드는 WAL 없이 Write-Back만 사용한다.
 
 ## 2. 목적
@@ -11,24 +11,69 @@
 
 ## 3. 구현
 
-### 캐시 상태값
+### 캐시 항목 상태
+
+항목에 저장하는 상태(`EntryState`)와 작업 결과(`CACHE_STATUS`)를 나눴다. 항목에는 아래 세 상태만 들어가고, `EMPTY`·`BLOCKED`·`DUPLICATED`는 함수가 돌려주는 결과로만 쓴다. 조회 결과는 항목 전체가 아니라 상태와 데이터만 담은 `CacheRead`로 돌려준다.
 
 ```cpp
-enum class CACHE_STATUS : uint8_t {
-    AVAILABLE,  // 0 — 정상 접근 가능
-    EVICTING,   // 1 — LRU evict 대상, 접근 차단 중
-    DB_READING, // 2 — DB 조회 중, 접근 차단 중
-    EMPTY,      // 3 — 빈 슬롯
-    BLOCKED,    // 4 — 상태값 리턴용 임시 필드 (캐시 내부에서 사용 안 함)
+enum class EntryState : uint8_t {
+    Reading,    // DB 조회 중. 같은 키의 중복 조회를 막는다
+    Available,  // 정상 접근 가능
+    Evicting,   // LRU에서 빠졌고, 기록이 끝나면 지운다
+};
+
+struct FlushState {
+    bool inFlight;        // 기록 중인 스냅샷이 있다
+    uint64_t generation;  // 기록 중인 스냅샷의 세대 번호
+    uint8_t rollbackCnt;  // 연속 실패 횟수
 };
 
 template<typename T>
 struct CacheItem {
     uint64_t lastModified;
-    CACHE_STATUS status;
+    EntryState state;
+    FlushState flush;
     T data;
 };
 ```
+
+### 상태 전이
+
+샤드는 항목 맵 외에 LRU 목록과 dirty 목록을 함께 관리한다. 항목 상태와 두 목록, `flush.inFlight`를 합치면 실제 상태는 다음과 같다.
+
+| 상태 | `state` | LRU | dirty | `flush.inFlight` |
+|---|---|---|---|---|
+| 없음 | 항목 없음 | - | - | - |
+| 읽는 중 | Reading | X | X | X |
+| 깨끗 | Available | O | X | X |
+| 변경됨 | Available | O | O | X |
+| 기록 중 | Available | O | 기록 시작 후 다시 바뀌었으면 O | O |
+| 내보내는 중 | Evicting | X | X | O |
+
+| 사건 | 함수 | 전 상태 → 후 상태 | 부수 효과 |
+|---|---|---|---|
+| 로드 선점 | `BeginLoad`, `BeginLoadLocked` | 없음 → 읽는 중 | 이미 있으면 바꾸지 않고 `Reading`·`Present`를 돌려준다 |
+| 로드 성공 | `ApplyLoadResultLocked` | 읽는 중 → 깨끗 | LRU 앞에 넣고 크기를 정리한다 |
+| 로드 실패 | `ApplyLoadResultLocked` | 읽는 중 → 없음 | |
+| WAL 재생 | `RestoreEntry` | 없음 → 변경됨 | LRU 앞에 넣고 크기를 정리한다 |
+| 변경 | `MarkDirtyLocked` | 깨끗·변경됨·기록 중 → 변경됨·기록 중 | Available일 때만 바꿀 수 있다 |
+| 주기 flush | `ForEachDirty` | 변경됨 → 기록 중 | 세대를 올리고 dirty에서 뺀다. 맡기지 못하면 변경됨으로 남는다 |
+| 크기 정리 | `EvictOverflowLocked` | 깨끗 → 없음, 변경됨 → 내보내는 중 | 기록 중인 항목은 건너뛴다 |
+| 기록 성공 | `WriteDone` | 기록 중 → 깨끗·변경됨, 내보내는 중 → 없음 | 세대가 다르면 무시한다. 연속 실패 횟수를 초기화한다 |
+| CLAIM 재시도 | `WriteDone(retryClaim)` | 기록 중·내보내는 중 → 변경됨 | 연속 실패 횟수를 올리고, 내보내는 중이면 LRU로 되돌린다 |
+| 기록 실패 | `Rollback` | 기록 중·내보내는 중 → 기록 중 | 세대가 다르면 무시한다. LRU로 되돌린 뒤 바로 다시 맡긴다 |
+| | | → 변경됨 | 다시 맡기지 못했거나 `FLUSH_ROLLBACK_LIMIT`(3)번 이어지면 주기 flush를 기다린다 |
+| 보상 지급 | `RestoreEvictingEntryLocked` | 내보내는 중 → 기록 중 | LRU로 되돌린 뒤 변경한다. 기록 중인 세대는 그대로 둔다 |
+
+### 크기 한도
+
+샤드별 LRU 크기 한도(`MAX_CACHE_SIZE`)는 느슨하게 지킨다. 삽입할 때마다 LRU 뒤에서부터 한도 아래로 내려갈 때까지 정리하되, 한 번에 최대 `EVICT_SCAN_LIMIT`(8)개만 살핀다.
+
+- 기록 중인 항목은 완료 콜백이 올 때까지 지우지 않고 건너뛰며, 그 앞의 항목을 정리한다.
+- 변경된 항목의 기록을 맡기지 못하면 그 항목을 남긴 채 이번 정리를 멈추고, 다음 삽입에서 다시 시도한다.
+- 방금 넣은 항목은 지우지 않는다. 그래서 로드한 데이터와 WAL 재생 데이터가 크기 정리 때문에 사라지지 않는다.
+
+이전에는 삽입 한 번에 LRU 맨 뒤 하나만 살폈다. 맨 뒤 항목이 기록 중이면 정리를 건너뛰어 넘친 크기가 줄지 않았고, 기록을 맡기지 못하면 방금 넣은 항목을 지웠다.
 
 ### EVICTING 상태 도입
 
@@ -54,7 +99,7 @@ LRU overflow 발생
             → 이후 일반 dirty entry와 동일하게 재시도 (처음 2회는 즉시, 3회째부터는 dirty 재마킹으로 30초 주기 백오프)
 ```
 
-**접근 차단은 실패하는 순간 즉시 풀린다.** flush가 실패하면 그 즉시 AVAILABLE로 되돌리고, `Insert()`에서 뺐던 LRU 리스트 등록도 복원한다(다시 넣지 않으면 이 entry가 LRU 추적에서 이탈해 `MAX_CACHE_SIZE` 상한을 우회하는 좀비 entry가 된다). 
+**접근 차단은 실패하는 순간 즉시 풀린다.** flush가 실패하면 그 즉시 AVAILABLE로 되돌리고, 크기 정리에서 뺐던 LRU 리스트 등록도 복원한다(다시 넣지 않으면 이 entry가 LRU 추적에서 이탈해 `MAX_CACHE_SIZE` 상한을 우회하는 좀비 entry가 된다). 
 eviction 시도는 취소되지만 dirty 데이터는 write가 성공할 때까지 버리지 않는다.
 
 ### DB_READING
@@ -107,7 +152,7 @@ __캐시와 DB 사이의 반영__
 - 같은 키의 flush는 하나만 in-flight로 허용하며, 완료·롤백 콜백은 발행 generation이 일치할 때만 적용한다. DB I/O 중의 새 변경은 dirty로 남겨 다음 snapshot에 포함한다.
 - DB write 성공 시 `WriteDone`이 재시도 카운터를 초기화한다. eviction 대상이었던 키만 캐시에서 최종 제거되고, 그 외에는 AVAILABLE 상태로 캐시에 남아 계속 접근 가능하다 (write-back 캐시 본연의 동작 — flush됐다고 캐시에서 쫓아내지 않는다).
 - DB write 실패 시 `Rollback`이 처리한다. eviction 취소·LRU 복원·재시도 순서는 3절 "EVICTING 상태 도입"의 처리 흐름을 따른다.
-- 다만 이 재시도에는 상한이 없다. DB 장애가 길어지면 dirty entry가 계속 쌓이는데, evict하려면 DB write가 먼저 성공해야 하므로 그동안은 `MAX_CACHE_SIZE` 상한도 실질적으로 강제되지 않는다. WAL이 기록 실패에 degraded mode를 두는 것처럼 flush 경로에도 같은 장치가 필요하다.
+- 다만 이 재시도에는 상한이 없다. DB 장애가 길어지면 dirty entry가 계속 쌓이는데, evict하려면 DB write가 먼저 성공해야 하므로 그동안은 깨끗한 항목만 정리되고 `MAX_CACHE_SIZE` 상한은 실질적으로 강제되지 않는다. WAL이 기록 실패에 degraded mode를 두는 것처럼 flush 경로에도 같은 장치가 필요하다.
 
 ## 5. 장애 복구 범위
 

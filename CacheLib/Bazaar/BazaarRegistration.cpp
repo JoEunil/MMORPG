@@ -19,7 +19,7 @@ namespace Cache {
         };
 
         RegistrationSelection ValidateSelection(
-            const BazaarRegistrationRequest& request, const InventoryCacheItem& inventory) {
+            const BazaarRegistrationRequest& request, const InventoryRead& inventory) {
             if (request.inventorySlot >= Core::MAX_INVENTORY_ITEMS || inventory.status != CACHE_STATUS::AVAILABLE)
                 return RegistrationSelection{.failure = BazaarRegistrationStatus::Failed};
 

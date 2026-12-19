@@ -1,5 +1,6 @@
 ﻿module;
 
+#include <cstddef>
 #include <cstdint>
 
 export module Cache.Storage;
@@ -7,13 +8,11 @@ import <unordered_map>;
 import <list>;
 import <mutex>;
 import <set>;
-import <shared_mutex>;
 import <algorithm>;
-import <chrono>;
 import <functional>;
 import <deque>;
-import <iterator>;
 import <new>;
+import <string>;
 import Cache.DB.Config;
 import Cache.DB.Connection;
 import Cache.DB.IWorker;
@@ -28,20 +27,67 @@ export namespace Cache {
     };
 
     enum class CACHE_STATUS : uint8_t {
-        AVAILABLE, // 0
-        EVICTING, //  1
-        DB_READING, // 2
-        EMPTY, // 3
-        BLOCKED, // 4
-        DUPLICATED, // 5 - 이미 배송된 event. BLOCKED와 달리 재시도 불필요, 캐시 상태
+        AVAILABLE,
+        EVICTING,
+        DB_READING,
+        EMPTY,
+        BLOCKED,
+        DUPLICATED, // 이미 처리된 이벤트. BLOCKED와 달리 재시도하지 않는다.
     };
+
+    enum class EntryState : uint8_t {
+        Reading,
+        Available,
+        Evicting, // LRU에서 빠졌고, 기록이 끝나면 지운다.
+    };
+
+    constexpr CACHE_STATUS ToStatus(EntryState state) {
+        switch (state) {
+        case EntryState::Reading: return CACHE_STATUS::DB_READING;
+        case EntryState::Evicting: return CACHE_STATUS::EVICTING;
+        default: return CACHE_STATUS::AVAILABLE;
+        }
+    }
+
+    enum class LoadClaim : uint8_t {
+        Claimed, // 이 호출자가 DB 읽기를 맡는다.
+        Reading,
+        Present,
+    };
+
+    template<typename T>
+    struct CacheRead {
+        CACHE_STATUS status = CACHE_STATUS::EMPTY;
+        T data{};
+    };
+
+    // 정책: 키마다 기록 중인 스냅샷은 하나뿐이며, 세대 번호가 같은 완료·롤백만 받아들인다.
+    struct FlushState {
+        bool inFlight = false;
+        uint64_t generation = 0;
+        uint8_t rollbackCnt = 0;
+
+        void Begin(uint64_t nextGeneration) {
+            inFlight = true;
+            generation = nextGeneration;
+        }
+        void Cancel() { inFlight = false; }
+        bool IsCurrent(uint64_t completed) const { return inFlight && generation == completed; }
+        void Succeed() {
+            inFlight = false;
+            rollbackCnt = 0;
+        }
+        void Fail() {
+            inFlight = false;
+            rollbackCnt = static_cast<uint8_t>(std::min<int>(rollbackCnt + 1, 255));
+        }
+    };
+
     template<typename T>
     struct CacheItem {
         uint64_t lastModified = 0;
-        CACHE_STATUS status = CACHE_STATUS::EMPTY; // 0: available, 1:evicting, 2: DB reading, 3: Empty
-        uint8_t rollbackCnt = 0;
-        bool flushInFlight = false;
-        uint64_t flushGeneration = 0;
+        EntryState state = EntryState::Reading;
+        FlushState flush;
         T data{};
     };
 
@@ -56,27 +102,39 @@ export namespace Cache {
         std::mutex mutex;
     };
 
+    // 정책: 샤드별 크기 한도는 느슨하다. 기록 중인 항목은 건너뛰며 한도 아래로 정리하고, 내보낼 수 없으면 다음 삽입에서 다시 시도한다. 새 항목은 지우지 않는다.
+    // 정책: dirty 항목은 기록이 끝날 때까지 EVICTING으로 남긴다. 롤백이 FLUSH_ROLLBACK_LIMIT번 이어지면 다음 주기 flush로 미룬다.
+    // 동기화: 샤드마다 자기 mutex로 보호한다.
     template<typename Key, typename Result, typename KeyHash>
     class CacheStorage {
     protected:
+        using Shard = CacheShard<Key, Result, KeyHash>;
+        using Read = CacheRead<decltype(Result::data)>;
+
         Core::ICachedClock& clock;
         IDBWorker<DBConnectionGame>& dbWorker;
-        std::deque<CacheShard<Key, Result, KeyHash>> m_shards;
+        std::deque<Shard> m_shards;
         std::function<FlushEnqueueResult(const Key&, Result&)> m_flushFn;
+        const size_t m_maxEntries;
 
-        CACHE_STATUS TryGet(uint16_t shardIndex, const Key& key, Result& outResult);
-        void InsertLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, const Result& result);
-        bool TryEvictAfterInsertLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& insertedKey);
+        Read TryGet(uint16_t shardIndex, const Key& key);
+        void InsertLocked(Shard& shard, const Key& key, const Result& result);
+        void EvictOverflowLocked(Shard& shard, const Key& insertedKey);
 
-        CACHE_STATUS TrySetReading(uint16_t shardIndex, const Key& key);
-        void ApplyLoadResultLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, const Result* loaded);
-        void MarkDirtyLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& result);
-        FlushEnqueueResult QueueFlushLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& result);
-        void RestoreEvictingEntryLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& result);
+        LoadClaim BeginLoad(uint16_t shardIndex, const Key& key);
+        LoadClaim BeginLoadLocked(Shard& shard, const Key& key);
+        void ApplyLoadResultLocked(Shard& shard, const Key& key, const Result* loaded);
+        void MarkDirtyLocked(Shard& shard, const Key& key, Result& result);
+        void RestoreEvictingEntryLocked(Shard& shard, const Key& key, Result& result);
+
+    private:
+        template<typename Submit>
+        bool SubmitFlushLocked(Shard& shard, const Key& key, Result& result, Submit&& submit);
+        bool QueueFlushLocked(Shard& shard, const Key& key, Result& result);
 
     public:
-        CacheStorage(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& cachedClock)
-            : clock(cachedClock), dbWorker(worker), m_shards(SHARD_SIZE) {
+        CacheStorage(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& cachedClock, size_t maxEntries = MAX_CACHE_SIZE)
+            : clock(cachedClock), dbWorker(worker), m_shards(SHARD_SIZE), m_maxEntries(maxEntries) {
         }
         virtual ~CacheStorage() = default;
 
@@ -97,17 +155,17 @@ export namespace Cache {
 namespace Cache {
 
     template<typename Key, typename Result, typename KeyHash>
-    CACHE_STATUS CacheStorage<Key, Result, KeyHash>::TryGet(uint16_t shardIndex, const Key& key, Result& outResult) {
+    auto CacheStorage<Key, Result, KeyHash>::TryGet(uint16_t shardIndex, const Key& key) -> Read {
         auto& shard = m_shards[shardIndex];
         std::lock_guard<std::mutex> lock(shard.mutex);
         auto it = shard.cache_data.find(key);
         if (it == shard.cache_data.end()) {
-            return CACHE_STATUS::EMPTY;
+            return Read{};
         }
-        if (it->second.status != CACHE_STATUS::AVAILABLE) {
-            return it->second.status;
+        if (it->second.state != EntryState::Available) {
+            return Read{.status = ToStatus(it->second.state)};
         }
-        outResult = it->second;
+        const Read read{.status = CACHE_STATUS::AVAILABLE, .data = it->second.data};
         auto posIt = shard.lru_pos.find(key);
         if (posIt != shard.lru_pos.end()) {
             shard.lru_list.splice(shard.lru_list.begin(), shard.lru_list, posIt->second);
@@ -117,13 +175,13 @@ namespace Cache {
             shard.lru_list.push_front(key);
             shard.lru_pos[key] = shard.lru_list.begin();
         }
-        return CACHE_STATUS::AVAILABLE;
+        return read;
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    void CacheStorage<Key, Result, KeyHash>::InsertLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, const Result& result) {
+    void CacheStorage<Key, Result, KeyHash>::InsertLocked(Shard& shard, const Key& key, const Result& result) {
         auto [it, inserted] = shard.cache_data.try_emplace(key);
-        if (!inserted && it->second.status != CACHE_STATUS::DB_READING) {
+        if (!inserted && it->second.state != EntryState::Reading) {
             return;
         }
         shard.lru_list.push_front(key);
@@ -132,99 +190,100 @@ namespace Cache {
         auto& item = it->second;
         item.data = result.data;
         item.lastModified = clock.GetTimeMS();
-        item.status = CACHE_STATUS::AVAILABLE;
+        item.state = EntryState::Available;
 
-        TryEvictAfterInsertLocked(shard, key);
+        EvictOverflowLocked(shard, key);
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    bool CacheStorage<Key, Result, KeyHash>::TryEvictAfterInsertLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& insertedKey) {
-        if (shard.lru_list.size() < MAX_CACHE_SIZE)
-            return true;
+    void CacheStorage<Key, Result, KeyHash>::EvictOverflowLocked(Shard& shard, const Key& insertedKey) {
+        auto candidate = shard.lru_list.end();
+        for (size_t inspected = 0; shard.lru_list.size() > m_maxEntries && inspected < EVICT_SCAN_LIMIT; ++inspected) {
+            --candidate;
+            const Key key = *candidate;
+            if (key == insertedKey)
+                return;
 
-        const auto oldKey = shard.lru_list.back();
-        const auto oldIt = shard.cache_data.find(oldKey);
-        if (oldIt == shard.cache_data.end()) {
-            Core::errorLogger->LogError("CacheStorage", "LRU eviction target missing from cache_data", {{"func", __func__}});
-            shard.lru_pos.erase(oldKey);
-            shard.lru_list.pop_back();
-            return true;
-        }
-
-        auto& oldItem = oldIt->second;
-        // An accepted snapshot owns the entry until its completion callback.
-        if (oldItem.flushInFlight)
-            return true;
-
-        shard.lru_pos.erase(oldKey);
-        shard.lru_list.pop_back();
-        if (!shard.dirty_list.contains(oldKey)) {
-            shard.cache_data.erase(oldIt);
-            return true;
-        }
-
-        oldItem.status = CACHE_STATUS::EVICTING;
-        if (QueueFlushLocked(shard, oldKey, oldItem) == FlushEnqueueResult::Queued) {
-            // WriteDone can erase the evicting entry once its snapshot is written.
-            shard.dirty_list.erase(oldKey);
-            return true;
-        }
-
-        oldItem.status = CACHE_STATUS::AVAILABLE;
-        shard.lru_list.push_back(oldKey);
-        shard.lru_pos[oldKey] = std::prev(shard.lru_list.end());
-        if (!(oldKey == insertedKey)) {
-            const auto newPos = shard.lru_pos.find(insertedKey);
-            if (newPos != shard.lru_pos.end()) {
-                shard.lru_list.erase(newPos->second);
-                shard.lru_pos.erase(newPos);
+            const auto found = shard.cache_data.find(key);
+            if (found == shard.cache_data.end()) {
+                Core::errorLogger->LogError("CacheStorage", "LRU eviction target missing from cache_data", {{"func", __func__}});
+                shard.lru_pos.erase(key);
+                candidate = shard.lru_list.erase(candidate);
+                continue;
             }
-            shard.dirty_list.erase(insertedKey);
-            shard.cache_data.erase(insertedKey);
+
+            auto& item = found->second;
+            // 제약: 기록 중인 스냅샷이 있으면 완료 콜백이 올 때까지 이 항목을 지우지 않는다.
+            if (item.flush.inFlight)
+                continue;
+
+            if (shard.dirty_list.contains(key)) {
+                if (!QueueFlushLocked(shard, key, item))
+                    return;
+                item.state = EntryState::Evicting;
+                // 제약: dirty에서 빼야 기록이 끝난 뒤 WriteDone이 EVICTING 항목을 지울 수 있다.
+                shard.dirty_list.erase(key);
+            }
+            else {
+                shard.cache_data.erase(found);
+            }
+            shard.lru_pos.erase(key);
+            candidate = shard.lru_list.erase(candidate);
         }
-        return false;
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    CACHE_STATUS CacheStorage<Key, Result, KeyHash>::TrySetReading(uint16_t shardIndex, const Key& key) {
+    LoadClaim CacheStorage<Key, Result, KeyHash>::BeginLoad(uint16_t shardIndex, const Key& key) {
         auto& shard = m_shards[shardIndex];
         std::lock_guard<std::mutex> lock(shard.mutex);
-        auto [it, inserted] = shard.cache_data.try_emplace(key);
-        if (!inserted) {
-            return it->second.status;
-        }
-        it->second.status = CACHE_STATUS::DB_READING;
-        return CACHE_STATUS::EMPTY; // 기존 READING 상태가 있어, EMPTY를 성공 상태로.
+        return BeginLoadLocked(shard, key);
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    void CacheStorage<Key, Result, KeyHash>::ApplyLoadResultLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, const Result* loaded) {
+    LoadClaim CacheStorage<Key, Result, KeyHash>::BeginLoadLocked(Shard& shard, const Key& key) {
+        const auto [it, inserted] = shard.cache_data.try_emplace(key);
+        if (inserted)
+            return LoadClaim::Claimed;
+        return it->second.state == EntryState::Reading ? LoadClaim::Reading : LoadClaim::Present;
+    }
+
+    template<typename Key, typename Result, typename KeyHash>
+    void CacheStorage<Key, Result, KeyHash>::ApplyLoadResultLocked(Shard& shard, const Key& key, const Result* loaded) {
         if (loaded) {
             InsertLocked(shard, key, *loaded);
             return;
         }
 
         auto it = shard.cache_data.find(key);
-        if (it != shard.cache_data.end() && it->second.status == CACHE_STATUS::DB_READING)
+        if (it != shard.cache_data.end() && it->second.state == EntryState::Reading)
             shard.cache_data.erase(it);
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    void CacheStorage<Key, Result, KeyHash>::MarkDirtyLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& result) {
+    void CacheStorage<Key, Result, KeyHash>::MarkDirtyLocked(Shard& shard, const Key& key, Result& result) {
         result.lastModified = clock.GetTimeMS();
         shard.dirty_list.insert(key);
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    FlushEnqueueResult CacheStorage<Key, Result, KeyHash>::QueueFlushLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& result) {
-        if (result.flushInFlight || !m_flushFn)
-            return FlushEnqueueResult::Failed;
-        result.flushGeneration = ++shard.nextFlushGeneration;
-        result.flushInFlight = true;
-        auto queued = m_flushFn(key, result);
-        if (queued != FlushEnqueueResult::Queued)
-            result.flushInFlight = false;
-        return queued;
+    template<typename Submit>
+    bool CacheStorage<Key, Result, KeyHash>::SubmitFlushLocked(Shard& shard, const Key& key, Result& result, Submit&& submit) {
+        if (result.flush.inFlight)
+            return false;
+        result.flush.Begin(++shard.nextFlushGeneration);
+        if (submit(key, result))
+            return true;
+        result.flush.Cancel();
+        return false;
+    }
+
+    template<typename Key, typename Result, typename KeyHash>
+    bool CacheStorage<Key, Result, KeyHash>::QueueFlushLocked(Shard& shard, const Key& key, Result& result) {
+        if (!m_flushFn)
+            return false;
+        return SubmitFlushLocked(shard, key, result, [this](const Key& flushKey, Result& flushResult) {
+            return m_flushFn(flushKey, flushResult) == FlushEnqueueResult::Queued;
+        });
     }
 
     template<typename Key, typename Result, typename KeyHash>
@@ -237,30 +296,20 @@ namespace Cache {
                     it = shard.dirty_list.erase(it);
                     continue;
                 }
-
-                auto& result = cacheIt->second;
-                if (result.flushInFlight) {
-                    ++it;
-                    continue;
-                }
-                result.flushGeneration = ++shard.nextFlushGeneration;
-                result.flushInFlight = true;
-                if (fn(cacheIt->first, result)) {
+                if (SubmitFlushLocked(shard, cacheIt->first, cacheIt->second, fn))
                     it = shard.dirty_list.erase(it);
-                } else {
-                    result.flushInFlight = false;
-                    it++;
-                }
+                else
+                    ++it;
             }
         }
     }
 
     template<typename Key, typename Result, typename KeyHash>
-    void CacheStorage<Key, Result, KeyHash>::RestoreEvictingEntryLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& result) {
-        if (result.status != CACHE_STATUS::EVICTING)
+    void CacheStorage<Key, Result, KeyHash>::RestoreEvictingEntryLocked(Shard& shard, const Key& key, Result& result) {
+        if (result.state != EntryState::Evicting)
             return;
 
-        result.status = CACHE_STATUS::AVAILABLE;
+        result.state = EntryState::Available;
         shard.lru_list.push_front(key);
         shard.lru_pos[key] = shard.lru_list.begin();
     }
@@ -274,24 +323,21 @@ namespace Cache {
             Core::errorLogger->LogError("CacheStorage", "rollback target not found", {{"func", __func__}});
             return;
         }
-        if (!it->second.flushInFlight || it->second.flushGeneration != generation)
+        auto& item = it->second;
+        if (!item.flush.IsCurrent(generation))
             return;
-        it->second.flushInFlight = false;
-        it->second.rollbackCnt = static_cast<uint8_t>(std::min<int>(it->second.rollbackCnt + 1, 255));
+        item.flush.Fail();
+        RestoreEvictingEntryLocked(shard, key, item);
 
-        RestoreEvictingEntryLocked(shard, key, it->second);
-
-        if (it->second.rollbackCnt >= 3) {
-            Core::errorLogger->LogError("CacheStorage", "rollback limit exceeded", {{"func", __func__}, {"detail", ResultToString(it->first, it->second)}});
-            // 즉시 재시도 중단 — 데이터는 버리지 않고 다음 dirty flush pass에 위임한다.
+        if (item.flush.rollbackCnt >= FLUSH_ROLLBACK_LIMIT) {
+            Core::errorLogger->LogError("CacheStorage", "rollback limit exceeded", {{"func", __func__}, {"detail", ResultToString(it->first, item)}});
             shard.dirty_list.insert(key);
             return;
         }
-        if (QueueFlushLocked(shard, key, it->second) == FlushEnqueueResult::Failed)
-            shard.dirty_list.insert(key);
+        if (QueueFlushLocked(shard, key, item))
+            shard.dirty_list.erase(key); // 다시 보낸 스냅샷이 지금까지의 변경을 모두 담는다.
         else
-            shard.dirty_list.erase(key); // retry snapshot includes all mutations so far
-
+            shard.dirty_list.insert(key);
     }
 
     template<typename Key, typename Result, typename KeyHash>
@@ -302,18 +348,19 @@ namespace Cache {
         if (it == shard.cache_data.end())
             return;
 
-        if (!it->second.flushInFlight || it->second.flushGeneration != generation)
+        auto& item = it->second;
+        if (!item.flush.IsCurrent(generation))
             return;
-        it->second.flushInFlight = false;
-        it->second.rollbackCnt = retryClaim ? static_cast<uint8_t>(std::min<int>(it->second.rollbackCnt + 1, 255)) : 0;
         if (retryClaim) {
+            item.flush.Fail();
             shard.dirty_list.insert(key);
-            RestoreEvictingEntryLocked(shard, key, it->second);
+            RestoreEvictingEntryLocked(shard, key, item);
+            return;
         }
+        item.flush.Succeed();
 
-        // evicting 중인 것만 삭제
-        if (it->second.status == CACHE_STATUS::EVICTING && !shard.lru_pos.contains(key) && !shard.dirty_list.contains(key)) {
+        // 제약: EVICTING이면서 dirty에 없을 때만 지운다. 기록 중에 다시 바뀐 항목은 남긴다.
+        if (item.state == EntryState::Evicting && !shard.dirty_list.contains(key))
             shard.cache_data.erase(it);
-        }
     }
 }

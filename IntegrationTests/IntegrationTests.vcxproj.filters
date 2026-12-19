@@ -28,6 +28,9 @@
     <ClCompile Include="CacheLib\InventoryCodecTest.cpp">
       <Filter>CacheLib</Filter>
     </ClCompile>
+    <ClCompile Include="CacheLib\CacheStorageTest.cpp">
+      <Filter>CacheLib</Filter>
+    </ClCompile>
     <ClCompile Include="ExternalLib\CachedClock.cpp">
       <Filter>ExternalLib</Filter>
     </ClCompile>

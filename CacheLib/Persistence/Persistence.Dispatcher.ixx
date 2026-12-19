@@ -20,6 +20,7 @@ import Core.LoggerGlobal;
 import Core.Interface.ICachedClock;
 
 export namespace Cache {
+    // 정책: 마지막 변경 후 30초가 지난 dirty 항목만 보낸다. 종료할 때는 시간과 상관없이 모두 보내고, 롤백 한도를 넘은 항목은 첫 회차에만 보낸다.
     class FlushDispatcher {
         Core::ICachedClock& clock;
         IFlushQueue& flush;
@@ -97,21 +98,19 @@ export namespace Cache {
             if (m_thread.joinable())
                 m_thread.join();
 
-            // No business producers remain. Drain, then dispatch in batches: the
-            // bounded queue may not fit all dirty entries in a single pass.
-            // Claim/head updates can also become dirty while a batch is written.
+            // 제약: flush 큐 크기가 정해져 있어 dirty 항목을 한 번에 다 넣지 못할 수 있고, 기록 중 CLAIM·head 갱신이 다시 dirty를 만든다. 그래서 큐를 비우고 넣기를 반복한다.
             flush.WaitUntilDrained();
             bool firstPass = true;
-            for (;;) {
+            while (true) {
                 size_t queued = 0;
                 cache_inventory.ForEachDirty([&](auto& key, auto& res) {
-                    if (!firstPass && res.rollbackCnt >= 3) return false;
+                    if (!firstPass && res.flush.rollbackCnt >= FLUSH_ROLLBACK_LIMIT) return false;
                     bool accepted = DirtyFlush5(key, res);
                     queued += accepted;
                     return accepted;
                 });
                 cache_currency.ForEachDirty([&](auto& key, auto& res) {
-                    if (!firstPass && res.rollbackCnt >= 3) return false;
+                    if (!firstPass && res.flush.rollbackCnt >= FLUSH_ROLLBACK_LIMIT) return false;
                     bool accepted = DirtyFlush7(key, res);
                     queued += accepted;
                     return accepted;

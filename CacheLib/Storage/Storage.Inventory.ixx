@@ -31,11 +31,11 @@ export namespace Cache {
     struct InventoryData {
         uint16_t count;
         Core::MsgInventoryItem items[Core::MAX_INVENTORY_ITEMS];
-        // blob 내부 필드라서 다른 자료구조 적용이 어려움.
-        uint64_t recentEventIds[RING_SIZE];   // dedup ring (자동 truncate)
-        uint8_t  head; // outbox CLAIMED 시 갱신
+        // 제약: DB blob에 메모리 배치 그대로 저장하므로 고정 크기 배열만 쓴다.
+        uint64_t recentEventIds[RING_SIZE]; // 배송 중복 방지 링. 가득 차면 배송을 막는다.
+        uint8_t  head; // CLAIM이 끝난 위치
         uint8_t  tail;
-        bool lastOp; // 1: push, 0: pop
+        bool lastOp; // true: push, false: pop. head == tail일 때 가득 참과 빔을 구분한다.
         uint64_t lastLsn;
         uint32_t equipmentFormatTag = INVENTORY_EQUIPMENT_TAG;
         uint32_t equippedWeaponItemID = 0;
@@ -46,7 +46,7 @@ export namespace Cache {
     constexpr Core::MsgInventoryItem EMPTY_SLOT = { 0, 0, 0 };
     constexpr InventoryData EMPTY_INVENTORY = {
         0,
-        {} // 모든 원소 0으로 초기화
+        {}
     };
 
     struct InventoryKey {
@@ -65,13 +65,22 @@ export namespace Cache {
     };
 
     using InventoryCacheItem = CacheItem<InventoryData>;
+    using InventoryRead = CacheRead<InventoryData>;
 
+    struct InventoryChange {
+        CACHE_STATUS status;
+        uint32_t itemID;
+        uint16_t slot;
+        uint16_t quantity; // 변경 후 수량
+    };
+
+    // 정책: 변경마다 전체 이미지를 WAL에 남긴다. WAL 기록에 실패해도 메모리 변경과 dirty 등록은 유지하고 DB flush로 저장한다.
+    // 정책: 배송은 event_id 링으로 중복을 막고, 링이 가득 차면 CLAIM이 끝날 때까지 배송을 막는다.
     class CacheStorageInventory : public CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>, public Core::IInventoryOperations {
         using Key = InventoryKey;
         using KeyHash = InventoryKeyHash;
         using Result = InventoryCacheItem;
         const Core::IItemData& items;
-        // WAL 기록 실패 시에도 메모리 변경·dirty 등록을 유지하고 DB flush로 저장한다.
         std::function<uint64_t(uint64_t, const InventoryData&)>  m_walFn;
 
         struct PendingReward {
@@ -85,12 +94,13 @@ export namespace Cache {
         bool AppendInventoryWal(uint64_t characterID, InventoryData& image);
         void CommitInventoryLocked(CacheShard<Key, Result, KeyHash>& shard, const Key& key, Result& entry, InventoryData& image);
         void CompleteLoad(uint16_t shardIndex, Key key, const Result* loaded);
-        CACHE_STATUS GetOrLoad(uint16_t shardIndex, const Key& key, Result& outResult);
+        InventoryRead GetOrLoad(uint16_t shardIndex, const Key& key);
         CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
+        CACHE_STATUS StartLoad(uint16_t shardIndex, const Key& key);
+        static Core::EquipmentStateResult EquipmentOf(const InventoryData& inventory);
     public:
         CacheStorageInventory(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock, const Core::IItemData& items)
             : CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>(worker, clock), items(items) {}
-        // WALManager가 기동 시 WAL 기록 함수를 연결하고 복구 레코드를 재생할 때 사용한다.
         void SetWalFn(std::function<uint64_t(uint64_t, const InventoryData&)> f) {
             m_walFn = std::move(f);
         }
@@ -100,12 +110,10 @@ export namespace Cache {
         Core::EquipmentStateResult EquipItem(uint64_t characterID, uint8_t slot, uint32_t itemID) override;
         void LoadEquipmentState(uint64_t characterID, std::function<void(Core::EquipmentStateResult)> completed) override;
         Core::ItemOperationResult ConsumeItem(uint64_t characterID, uint32_t itemID) override;
-        void GrantItem(uint64_t characterID, uint32_t itemID, uint16_t quantity,
-            std::function<void(Core::ItemOperationResult)> completed) override;
-        InventoryCacheItem Getter(uint64_t characterID);
-        std::tuple<CACHE_STATUS, uint32_t, uint16_t, uint16_t> PartialUpdate(uint64_t characterID, uint32_t itemID, uint8_t op, int32_t change);
+        void GrantItem(uint64_t characterID, uint32_t itemID, uint16_t quantity, std::function<void(Core::ItemOperationResult)> completed) override;
+        InventoryRead Getter(uint64_t characterID);
+        InventoryChange PartialUpdate(uint64_t characterID, uint32_t itemID, uint8_t op, int32_t change);
         std::unique_ptr<FlushCommand> GetFlushCommand(Key key, Result result) const;
-        // outbox → inbox 배송. AVAILABLE: 지급됨 / DUPLICATED: 이미 지급(스킵) / BLOCKED: 인벤·링 가득
         CACHE_STATUS DeliverItem(uint64_t characterID, uint64_t event_id, uint32_t itemID, uint32_t quantity);
         bool AdvanceInboxHead(uint16_t shardIndex, Key key, uint8_t snapshotHead, uint8_t claimedCnt);
         std::string ResultToString(const InventoryKey& key, const InventoryCacheItem& result) override {

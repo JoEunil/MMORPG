@@ -13,7 +13,7 @@ namespace Cache {
     void CurrencyHandler::Request(uint64_t sessionID, Core::MsgCurrencyReqBody request) {
         const uint64_t characterID = request.characterID;
         const uint32_t requestID = request.requestID;
-        const CurrencyCacheItem res = cache_currency.Getter(characterID);
+        const auto res = cache_currency.Getter(characterID);
         const bool available = res.status == CACHE_STATUS::AVAILABLE;
         const Core::MsgCurrencyResBody response{
             .resStatus = static_cast<uint8_t>(available),
@@ -27,11 +27,12 @@ namespace Cache {
     void CurrencyHandler::Deposit(uint64_t sessionID, Core::MsgCurrencyDepositBody request) {
         const auto completed = std::make_shared<std::atomic_bool>(false);
         cache_currency.GrantCurrency(request.characterID, request.gold,
-            [this, completed, request, sessionID](CACHE_STATUS status, uint64_t gold) {
+            [this, completed, request, sessionID](CurrencyResult result) {
                 if (completed->exchange(true))
                     return;
+                const auto status = result.status;
                 const Core::MsgCurrencyDepositResBody response{
-                    static_cast<uint8_t>(status == CACHE_STATUS::AVAILABLE), gold, request.characterID
+                    static_cast<uint8_t>(status == CACHE_STATUS::AVAILABLE), result.gold, request.characterID
                 };
                 if (status != CACHE_STATUS::AVAILABLE)
                     Core::errorLogger->LogWarn("CurrencyHandler", "currency deposit failed", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});

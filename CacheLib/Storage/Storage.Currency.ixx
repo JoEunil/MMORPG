@@ -37,28 +37,35 @@ export namespace Cache {
     };
 
     using CurrencyCacheItem = CacheItem<CurrencyData>;
+    using CurrencyRead = CacheRead<CurrencyData>;
+
+    struct CurrencyResult {
+        CACHE_STATUS status;
+        uint64_t gold; // 처리 후 잔액
+    };
 
     class CacheStorageCurrency : public CacheStorage<CurrencyKey, CurrencyCacheItem, CurrencyKeyHash> {
         using Key = CurrencyKey;
         using KeyHash = CurrencyKeyHash;
         using Result = CurrencyCacheItem;
-        CACHE_STATUS GetOrLoad(uint16_t shardIndex, const Key& key, Result& outResult);
-        CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key, bool claimed = false);
+        CurrencyRead GetOrLoad(uint16_t shardIndex, const Key& key);
+        CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
+        CACHE_STATUS StartLoad(uint16_t shardIndex, const Key& key);
         struct PendingDeposit {
             uint64_t gold;
-            std::function<void(CACHE_STATUS, uint64_t)> completed;
+            std::function<void(CurrencyResult)> completed;
         };
         std::array<std::unordered_map<uint64_t, std::vector<PendingDeposit>>, SHARD_SIZE> pendingDeposits;
-        std::tuple<CACHE_STATUS, uint64_t> DepositLocked(uint16_t index, Key key, uint64_t gold);
+        CurrencyResult DepositLocked(uint16_t index, Key key, uint64_t gold);
         void CompleteLoad(uint16_t index, Key key, const Result* loaded);
     public:
         CacheStorageCurrency(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock)
             : CacheStorage<CurrencyKey, CurrencyCacheItem, CurrencyKeyHash>(worker, clock) {
         }
-        CurrencyCacheItem Getter(uint64_t characterID);
-        void GrantCurrency(uint64_t characterID, uint64_t gold, std::function<void(CACHE_STATUS, uint64_t)> completed);
-        std::tuple<CACHE_STATUS, uint64_t> DepositCurrency(uint64_t characterID, uint64_t deposit);
-        std::tuple<CACHE_STATUS, uint64_t> TryWithdrawCurrency(uint64_t characterID, uint64_t withdraw);
+        CurrencyRead Getter(uint64_t characterID);
+        void GrantCurrency(uint64_t characterID, uint64_t gold, std::function<void(CurrencyResult)> completed);
+        CurrencyResult DepositCurrency(uint64_t characterID, uint64_t deposit);
+        CurrencyResult TryWithdrawCurrency(uint64_t characterID, uint64_t withdraw);
         static std::unique_ptr<FlushCommand> GetFlushCommand(Key key, Result result);
     };
 }

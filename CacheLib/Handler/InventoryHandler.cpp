@@ -12,7 +12,7 @@ import Cache.Storage;
 namespace Cache {
     void InventoryHandler::Request(uint64_t sessionID, Core::MsgInventoryReqBody request) {
         const auto characterID = request.characterID;
-        InventoryCacheItem res = cache_inventory.Getter(characterID);
+        const auto res = cache_inventory.Getter(characterID);
         Core::MsgInventoryResBody response{};
         if (res.status == CACHE_STATUS::AVAILABLE) {
             response.resStatus = 1;

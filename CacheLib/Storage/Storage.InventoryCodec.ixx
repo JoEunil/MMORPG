@@ -14,7 +14,7 @@ import Cache.Storage.Inventory;
 import Core.Cache.Message.Types;
 
 export namespace Cache {
-    // Persisted DB blob sizes, from the oldest layout to the current one.
+    // DB에 저장된 blob 크기. 오래된 형식부터 현재 형식 순서다.
     inline constexpr size_t LEGACY_ITEM_PREFIX_SIZE = 84;
     inline constexpr size_t LEGACY_RING_INVENTORY_SIZE = 352;
     inline constexpr size_t LEGACY_INVENTORY_SIZE = 360;
@@ -54,7 +54,7 @@ export namespace Cache {
             }
             if (item.quantity == 0 || item.slot != i)
                 throw std::runtime_error("Invalid inventory item slot.");
-            // Slot identity is unique; multiple existing stacks may share an item ID.
+            // 제약: 슬롯 번호는 겹치지 않지만, 기존 데이터에는 같은 아이템 ID가 여러 슬롯에 있을 수 있다.
             ++count;
             if (item.itemID == data.equippedWeaponItemID) weaponOwned = true;
             if (item.itemID == data.equippedShieldItemID) shieldOwned = true;
@@ -71,8 +71,7 @@ export namespace Cache {
         if (bytes == nullptr)
             throw std::runtime_error("Unsupported inventory image size.");
 
-        // createCharacter.sql historically seeded an entirely zero 2404-byte inventory.
-        // Accept only that exact sentinel, never guess a larger slot layout or truncate items.
+        // 제약: 예전 createCharacter.sql은 0으로 채운 2404바이트 인벤토리를 넣었다. 이 값만 받아들이고, 더 큰 슬롯 형식을 추측하거나 아이템을 잘라내지 않는다.
         if (size == LEGACY_EMPTY_SEED_SIZE) {
             for (size_t i = 0; i < size; ++i)
                 if (bytes[i] != std::byte{0})
@@ -91,7 +90,7 @@ export namespace Cache {
             throw std::runtime_error("Unsupported inventory image size.");
         }
 
-        // Check the bool representation before copying untrusted persistent bytes into a bool.
+        // 제약: 저장된 바이트를 bool로 복사하기 전에 0·1인지 확인한다. 다른 값은 bool로 정의되지 않은 동작이다.
         if (size >= LEGACY_RING_INVENTORY_SIZE && std::to_integer<uint8_t>(bytes[offsetof(InventoryData, lastOp)]) > 1)
             throw std::runtime_error("Invalid inventory ring operation.");
 
@@ -101,7 +100,7 @@ export namespace Cache {
             std::memcpy(&tag, bytes + offsetof(InventoryData, equipmentFormatTag), sizeof(tag));
             if (tag != WEAPON_INVENTORY_TAG)
                 throw std::runtime_error("Invalid weapon-only inventory tag.");
-            // Keep the current format tag and default values for shield and armor.
+            // 태그와 방패·갑옷 장착값은 현재 형식의 기본값을 유지한다.
             std::memcpy(&data, bytes, LEGACY_INVENTORY_SIZE);
             std::memcpy(&data.equippedWeaponItemID, bytes + offsetof(InventoryData, equippedWeaponItemID),
                 sizeof(data.equippedWeaponItemID));
@@ -127,7 +126,7 @@ export namespace Cache {
         return bytes;
     }
 
-    // Explicit offline rollback conversion only. Callers must first drain all newer WAL records.
+    // 정책: 오프라인 버전 되돌리기 전용 변환이다. 새 형식 WAL 레코드가 남아 있으면 쓰지 않는다.
     inline std::vector<std::byte> EncodeLegacyInventory(const InventoryData& data, const Core::IItemData& items) {
         ValidateInventoryImage(data, items);
         if (data.equippedWeaponItemID != 0 || data.equippedShieldItemID != 0 || data.equippedBodyItemID != 0)

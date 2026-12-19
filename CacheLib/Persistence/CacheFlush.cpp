@@ -35,8 +35,7 @@ namespace Cache {
         catch (...) {
             Core::errorLogger->LogError("CacheFlush", "flush command failed with unknown exception", {{"func", __func__}});
         }
-        // Scoped connections are returned during unwinding; release the matching
-        // in-flight generation and retain the latest cache state for retry.
+        // 제약: 예외로 끝난 기록도 같은 세대로 롤백해야 in-flight가 풀리고 최신 캐시 상태가 다시 flush된다.
         if (command->params.size() > 1) {
             if (const auto* id = std::any_cast<uint64_t>(&command->params[1])) {
                 if (command->stmtID == StatementId::UpdateInventory)
@@ -77,7 +76,7 @@ namespace Cache {
                 ExecuteWrite(work.get());
                 lock.lock();
                 --m_inFlight;
-                // DBWrite 중 Rollback이 재enqueue할 수 있으므로 큐와 in-flight를 함께 확인
+                // 제약: 기록 중 Rollback이 큐에 다시 넣을 수 있어 큐와 실행 중 개수를 함께 확인한다.
                 if (m_flushQ->empty() && m_inFlight == 0)
                     m_drainCv.notify_all();
             }
@@ -88,9 +87,7 @@ namespace Cache {
     void CacheFlush::WaitUntilDrained() {
         std::unique_lock<std::mutex> lock(m_mutex);
         if (!m_running.load(std::memory_order_relaxed))
-            return; // 워커가 이미 종료됨 — Stop()의 최종 드레인이 처리한다
-        // 마지막 dirty snapshot을 발행하기 전에 기존 flush 작업의 완료를 확인한다.
-        // DB 응답이 지연되면 종료도 대기한다.
+            return; // 남은 작업은 Stop()이 처리한다.
         m_drainCv.wait(lock, [&] { return m_flushQ->empty() && m_inFlight == 0; });
     }
 

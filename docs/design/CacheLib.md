@@ -81,8 +81,9 @@ __Read-Through__
 | `Rollback` | DB 쓰기 실패 시 재시도(재flush) 처리. 처음 2회는 즉시 재시도, 3회째부터는 `dirty_list` 재등록으로 백오프하여 운영 중에는 계속 재시도(데이터는 버리지 않음) |
 | `WriteDone` | 발행 generation이 일치하는 완료만 적용하고 in-flight 해제. eviction 대상이면서 추가 dirty가 없는 항목만 제거한다 |
 | `ForEachDirty` | dirty 상태의 캐시 항목 순회 |
-| `TrySetReading` | DB 조회 중 상태 설정 (중복 조회 방지) |
-| `Insert` | 캐시에 데이터 삽입 |
+| `BeginLoad` | DB 조회를 선점한다. 결과는 선점함·이미 읽는 중·이미 있음 중 하나이며, 중복 조회를 막는다 |
+| `InsertLocked` | 조회 결과를 캐시에 넣고 크기를 정리한다 |
+| `EvictOverflowLocked` | LRU 뒤에서부터 한도 아래로 정리한다. 기록 중인 항목은 건너뛰고, 방금 넣은 항목은 지우지 않는다 |
 | `ApplyLoadResultLocked` | DB 조회 결과를 적재하고, 결과가 없으면 조회 중 예약을 해제 |
 
 > `dirty_list`는 snapshot 발행에 성공했을 때 제거한다. 같은 키의 flush는 하나만 in-flight로 허용하며, DB I/O 중 새 변경은 다시 dirty로 남긴다. snapshot의 generation을 완료·롤백 콜백과 비교해 과거 콜백이 새 작업을 지우지 못하게 한다. in-flight entry는 LRU에서도 즉시 제거하지 않는다. CLAIM 재시도가 필요하면 `WriteDone`이 dirty를 유지한다.
@@ -142,7 +143,7 @@ __종료 처리__
 - __샤드 기반 lock 분리__ — CacheStorage 내부적으로 샤드 단위로 mutex를 분리하여 lock 경합을 최소화
 - **의존성 연결.** Cache의 내부 컴포넌트는 생성자에서 필요한 참조를 받는다. `CacheFlush`는 인벤토리 flush 완료 콜백으로 WAL에 LSN을 알린다. Core로 돌아가는 응답은 Core 생성 후 연결한 중계 객체를 거친다. 인벤토리 검증과 WAL 재생에는 서버가 제공한 읽기 전용 아이템 테이블을 사용한다.
 - __TOCTOU 처리__ — 캐시 조회 후 lock 획득 시 상태를 다시 확인하는 구조로 Time-of-check to time-of-use 경쟁 상황을 방지하였다
-- __LRU eviction__ — eviction 발생 시 데이터를 즉시 제거하지 않고 LRU 리스트에서만 제거 후 DB write-back 완료 후 최종 제거. 
+- __LRU eviction__ — eviction 발생 시 데이터를 즉시 제거하지 않고 LRU 리스트에서만 제거 후 DB write-back 완료 후 최종 제거. 크기 한도는 느슨하게 지켜서, 기록 중인 항목은 건너뛰고 넘친 크기는 다음 삽입에서 되찾는다.
 - __WAL 기반 장애 복구__ — 인벤토리 변경과 WAL append를 하나의 shard 임계구역에서 처리하며, 장애 후 파일에 남은 유효 레코드로 Dirty 데이터를 복원한다. 비동기 fsync 이전 tail과 Gold는 보장 범위에서 구분한다. 상세 설계는 WAL 설계 문서 참고
 
 ## 6. 참고

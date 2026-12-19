@@ -14,7 +14,6 @@ import Cache.DB.StatementId;
 import Core.Interface.ProfileEntry;
 
 namespace Cache {
-
     uint16_t ProfileCache::GetBatch(const uint32_t* profileIds, uint16_t count, Core::ProfileEntry* out) {
         std::shared_lock lock(m_mutex);
         uint16_t found = 0;

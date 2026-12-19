@@ -110,7 +110,7 @@ export namespace Cache {
     static_assert(Core::MAX_BAZAAR_OUTBOX_LIST == 30, "BAZAAR_QUERY_10 reads LIMIT 30 outbox rows; keep both limits equal.");
 
     // READY라도 인벤토리에 이미 반영됐다면 CLAIM 전까지 배송 처리 중으로 분류한다.
-    void ParseBazaarOutboxListResult(IResultReader* result, const InventoryCacheItem& inventory, Core::MsgBazaarOutboxListResBody& body) {
+    void ParseBazaarOutboxListResult(IResultReader* result, const InventoryRead& inventory, Core::MsgBazaarOutboxListResBody& body) {
         body = {};
         if (result == nullptr) return;
         if (inventory.status != CACHE_STATUS::AVAILABLE) {

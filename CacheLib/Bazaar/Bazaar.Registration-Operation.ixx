@@ -49,23 +49,23 @@ namespace Cache {
         const Completion completed;
 
         std::optional<BazaarRegistrationStatus> DeductCosts() {
-            const auto inventoryStatus = std::get<0>(inventory.PartialUpdate(
-                request.characterID, itemID, 2, -static_cast<int32_t>(request.quantity)));
+            const auto inventoryStatus = inventory.PartialUpdate(
+                request.characterID, itemID, 2, -static_cast<int32_t>(request.quantity)).status;
             if (inventoryStatus != CACHE_STATUS::AVAILABLE)
                 return BazaarRegistrationStatus::InventoryRejected;
 
-            const auto feeStatus = std::get<0>(currency.TryWithdrawCurrency(request.characterID, fee));
+            const auto feeStatus = currency.TryWithdrawCurrency(request.characterID, fee).status;
             if (feeStatus == CACHE_STATUS::AVAILABLE)
                 return std::nullopt;
 
             // 수수료는 차감되지 않았으므로 아이템만 복구한다.
-            const auto restored = std::get<0>(inventory.PartialUpdate(request.characterID, itemID, 2, request.quantity));
+            const auto restored = inventory.PartialUpdate(request.characterID, itemID, 2, request.quantity).status;
             return restored == CACHE_STATUS::AVAILABLE ? BazaarRegistrationStatus::CurrencyRejected : BazaarRegistrationStatus::Unknown;
         }
 
         bool RestoreCosts() {
-            const auto inventoryStatus = std::get<0>(inventory.PartialUpdate(request.characterID, itemID, 2, request.quantity));
-            const auto feeStatus = std::get<0>(currency.DepositCurrency(request.characterID, fee));
+            const auto inventoryStatus = inventory.PartialUpdate(request.characterID, itemID, 2, request.quantity).status;
+            const auto feeStatus = currency.DepositCurrency(request.characterID, fee).status;
             return inventoryStatus == CACHE_STATUS::AVAILABLE && feeStatus == CACHE_STATUS::AVAILABLE;
         }
 

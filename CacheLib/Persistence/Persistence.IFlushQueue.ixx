@@ -10,7 +10,7 @@ export namespace Cache {
     public:
         virtual ~IFlushQueue() = default;
         virtual FlushEnqueueResult EnqueueFlushQ(std::unique_ptr<FlushCommand> command) = 0;
-        // 큐가 비고 진행 중인 DBWrite도 끝날 때까지 블록한다. 워커가 살아 있는 동안(= Stop() 이전)에만 의미가 있다.
+        // 큐가 비고 실행 중인 기록도 끝날 때까지 기다린다. DB 응답이 늦으면 그만큼 기다리며, Stop() 뒤에는 바로 돌아온다.
         virtual void WaitUntilDrained() = 0;
     };
 }

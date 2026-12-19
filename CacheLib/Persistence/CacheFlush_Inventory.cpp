@@ -27,7 +27,7 @@ namespace Cache {
         if (!TryWriteStorage(*command, cache_inventory, key, shardIndex, blob))
             return;
 
-        CrashPointForTest("CLAIM"); // 인벤토리 blob durable 이후, outbox CLAIM 전
+        CrashPointForTest("CLAIM"); // 인벤토리 저장 후, outbox CLAIM 전
 
         const bool retryClaim = ClaimPendingOutboxEvents(key, shardIndex, inventory);
         cache_inventory.WriteDone(shardIndex, key, command->generation, retryClaim);
@@ -38,7 +38,7 @@ namespace Cache {
     bool CacheFlush::ClaimPendingOutboxEvents(const InventoryKey& key, uint16_t shardIndex, const InventoryData& inventory) {
         uint8_t pendingCnt = (inventory.tail - inventory.head) & RING_SIZE_MASK;
         if (pendingCnt == 0 && inventory.lastOp)
-            pendingCnt = RING_SIZE; // full
+            pendingCnt = RING_SIZE; // head == tail이고 마지막이 push면 가득 찬 상태다.
         if (pendingCnt == 0)
             return false;
 
