@@ -70,7 +70,7 @@ namespace Core {
 
         const auto committed = sessionManager.CompleteZoneTransfer(transfer, zone.GetZoneID(), returning);
         if (!committed) {
-            // Disconnect may have taken the pending record while admission was in progress.
+            // 입장 처리 중에 접속 종료가 전환 기록을 가져갔을 수 있다.
             CharacterState discarded;
             if (!zone.EmigrateChar(sessionID, discarded))
                 errorLogger->LogError("ZoneEventHandler", "could not roll back transfer admission", {{"func", __func__}, {"sessionID", sessionID}});

@@ -36,7 +36,7 @@ export namespace Core {
         float spawnX, spawnY;
         MonsterBehavior behavior = MonsterBehavior::Wandering;
         uint32_t aggro; // 어그로 대상의 zoneInternalID
-        uint32_t aggroTick; // At 50 ms per zone tick, timeout 100 is 5 seconds.
+        uint32_t aggroTick; // 교전 없이 지난 틱 수. 50ms 틱에서 100이면 5초다.
         float aggroX, aggroY;
         uint8_t cellX;
         uint8_t cellY;

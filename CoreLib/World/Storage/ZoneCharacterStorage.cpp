@@ -66,7 +66,7 @@ namespace Core {
     }
 
     void ZoneCharacterStorage::ClearEffects(uint64_t sessionID, uint32_t id) {
-        // Old casts must not find the same session again after a quick return.
+        // 빠르게 나갔다 돌아온 같은 세션을 이전 시전이 다시 찾지 않도록 지운다.
         for (auto& row : m_cells) {
             for (auto& cell : row) {
                 cell.ClearCharacterEffects(sessionID, id);

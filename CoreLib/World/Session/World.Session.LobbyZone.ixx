@@ -21,7 +21,7 @@ import Core.World.Session.ZoneTransfer;
 
 export namespace Core {
     class LobbyZone {
-        // 월드 진입 전 db 비동기 결과 보관.
+        // 월드 진입 전, DB에서 비동기로 읽은 캐릭터를 보관한다.
         std::unordered_map<uint64_t, CharacterState> m_chars;
         std::mutex m_mutex;
 
@@ -43,7 +43,7 @@ export namespace Core {
         }
 
         ZoneOperationResult EnterField(uint64_t sessionID, uint64_t ownershipEpoch, ZoneState& zone, ZoneChangeResult& result) {
-            // Lobby operations acquire Lobby before Session; SessionManager never locks Lobby.
+            // 잠금 순서: Lobby를 먼저 잡고 Session을 잡는다. SessionManager는 Lobby를 잠그지 않는다.
             std::lock_guard lock(m_mutex);
             const auto entry = sessionManager.GetLobbyEntry(sessionID, ZONE_CHANGE::ENTER);
             if (!entry || entry->ownershipEpoch != ownershipEpoch)

@@ -96,12 +96,12 @@ namespace Core {
                 if (hit != skill.phases.end() && hit->range.type == Data::SkillRangeType::Circle)
                     return hit->range.radius * hit->range.radius;
             }
-            // The non-basic cast trigger is still sqrt(2) metres, independently of the hit area.
+            // 기본 공격이 아닌 스킬은 타격 범위와 관계없이 sqrt(2)미터 안에서 시전한다.
             return 2.0f;
         }
 
         void EnterDeadState(MonsterState& monster) {
-            // Do not restart the respawn timer when processing another dead tick.
+            // 이미 죽은 상태에서 다시 호출돼도 리스폰 타이머를 다시 시작하지 않는다.
             monster.behavior = MonsterBehavior::Dead;
         }
 
@@ -169,7 +169,7 @@ namespace Core {
         const int zoneIndex = zoneID - 1;
         int uniqueId = 0;
 
-        // Consume the Unity-authored per-Zone counts without changing monster behavior.
+        // Unity에서 작성한 Zone별 몬스터 수를 그대로 쓴다. 몬스터 행동은 바꾸지 않는다.
         for (int i = 0; i < CELLS_Y; i++)
         {
             for (int j = 0; j < CELLS_X; j++)
@@ -195,7 +195,7 @@ namespace Core {
                     uniqueId++;
                 }
 
-                // 조금 센 일반 몬스터
+                // 강한 몬스터
                 const int strongCount = Data::MONSTER_STRONG_COUNTS[zoneIndex][cellIndex];
                 for (int k = 0; k < strongCount; k++)
                 {
@@ -211,7 +211,7 @@ namespace Core {
             }
         }
 
-        // The authored hunting areas opt in to the existing boss pattern.
+        // 보스 수가 지정된 사냥터에만 보스를 배치한다.
         if (Data::MONSTER_BOSS_COUNTS[zoneIndex] != 0)
         {
             int i = 2;
@@ -355,7 +355,7 @@ namespace Core {
         const float along = moveX ? dx : dy;
         const float across = moveX ? dy : dx;
         const float remaining = std::sqrt(std::max(0.0f, rangeSquared - across * across));
-        // Leave a small margin so rounding at the boundary cannot prevent the next cast.
+        // 경계에서 반올림 오차 때문에 다음 시전이 막히지 않도록 약간의 여유를 둔다.
         const float step = std::min(speed, std::abs(along) - std::max(0.0f, remaining - .001f));
         const float offset = std::copysign(step, along);
         const float x = monster.x + (moveX ? offset : 0.0f);
@@ -377,7 +377,7 @@ namespace Core {
         const bool moveX = std::abs(dx) >= std::abs(dy);
         const float stepX = std::copysign(std::min(std::abs(dx), MONSTER_WANDER_SPEED), dx);
         const float stepY = std::copysign(std::min(std::abs(dy), MONSTER_WANDER_SPEED), dy);
-        // Try the other axis if the preferred step is blocked. This is not pathfinding.
+        // 우선 축이 막히면 다른 축으로 한 번 시도한다. 길 찾기는 아니다.
         if (moveX) {
             if (!MoveMonster(monster, monster.x + stepX, monster.y) && stepY != 0.0f)
                 MoveMonster(monster, monster.x, monster.y + stepY);

@@ -69,7 +69,7 @@ namespace Core {
         }
         writer.AddChunk(players, playerBytes, playerCount);
         writer.AddChunk(monsters, monsterBytes, monsterCount);
-        // The Zone worker captures and enqueues bootstrap before producing later deltas.
+        // Zone 워커가 bootstrap을 넣은 뒤에 다음 delta를 만든다. 같은 Broadcast 워커가 순서대로 보낸다.
         return broadcast.EnqueueBootstrap(sessionID, zoneID, std::move(players), std::move(playerChunk), std::move(monsters), std::move(monsterChunk));
     }
 

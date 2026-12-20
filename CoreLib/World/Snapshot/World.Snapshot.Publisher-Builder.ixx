@@ -13,7 +13,7 @@ import Core.World.Monster.State;
 import Core.World.Cell;
 
 namespace Core {
-    // One snapshot's Cell packets. Used only by the owning Zone worker.
+    // 스냅샷 하나의 Cell별 패킷. 해당 Zone 워커만 쓴다.
     class ZoneSnapshotBuilder {
     public:
         enum class Kind {

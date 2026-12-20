@@ -49,8 +49,8 @@ export namespace Core {
         const Data::GameData& data;
     };
 
-    // Mutable state belongs to the Zone worker; cross-thread readers use published snapshots.
-    // Construction and destruction occur outside the worker lifetime.
+    // 변경 가능한 상태는 Zone 워커만 다룬다. 다른 스레드는 발행된 스냅샷을 읽는다.
+    // 생성과 소멸은 워커가 돌기 전과 멈춘 뒤에 한다.
     class ZoneState {
         const uint16_t m_zoneID;
         ZoneArea m_area;
@@ -85,8 +85,8 @@ export namespace Core {
         };
 
         enum class RespawnResult {
-            TransferStarted,   // Transfer accepted; arrival is still pending.
-            RespawnedInTown,   // Restored or replay verified; session completion is still required.
+            TransferStarted,   // 전환을 시작했다. 도착 처리는 아직 남아 있다.
+            RespawnedInTown,   // 마을에서 부활했다. 세션 쪽 완료 처리가 남아 있다.
             Failed
         };
 
@@ -124,7 +124,7 @@ export namespace Core {
         bool AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result) {
             return m_lifecycle.AdmitLobbyCharacter(sessionID, std::move(incoming), result);
         }
-        // result is valid only for RespawnedInTown.
+        // result는 RespawnedInTown일 때만 유효하다.
         RespawnResult Respawn(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& zoneTransfer, ZoneChangeResult& result);
         bool TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result) {
             return m_lifecycle.TryResolveZoneTransfer(transfer, returning, result);

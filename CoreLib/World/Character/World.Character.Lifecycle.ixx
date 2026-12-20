@@ -21,7 +21,7 @@ export namespace Core {
         ZoneCells& cells;
         ZoneCharacterStorage& characters;
         const uint16_t zoneID;
-        uint64_t generation = 0; // Advanced only after a successful registration.
+        uint64_t generation = 0; // 캐릭터 등록에 성공할 때마다 올린다. Zone 변경 응답과 스냅샷 헤더에 zoneGeneration으로 실린다.
         alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> internalIdGenerator = 1;
         ISessionZoneTransfer& sessionTransfers;
 

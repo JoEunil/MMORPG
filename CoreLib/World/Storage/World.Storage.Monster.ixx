@@ -12,7 +12,7 @@ export namespace Core {
     class ZoneMonsterStorage {
         ZoneCells& m_cells;
         const ZoneArea& m_area;
-        // Monster IDs remain vector indices; dead monsters are retained for respawn.
+        // 몬스터 ID는 vector 인덱스다. 죽은 몬스터도 리스폰을 위해 남겨 둔다.
         std::vector<MonsterState> m_monsters;
 
     public:

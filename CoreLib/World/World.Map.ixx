@@ -28,8 +28,8 @@ export namespace Core::WorldMap {
                 && static_cast<double>(y) < OriginY + static_cast<double>(Height) * TileSize;
         }
 
-        // A closed segment touches both sides of an internal gridline, including its endpoints.
-        // Outside neighbors at the world minimum are ignored; the maximum itself is out of bounds.
+        // 닫힌 선분은 끝점을 포함해 내부 격자선 양쪽 타일에 모두 닿는다.
+        // 월드 최솟값 바깥 이웃은 무시하고, 최댓값 자체는 범위 밖으로 본다.
         inline bool IsWalkableEndpoint(double x, double y, const decltype(WalkableBits)& bits) {
             const int tileX = static_cast<int>(std::floor(x));
             const int tileY = static_cast<int>(std::floor(y));
@@ -66,10 +66,10 @@ export namespace Core::WorldMap {
             const bool followsVerticalEdge = stepX == 0 && x > 0 && startX == x;
             const bool followsHorizontalEdge = stepY == 0 && y > 0 && startY == y;
 
-            // Endpoints were checked separately, so only cross boundaries before t == 1.
+            // 끝점은 따로 검사했으므로 t == 1 이전의 경계만 넘는다.
             while (crossingX < 1.0 || crossingY < 1.0) {
                 if (std::abs(crossingX - crossingY) <= 1e-12) {
-                    // A diagonal may not squeeze between two touching blocked tiles.
+                    // 대각선 이동은 맞닿은 두 막힌 타일 사이를 지나갈 수 없다.
                     if (!IsWalkableTile(x + stepX, y, bits) || !IsWalkableTile(x, y + stepY, bits))
                         return false;
                     x += stepX;
@@ -94,7 +94,7 @@ export namespace Core::WorldMap {
         }
     }
 
-    // Fine navigation tiles are independent of the coarse Zone/Cell AOI grid.
+    // 이동 판정용 세밀한 타일은 Zone·Cell AOI 격자와 별개다.
     inline bool IsWalkable(float x, float y) {
         if (!Detail::InBounds(x, y))
             return false;
@@ -102,7 +102,7 @@ export namespace Core::WorldMap {
             static_cast<int>(std::floor((static_cast<double>(y) - OriginY) / TileSize)), WalkableBits);
     }
 
-    // Preserve the closed-segment endpoint rule for a stationary position on a tile edge.
+    // 타일 경계에 멈춰 있는 위치에도 닫힌 선분의 끝점 규칙을 그대로 적용한다.
     inline bool CanStandAt(float x, float y) {
         if (!Detail::InBounds(x, y))
             return false;
@@ -114,7 +114,7 @@ export namespace Core::WorldMap {
         return Detail::CanTraverse(fromX, fromY, toX, toY, WalkableBits);
     }
 
-    // Overlapping bounds keep the current owner until its outer edge is reached.
+    // 경계가 겹치는 구간에서는 바깥 가장자리에 닿을 때까지 현재 Zone이 소유한다.
     inline uint16_t FindTransitionZone(uint16_t sourceZoneID, float x, float y) {
         if (sourceZoneID == 0 || sourceZoneID > Zones.size() || !Detail::InBounds(x, y))
             return 0;

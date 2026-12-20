@@ -41,7 +41,7 @@ export namespace Core {
         // session의 guild, party는 여기서 1차로 관리.
         std::chrono::steady_clock::time_point lastCheatTime;
         bool authenticated = false;
-        bool authCompleted = false; // Pending is distinct from a completed failure.
+        bool authCompleted = false; // 인증 대기 중과 인증 실패를 구분한다.
         bool disconnectQueued = false;
     };
 
@@ -77,7 +77,7 @@ export namespace Core {
         uint64_t bootstrapID = 0;
     };
     class SessionManager : public ISessionStatusReader, public ICheatReporter, public ISessionZoneTransfer {
-        std::array<SessionShard, SHARD_SIZE> m_shards; // mutex있어서 vector 사용 불가
+        std::array<SessionShard, SHARD_SIZE> m_shards; // shared_mutex는 이동할 수 없어서 vector 대신 고정 배열을 쓴다.
         std::atomic<bool> m_running = true;
 
         ISessionLifecycleListener& lifecycleListener;
@@ -106,7 +106,7 @@ export namespace Core {
         void BeginAuth(uint64_t sessionID) {
             auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
             std::unique_lock<std::shared_mutex> lock(shard.smutex);
-            // The worker still owns the AUTH PacketView here.
+            // 이 시점에는 아직 워커가 AUTH 패킷을 들고 있다.
             shard.sessionMap.try_emplace(sessionID);
         }
 
@@ -115,9 +115,9 @@ export namespace Core {
             std::unique_lock<std::shared_mutex> lock(shard.smutex);
             auto it = shard.sessionMap.find(sessionID);
             if (it == shard.sessionMap.end())
-                return false; // Disconnect already removed the pending entry.
+                return false; // 접속 종료가 이미 대기 항목을 지웠다.
             if (it->second.authCompleted)
-                return false; // First completion wins; later completions send no response.
+                return false; // 먼저 온 완료만 반영하고, 뒤에 온 완료에는 응답하지 않는다.
             it->second.userID = userID;
             it->second.zoneTransition.ResetForAuth();
             it->second.characterID = 0;

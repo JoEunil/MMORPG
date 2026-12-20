@@ -131,7 +131,7 @@ namespace Core {
         auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
         std::unique_lock lock(shard.smutex);
         auto* session = FindSessionLocked(shard, sessionID);
-        // Preserve the queued disconnect epoch if closing started during restoration.
+        // 부활 처리 중 접속 종료가 시작됐으면 완료하지 않는다. 종료 요청에 담긴 epoch을 바꾸지 않기 위해서다.
         if (!session || session->disconnectQueued || !session->zoneTransition.CompleteTownRespawn(ownershipEpoch))
             return false;
         result.chatID = session->chatID;

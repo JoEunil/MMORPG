@@ -17,7 +17,7 @@ export namespace Core {
         uint32_t skillCoolDownTick;
     };
 
-    // enum class는 정수로 암묵 변환되지 않아서, 비트 연산을 할 때마다 캐스팅 필요.
+    // enum class는 비트 연산마다 캐스팅해야 해서 상수 네임스페이스로 둔다.
     namespace CharacterDirty {
         inline constexpr uint32_t Hp = 1u << 0;
         inline constexpr uint32_t Mp = 1u << 1;
@@ -46,13 +46,13 @@ export namespace Core {
         uint8_t dir = 0;
         float x = 0.0f, y = 0.0f;
 
-        // --  내부 정보
+        // 서버 내부 상태
         float moveBudget = 0.0f; // 남은 이동 허용 거리. 틱마다 보충되고 이동 시 소비된다.
         uint8_t cellX = 0;
         uint8_t cellY = 0;
         uint16_t cellIdx = 0;
 
-        uint16_t attack = 0; // Base attack is persisted without equipment bonuses.
+        uint16_t attack = 0; // 장비 보너스를 뺀 기본 공격력. 이 값을 저장한다.
         Equipment equipment;
         uint16_t EffectiveAttack(const Data::ItemTable& items) const { return equipment.EffectiveAttack(attack, items); }
         uint64_t DamageAfterDefense(uint64_t damage, const Data::ItemTable& items) const {
@@ -65,7 +65,7 @@ export namespace Core {
         uint32_t parryWindowTicks = 0;
         uint32_t parryCooldownTicks = 0;
         uint16_t lastZone = 0;
-        uint32_t dirtyBit = 0; // CharacterDirty bits changed since the last delta
+        uint32_t dirtyBit = 0; // 마지막 delta 이후 바뀐 CharacterDirty 비트
 
         uint64_t sessionID = 0;
         uint64_t characterID = 0;
@@ -86,7 +86,7 @@ export namespace Core {
                 dirtyBit |= CharacterDirty::Exp;
             }
 
-            // Only newly earned levels grant HP; saved levels and HP are never recalculated.
+            // 새로 오른 레벨만 HP를 늘린다. 저장된 레벨과 HP는 다시 계산하지 않는다.
             for (const auto& growth : growthTable) {
                 if (growth.level <= level)
                     continue;

@@ -36,7 +36,7 @@ namespace Core {
                 for (int x = firstX; x <= lastX; ++x) {
                     const float spawnX = WorldMap::OriginX + (x + 0.5f) * WorldMap::TileSize;
                     const float spawnY = WorldMap::OriginY + (y + 0.5f) * WorldMap::TileSize;
-                    // Tile centers do not touch neighboring tiles.
+                    // 타일 중심은 이웃 타일에 닿지 않는다.
                     if (spawnX >= area.x_min && spawnX <= area.x_max && spawnY >= area.y_min && spawnY <= area.y_max &&
                         WorldMap::IsWalkable(spawnX, spawnY))
                         return std::pair{spawnX, spawnY};
@@ -90,16 +90,16 @@ namespace Core {
 
     bool CharacterLifecycle::AdmitLobbyCharacter(uint64_t sessionID, CharacterState incoming, ZoneChangeResult& result) {
         if (!std::isfinite(incoming.x) || !std::isfinite(incoming.y))
-            return false; // Corrupt coordinates are not a map-version relocation.
+            return false; // 깨진 좌표는 맵 변경에 따른 재배치 대상이 아니다.
         if (!area.Contains(incoming.x, incoming.y) || !WorldMap::CanStandAt(incoming.x, incoming.y)) {
-            // Saved coordinates can become invalid after a fixed-map revision. Relocate only
-            // on lobby entry; live Zone transfers must still prove their existing position.
+            // 맵을 고치면 저장된 좌표가 무효가 될 수 있다. 재배치는 로비 진입 때만 하고,
+            // Zone 간 이동에서는 기존 위치가 유효해야 한다.
             incoming.x = area.x_min + TRANSITION_BUFFER + 10.0f;
             incoming.y = area.y_min + TRANSITION_BUFFER + 10.0f;
             if (!WorldMap::CanStandAt(incoming.x, incoming.y)) {
                 const auto safeSpawn = FindSafeSpawn(cells[0][0].area);
                 if (!safeSpawn)
-                    return false; // The original lobby row and session are still intact.
+                    return false; // 로비의 원래 데이터와 세션은 그대로 남아 있다.
                 incoming.x = safeSpawn->first;
                 incoming.y = safeSpawn->second;
             }
@@ -186,7 +186,7 @@ namespace Core {
     }
 
     bool CharacterLifecycle::TryStartZoneTransfer(uint16_t destination, const std::shared_ptr<ZoneTransfer>& transfer, IZoneTransfer& zoneTransfer) {
-        // Register the pending state before the destination worker can consume the event.
+        // 도착 Zone 워커가 이벤트를 꺼내기 전에 세션에 전환 중 상태를 먼저 기록한다.
         if (!sessionTransfers.BeginZoneTransfer(transfer))
             return false;
         const auto sessionID = transfer->character.sessionID;
@@ -195,7 +195,7 @@ namespace Core {
             return true;
         }
         sessionTransfers.CancelZoneTransfer(transfer);
-        // Preserve a rename that reached the pending record before enqueue failed.
+        // 큐에 넣지 못했어도, 그 사이 전환 기록에 반영된 이름 변경은 캐릭터에 되돌려 놓는다.
         UpdateProfileVersion(sessionID, transfer->character.profileId, transfer->character.profileVersion);
         return false;
     }

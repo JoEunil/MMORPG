@@ -27,7 +27,7 @@ export namespace Core {
 
         enum class MonsterOutcome : uint8_t { None, ReturnStepDone, ChaseAborted, RespawnDue };
 
-        // True permits behavior execution; Chasing/Attacking then always have a non-null target.
+        // true면 행동을 실행한다. 이때 Chasing·Attacking 상태에서는 target이 항상 있다.
         bool EvaluateTransitions(MonsterState& monster, CharacterState*& target);
         MonsterOutcome RunBehavior(MonsterState& monster, CharacterState* target);
         void ApplyOutcome(MonsterState& monster, MonsterOutcome outcome);

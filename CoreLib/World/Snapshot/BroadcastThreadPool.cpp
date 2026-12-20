@@ -24,7 +24,7 @@ namespace Core {
         ss << tid;
         sysLogger->LogInfo("BroadcastThreadPool", "broadcast thread started", {{"func", __func__}, {"threadID", ss.str()}});
 
-        // Reuse each cell's chunk capacity across work items.
+        // Cell마다 chunk 버퍼를 작업 사이에서 재사용한다.
         std::vector<std::vector<std::shared_ptr<IPacket>>> cellChunks(CELLS_X * CELLS_Y);
         auto& queue = m_workQueues[workerIndex];
         while (true) {
@@ -91,7 +91,7 @@ namespace Core {
         }
         perfCollector.AddBroadcastSendCnt(sentCount);
 
-        // Release packet references before waiting for the next work item.
+        // 다음 작업을 기다리기 전에 패킷 참조를 놓는다.
         for (auto& chunks : cellChunks)
             chunks.clear();
     }

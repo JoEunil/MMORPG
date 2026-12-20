@@ -36,6 +36,7 @@ namespace Core {
     std::optional<uint64_t> SessionZoneTransition::PrepareBootstrap(uint16_t expectedZoneID, uint64_t expectedEpoch, bool resendZoneChange) {
         if (!MatchesOwnership(expectedZoneID, expectedEpoch) || pendingTransfer)
             return std::nullopt;
+        // 0은 Zone 변경 응답만 다시 보내라는 뜻이다. 그 응답을 보낸 뒤 새 번호로 다시 요청된다.
         if (resendZoneChange)
             return 0;
         if (bootstrapSequence == std::numeric_limits<uint64_t>::max())
@@ -100,7 +101,7 @@ namespace Core {
     std::optional<ZoneTransfer> SessionZoneTransition::ReadTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t targetZoneID, bool returning) const {
         if (!MatchesTransfer(transfer, targetZoneID, returning))
             return std::nullopt;
-        // Profile updates can change the pending record; admission uses a private copy.
+        // 이름 변경이 전환 기록을 바꿀 수 있으므로, 입장 처리에는 복사본을 넘긴다.
         return *transfer;
     }
 

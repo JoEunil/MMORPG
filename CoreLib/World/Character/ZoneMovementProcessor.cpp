@@ -30,7 +30,6 @@ namespace Core {
         }
         auto& character = *found;
 
-        //clamp
         if (dir > 3 || !std::isfinite(x) || !std::isfinite(y)) {
             cheatList.emplace_back(sessionID, 1);
             return;
@@ -77,8 +76,8 @@ namespace Core {
             }
         }
 
-        // A blocked map step is normal input, not a cheat, and spends no movement budget.
-        // Check the budget-clamped segment, not just its endpoint (thin walls cannot be skipped).
+        // 맵에 막힌 이동은 치트가 아닌 정상 입력이며, 이동 예산을 쓰지 않는다.
+        // 끝점만이 아니라 예산으로 자른 선분 전체를 검사해 얇은 벽을 넘지 못하게 한다.
         if (!WorldMap::CanTraverse(character.x, character.y, x, y))
             return;
 

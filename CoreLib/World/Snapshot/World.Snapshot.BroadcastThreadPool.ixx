@@ -28,9 +28,9 @@ export namespace Core {
 
         std::vector<std::thread> m_threads;
         using WorkQueue = Base::BlockingQueue<BroadcastWorkPtr, BROADCAST_QUEUE_SIZE, false>;
-        // One consumer per queue preserves each Zone's bootstrap/full/delta order.
+        // 큐마다 소비자가 하나라 Zone별 bootstrap·full·delta 순서가 유지된다.
         std::array<WorkQueue, BROADCAST_THREADPOOL_SIZE> m_workQueues;
-        std::atomic<size_t> m_queuedWorkCount = 0; // Shared queue budget, not a per-worker multiplier.
+        std::atomic<size_t> m_queuedWorkCount = 0; // 모든 큐가 나눠 쓰는 전체 한도다. 워커 수만큼 늘어나지 않는다.
 
         std::atomic<bool> m_running = false;
 

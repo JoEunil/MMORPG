@@ -36,7 +36,7 @@ namespace Core {
         if (damage == 0)
             return 0;
         const uint64_t remainingPercent = 100 - DefensePercent(items);
-        // Split before multiplication so even a wide incoming hit cannot overflow.
+        // 큰 피해량도 넘치지 않도록 곱하기 전에 나눈다.
         const uint64_t reduced = damage / 100 * remainingPercent + damage % 100 * remainingPercent / 100;
         return reduced == 0 ? 1 : reduced;
     }

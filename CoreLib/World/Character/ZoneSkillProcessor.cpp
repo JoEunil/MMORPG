@@ -139,7 +139,7 @@ namespace Core {
                 k--;
                 continue;
             }
-            // Keep the timer list stable; resolve each phase around the caster's current position.
+            // 타이머 목록 순서는 유지하고, 각 phase는 시전자의 현재 위치를 기준으로 처리한다.
             const auto [cellX, cellY] = GetCell(skill.x, skill.y, area);
             const int effectCellIndex = cellY * CELLS_X + cellX;
             auto actionID = skillData.phases[skill.currentPhase].actionID;
@@ -213,8 +213,8 @@ namespace Core {
         }
     }
 
-    // Searches every AOI cell so a range crossing a Cell boundary still yields one target.
-    // Ties keep the first monster found.
+    // 범위가 Cell 경계를 넘어도 가장 가까운 대상 하나를 찾도록 AOI의 모든 Cell을 살핀다.
+    // 거리가 같으면 먼저 찾은 몬스터를 고른다.
     MonsterState* ZoneSkillProcessor::FindNearestMonsterInRange(const ActiveSkill& skill, const Data::SkillPhase& phase, int idx) {
         MonsterState* nearest = nullptr;
         float nearestDistance = 0.0f;
@@ -238,14 +238,12 @@ namespace Core {
         const auto& phase = skillData.phases[skill.currentPhase];
         auto damage = caster.EffectiveAttack(items) * phase.attack;
         if (skillData.flags & Data::SkillFlags::Critical) {
-            // critical 적용..
             damage *= 2;
         }
         target.hp -= damage;
         if (target.hp <= 0) {
             target.hp = 0;
-            // 일단 막타 친 사람만 보상..
-            // 보스몬스터의 경우 hitter list로 보상 분배하도록 처리해야됨.
+            // 정책: 마지막 타격자만 보상을 받는다. 보스 보상을 기여도에 따라 나누는 처리는 아직 없다.
             caster.AddExperience(target.data->reward.exp, growthTable);
             if (target.data->id <= 1) GrantMonsterReward(caster, target.data->reward.gold);
             characters.AddToDirtyList(caster);
@@ -260,12 +258,12 @@ namespace Core {
             ApplyAreaHitToCharacters(caster, skill, skillData, idx);
             return;
         }
-        // A parry by the chosen target consumes the whole single-target attack.
+        // 단일 대상 공격은 고른 대상이 패링하면 공격 전체가 막힌다.
         if (auto* target = FindNearestCharacterInRange(skill, skillData.phases[skill.currentPhase], idx))
             ApplyHitToCharacter(caster, *target, skill, skillData);
     }
 
-    // Each target parries only its own hit; the area attack continues for the others.
+    // 광역 공격은 대상마다 따로 패링한다. 한 대상이 막아도 나머지는 맞는다.
     void ZoneSkillProcessor::ApplyAreaHitToCharacters(MonsterState& caster, const ActiveSkill& skill, const Data::SkillData& skillData, int idx) {
         const auto& phase = skillData.phases[skill.currentPhase];
         for (auto cellIdx : AOI[idx]) {
@@ -277,7 +275,7 @@ namespace Core {
         }
     }
 
-    // Same nearest-target rule as FindNearestMonsterInRange.
+    // FindNearestMonsterInRange와 같은 규칙으로 가장 가까운 대상을 고른다.
     CharacterState* ZoneSkillProcessor::FindNearestCharacterInRange(const ActiveSkill& skill, const Data::SkillPhase& phase, int idx) {
         CharacterState* nearest = nullptr;
         float nearestDistance = 0.0f;
@@ -301,10 +299,9 @@ namespace Core {
         const auto& phase = skillData.phases[skill.currentPhase];
         uint64_t damage = static_cast<uint64_t>(caster.data->attack) * phase.attack;
         if (skillData.flags & Data::SkillFlags::Critical) {
-            // critical 적용..
             damage = damage > std::numeric_limits<uint64_t>::max() / 2 ? std::numeric_limits<uint64_t>::max() : damage * 2;
         }
-        // Skill 0 is the untelegraphed basic attack; it neither blocks nor consumes parry.
+        // 0번 스킬은 예고 없는 기본 공격이라 패링으로 막을 수 없고, 패링을 소모하지도 않는다.
         if (skill.skillId != 0 && damage > 0 && character.parryWindowTicks != 0) {
             character.parryWindowTicks = 0;
             cells[character.cellY][character.cellX].actionResults.push_back(ActionResult{

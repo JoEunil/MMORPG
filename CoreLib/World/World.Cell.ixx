@@ -21,7 +21,7 @@ export namespace Core {
     inline constexpr float CELL_SIZE = WorldMap::Zones[0].aoiCellSize;
     static_assert(CELL_SIZE > 0 && ZONE_SIZE > 0 && TRANSITION_BUFFER >= 0);
     inline constexpr float ZONE_SPAN = WorldMap::Zones[0].span;
-    // Format 1 always exports a uniform 5x5 AOI partition, separate from navigation tiles.
+    // 맵 형식 1은 이동 타일과 별개로 항상 5x5 AOI 구역을 내보낸다.
     inline constexpr int CELLS_X = 5;
     inline constexpr int CELLS_Y = 5;
     static_assert(WorldMap::Zones[0].aoiCells.size() == CELLS_X * CELLS_Y,
