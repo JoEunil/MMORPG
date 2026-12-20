@@ -15,9 +15,9 @@ import Core.Interface.IPacket;
 export namespace Core {
     class ServerResponseWorker : public IServerResponseQueue {
         struct Work;
-        // Work nodes also form the FIFO backlog, so a committed ACK is not dropped on capacity.
-        std::atomic<Work*> m_pending = nullptr;
-        Work* m_ready = nullptr; // Consumer-only FIFO batch.
+        // 정책: Work 노드를 그대로 이어 대기열로 쓴다. 용량 제한이 없어서 이미 확정된 응답을 버리지 않는다.
+        std::atomic<Work*> m_pending = nullptr; // 생산자가 앞에 쌓는 스택
+        Work* m_ready = nullptr;                // 워커만 쓰는, 넣은 순서로 뒤집은 배치
         Base::DrainableSemaphore<true> m_available;
         std::thread m_thread;
         std::atomic<bool> m_running = false;

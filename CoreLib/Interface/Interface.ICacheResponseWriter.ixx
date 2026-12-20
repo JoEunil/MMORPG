@@ -18,7 +18,7 @@ export namespace Core {
             requires requires { sizeof(Body); } &&
                 (sizeof(MsgStruct<Body>) <= MESSAGE_LEN && std::is_trivially_copyable_v<MsgStruct<Body>>)
         bool WriteResponse(IMessage& message, MsgHeader header, const Body& body) const {
-            // Preserve the complete existing message layout, including body alignment.
+            // body 정렬을 포함해 MsgStruct 레이아웃을 그대로 복사한다.
             const MsgStruct<Body> encoded{.header = header, .body = body};
             return WriteEncoded(message, { reinterpret_cast<const std::byte*>(&encoded), sizeof(encoded) });
         }

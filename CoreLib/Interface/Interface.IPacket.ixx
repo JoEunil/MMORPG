@@ -15,7 +15,7 @@ export namespace Core {
         virtual void SetLength(uint32_t len) = 0;
         virtual void Release() = 0;
 
-        // Core 에서만 사용
+        // 배치 패킷에 담은 항목 수. PacketWriter가 항목을 추가할 때 센다.
         void Count() {
             m_count++;
         }

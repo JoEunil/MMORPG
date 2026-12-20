@@ -29,7 +29,7 @@ export namespace Core {
         void RequestProfileRename(uint64_t sessionID, uint32_t profileId, const char* name, uint16_t nameLen);
         void GetInventory(IPacketView* p);
         void WalletRequest(IPacketView* p);
-        // false requests disconnect through the caller's event dispatcher.
+        // false를 반환하면 호출한 디스패처가 세션을 끊는다.
         bool GetProfileBatch(IPacketView* p);
     };
 }

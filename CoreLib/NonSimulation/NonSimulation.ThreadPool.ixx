@@ -15,7 +15,7 @@ import Core.Interface.IPacketView;
 import Core.NonSimulation.Config;
 
 export namespace Core {
-    // 게임틱 단위로 처리되지 않는 (zone 상태와 관련 없는) 요청 처리
+    // Zone 틱과 무관한 요청을 처리하는 스레드 풀
     class NonSimulationThreadPool final : public INonSimulationQueue, public ILobbyReturnQueue {
         std::vector<std::thread> m_threads;
         Base::BlockingBackPressureQueue<NonSimulationEvent, NON_SIMULATION_EVENT_QUEUE_SIZE, NON_SIMULATION_DEFER_QUEUE_SIZE,true> m_eventQueue;

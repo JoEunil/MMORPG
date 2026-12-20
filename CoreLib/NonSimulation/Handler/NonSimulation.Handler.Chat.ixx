@@ -17,7 +17,7 @@ export namespace Core {
         ChatRequestHandler(SessionManager& sessionManager, ChatThreadPool& chat)
             : sessionManager(sessionManager), chat(chat) {}
 
-        // false requests disconnect through the caller's event dispatcher.
+        // false를 반환하면 호출한 디스패처가 세션을 끊는다.
         bool Chat(IPacketView* p);
     };
 }

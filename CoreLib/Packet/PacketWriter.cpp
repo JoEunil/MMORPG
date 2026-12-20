@@ -619,7 +619,6 @@ namespace Core {
         const size_t fixedLen = sizeof(PacketHeader) + offsetof(ProfileBatchResBody, entries);
         if (count > MAX_PROFILE_BATCH)
             count = MAX_PROFILE_BATCH;
-        // 클램프
         while (count > 0 && fixedLen + count * sizeof(ProfileEntry) > packetPtr->GetCapacity())
             count--;
 

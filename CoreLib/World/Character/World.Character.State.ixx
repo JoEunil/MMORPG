@@ -33,7 +33,7 @@ export namespace Core {
     }
 
     struct CharacterState {
-        // 필드 id는 PacketTypes.h의 CharacterField 참고
+        // 필드 id는 Core.Packet.Types의 CharacterField 참고
         uint32_t zoneInternalID = 0; // zone 내부에서 사용하는 id
         uint32_t profileId = 0;      // 공개 프로필 키. 이름은 여기 담지 않는다.
         uint32_t profileVersion = 0; // rename 시 증가하며 delta로 전파된다.

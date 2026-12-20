@@ -19,7 +19,7 @@ import Core.Interface.ProfileEntry;
 import Core.Packet.Header;
 
 export namespace Core {
-    class PacketTypes;
+    // 게임 상태와 캐시 응답을 클라이언트 패킷으로 직렬화한다. 판정 로직은 두지 않는다.
     class PacketWriter : public IPingPacketWriter{
         IPacketPoolManager& packetPoolManager;
         const Data::HuntingTable& hunting;

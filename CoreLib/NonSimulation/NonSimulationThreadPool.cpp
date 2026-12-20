@@ -59,8 +59,9 @@ namespace Core {
     }
 
     void NonSimulationThreadPool::EnqueueLobbyReturn(const std::shared_ptr<ZoneTransfer>& transfer) {
+        // 종료 중이면 남은 전환은 SessionManager::Shutdown이 넘겨주고 Initializer::FinishShutdown이 저장한다.
         if (!m_running.load(std::memory_order_relaxed))
-            return; // SessionManager saves pending characters during shutdown.
+            return;
 
         NonSimulationEvent event = NonSimulationLobbyReturnEvent{transfer};
         if (m_eventQueue.Enqueue(event, Base::Priority::Important) == Base::EnqueueResult::Rejected) {

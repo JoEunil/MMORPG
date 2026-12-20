@@ -113,7 +113,7 @@ namespace Data {
         if (!IsValidEquipmentSlot(slot))
             return false;
         if (itemID == 0)
-            return true; // 0은 슬롯을 비운다.
+            return true;
         const auto item = FindItem(itemID);
         return item && item->get().GetEquipmentSlot() == slot;
     }

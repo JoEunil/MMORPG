@@ -3,6 +3,7 @@
 #include <cstdint>
 
 export module Core.Packet.Types;
+import <limits>;
 import <optional>;
 import <string_view>;
 
@@ -80,7 +81,7 @@ export namespace Core {
     };
 
     enum ZONE_CHANGE: uint8_t {
-        ENTER = 0, // Client requests lobby entry only; live transitions are server-owned.
+        ENTER = 0, // 클라이언트는 로비 진입만 요청한다. Zone 간 이동은 서버가 정한다.
         UP = 1,
         DOWN = 2,
         LEFT = 3,
@@ -223,7 +224,7 @@ export namespace Core {
         uint32_t requestID;
         uint8_t resStatus;
         uint16_t count;
-        // Followed by count packed BazaarSearchListing records.
+        // 뒤에 BazaarSearchListing이 count개 붙는다.
     };
 
     static_assert(sizeof(BazaarMyListRequestBody) == 4);
@@ -249,7 +250,7 @@ export namespace Core {
         uint32_t requestID;
         uint8_t resStatus;
         uint16_t count;
-        // Followed by count packed BazaarSearchListing records.
+        // 뒤에 BazaarSearchListing이 count개 붙는다.
     };
 
     static_assert(sizeof(BazaarSearchRequestBody) == 8);
@@ -332,7 +333,7 @@ export namespace Core {
     };
 
     struct ZoneChangeBody {
-        uint8_t op; // 0: 로비 zone에서 진입, 1 ~ 4: 상하좌우 인접 zone으로 이동
+        uint8_t op; // ZONE_CHANGE 값. 서버는 ENTER만 받는다.
     };
     struct ZoneResyncBody { uint64_t ownershipEpoch; };
     struct RespawnToTownBody { uint64_t ownershipEpoch; };
@@ -353,18 +354,18 @@ export namespace Core {
     struct ChatRequestBody {
         CHAT_SCOPE scope;
         uint16_t messageLength;
-        uint64_t targetChatID; // whisper, group은 서버 authoratative
-    }; // + raw char*
+        uint64_t targetChatID; // Whisper일 때만 쓴다. Zone 채팅 대상은 서버가 세션의 Zone으로 정한다.
+    }; // 뒤에 messageLength 바이트의 메시지가 붙는다.
 
     struct ChatWhisperBody {
         uint16_t messageLen;
         uint64_t senderChatID;
         uint32_t senderProfileId; // 이름 대신 profile_id. 표시 이름은 클라이언트가 캐시에서 찾는다.
-    };// + raw char*
+    }; // 뒤에 messageLen 바이트의 메시지가 붙는다.
 
     struct ChatEntity {
-        uint64_t senderChatID; // sender
-        uint16_t offset;
+        uint64_t senderChatID;
+        uint16_t offset;          // 패킷 뒤에 이어 붙인 메시지 영역 안의 시작 위치
         uint16_t messageLength;
         uint32_t senderProfileId;
     };
@@ -374,19 +375,19 @@ export namespace Core {
         uint16_t totalMessageLength;
         CHAT_SCOPE scope;
         ChatEntity entities[MAX_CHAT_PACKET];
-    }; // message 이어붙여서 쓰기
+    }; // 뒤에 메시지들이 이어서 붙는다.
 
 
     struct ActionRequestBody {
-        uint8_t dir;      // 상, 하, 좌, 우 — 애니메이션/스킬 시전 방향
+        uint8_t dir;      // 상, 하, 좌, 우. 애니메이션과 스킬 시전 방향
         float x, y;       // 이동 후 최종 좌표(절대). 서버가 경과 시간 대비 이동량을 검증한다.
         uint8_t skillSlot;
         uint64_t ownershipEpoch;
-        float aimAngle; // +Y=0 degrees, clockwise, [0,360).
+        float aimAngle; // +Y 방향이 0도, 시계 방향, [0, 360)
     };
 
     struct ActionResultField {
-        uint8_t casterType;//  0 캐릭터, 1 몬스터
+        uint8_t casterType; // 0: 캐릭터, 1: 몬스터
         uint32_t casterId; // casterType 0이면 zoneInternalID, 1이면 monsterId
         uint8_t skillSlot;
         uint8_t dir;
@@ -415,7 +416,7 @@ export namespace Core {
     struct DeltaUpdateField {
         uint32_t zoneInternalID;   
         uint16_t fieldID;
-        uint32_t fieldVal; // field에 맞는 타입으로 변환 해서 사용
+        uint32_t fieldVal; // fieldID 타입의 비트를 그대로 담는다. float도 비트 그대로 넣는다.
     };
 
     struct DeltaSnapshotBody {
@@ -429,14 +430,15 @@ export namespace Core {
         uint32_t zoneInternalID;
         uint32_t profileId;      // 이름은 PROFILE_BATCH로 따로 조회한다.
         uint32_t profileVersion; // 올라가면 클라이언트가 재요청한다.
-        int hp; // 0
-        int mp; // 1
-        int maxHp; // 2
-        int maxMp; // 3
-        uint32_t exp; // 4
-        uint16_t level; // 5
-        uint8_t dir;  // 6
-        float x, y; // 7, 8
+        // 아래 필드는 CharacterField의 Hp ~ Y와 같은 순서다.
+        int hp;
+        int mp;
+        int maxHp;
+        int maxMp;
+        uint32_t exp;
+        uint16_t level;
+        uint8_t dir;
+        float x, y;
     };
 
     struct FullSnapshotBody {
@@ -451,7 +453,7 @@ export namespace Core {
 
     struct MonsterDeltaField {
         uint16_t internalId;
-        uint16_t fieldId;   // HP, PosX, PosY 등
+        uint16_t fieldId;   // MonsterField 값
         uint32_t fieldVal;
     };
 
@@ -507,7 +509,7 @@ export namespace Core {
     };
 
     struct Pong {
-        uint64_t serverTimeMs; // 클라이언트는 그대로 return
+        uint64_t serverTimeMs; // 클라이언트는 Ping에서 받은 값을 그대로 돌려준다.
     };
     
 #pragma pack(pop)
@@ -559,9 +561,16 @@ export namespace Core {
     // 헤더를 포함한 현재 최대 클라이언트 요청 크기.
     inline constexpr uint32_t MAX_REQ_PACKET_LEN = sizeof(PacketStruct<ProfileBatchReqBody>);
 
-    // 현재 마지막 클라이언트 요청 opcode. 요청 추가 시 크기 제한도 함께 검토한다.
-    static_assert(OP::ITEM_USE == 45, "Review MAX_REQ_PACKET_LEN when changing request opcodes.");
-    static_assert(sizeof(PacketStruct<ItemUseRequestBody>) <= MAX_REQ_PACKET_LEN);
+    // 요청을 추가해도 MAX_REQ_PACKET_LEN을 넘지 않는지 컴파일할 때 확인한다.
+    consteval bool FitsMaxRequestLength() {
+        for (uint16_t opcode = 0; opcode <= std::numeric_limits<uint8_t>::max(); ++opcode) {
+            const auto length = GetReqPacketLen(opcode);
+            if (length && *length > MAX_REQ_PACKET_LEN)
+                return false;
+        }
+        return true;
+    }
+    static_assert(FitsMaxRequestLength());
     
     inline PacketHeader* parseHeader(std::byte* data) {
         return reinterpret_cast<PacketHeader*>(data);

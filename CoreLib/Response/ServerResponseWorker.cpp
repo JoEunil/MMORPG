@@ -39,7 +39,7 @@ namespace Core {
     void ServerResponseWorker::Stop() {
         if (!m_running.exchange(false))
             return;
-        // Finish admitted pushes before closing the draining semaphore.
+        // 이미 진행 중인 EnqueueWork가 끝난 뒤에 세마포어를 닫는다.
         auto active = m_enqueuing.load();
         while (active != 0) {
             m_enqueuing.wait(active);
@@ -79,7 +79,7 @@ namespace Core {
         while (m_available.Acquire()) {
             if (m_ready == nullptr) {
                 auto* entry = m_pending.exchange(nullptr, std::memory_order_acquire);
-                // Reverse the published stack once per batch to preserve enqueue order.
+                // 스택을 배치마다 한 번 뒤집어 넣은 순서대로 처리한다.
                 while (entry != nullptr) {
                     auto* next = entry->next;
                     entry->next = m_ready;
@@ -102,7 +102,7 @@ namespace Core {
             return;
         }
         if (work.bootstrap) {
-            // Capture bootstrap on the owning Zone only after the ACK is submitted.
+            // Zone 변경 응답을 송신 요청한 뒤에만 그 Zone에 bootstrap을 요청한다.
             const auto& request = *work.bootstrap;
             if (!zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = work.sessionID, .zoneID = request.zoneID, .ownershipEpoch = request.ownershipEpoch}, false))
                 errorLogger->LogWarn("ServerResponseWorker", "bootstrap request rejected", {{"func", __func__}, {"sessionID", work.sessionID}, {"zoneID", request.zoneID}});

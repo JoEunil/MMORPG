@@ -49,6 +49,6 @@ export namespace Core {
         LogLevel level;
         std::string_view event;
         std::string_view message;
-        std::span<const LogField> fields; // 호출한 스레드에서 json 만들고 비동기 처리되기 때문에 안전
+        std::span<const LogField> fields; // 빌린 값이다. 로거가 큐에 넘기기 전에 호출 스레드에서 포맷한다.
     };
 }
