@@ -7,13 +7,17 @@ import <numbers>;
 
 namespace Data {
     bool SkillRange::InRangeAngle(float aimAngle, float cx, float cy, float mx, float my) const {
-        if (!std::isfinite(aimAngle) || aimAngle < 0 || aimAngle >= 360) return false;
-        if (type != SkillRangeType::Rectangle) return InRange(0, cx, cy, mx, my);
+        if (!std::isfinite(aimAngle) || aimAngle < 0 || aimAngle >= 360)
+            return false;
+        if (type != SkillRangeType::Rectangle)
+            return InRange(0, cx, cy, mx, my);
         const float radians = aimAngle * (std::numbers::pi_v<float> / 180.0f);
         float forwardX = std::sin(radians), forwardY = std::cos(radians);
-        // Preserve exact axis-aligned boundaries when trig leaves a small residual.
-        if (std::abs(forwardX) < 0.000001f) forwardX = 0;
-        if (std::abs(forwardY) < 0.000001f) forwardY = 0;
+        // 삼각함수 오차가 조금 남아도 축 방향 경계는 정확히 유지한다.
+        if (std::abs(forwardX) < 0.000001f)
+            forwardX = 0;
+        if (std::abs(forwardY) < 0.000001f)
+            forwardY = 0;
         const float dx = mx - cx, dy = my - cy;
         const float along = dx * forwardX + dy * forwardY;
         const float across = dx * forwardY - dy * forwardX;
@@ -58,7 +62,8 @@ namespace Data {
                 return false;
 
             float angle = std::atan2(dy, dx) * 180.0f / std::numbers::pi_v<float>;
-            if (angle < 0) angle += 360.0f;
+            if (angle < 0)
+                angle += 360.0f;
 
             // UP, Down
             if (type == SkillRangeType::VerticalSectors)

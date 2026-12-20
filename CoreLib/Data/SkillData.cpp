@@ -3,8 +3,6 @@
 
 module Core.Data.Skill;
 import <limits>;
-import <stdexcept>;
-import <string>;
 import <vector>;
 import <filesystem>;
 
@@ -12,98 +10,78 @@ import Core.Data.CsvReader;
 
 namespace Data {
     namespace {
-        std::vector<SkillData> LoadSkillData(const std::filesystem::path& skillsPath, const std::filesystem::path& phasesPath) {
-            CsvReader skills(skillsPath, {"skillID", "flags", "mana", "coolDown"});
+        // 범위 종류마다 쓰는 치수만 양수이고, 쓰지 않는 치수는 0이어야 한다.
+        bool IsValidRange(const SkillRange& range, SkillActionType action) {
+            const bool circular = range.type == SkillRangeType::Circle || range.type == SkillRangeType::VerticalSectors
+                || range.type == SkillRangeType::HorizontalSectors;
+            const bool rectangle = range.type == SkillRangeType::Rectangle;
+            const bool ring = range.type == SkillRangeType::SquareRing;
+            if (range.radius < 0 || range.length < 0 || range.width < 0 || range.outerSideLength < 0 || range.innerSideLength < 0)
+                return false;
+            if (range.type == SkillRangeType::None && action != SkillActionType::Charging)
+                return false;
+            return (circular ? range.radius > 0 : range.radius == 0)
+                && (rectangle ? range.length > 0 && range.width > 0 : range.length == 0 && range.width == 0)
+                && (ring ? range.outerSideLength > 0 && range.innerSideLength < range.outerSideLength
+                         : range.outerSideLength == 0 && range.innerSideLength == 0);
+        }
+
+        std::vector<SkillData> LoadSkills(const std::filesystem::path& path) {
+            CsvReader csv(path, {"skillID", "flags", "mana", "coolDown"});
             std::vector<SkillData> result;
-            while (skills.ReadRow()) {
-                const auto id = skills.GetUnsigned<uint16_t>("skillID");
-                if (id != result.size())
-                    skills.Fail("skillID", "skill IDs must be consecutive from zero");
-                const auto flags = skills.GetUnsigned<uint8_t>("flags");
-                if ((flags & ~(SkillFlags::Critical | SkillFlags::AreaOfEffect)) != 0)
-                    skills.Fail("flags", "unknown skill flag bits");
-                result.push_back(SkillData{
-                    .skillID = id,
-                    .flags = flags,
-                    .mana = skills.GetUnsigned<uint32_t>("mana"),
-                    .coolDown = skills.GetUnsigned<uint32_t>("coolDown"),
+            while (csv.ReadRow()) {
+                const SkillData skill{
+                    .skillID = csv.GetUnsigned<uint16_t>("skillID"),
+                    .flags = csv.GetUnsigned<uint8_t>("flags"),
+                    .mana = csv.GetUnsigned<uint32_t>("mana"),
+                    .coolDown = csv.GetUnsigned<uint32_t>("coolDown"),
                     .phases = {}
-                });
-            }
-            if (result.empty())
-                skills.Fail("skillID", "skill catalog cannot be empty");
-
-            CsvReader phases(phasesPath, {"skillID", "phaseIndex", "tick", "actionID", "rangeType", "radius", "length", "width", "outerSideLength", "innerSideLength", "attack"});
-            while (phases.ReadRow()) {
-                const auto id = phases.GetUnsigned<uint16_t>("skillID");
-                if (id >= result.size())
-                    phases.Fail("skillID", "phase references an unknown skill ID");
-                auto& skill = result[id];
-                const auto phaseIndex = phases.GetUnsigned<uint16_t>("phaseIndex");
-                if (phaseIndex != skill.phases.size() || skill.phases.size() >= std::numeric_limits<uint16_t>::max())
-                    phases.Fail("phaseIndex", "phases must be consecutive from zero and fit the runtime phase counter");
-                const auto action = phases.GetUnsigned<uint8_t>("actionID");
-                if (action > static_cast<uint8_t>(SkillActionType::Hit))
-                    phases.Fail("actionID", "expected 0 (Charging) or 1 (Hit)");
-                const auto range = phases.GetUnsigned<uint8_t>("rangeType");
-                if (range > static_cast<uint8_t>(SkillRangeType::SquareRing))
-                    phases.Fail("rangeType", "unknown skill range type");
-                SkillRange shape{
-                    .type = static_cast<SkillRangeType>(range),
-                    .radius = phases.GetFloat("radius"),
-                    .length = phases.GetFloat("length"),
-                    .width = phases.GetFloat("width"),
-                    .outerSideLength = phases.GetFloat("outerSideLength"),
-                    .innerSideLength = phases.GetFloat("innerSideLength")
                 };
-                for (const auto column : {"radius", "length", "width", "outerSideLength", "innerSideLength"})
-                    if (phases.GetFloat(column) < 0)
-                        phases.Fail(column, "range dimensions must be nonnegative");
-
-                switch (shape.type) {
-                case SkillRangeType::None:
-                    if (action != static_cast<uint8_t>(SkillActionType::Charging))
-                        phases.Fail("actionID", "empty ranges cannot hit");
-                    break;
-                case SkillRangeType::Circle:
-                case SkillRangeType::VerticalSectors:
-                case SkillRangeType::HorizontalSectors:
-                    if (shape.radius == 0)
-                        phases.Fail("radius", "circular ranges require a positive radius");
-                    break;
-                case SkillRangeType::Rectangle:
-                    if (shape.length == 0) phases.Fail("length", "rectangles require a positive length");
-                    if (shape.width == 0) phases.Fail("width", "rectangles require a positive width");
-                    break;
-                case SkillRangeType::SquareRing:
-                    if (shape.outerSideLength == 0)
-                        phases.Fail("outerSideLength", "square rings require a positive outer side length");
-                    if (shape.innerSideLength >= shape.outerSideLength)
-                        phases.Fail("innerSideLength", "inner side length must be smaller than outer side length");
-                    break;
-                }
-                const bool circular = shape.type == SkillRangeType::Circle || shape.type == SkillRangeType::VerticalSectors
-                    || shape.type == SkillRangeType::HorizontalSectors;
-                if (!circular && shape.radius != 0) phases.Fail("radius", "unused dimensions must be zero");
-                if (shape.type != SkillRangeType::Rectangle) {
-                    if (shape.length != 0) phases.Fail("length", "unused dimensions must be zero");
-                    if (shape.width != 0) phases.Fail("width", "unused dimensions must be zero");
-                }
-                if (shape.type != SkillRangeType::SquareRing) {
-                    if (shape.outerSideLength != 0) phases.Fail("outerSideLength", "unused dimensions must be zero");
-                    if (shape.innerSideLength != 0) phases.Fail("innerSideLength", "unused dimensions must be zero");
-                }
-                skill.phases.push_back(SkillPhase{
-                    .tick = phases.GetUnsigned<uint32_t>("tick"),
-                    .actionID = static_cast<SkillActionType>(action),
-                    .range = shape,
-                    .attack = phases.GetUnsigned<uint32_t>("attack")
-                });
+                csv.Require(skill.skillID == result.size(), "skillID");
+                csv.Require((skill.flags & ~(SkillFlags::Critical | SkillFlags::AreaOfEffect)) == 0, "flags");
+                result.push_back(skill);
             }
-            for (const auto& skill : result)
-                if (skill.phases.empty())
-                    phases.Fail("skillID", "missing phases for skill " + std::to_string(skill.skillID));
+            csv.Require(!result.empty(), "skillID");
             return result;
+        }
+
+        void LoadSkillPhases(const std::filesystem::path& path, std::vector<SkillData>& skills) {
+            CsvReader csv(path, {"skillID", "phaseIndex", "tick", "actionID", "rangeType", "radius", "length", "width", "outerSideLength", "innerSideLength", "attack"});
+            while (csv.ReadRow()) {
+                const auto id = csv.GetUnsigned<uint16_t>("skillID");
+                csv.Require(id < skills.size(), "skillID");
+                auto& phases = skills[id].phases;
+                const auto phaseIndex = csv.GetUnsigned<uint16_t>("phaseIndex");
+                csv.Require(phaseIndex == phases.size() && phases.size() < std::numeric_limits<uint16_t>::max(), "phaseIndex");
+
+                const auto action = csv.GetUnsigned<uint8_t>("actionID");
+                const auto rangeType = csv.GetUnsigned<uint8_t>("rangeType");
+                csv.Require(action <= static_cast<uint8_t>(SkillActionType::Hit), "actionID");
+                csv.Require(rangeType <= static_cast<uint8_t>(SkillRangeType::SquareRing), "rangeType");
+                const SkillPhase phase{
+                    .tick = csv.GetUnsigned<uint32_t>("tick"),
+                    .actionID = static_cast<SkillActionType>(action),
+                    .range = SkillRange{
+                        .type = static_cast<SkillRangeType>(rangeType),
+                        .radius = csv.GetFloat("radius"),
+                        .length = csv.GetFloat("length"),
+                        .width = csv.GetFloat("width"),
+                        .outerSideLength = csv.GetFloat("outerSideLength"),
+                        .innerSideLength = csv.GetFloat("innerSideLength")
+                    },
+                    .attack = csv.GetUnsigned<uint32_t>("attack")
+                };
+                csv.Require(IsValidRange(phase.range, phase.actionID), "rangeType");
+                phases.push_back(phase);
+            }
+            for (const auto& skill : skills)
+                csv.Require(!skill.phases.empty(), "skillID");
+        }
+
+        std::vector<SkillData> LoadSkillData(const std::filesystem::path& skillsPath, const std::filesystem::path& phasesPath) {
+            auto skills = LoadSkills(skillsPath);
+            LoadSkillPhases(phasesPath, skills);
+            return skills;
         }
     }
 

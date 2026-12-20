@@ -15,12 +15,11 @@ import Core.PerfCollector;
 namespace Core {
     class ChatEventHandler {
         struct ChatDestKeyHash {
-            // custom sturct라서 keyHash는 필요
             std::size_t operator()(const ChatDestKey& key) const noexcept {
                 std::size_t h1 = std::hash<int>()(static_cast<int>(key.scope));
                 std::size_t h2 = std::hash<uint64_t>()(key.id);
+                // scope는 값의 범위가 작아서, 상위 8비트로 옮겨 id 해시와 겹치지 않게 한다.
                 return (h1 << 56) ^ h2;
-                // scope가 값이 너무 작은 범위라서 해시 충돌 피하기 위해 최상위 8비트로 shift 후 xor
             }
         };
 

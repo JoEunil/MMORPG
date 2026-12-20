@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <cstdint>
 
 export module Core.Data.CsvReader;
@@ -15,6 +15,14 @@ import <unordered_map>;
 import <vector>;
 
 export namespace Data {
+    inline constexpr bool FitsInt32(uint64_t value) {
+        return value <= static_cast<uint64_t>(std::numeric_limits<int32_t>::max());
+    }
+
+    inline bool IsValidName(std::string_view name) {
+        return !name.empty() && name.find('\0') == std::string_view::npos;
+    }
+
     class CsvReader {
         std::filesystem::path m_path;
         std::ifstream m_input;
@@ -31,15 +39,20 @@ export namespace Data {
         bool ReadRow();
         std::string_view Get(std::string_view column) const;
         float GetFloat(std::string_view column) const;
-        [[noreturn]] void Fail(std::string_view column, std::string_view message) const;
+
+        // 예외 메시지에는 파일, 줄, 열만 남긴다.
+        [[noreturn]] void Fail(std::string_view column = {}) const;
+        void Require(bool valid, std::string_view column = {}) const {
+            if (!valid)
+                Fail(column);
+        }
 
         template<std::unsigned_integral T>
         T GetUnsigned(std::string_view column) const {
             const auto text = Get(column);
             uint64_t value = 0;
             const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-            if (error != std::errc{} || end != text.data() + text.size() || value > std::numeric_limits<T>::max())
-                Fail(column, "expected an unsigned integer within the field's range");
+            Require(error == std::errc{} && end == text.data() + text.size() && value <= std::numeric_limits<T>::max(), column);
             return static_cast<T>(value);
         }
     };

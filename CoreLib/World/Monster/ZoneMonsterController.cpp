@@ -248,9 +248,9 @@ namespace Core {
             EndCombat(monster);
         }
 
-        // HP phases are attack patterns, separate from the behavior state.
-        const auto& phase = monster.data->phases[monster.phase];
-        if (monster.phase < monster.data->phasesCnt - 1 && monster.hp < phase.hpThresholdAbs) {
+        // HP phase는 공격 패턴이며 행동 상태와 별개다. HP가 다음 phase의 기준값보다 낮아지면 넘어간다.
+        const auto nextPhase = monster.phase + 1;
+        if (nextPhase < monster.data->phasesCnt && monster.hp < monster.data->phases[nextPhase].hpThresholdAbs) {
             AdvanceCombatPhase(monster);
             return false;
         }

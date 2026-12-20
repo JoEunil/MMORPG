@@ -1,4 +1,4 @@
-module;
+﻿module;
 #include <cmath>
 
 module Core.Data.CsvReader;
@@ -14,7 +14,7 @@ namespace Data {
     CsvReader::CsvReader(const std::filesystem::path& path, std::initializer_list<std::string_view> columns)
         : m_path(path), m_input(path, std::ios::binary) {
         if (!m_input)
-            Fail("", "cannot open CSV file");
+            throw std::runtime_error(m_path.string() + ": cannot open");
 
         char bom[3]{};
         m_input.read(bom, sizeof(bom));
@@ -24,17 +24,13 @@ namespace Data {
         }
 
         std::vector<std::string> header;
-        if (!ReadRecord(header))
-            Fail("", "missing header");
-        for (std::size_t index = 0; index < header.size(); ++index) {
-            if (header[index].empty() || !m_columns.emplace(header[index], index).second)
-                Fail(header[index], "empty or duplicate column name");
-        }
+        const bool hasHeader = ReadRecord(header);
+        Require(hasHeader);
+        for (std::size_t index = 0; index < header.size(); ++index)
+            Require(!header[index].empty() && m_columns.emplace(header[index], index).second, header[index]);
         for (const auto column : columns)
-            if (!m_columns.contains(std::string(column)))
-                Fail(column, "missing required column");
-        if (m_columns.size() != columns.size())
-            Fail("", "unexpected column in header");
+            Require(m_columns.contains(std::string(column)), column);
+        Require(m_columns.size() == columns.size());
     }
 
     bool CsvReader::ReadRecord(std::vector<std::string>& fields) {
@@ -48,10 +44,7 @@ namespace Data {
         for (;;) {
             const int next = m_input.get();
             if (next == std::char_traits<char>::eof()) {
-                if (m_input.bad())
-                    Fail("", "CSV read failed");
-                if (state == State::Quoted)
-                    Fail("", "unterminated quoted field");
+                Require(!m_input.bad() && state != State::Quoted);
                 if (!consumed)
                     return false;
                 fields.push_back(std::move(field));
@@ -94,8 +87,7 @@ namespace Data {
                 state = State::Quoted;
             }
             else {
-                if (state == State::AfterQuote || character == '"')
-                    Fail("", "invalid quote in CSV field");
+                Require(state != State::AfterQuote && character != '"');
                 field.push_back(character);
             }
         }
@@ -105,8 +97,7 @@ namespace Data {
         while (ReadRecord(m_row)) {
             if (m_blankRecord)
                 continue;
-            if (m_row.size() != m_columns.size())
-                Fail("", "field count does not match header");
+            Require(m_row.size() == m_columns.size());
             return true;
         }
         return false;
@@ -114,8 +105,7 @@ namespace Data {
 
     std::string_view CsvReader::Get(std::string_view column) const {
         const auto found = m_columns.find(std::string(column));
-        if (found == m_columns.end())
-            Fail(column, "unknown column");
+        Require(found != m_columns.end(), column);
         return m_row.at(found->second);
     }
 
@@ -123,13 +113,12 @@ namespace Data {
         const auto text = Get(column);
         float value = 0;
         const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), value);
-        if (error != std::errc{} || end != text.data() + text.size() || !std::isfinite(value))
-            Fail(column, "expected a finite floating-point value within the field's range");
+        Require(error == std::errc{} && end == text.data() + text.size() && std::isfinite(value), column);
         return value;
     }
 
-    void CsvReader::Fail(std::string_view column, std::string_view message) const {
-        throw std::runtime_error(m_path.string() + ":" + std::to_string(m_rowLine) +
-            (column.empty() ? "" : " [" + std::string(column) + "]") + ": " + std::string(message));
+    void CsvReader::Fail(std::string_view column) const {
+        throw std::runtime_error(m_path.string() + ":" + std::to_string(m_rowLine)
+            + (column.empty() ? "" : " [" + std::string(column) + "]") + ": invalid data");
     }
 }

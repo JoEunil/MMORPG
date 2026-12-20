@@ -24,7 +24,9 @@ import Base.Queue.BackPressurePolicy;
 export import :SessionManager;
 
 export namespace Core {
-    const uint16_t CHAT_WORKER_SIZE = 1; // 변경하려면 ChatDestKey 활용해 샤딩 적용 필요.
+    // 제약: 1보다 크게 하려면 ChatDestKey 단위로 이벤트를 샤딩해야 한다.
+    //       Zone 단위로만 나누면 Global 채팅을 모든 워커가 처리해야 한다.
+    const uint16_t CHAT_WORKER_SIZE = 1;
 
     class ChatThreadPool : public ISessionLifecycleListener {
         ChatEventHandler m_handler;
@@ -33,16 +35,13 @@ export namespace Core {
 
         Base::NonBlockingBackPressureQueue<ChatEvent, CHAT_QUEUE_SIZE, CHAT_DEFER_QUEUE_SIZE> m_chatQueue;
 
-        // NonBlockingBackPressureQueue는 primary/defer 전체 FIFO를 보장하지 않는다.
-        // session별 최신 Zone sequence를 공유해 오래된 전환을 폐기한다.
+        // 제약: NonBlockingBackPressureQueue는 기본 큐와 지연 큐를 합친 순서를 보장하지 않는다.
+        //       세션별 최신 Zone 전환 sequence를 두고, 그보다 오래된 전환 이벤트는 버린다.
         std::mutex m_zoneSequenceMutex;
         std::unordered_map<uint64_t, uint64_t> m_currentZoneSequence;
 
         std::vector<std::thread> m_workerThreadPool;
         std::atomic<bool> m_running = false;
-        // 일단 싱글 스레드, Chat Filtering 등 CPU 부하 작업이 추가되면 스레드 수 늘리기.
-        // 스레드 늘린다면 Group 단위로 샤딩. ChatDestKey 활용.
-        // zone 단위로만 샤딩한다면, guild, party 채팅을 위해서 전체 zone에 동일 채팅을 처리해야됨.
 
       public:
         ChatThreadPool(INetworkSender& sender, PacketWriter& writer, CorePerfCollector& perfCollector)
@@ -128,7 +127,6 @@ export namespace Core {
             errorLogger->LogError("ChatThreadPool", "zone transition queue overflow", {{"func", __func__}, {"session", session}, {"zoneID", zoneID}});
         }
 
-        // EnqueueChat으로 같이 처리하면 코드가 복잡해짐
         void EnqueueZoneJoin(uint64_t session, uint16_t dest) {
             ChatZoneJoinEvent e{.senderSessionID = session, .zoneID = dest};
             EnqueueZoneTransition(e);

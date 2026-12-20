@@ -3,177 +3,182 @@
 #include <cstdint>
 
 module Core.Data.HuntingZone;
-import <limits>;
-import <set>;
-import <tuple>;
-import <stdexcept>;
-import <string>;
-import <vector>;
+import <algorithm>;
 import <array>;
+import <set>;
+import <stdexcept>;
+import <tuple>;
+import <vector>;
 import <filesystem>;
 
 import Core.Data.CsvReader;
-import Core.Data.Skill;
 import Core.Data.Growth;
+import Core.Data.Monster;
+import Core.Data.Skill;
 import Core.World.Config;
 
 namespace Data {
     namespace {
-        bool HasHuntingMonster(const std::vector<HuntingZoneData>& definitions, uint16_t zone, uint16_t type) {
-            return zone >= 2 && zone <= definitions.size() && type < 3 &&
-                (type != 2 || definitions[zone - 1].bossHp != 0);
+        struct ArchetypeStats {
+            uint32_t hp = 0;
+            uint32_t attack = 0;
+            uint32_t exp = 0;
+            uint64_t gold = 0;
+        };
+
+        struct ZoneStats {
+            uint16_t minLevel = 0;
+            uint16_t maxLevel = 0;
+            std::array<ArchetypeStats, MONSTER_ARCHETYPE_COUNT> monsters;
+        };
+
+        constexpr std::size_t Index(MonsterArchetype type) {
+            return static_cast<std::size_t>(type);
         }
 
-        std::vector<HuntingZoneData> LoadZones(const std::filesystem::path& path) {
-            CsvReader csv(path, {"zoneID", "label", "minLevel", "maxLevel", "regularHp", "strongHp", "bossHp",
-                "regularAttack", "strongAttack", "bossAttack", "regularExp", "strongExp", "bossExp", "regularGold", "strongGold"});
-            std::vector<HuntingZoneData> result;
-            while (csv.ReadRow()) {
-                HuntingZoneData zone{
-                    .zoneID = csv.GetUnsigned<uint16_t>("zoneID"),
-                    .label = std::string(csv.Get("label")),
-                    .minLevel = csv.GetUnsigned<uint16_t>("minLevel"),
-                    .maxLevel = csv.GetUnsigned<uint16_t>("maxLevel"),
-                    .regularHp = csv.GetUnsigned<uint32_t>("regularHp"),
-                    .strongHp = csv.GetUnsigned<uint32_t>("strongHp"),
-                    .bossHp = csv.GetUnsigned<uint32_t>("bossHp"),
-                    .regularAttack = csv.GetUnsigned<uint32_t>("regularAttack"),
-                    .strongAttack = csv.GetUnsigned<uint32_t>("strongAttack"),
-                    .bossAttack = csv.GetUnsigned<uint32_t>("bossAttack"),
-                    .regularExp = csv.GetUnsigned<uint32_t>("regularExp"),
-                    .strongExp = csv.GetUnsigned<uint32_t>("strongExp"),
-                    .bossExp = csv.GetUnsigned<uint32_t>("bossExp"),
-                    .regularGold = csv.GetUnsigned<uint64_t>("regularGold"),
-                    .strongGold = csv.GetUnsigned<uint64_t>("strongGold")
-                };
-                if (zone.zoneID != result.size() + 1 || zone.zoneID > Core::ZONE_COUNT)
-                    csv.Fail("zoneID", "zone IDs must be consecutive from 1 and match the world layout");
-                if (zone.label.empty() || zone.label.find('\0') != std::string::npos)
-                    csv.Fail("label", "zone label must be nonempty and cannot contain a null character");
-                if (zone.regularHp > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()) || zone.strongHp > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()) || zone.bossHp > static_cast<uint32_t>(std::numeric_limits<int32_t>::max()))
-                    csv.Fail("regularHp/strongHp/bossHp", "HP must fit INT32_MAX");
-                if (zone.zoneID == Core::TOWN_ZONE_ID) {
-                    if (zone.minLevel || zone.maxLevel || zone.regularHp || zone.strongHp || zone.bossHp || zone.regularAttack ||
-                        zone.strongAttack || zone.bossAttack || zone.regularExp || zone.strongExp || zone.bossExp || zone.regularGold || zone.strongGold)
-                        csv.Fail("zoneID", "town cannot contain hunting stats");
-                }
-                else {
-                    if (zone.minLevel == 0 || zone.maxLevel < zone.minLevel || zone.maxLevel > growthMaxLevel)
-                        csv.Fail("minLevel/maxLevel", "invalid hunting level interval");
-                    if (zone.regularHp == 0 || zone.strongHp == 0)
-                        csv.Fail("regularHp/strongHp", "regular and strong monsters require positive HP");
-                    if (zone.regularAttack == 0 || zone.strongAttack == 0)
-                        csv.Fail("regularAttack/strongAttack", "regular and strong monsters require positive attack");
-                    if ((zone.bossHp == 0 && (zone.bossAttack != 0 || zone.bossExp != 0)) || (zone.bossHp != 0 && zone.bossAttack == 0))
-                        csv.Fail("bossHp/bossAttack/bossExp", "boss stats must agree with boss availability");
-                }
-                result.push_back(std::move(zone));
-            }
-            if (result.size() != Core::ZONE_COUNT)
-                csv.Fail("zoneID", "expected one row for every world zone, including town");
-            return result;
+        ZoneStats ReadZoneStats(const CsvReader& csv) {
+            ZoneStats zone{.minLevel = csv.GetUnsigned<uint16_t>("minLevel"), .maxLevel = csv.GetUnsigned<uint16_t>("maxLevel")};
+            zone.monsters[Index(MonsterArchetype::Regular)] = ArchetypeStats{
+                .hp = csv.GetUnsigned<uint32_t>("regularHp"),
+                .attack = csv.GetUnsigned<uint32_t>("regularAttack"),
+                .exp = csv.GetUnsigned<uint32_t>("regularExp"),
+                .gold = csv.GetUnsigned<uint64_t>("regularGold")
+            };
+            zone.monsters[Index(MonsterArchetype::Strong)] = ArchetypeStats{
+                .hp = csv.GetUnsigned<uint32_t>("strongHp"),
+                .attack = csv.GetUnsigned<uint32_t>("strongAttack"),
+                .exp = csv.GetUnsigned<uint32_t>("strongExp"),
+                .gold = csv.GetUnsigned<uint64_t>("strongGold")
+            };
+            // 보스는 골드를 주지 않는다.
+            zone.monsters[Index(MonsterArchetype::Boss)] = ArchetypeStats{
+                .hp = csv.GetUnsigned<uint32_t>("bossHp"),
+                .attack = csv.GetUnsigned<uint32_t>("bossAttack"),
+                .exp = csv.GetUnsigned<uint32_t>("bossExp")
+            };
+            return zone;
         }
 
-        void ApplyHuntingStats(MonsterData& monster, const HuntingZoneData& source, std::size_t type) {
-            monster.maxHp = type == 0 ? source.regularHp : type == 1 ? source.strongHp : source.bossHp;
-            monster.attack = type == 0 ? source.regularAttack : type == 1 ? source.strongAttack : source.bossAttack;
-            monster.reward = Reward{.exp = type == 0 ? source.regularExp : type == 1 ? source.strongExp : source.bossExp, .gold = type == 0 ? source.regularGold : type == 1 ? source.strongGold : 0};
+        bool IsEmpty(const ArchetypeStats& stats) {
+            return stats.hp == 0 && stats.attack == 0 && stats.exp == 0 && stats.gold == 0;
+        }
+
+        bool IsValidTownStats(const ZoneStats& zone) {
+            return zone.minLevel == 0 && zone.maxLevel == 0 && std::ranges::all_of(zone.monsters, IsEmpty);
+        }
+
+        // 일반·강한 몬스터는 반드시 있고, 보스는 HP가 0이면 없는 것으로 본다.
+        bool IsValidHuntingStats(const ZoneStats& zone) {
+            const auto& regular = zone.monsters[Index(MonsterArchetype::Regular)];
+            const auto& strong = zone.monsters[Index(MonsterArchetype::Strong)];
+            const auto& boss = zone.monsters[Index(MonsterArchetype::Boss)];
+            return zone.minLevel > 0 && zone.minLevel <= zone.maxLevel && zone.maxLevel <= growthMaxLevel
+                && regular.hp > 0 && regular.attack > 0
+                && strong.hp > 0 && strong.attack > 0
+                && (boss.hp == 0 ? IsEmpty(boss) : boss.attack > 0)
+                && std::ranges::all_of(zone.monsters, [](const ArchetypeStats& stats) { return FitsInt32(stats.hp); });
+        }
+
+        void ApplyZoneStats(MonsterData& monster, const ArchetypeStats& stats) {
+            monster.maxHp = stats.hp;
+            monster.attack = stats.attack;
+            monster.reward = Reward{.exp = stats.exp, .gold = stats.gold};
             for (std::size_t phase = 0; phase < monster.phasesCnt; ++phase)
                 monster.phases[phase].ComputeThreshold(monster.maxHp);
         }
-
-        std::vector<std::array<MonsterData, 3>> BuildHuntingMonsters(const std::vector<HuntingZoneData>& definitions,
-            const std::vector<MonsterData>& monsters, std::size_t monsterSkillCount, const std::filesystem::path& source) {
-            std::vector<std::array<MonsterData, 3>> result;
-            result.reserve(definitions.size() - 1);
-            for (std::size_t zone = 1; zone < definitions.size(); ++zone) {
-                result.push_back({monsters[0], monsters[1], monsters[2]});
-                for (std::size_t type = 0; type < result.back().size(); ++type) {
-                    auto& monster = result.back()[type];
-                    ApplyHuntingStats(monster, definitions[zone], type);
-                    if (monster.maxHp != 0)
-                        ValidateMonsterData(monster, monsterSkillCount, source);
-                }
-            }
-            return result;
-        }
-
-        void ApplySkillOverrides(const std::filesystem::path& path, const std::vector<HuntingZoneData>& definitions,
-            std::vector<std::array<MonsterData, 3>>& result, std::size_t monsterSkillCount) {
-            CsvReader csv(path, {"zoneID", "monsterType", "phaseIndex", "stepIndex", "skillID", "delayTicks"});
-            std::set<std::tuple<uint16_t, uint16_t, uint8_t, uint16_t>> seen;
-            while (csv.ReadRow()) {
-                const auto zone = csv.GetUnsigned<uint16_t>("zoneID");
-                const auto type = csv.GetUnsigned<uint16_t>("monsterType");
-                if (!HasHuntingMonster(definitions, zone, type))
-                    csv.Fail("zoneID/monsterType", "unknown or unavailable hunting monster");
-                auto& monster = result[zone - 2][type];
-                const auto phase = csv.GetUnsigned<uint8_t>("phaseIndex");
-                if (phase >= monster.phasesCnt)
-                    csv.Fail("phaseIndex", "unknown monster phase");
-                const auto step = csv.GetUnsigned<uint16_t>("stepIndex");
-                if (step >= monster.phases[phase].stepCnt)
-                    csv.Fail("stepIndex", "unknown monster step");
-                if (!seen.emplace(zone, type, phase, step).second)
-                    csv.Fail("stepIndex", "duplicate hunting skill override");
-                const auto skill = csv.GetUnsigned<uint16_t>("skillID");
-                if (skill >= monsterSkillCount)
-                    csv.Fail("skillID", "unknown monster skill ID");
-                monster.phases[phase].steps[step] = SkillStep{.skillID = skill, .delayTicks = csv.GetUnsigned<uint32_t>("delayTicks")};
-            }
-        }
-
-        std::vector<HuntingSpecies> LoadSpecies(const std::filesystem::path& path, const std::vector<HuntingZoneData>& definitions,
-            std::vector<std::array<uint16_t, 3>>& ids) {
-            CsvReader csv(path, {"speciesID", "zoneID", "monsterType", "name"});
-            std::vector<HuntingSpecies> result;
-            std::vector<std::array<bool, 3>> seen(definitions.size() + 1);
-            ids.assign(definitions.size() + 1, {0, 1, 2});
-            while (csv.ReadRow()) {
-                HuntingSpecies entry{
-                    .id = csv.GetUnsigned<uint16_t>("speciesID"),
-                    .zone = csv.GetUnsigned<uint16_t>("zoneID"),
-                    .monsterType = csv.GetUnsigned<uint16_t>("monsterType"),
-                    .name = std::string(csv.Get("name"))
-                };
-                if (!HasHuntingMonster(definitions, entry.zone, entry.monsterType))
-                    csv.Fail("zoneID/monsterType", "unknown or unavailable hunting monster");
-                if (entry.name.empty() || entry.name.find('\0') != std::string::npos)
-                    csv.Fail("name", "species name must be nonempty and cannot contain a null character");
-                if (seen[entry.zone][entry.monsterType])
-                    csv.Fail("monsterType", "duplicate species for this zone and monster type");
-                for (std::size_t type = 0; type < 3; ++type)
-                    if (seen[entry.zone][type] && ids[entry.zone][type] == entry.id)
-                        csv.Fail("speciesID", "species IDs must be unique within a zone");
-                seen[entry.zone][entry.monsterType] = true;
-                ids[entry.zone][entry.monsterType] = entry.id;
-                result.push_back(std::move(entry));
-            }
-            for (uint16_t zone = 2; zone <= definitions.size(); ++zone)
-                for (uint16_t type = 0; type < 3; ++type)
-                    if (HasHuntingMonster(definitions, zone, type) && !seen[zone][type])
-                        csv.Fail("zoneID/monsterType", "missing species for zone " + std::to_string(zone) + " type " + std::to_string(type));
-            return result;
-        }
     }
 
+    // 사냥터 몬스터는 세 단계로 만든다.
+    // 1. Monsters.csv의 종류별 기본 몬스터를 모든 Zone에 복사한다.
+    // 2. HuntingZones.csv의 Zone별 HP·공격력·보상으로 덮어쓴다.
+    // 3. HuntingSkillOverrides.csv로 특정 스텝의 스킬을 바꾼다.
     HuntingTable::HuntingTable(const std::filesystem::path& directory, const SkillTable& skills) {
         const auto monsterSkillCount = skills.monster.size();
-        const auto monsters = LoadMonsterData(directory, monsterSkillCount);
-        const auto zonesPath = directory / "HuntingZones.csv";
-        zones = LoadZones(zonesPath);
-        zoneMonsters = BuildHuntingMonsters(zones, monsters, monsterSkillCount, zonesPath);
-        ApplySkillOverrides(directory / "HuntingSkillOverrides.csv", zones, zoneMonsters, monsterSkillCount);
-        species = LoadSpecies(directory / "HuntingSpecies.csv", zones, speciesIDs);
+        const auto baseMonsters = LoadMonsterData(directory, monsterSkillCount);
+        LoadZones(directory / "HuntingZones.csv", baseMonsters, monsterSkillCount);
+        ApplySkillOverrides(directory / "HuntingSkillOverrides.csv", monsterSkillCount);
+        LoadSpecies(directory / "HuntingSpecies.csv");
     }
 
-    uint16_t HuntingTable::HuntingSpeciesID(uint16_t zone, uint16_t archetype) const {
-        return zone < speciesIDs.size() && archetype < 3 ? speciesIDs[zone][archetype] : archetype;
+    void HuntingTable::LoadZones(const std::filesystem::path& path, const std::vector<MonsterData>& baseMonsters, std::size_t monsterSkillCount) {
+        CsvReader csv(path, {"zoneID", "label", "minLevel", "maxLevel", "regularHp", "strongHp", "bossHp",
+            "regularAttack", "strongAttack", "bossAttack", "regularExp", "strongExp", "bossExp", "regularGold", "strongGold"});
+        while (csv.ReadRow()) {
+            const auto zoneID = csv.GetUnsigned<uint16_t>("zoneID");
+            const auto stats = ReadZoneStats(csv);
+            csv.Require(zoneID == zones.size() + 1 && zoneID <= Core::ZONE_COUNT, "zoneID");
+            csv.Require(IsValidName(csv.Get("label")), "label");
+            csv.Require(zoneID == Core::TOWN_ZONE_ID ? IsValidTownStats(stats) : IsValidHuntingStats(stats));
+
+            auto& zone = zones.emplace_back(ZoneMonsters{.monsters = {baseMonsters[0], baseMonsters[1], baseMonsters[2]}});
+            for (std::size_t type = 0; type < MONSTER_ARCHETYPE_COUNT; ++type) {
+                zone.speciesIDs[type] = static_cast<uint16_t>(type);
+                zone.available[type] = stats.monsters[type].hp != 0;
+                if (!zone.available[type])
+                    continue;
+                ApplyZoneStats(zone.monsters[type], stats.monsters[type]);
+                ValidateMonsterData(zone.monsters[type], monsterSkillCount, path);
+            }
+        }
+        csv.Require(zones.size() == Core::ZONE_COUNT, "zoneID");
+    }
+
+    void HuntingTable::ApplySkillOverrides(const std::filesystem::path& path, std::size_t monsterSkillCount) {
+        CsvReader csv(path, {"zoneID", "monsterType", "phaseIndex", "stepIndex", "skillID", "delayTicks"});
+        std::set<std::tuple<uint16_t, uint16_t, uint8_t, uint16_t>> overridden;
+        while (csv.ReadRow()) {
+            const auto zoneID = csv.GetUnsigned<uint16_t>("zoneID");
+            const auto type = csv.GetUnsigned<uint16_t>("monsterType");
+            csv.Require(HasMonster(zoneID, type), "monsterType");
+            auto& monster = zones[zoneID - 1].monsters[type];
+            const auto phase = csv.GetUnsigned<uint8_t>("phaseIndex");
+            csv.Require(phase < monster.phasesCnt, "phaseIndex");
+            const auto step = csv.GetUnsigned<uint16_t>("stepIndex");
+            csv.Require(step < monster.phases[phase].stepCnt, "stepIndex");
+            const bool firstOverride = overridden.emplace(zoneID, type, phase, step).second;
+            csv.Require(firstOverride, "stepIndex");
+            const auto skill = csv.GetUnsigned<uint16_t>("skillID");
+            csv.Require(skill < monsterSkillCount, "skillID");
+            monster.phases[phase].steps[step] = SkillStep{.skillID = skill, .delayTicks = csv.GetUnsigned<uint32_t>("delayTicks")};
+        }
+    }
+
+    void HuntingTable::LoadSpecies(const std::filesystem::path& path) {
+        CsvReader csv(path, {"speciesID", "zoneID", "monsterType", "name"});
+        std::vector<std::array<bool, MONSTER_ARCHETYPE_COUNT>> assigned(zones.size());
+        while (csv.ReadRow()) {
+            const auto speciesID = csv.GetUnsigned<uint16_t>("speciesID");
+            const auto zoneID = csv.GetUnsigned<uint16_t>("zoneID");
+            const auto type = csv.GetUnsigned<uint16_t>("monsterType");
+            csv.Require(HasMonster(zoneID, type) && !assigned[zoneID - 1][type], "monsterType");
+            csv.Require(IsValidName(csv.Get("name")), "name");
+            auto& zone = zones[zoneID - 1];
+            auto& zoneAssigned = assigned[zoneID - 1];
+            for (std::size_t other = 0; other < MONSTER_ARCHETYPE_COUNT; ++other)
+                csv.Require(!zoneAssigned[other] || zone.speciesIDs[other] != speciesID, "speciesID");
+            zoneAssigned[type] = true;
+            zone.speciesIDs[type] = speciesID;
+        }
+        for (std::size_t index = 0; index < zones.size(); ++index) {
+            for (std::size_t type = 0; type < MONSTER_ARCHETYPE_COUNT; ++type)
+                csv.Require(!zones[index].available[type] || assigned[index][type], "monsterType");
+        }
+    }
+
+    bool HuntingTable::HasMonster(uint16_t zoneID, uint16_t monsterType) const {
+        return zoneID >= 1 && zoneID <= zones.size() && monsterType < MONSTER_ARCHETYPE_COUNT
+            && zones[zoneID - 1].available[monsterType];
+    }
+
+    uint16_t HuntingTable::HuntingSpeciesID(uint16_t zoneID, uint16_t monsterType) const {
+        if (zoneID == 0 || zoneID > zones.size() || monsterType >= MONSTER_ARCHETYPE_COUNT)
+            return monsterType;
+        return zones[zoneID - 1].speciesIDs[monsterType];
     }
 
     const MonsterData& HuntingTable::GetHuntingMonsterData(uint16_t zoneID, uint16_t monsterType) const {
-        if (!HasHuntingMonster(zones, zoneID, monsterType))
+        if (!HasMonster(zoneID, monsterType))
             throw std::out_of_range("Monster type is not available in this hunting zone.");
-        return zoneMonsters[zoneID - 2][monsterType];
+        return zones[zoneID - 1].monsters[monsterType];
     }
 }

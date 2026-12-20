@@ -10,7 +10,7 @@ import Core.Packet.Types;
 export namespace Core {
     struct ChatDestKey {
         CHAT_SCOPE scope;
-        uint64_t id; // zone, party, guild, targetChatID
+        uint64_t id; // Zone: zoneID, Whisper: 대상 chatID, Global: 쓰지 않음
         bool operator==(const ChatDestKey& other) const noexcept { return scope == other.scope && id == other.id; }
     };
 
