@@ -137,7 +137,6 @@ namespace Core {
     }
 
     void CacheResponseHandler::CharacterStateResponse(uint64_t sessionID, const MsgCharacterStateResBody* body) {
-        //client에서는 full snapshot 받을 때 까지 로딩 화면
         if (body->resStatus != 0) {
             auto character = BuildCharacterState(sessionID, *body);
             if (!lobbyZone.ImmigrateChar(sessionID, character)) {

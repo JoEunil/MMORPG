@@ -16,7 +16,7 @@ import Base.Queue.BackPressurePolicy;
 import Core.Interface.IMessage;
 
 export namespace Core {
-	// 수신 큐
+	// Cache 응답을 받아 CacheResponseHandler로 넘기는 큐
 	class InMemoryQueue :public IMessageQueue{
 		std::vector<std::thread> m_threads;
 		Base::RingQueue<CoreMessagePool::ScopedMessage, MQ_SIZE> m_sharedQueue;

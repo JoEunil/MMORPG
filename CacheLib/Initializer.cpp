@@ -66,7 +66,7 @@ namespace Cache {
                 [this](uint64_t characterID, uint64_t flushedLsn) { walManager.OnInventoryFlushed(characterID, flushedLsn); })
             , dispatcher(flush, cache_inventory, cache_currency, clock)
             , walManager(cache_inventory, connectionPoolGame, items, walFsyncInterval, std::move(walPrefix))
-            , responses(sendRelay, responseWriter, messagePool)
+            , responses(sendRelay, responseWriter)
             , bazaarHandler(responses, dbWorkerBazaar, cache_inventory, bazaarRegistration)
             , currencyHandler(responses, cache_currency)
             , diamondHandler(responses, dbWorkerBazaar)

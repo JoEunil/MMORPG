@@ -64,7 +64,7 @@ namespace Core {
         Components(INetworkSender& networkSender, IPacketPoolManager& packetPoolManager, ISessionAuth& auth,
             IMessageQueue& sendMQ, const Data::GameData& data, IProfileCache* profileCache, IInventoryOperations* inventory)
             : writer(packetPoolManager, data.hunting)
-            , cacheCommandSender(sendMQ, messageWriter, msgPool)
+            , cacheCommandSender(sendMQ, messageWriter)
             , chat(networkSender, writer, perfCollector)
             , sessionManager(chat)
             , lobbyZone(sessionManager)

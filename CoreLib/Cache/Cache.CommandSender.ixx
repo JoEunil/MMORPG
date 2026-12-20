@@ -5,7 +5,6 @@ export module Core.Cache.CommandSender;
 import <string_view>;
 import Base.Queue.BackPressurePolicy;
 
-import Core.Cache.Message.Pool;
 import Core.Cache.CharacterRequestContext;
 import Core.Interface.IMessageQueue;
 import Core.Cache.Message.Writer;
@@ -15,28 +14,24 @@ export namespace Core {
     class CacheCommandSender {
         IMessageQueue& queue;
         const MessageWriter& writer;
-        CoreMessagePool& messagePool;
 
         template<typename Body>
-        Base::EnqueueResult EnqueuePooled(uint64_t sessionID, uint16_t messageType, const Body& body) const;
+        Base::EnqueueResult Enqueue(uint64_t sessionID, uint16_t messageType, const Body& body) const;
 
     public:
-        CacheCommandSender(IMessageQueue& queue, const MessageWriter& writer, CoreMessagePool& messagePool)
-            : queue(queue), writer(writer), messagePool(messagePool) {}
+        CacheCommandSender(IMessageQueue& queue, const MessageWriter& writer)
+            : queue(queue), writer(writer) {}
 
         Base::EnqueueResult EnqueueCharacterStateUpdate(uint64_t sessionID, const CharacterState& character) const;
         Base::EnqueueResult EnqueueGoldDeposit(uint64_t sessionID, uint64_t characterID, uint64_t gold) const;
-
         Base::EnqueueResult EnqueueCharacterList(uint64_t sessionID, uint8_t channelID, uint64_t userID) const;
         Base::EnqueueResult EnqueueCharacterState(uint64_t sessionID, uint8_t channelID, uint64_t userID, uint64_t characterID) const;
         Base::EnqueueResult EnqueueProfileRename(uint64_t sessionID, uint32_t profileID, std::string_view name) const;
         Base::EnqueueResult EnqueueInventory(uint64_t sessionID, uint64_t characterID) const;
         Base::EnqueueResult EnqueueGoldBalance(const CharacterRequestContext& context) const;
         Base::EnqueueResult EnqueueDiamondBalance(const CharacterRequestContext& context) const;
-
         Base::EnqueueResult EnqueueBazaarBuy(const CharacterRequestContext& context, uint64_t listingID) const;
-        Base::EnqueueResult EnqueueBazaarRegister(const CharacterRequestContext& context, uint16_t quantity, uint64_t totalDiamondPrice,
-            uint8_t inventorySlot) const;
+        Base::EnqueueResult EnqueueBazaarRegister(const CharacterRequestContext& context, uint16_t quantity, uint64_t totalDiamondPrice, uint8_t inventorySlot) const;
         Base::EnqueueResult EnqueueBazaarOutboxList(const CharacterRequestContext& context) const;
         Base::EnqueueResult EnqueueBazaarCheckOutbox(const CharacterRequestContext& context) const;
         Base::EnqueueResult EnqueueBazaarCancelListing(const CharacterRequestContext& context, uint64_t listingID) const;

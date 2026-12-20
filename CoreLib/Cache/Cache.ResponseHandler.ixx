@@ -15,7 +15,6 @@ import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 
 export namespace Core {
     class CacheResponseHandler {
-        // 캐시 or db 요청 결과 처리
         LobbyZone& lobbyZone;
         IServerResponseQueue& responses;
         PacketWriter& writer;

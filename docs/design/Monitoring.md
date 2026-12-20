@@ -61,9 +61,9 @@ __송신__
 | 지표 | 내용 |
 |---|---|
 | chatSendCnt | 채팅 송신 수 (수신 대상 수 반영) |
-| broadcastEnqueuCnt · broadcastPopCnt | Broadcast 작업 큐에 넣은 수와 꺼낸 수 |
+| broadcastEnqueueCnt · broadcastPopCnt | Broadcast 작업 큐에 넣은 수와 꺼낸 수 |
 | broadcastSendCnt | Broadcast 송신 수 (수신 대상 수 반영) |
-| brodcastWorkDropCnt | Broadcast 작업 큐가 가득 차 버린 작업 수 |
+| broadcastWorkDropCnt | Broadcast 작업 큐가 가득 차 버린 작업 수 |
 
 __Zone별__
 

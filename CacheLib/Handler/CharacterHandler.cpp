@@ -58,7 +58,7 @@ namespace Cache {
             if (completed->exchange(true))
                 return;
             if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_STATE_RES}, response);
-                result == CacheResponseSender::Result::PoolExhausted || result == CacheResponseSender::Result::Rejected)
+                result == CacheResponseSender::Result::Rejected)
                 Core::errorLogger->LogError("CharacterHandler", "character state response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
         };
         const auto failed = [finish] { finish(Core::MsgCharacterStateResBody{}); };
@@ -142,8 +142,8 @@ namespace Cache {
             }
             const Core::MsgProfileRenameResBody response{.resStatus = static_cast<uint8_t>(success), .profileId = profileId, .version = version};
             const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_PROFILE_RENAME_RES}, response);
-            if (result == CacheResponseSender::Result::PoolExhausted) {
-                Core::errorLogger->LogError("CharacterHandler", "failed to acquire message for rename response",
+            if (result == CacheResponseSender::Result::Rejected) {
+                Core::errorLogger->LogError("CharacterHandler", "rename response queue rejected",
                     {{"func", __func__}, {"sessionID", sessionID}, {"profile_id", profileId}, {"success", success}});
                 return;
             }

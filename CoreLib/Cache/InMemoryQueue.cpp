@@ -63,6 +63,7 @@ namespace Core {
                 t.join();
         }
 
+        // 종료 중이라 남은 캐시 응답은 클라이언트에 보내지 않는다.
         CoreMessagePool::ScopedMessage dropped;
         std::lock_guard<std::mutex> lock(m_queueMutex);
         while (m_sharedQueue.pop(dropped)) {

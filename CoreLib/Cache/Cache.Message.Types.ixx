@@ -112,7 +112,7 @@ export namespace Core {
 
     struct MsgCharacterStateUpdateBody {
         uint64_t charID;
-        uint32_t profileId; // 캐시에서 profile을 내림
+        uint32_t profileId; // 저장할 때 profile 캐시에서 내린다.
         uint16_t attack; // 기본 공격력
         uint16_t level;
         uint32_t exp;
@@ -134,8 +134,8 @@ export namespace Core {
 	struct MsgInventoryUpdateBody {
         uint64_t characterID;
 		uint32_t itemID;
-		uint8_t op; // 1: add, 2: update
-		int16_t change; // 변화값
+		uint8_t op; // 1: 추가(change > 0), 2: 수량 증감
+		int16_t change;
 	};
 
 	struct MsgInventoryUpdateResBody {
@@ -209,8 +209,8 @@ export namespace Core {
         uint32_t itemID;
         uint16_t quantity;
         uint64_t price;        // 개당 가격
-        uint64_t registeredAt; // unix timestamp
-        uint8_t  status;  // 0=TRADING, 1=SOLD, 2=CLAIMED (not a claim entitlement)
+        uint64_t registeredAt; // Unix 시간(초)
+        uint8_t  status;       // 0: 판매 중, 1: 판매 완료, 2: 판매 대금 수령 완료
     };
 
     inline constexpr uint16_t MAX_BAZAAR_MY_LIST = 30;
@@ -223,7 +223,7 @@ export namespace Core {
 
     struct MsgBazaarMyListResBody {
         uint32_t requestID;
-        uint64_t characterID; // Internal owner snapshot; never taken from the TCP request.
+        uint64_t characterID;
         uint8_t resStatus;
         uint16_t count;
         MsgBazaarListing listings[MAX_BAZAAR_MY_LIST];
@@ -273,7 +273,7 @@ export namespace Core {
     };
 
     struct MsgBazaarBuyResBody {
-        uint8_t resStatus; // 0: unavailable, 1: bought, 3: SQL rollback, 4: insufficient, 5: outcome unknown
+        uint8_t resStatus; // 0: 판매 중인 매물 없음, 1: 구매 성공, 3: DB 오류(롤백), 4: 다이아 부족, 5: 결과 미확인
         uint64_t listingID;
         uint32_t itemID;
         uint32_t quantity;
@@ -321,7 +321,7 @@ export namespace Core {
     };
 
     struct MsgBazaarCheckOutboxResBody {
-        uint8_t resStatus; // A cache pass, never a durable acknowledgement; failure may retain a prefix.
+        uint8_t resStatus; // 1: 캐시 반영 완료(DB 저장 완료는 아님), 0: 실패. 실패해도 그 전까지 지급한 아이템은 유지된다.
         uint32_t deliveredCount;
         uint32_t duplicatedCount;
         uint32_t blockedCount;
@@ -336,7 +336,7 @@ export namespace Core {
     };
 
     struct MsgBazaarCancelListingResBody {
-        uint8_t resStatus; // 1 confirms listing cancellation; item return delivery remains separate.
+        uint8_t resStatus; // 0: 실패, 1: 판매 취소 완료(아이템 반환은 배송 경로에서 따로 처리), 5: 결과 미확인
         uint32_t requestID;
         uint64_t listingID;
         uint64_t characterID;
@@ -349,7 +349,7 @@ export namespace Core {
 
     // DB에 확정된 version을 zone으로 되돌리기 위한 응답.
     struct MsgProfileRenameResBody {
-        uint8_t  resStatus; //  0=실패(DB 오류), 1=성공, 2=거부(같은 profile_id에 rename 진행 중)
+        uint8_t  resStatus; // 0: 실패(DB 오류, 또는 같은 profile_id의 이름 변경이 진행 중), 1: 성공
         uint32_t profileId;
         uint32_t version; // 실패 시 0
     };
