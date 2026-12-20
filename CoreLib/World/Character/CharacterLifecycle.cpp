@@ -118,7 +118,7 @@ namespace Core {
         return true;
     }
 
-    bool CharacterLifecycle::DescribeOrRespawnInTown(uint64_t sessionID, uint64_t characterID, bool replay, ZoneChangeResult& result) {
+    bool CharacterLifecycle::RespawnInTown(uint64_t sessionID, uint64_t characterID, ZoneChangeResult& result) {
         if (!WorldMap::CanStandAt(TOWN_SPAWN_X, TOWN_SPAWN_Y))
             return false;
         auto* member = characters.Find(sessionID);
@@ -126,41 +126,34 @@ namespace Core {
             return false;
 
         auto& character = *member;
-        if (character.characterID != characterID)
+        if (character.characterID != characterID || character.hp != 0 || character.maxHp <= 0 || character.maxMp < 0)
             return false;
-        if (replay) {
-            if (character.hp <= 0 || character.hp != character.maxHp || character.mp != character.maxMp || character.x != TOWN_SPAWN_X ||
-                character.y != TOWN_SPAWN_Y)
-                return false;
-        } else {
-            if (character.hp != 0 || character.maxHp <= 0 || character.maxMp < 0)
-                return false;
 
-            const auto [x, y] = GetCell(TOWN_SPAWN_X, TOWN_SPAWN_Y, area);
-            auto& destination = cells[y][x];
-            const bool movedCell = character.cellX != x || character.cellY != y;
-            try {
-                if (movedCell)
-                    destination.charSessions.reserve(destination.charSessions.size() + 1);
-                destination.dirtyChar.reserve(destination.dirtyChar.size() + 1);
-            } catch (const std::bad_alloc&) {
-                return false;
-            }
-            characters.ClearEffects(sessionID, character.zoneInternalID);
+        const auto [x, y] = GetCell(TOWN_SPAWN_X, TOWN_SPAWN_Y, area);
+        auto& destination = cells[y][x];
+        const bool movedCell = character.cellX != x || character.cellY != y;
+        try {
             if (movedCell)
-                characters.RemoveFromCell(character);
-            character.parryWindowTicks = 0;
-            character.hp = character.maxHp;
-            character.mp = character.maxMp;
-            character.x = TOWN_SPAWN_X;
-            character.y = TOWN_SPAWN_Y;
-            character.dir = 0;
-            character.moveBudget = 0.0f;
-            character.dirtyBit |= RESPAWN_DIRTY_FIELDS;
-            if (movedCell)
-                characters.AddToCell(character, x, y);
-            destination.dirtyChar.push_back(character.zoneInternalID);
+                destination.charSessions.reserve(destination.charSessions.size() + 1);
+            destination.dirtyChar.reserve(destination.dirtyChar.size() + 1);
+        } catch (const std::bad_alloc&) {
+            return false;
         }
+        characters.ClearEffects(sessionID, character.zoneInternalID);
+        if (movedCell)
+            characters.RemoveFromCell(character);
+        character.parryWindowTicks = 0;
+        character.hp = character.maxHp;
+        character.mp = character.maxMp;
+        character.x = TOWN_SPAWN_X;
+        character.y = TOWN_SPAWN_Y;
+        character.dir = 0;
+        character.moveBudget = 0.0f;
+        character.dirtyBit |= RESPAWN_DIRTY_FIELDS;
+        if (movedCell)
+            characters.AddToCell(character, x, y);
+        destination.dirtyChar.push_back(character.zoneInternalID);
+
         result = ZoneChangeResult{
             .zoneID = zoneID,
             .chatID = 0,

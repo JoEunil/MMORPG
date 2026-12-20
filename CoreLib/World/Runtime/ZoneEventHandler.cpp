@@ -39,7 +39,7 @@ namespace Core {
             return;
         }
         ZoneChangeResult result;
-        switch (zone.Respawn(sessionID, respawn.characterID, request.ownershipEpoch, respawn.status == RespawnRequest::Status::Replay, zoneTransfer, result)) {
+        switch (zone.Respawn(sessionID, respawn.characterID, request.ownershipEpoch, zoneTransfer, result)) {
         case ZoneState::RespawnResult::TransferStarted:
             return;
         case ZoneState::RespawnResult::RespawnedInTown:
@@ -76,7 +76,7 @@ namespace Core {
                 errorLogger->LogError("ZoneEventHandler", "could not roll back transfer admission", {{"func", __func__}, {"sessionID", sessionID}});
             return;
         }
-        zone.CommitZoneArrival(sessionID, committed->profileID, committed->profileVersion, !returning && !snapshot->IsRespawn(), snapshot->skillSlot, snapshot->aimAngle);
+        zone.UpdateProfileVersion(sessionID, committed->profileID, committed->profileVersion);
         if (returning) {
             if (snapshot->IsRespawn())
                 SendZoneChangeFailed(sessionID);

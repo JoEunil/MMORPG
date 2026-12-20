@@ -125,11 +125,10 @@ export namespace Core {
             return m_lifecycle.AdmitLobbyCharacter(sessionID, std::move(incoming), result);
         }
         // result is valid only for RespawnedInTown.
-        RespawnResult Respawn(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, bool replay, IZoneTransfer& zoneTransfer, ZoneChangeResult& result);
+        RespawnResult Respawn(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch, IZoneTransfer& zoneTransfer, ZoneChangeResult& result);
         bool TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result) {
             return m_lifecycle.TryResolveZoneTransfer(transfer, returning, result);
         }
-        void CommitZoneArrival(uint64_t sessionID, uint32_t profileID, uint32_t profileVersion, bool replayAction, uint8_t skillSlot, float aimAngle);
         void UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version) {
             m_lifecycle.UpdateProfileVersion(sessionID, profileID, version);
         }

@@ -42,11 +42,11 @@ namespace Core {
     }
 
     ZoneState::RespawnResult ZoneState::Respawn(uint64_t sessionID, uint64_t characterID, uint64_t ownershipEpoch,
-        bool replay, IZoneTransfer& zoneTransfer, ZoneChangeResult& result) {
+        IZoneTransfer& zoneTransfer, ZoneChangeResult& result) {
         if (m_zoneID != TOWN_ZONE_ID)
             return m_lifecycle.StartRespawnTransfer(sessionID, characterID, ownershipEpoch, zoneTransfer)
                 ? RespawnResult::TransferStarted : RespawnResult::Failed;
-        return m_lifecycle.DescribeOrRespawnInTown(sessionID, characterID, replay, result)
+        return m_lifecycle.RespawnInTown(sessionID, characterID, result)
             ? RespawnResult::RespawnedInTown : RespawnResult::Failed;
     }
 
@@ -77,20 +77,12 @@ namespace Core {
             transfer->y = y;
             transfer->moveBudget = moveBudget;
             transfer->dir = dir;
-            transfer->skillSlot = action.skillSlot;
-            transfer->aimAngle = action.aimAngle;
+            // 정책: 경계를 넘는 요청의 스킬 입력은 버린다. 도착한 Zone에서는 다음 입력부터 처리한다.
             m_lifecycle.TryStartZoneTransfer(destination, transfer, zoneTransfer);
             return;
         }
 
         ApplySkillAndAddToDirtyList(sessionID, action.skillSlot, action.aimAngle);
-    }
-
-    void ZoneState::CommitZoneArrival(uint64_t sessionID, uint32_t profileID, uint32_t profileVersion,
-        bool replayAction, uint8_t skillSlot, float aimAngle) {
-        UpdateProfileVersion(sessionID, profileID, profileVersion);
-        if (replayAction)
-            ApplySkillAndAddToDirtyList(sessionID, skillSlot, aimAngle);
     }
 
     void ZoneState::ApplySkillAndAddToDirtyList(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {

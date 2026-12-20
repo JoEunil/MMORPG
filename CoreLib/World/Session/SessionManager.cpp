@@ -122,7 +122,7 @@ namespace Core {
         if (session.disconnectQueued || !session.authenticated || !session.authCompleted)
             return {};
         const auto status = session.zoneTransition.CheckRespawn(zoneID, ownershipEpoch);
-        if (status == RespawnRequest::Status::Ready || status == RespawnRequest::Status::Replay)
+        if (status == RespawnRequest::Status::Ready)
             return RespawnRequest{.status = status, .characterID = session.characterID};
         return RespawnRequest{.status = status};
     }
@@ -143,21 +143,9 @@ namespace Core {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
         resync.reset();
         auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
-        {
-            std::shared_lock lock(shard.smutex);
-            const auto* session = FindSessionLocked(shard, sessionID);
-            if (!CanAct(session) || !session->zoneTransition.CheckAction(zoneID, ownershipEpoch, resync))
-                return false;
-            if (!session->zoneTransition.HasRespawnRequest())
-                return true;
-        }
-
-        std::unique_lock lock(shard.smutex);
-        auto* session = FindSessionLocked(shard, sessionID);
-        if (!CanAct(session) || !session->zoneTransition.CheckAction(zoneID, ownershipEpoch, resync))
-            return false;
-        session->zoneTransition.ClearRespawnRequest();
-        return true;
+        std::shared_lock lock(shard.smutex);
+        const auto* session = FindSessionLocked(shard, sessionID);
+        return CanAct(session) && session->zoneTransition.CheckAction(zoneID, ownershipEpoch, resync);
     }
 
     bool SessionManager::BeginZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer) {

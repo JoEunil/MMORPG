@@ -63,22 +63,14 @@ namespace Core {
             return RespawnRequest::Status::Ignored;
         if (pendingTransfer || expectedEpoch == std::numeric_limits<uint64_t>::max())
             return RespawnRequest::Status::Rejected;
-        if (ownershipEpoch == expectedEpoch)
-            return RespawnRequest::Status::Ready;
-        if (zoneID == TOWN_ZONE_ID && lastRespawnRequestEpoch == expectedEpoch && ownershipEpoch == expectedEpoch + 1)
-            return RespawnRequest::Status::Replay;
-        return RespawnRequest::Status::Rejected;
+        // 제약: 같은 epoch의 요청이 둘 이상 들어오면 먼저 처리된 것만 반영한다. 뒤의 것은 응답 없이 버리고, 클라이언트 재요청은 재동기화로 받는다.
+        return ownershipEpoch == expectedEpoch ? RespawnRequest::Status::Ready : RespawnRequest::Status::Ignored;
     }
 
     bool SessionZoneTransition::CompleteTownRespawn(uint64_t expectedEpoch) {
-        if (zoneID != TOWN_ZONE_ID || pendingTransfer || expectedEpoch == std::numeric_limits<uint64_t>::max())
+        if (zoneID != TOWN_ZONE_ID || pendingTransfer || expectedEpoch == std::numeric_limits<uint64_t>::max() || ownershipEpoch != expectedEpoch)
             return false;
-        if (ownershipEpoch == expectedEpoch) {
-            lastRespawnRequestEpoch = expectedEpoch;
-            UpdateOwnership(TOWN_ZONE_ID);
-        } else if (lastRespawnRequestEpoch != expectedEpoch || ownershipEpoch != expectedEpoch + 1) {
-            return false;
-        }
+        UpdateOwnership(TOWN_ZONE_ID);
         return true;
     }
 
@@ -116,11 +108,8 @@ namespace Core {
         if (!MatchesTransfer(transfer, targetZoneID, returning))
             return false;
         pendingTransfer.reset();
-        if (!returning) {
-            if (targetZoneID != 0 && transfer->IsRespawn())
-                lastRespawnRequestEpoch = transfer->ownershipEpoch;
+        if (!returning)
             UpdateOwnership(targetZoneID);
-        }
         return true;
     }
 
@@ -132,8 +121,10 @@ namespace Core {
                 return std::nullopt;
             return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch, .alreadyPending = true};
         }
-        const bool replay = zoneID == TOWN_ZONE_ID && lastRespawnRequestEpoch == expectedEpoch && ownershipEpoch == expectedEpoch + 1;
-        if (ownershipEpoch != expectedEpoch && !replay)
+        // 지난 epoch의 요청은 이미 처리된 부활의 재요청으로 보고, 현재 소유 Zone의 상태를 다시 보낸다.
+        if (ownershipEpoch > expectedEpoch)
+            return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch, .resync = true};
+        if (ownershipEpoch != expectedEpoch)
             return std::nullopt;
         return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch};
     }

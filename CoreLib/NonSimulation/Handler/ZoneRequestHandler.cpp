@@ -46,8 +46,12 @@ namespace Core {
                                  !IsSimulationFlag(parseHeader(p->GetPtr())->flags);
         if (validHeader) {
             const auto route = sessionManager.GetRespawnRoute(session, parseBody<RespawnToTownBody>(p->GetPtr())->ownershipEpoch);
-            if (route && (route->alreadyPending || zoneRequests.TryEnqueueRespawn(ZoneSessionContext{.sessionID = session, .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch})))
-                return;
+            if (route) {
+                const ZoneSessionContext context{.sessionID = session, .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch};
+                if (route->alreadyPending
+                    || (route->resync ? zoneRequests.TryEnqueueBootstrap(context, true) : zoneRequests.TryEnqueueRespawn(context)))
+                    return;
+            }
         }
         responses.Enqueue(session, writer.WriteZoneChangeFailed());
     }
