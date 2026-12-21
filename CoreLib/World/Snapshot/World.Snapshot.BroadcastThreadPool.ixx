@@ -36,8 +36,8 @@ export namespace Core {
 
         void ThreadFunc(size_t workerIndex);
         void SendBootstrap(const BroadcastWork& work) const;
-        bool PrepareCellPacket(const BroadcastWork& work, int cellIndex, std::vector<std::shared_ptr<IPacket>>& chunks) const;
-        void BroadcastSnapshot(const BroadcastWork& work, std::vector<std::vector<std::shared_ptr<IPacket>>>& cellChunks) const;
+        std::shared_ptr<const PacketChunks> PrepareCellPacket(const BroadcastWork& work, int cellIndex) const;
+        void BroadcastSnapshot(const BroadcastWork& work) const;
         bool Enqueue(BroadcastWorkPtr work);
 
         INetworkSender& networkSender;

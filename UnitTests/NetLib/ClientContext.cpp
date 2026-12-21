@@ -9,7 +9,6 @@ import Net.ClientContext;
 import Net.PacketFilter;
 import Net.PerfCollector.IJitterCounter;
 import Net.Session.IPongReceiver;
-import Net.IOCP.Overlapped.Pool;
 import Net.Config;
 import Core.Packet.Types;
 import Core.Interface.IPacketDispatcher;
@@ -43,12 +42,6 @@ namespace {
 		void PongReceived(uint64_t, uint64_t) override {}
 	};
 
-	// overlapped 8만 개를 미리 만드는 풀이라 테스트마다 새로 만들지 않고 공유한다.
-	Net::OverlappedExPool& SharedOverlappedPool() {
-		static Net::OverlappedExPool pool;
-		return pool;
-	}
-
 	Core::PacketStruct<Core::EnterWorldRequestBody> GetTestPacket() {
 		Core::PacketStruct<Core::EnterWorldRequestBody> packet{};
 		packet.header.opcode = Core::OP::ENTER_WORLD;
@@ -68,7 +61,7 @@ protected:
 	FakePongReceiver pongReceiver;
 	Net::NetPacketFilter filter{ dispatcher, jitterCounter, clock };
 	Net::PacketViewPool packetViews;
-	Net::ClientContext context{ filter, packetViews, SharedOverlappedPool(), pongReceiver };
+	Net::ClientContext context{ filter, packetViews, pongReceiver };
 
 	ClientContextTest() {
 		context.InitSession(SESSION);

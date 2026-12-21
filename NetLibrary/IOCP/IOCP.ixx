@@ -66,8 +66,7 @@ export namespace Net {
 
         void PostAccept();
         bool PostRecv(SOCKET clientSocket, uint64_t expectedSessionID);
-        STOverlappedEx* PrepareSend(uint64_t sessionID);
-        void PostSend(STOverlappedEx* o, uint64_t sessionID);
+        void PostSend(SendItem item, uint64_t sessionID);
         void DrainSendQueue(SOCKET sock, uint64_t sessionID);
         SocketPostResult BeginSend(SessionSocket& socket, STOverlappedEx* o);
 
@@ -86,7 +85,7 @@ export namespace Net {
         }
         void CleanUp();
         void SendData(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet) override;
-        void SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet, std::vector<std::shared_ptr<Core::IPacket>>& chunks) override;
+        void SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> header, std::shared_ptr<const Core::PacketChunks> chunks) override;
         void SendDataUnique(uint64_t sessionID, std::unique_ptr<Core::IPacket, Core::PacketDeleter> packet) override;
         void CloseAfterSend(uint64_t sessionID) override;
 

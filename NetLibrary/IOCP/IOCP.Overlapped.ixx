@@ -9,6 +9,7 @@ import <vector>;
 import Net.Config;
 import Net.ClientContext.IReceiveContext;
 import Core.Interface.IPacket;
+import Core.Interface.INetworkSender;
 
 export namespace Net {
     enum class IOOperation : uint8_t
@@ -16,6 +17,26 @@ export namespace Net {
         RECV, // 0
         SEND, // 1
         ACCEPT, // 2
+    };
+
+    // 송신 요청 하나. 단일 패킷이거나, 헤더와 여러 세션이 함께 쓰는 chunk 목록이다.
+    struct SendItem {
+        std::unique_ptr<Core::IPacket, Core::PacketDeleter> unique;
+        std::shared_ptr<Core::IPacket> shared;
+        std::shared_ptr<const Core::PacketChunks> chunks;
+
+        void AppendBuffers(std::vector<WSABUF>& out) const {
+            if (unique)
+                out.push_back(WSABUF{unique->GetLength(), reinterpret_cast<char*>(unique->GetBuffer())});
+            if (shared)
+                out.push_back(WSABUF{shared->GetLength(), reinterpret_cast<char*>(shared->GetBuffer())});
+            if (!chunks)
+                return;
+            for (const auto& chunk : *chunks) {
+                if (chunk && chunk->GetLength() != 0)
+                    out.push_back(WSABUF{chunk->GetLength(), reinterpret_cast<char*>(chunk->GetBuffer())});
+            }
+        }
     };
 
     struct alignas(64)  STOverlappedEx {
@@ -28,13 +49,11 @@ export namespace Net {
         //버퍼 크기와 버퍼 포인터를 담고 있음, 버퍼 관리는 send는 PacketPool, recv는 ClientContext에서
 
         IOOperation op = IOOperation::RECV;
-        std::unique_ptr<Core::IPacket, Core::PacketDeleter> uniquePacket; // 단일 대상 send
-        std::shared_ptr<Core::IPacket> sharedPacket; // 여러 대상 send
-        std::vector<std::shared_ptr<Core::IPacket>> packetChunks;
+        // 제약: WSASend가 완료될 때까지 wsaBuf가 가리키는 패킷을 붙잡아 둔다.
+        std::vector<SendItem> sendItems;
 
         STOverlappedEx() {
             wsaBuf.reserve(SEND_BUFFER_RESERVE);
-            packetChunks.reserve(SEND_BUFFER_RESERVE);
         }
         STOverlappedEx(const STOverlappedEx&) = delete;
         STOverlappedEx& operator=(const STOverlappedEx&) = delete;
@@ -48,10 +67,7 @@ export namespace Net {
             sessionID = 0;
 
             wsaBuf.clear();
-
-            uniquePacket.reset();
-            sharedPacket.reset();
-            packetChunks.clear();
+            sendItems.clear();
         }
     };
 

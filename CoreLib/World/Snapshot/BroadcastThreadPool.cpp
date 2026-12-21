@@ -24,8 +24,6 @@ namespace Core {
         ss << tid;
         sysLogger->LogInfo("BroadcastThreadPool", "broadcast thread started", {{"func", __func__}, {"threadID", ss.str()}});
 
-        // Cell마다 chunk 버퍼를 작업 사이에서 재사용한다.
-        std::vector<std::vector<std::shared_ptr<IPacket>>> cellChunks(CELLS_X * CELLS_Y);
         auto& queue = m_workQueues[workerIndex];
         while (true) {
             BroadcastWorkPtr work;
@@ -37,7 +35,7 @@ namespace Core {
             if (work->targetSessionID != 0)
                 SendBootstrap(*work);
             else
-                BroadcastSnapshot(*work, cellChunks);
+                BroadcastSnapshot(*work);
         }
     }
 
@@ -47,53 +45,51 @@ namespace Core {
         for (size_t i = 0; i < work.headers.size(); ++i) {
             if (!work.headers[i] || !work.chunks[i])
                 continue;
-            std::vector<std::shared_ptr<IPacket>> chunks;
+            auto chunks = std::make_shared<PacketChunks>();
             if (work.chunks[i]->GetLength() != 0)
-                chunks.push_back(work.chunks[i]);
-            networkSender.SendDataChunks(work.targetSessionID, work.headers[i], chunks);
+                chunks->push_back(work.chunks[i]);
+            networkSender.SendDataChunks(work.targetSessionID, work.headers[i], std::move(chunks));
         }
         perfCollector.AddBroadcastSendCnt(2);
     }
 
-    bool BroadcastThreadPool::PrepareCellPacket(const BroadcastWork& work, int cellIndex, std::vector<std::shared_ptr<IPacket>>& chunks) const {
+    std::shared_ptr<const PacketChunks> BroadcastThreadPool::PrepareCellPacket(const BroadcastWork& work, int cellIndex) const {
+        auto chunks = std::make_shared<PacketChunks>();
+        chunks->reserve(AOI[cellIndex].count);
         size_t length = 0;
         uint16_t count = 0;
-        chunks.clear();
         for (int neighbor : AOI[cellIndex]) {
             const auto& chunk = work.chunks[neighbor];
             if (!chunk)
                 continue;
             length += chunk->GetLength();
             count += static_cast<uint16_t>(chunk->GetCount());
-            chunks.push_back(chunk);
+            chunks->push_back(chunk);
         }
         if (count == 0)
-            return false;
+            return nullptr;
         writer.AddChunk(work.headers[cellIndex], length, count);
-        return true;
+        return chunks;
     }
 
-    void BroadcastThreadPool::BroadcastSnapshot(const BroadcastWork& work, std::vector<std::vector<std::shared_ptr<IPacket>>>& cellChunks) const {
+    void BroadcastThreadPool::BroadcastSnapshot(const BroadcastWork& work) const {
         const auto snapshot = sessionSnapshots.ReadSessionSnapshot(work.zoneID);
         if (!snapshot)
             return;
         const auto& recipientsByCell = *snapshot->data;
         size_t sentCount = 0;
         for (int cellIndex = 0; cellIndex < CELLS_X * CELLS_Y; ++cellIndex) {
-            if (!work.headers[cellIndex])
+            const auto& recipients = recipientsByCell[cellIndex];
+            if (!work.headers[cellIndex] || recipients.empty())
                 continue;
-            auto& chunks = cellChunks[cellIndex];
-            if (!PrepareCellPacket(work, cellIndex, chunks))
+            const auto chunks = PrepareCellPacket(work, cellIndex);
+            if (!chunks)
                 continue;
-            sentCount += recipientsByCell[cellIndex].size();
-            for (auto session : recipientsByCell[cellIndex])
+            sentCount += recipients.size();
+            for (auto session : recipients)
                 networkSender.SendDataChunks(session, work.headers[cellIndex], chunks);
         }
         perfCollector.AddBroadcastSendCnt(sentCount);
-
-        // 다음 작업을 기다리기 전에 패킷 참조를 놓는다.
-        for (auto& chunks : cellChunks)
-            chunks.clear();
     }
 
     void BroadcastThreadPool::Start() {

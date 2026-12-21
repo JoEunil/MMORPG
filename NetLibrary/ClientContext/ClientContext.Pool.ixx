@@ -10,7 +10,6 @@ import <vector>;
 import Net.Config;
 import Net.ClientContext;
 import Net.PacketFilter;
-import Net.IOCP.Overlapped.Pool;
 import Net.Session.IPongReceiver;
 import Base.Queue.Ring;
 
@@ -27,14 +26,14 @@ export namespace Net {
         void FlushPendingLocked();
 
 public:
-        ClientContextPool(const NetPacketFilter& filter, OverlappedExPool& overlapped, IPongReceiver& pong) {
+        ClientContextPool(const NetPacketFilter& filter, IPongReceiver& pong) {
             std::lock_guard<std::mutex> lock(m_mutex);
             std::vector<std::unique_ptr<ClientContext>> ownedContexts;
             std::vector<ClientContext*> contexts;
             ownedContexts.reserve(MAX_CLIENT_CONNECTION * 3);
             contexts.reserve(MAX_CLIENT_CONNECTION * 3);
             for (int i = 0; i < MAX_CLIENT_CONNECTION * 3; ++i) {
-                ownedContexts.push_back(std::make_unique<ClientContext>(filter, m_packetViewPool, overlapped, pong));
+                ownedContexts.push_back(std::make_unique<ClientContext>(filter, m_packetViewPool, pong));
                 contexts.push_back(ownedContexts.back().get());
             }
             m_ownedContexts.swap(ownedContexts);

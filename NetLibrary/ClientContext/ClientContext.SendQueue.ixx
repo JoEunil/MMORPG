@@ -4,26 +4,26 @@
 
 export module Net.ClientContext.SendQueue;
 import <mutex>;
-import <optional>;
 import <utility>;
+import <vector>;
 import Base.Queue.Ring;
 import Net.Config;
-import Net.IOCP.Overlapped.Pool;
 import Net.IOCP.Overlapped;
 
 export namespace Net
 {
     enum class EnqueueSendResult
     {
-        Ready,      // 큐에 적재됨. 호출자가 송신 담당이 되어 TakeNext로 큐를 비운다
+        Ready,      // 큐에 적재됨. 호출자가 송신 담당이 되어 TakeBatch로 큐를 비운다
         Queued,     // 큐에 적재됨. 현재 송신 담당이 순서대로 보낸다
         QueueFull,   // 큐 가득참
         Failed     // 실패
     };
     // 정책: 큐는 세션 ID가 맞을 때만 Lock으로 열린다. 컨텍스트가 재사용되면 이전 세션의 송신과 완료 처리는 Lock에서 걸러진다.
+    // 정책: 큐에는 송신 요청만 담고, Overlapped는 WSASend를 걸 때 받는다. 그래서 Overlapped 수는 진행 중인 송신 수와 같다.
     // 동기화: 큐 상태는 세션별 m_mutex로 보호하고, Access가 락을 쥐고 있는 동안에만 바꾼다. 다른 세션과는 락을 공유하지 않는다.
     class SendQueue {
-        Base::RingQueue<STOverlappedEx*, SEND_QUEUE_SIZE> m_sendQueue;
+        Base::RingQueue<SendItem, SEND_QUEUE_SIZE> m_sendQueue;
         std::mutex m_mutex;
         uint64_t m_sessionID = 0; // 0이면 사용하는 세션 없음
         uint8_t m_inFlight = 0;
@@ -54,23 +54,34 @@ export namespace Net
             Access(std::unique_lock<std::mutex> lock, SendQueue& queue) : m_lock(std::move(lock)), m_queue(&queue) {}
             explicit operator bool() const { return m_queue != nullptr; }
 
-            EnqueueSendResult Enqueue(STOverlappedEx* work) {
+            EnqueueSendResult Enqueue(SendItem&& item) {
                 if (m_queue->m_closing)
                     return EnqueueSendResult::Failed;
-                if (!m_queue->m_sendQueue.push(work))
+                if (!m_queue->m_sendQueue.push(std::move(item)))
                     return EnqueueSendResult::QueueFull;
                 return m_queue->ClaimPosting() ? EnqueueSendResult::Ready : EnqueueSendResult::Queued;
             }
 
-            std::optional<STOverlappedEx*> TakeNext(bool& closeReady) {
-                STOverlappedEx* res = nullptr;
-                if (m_queue->m_inFlight < MAX_IN_FLIGHT_SENDS && m_queue->m_sendQueue.pop(res)) {
-                    ++m_queue->m_inFlight;
-                    return res;
+            // 쌓인 요청을 MAX_SEND_BATCH개까지 꺼내 WSASend 한 번에 보낼 묶음으로 만든다.
+            // 꺼낼 수 없으면 송신 담당을 내려놓고 false를 돌려준다.
+            bool TakeBatch(std::vector<SendItem>& out, bool& closeReady) {
+                if (m_queue->m_inFlight >= MAX_IN_FLIGHT_SENDS || m_queue->m_sendQueue.empty()) {
+                    m_queue->m_posting = false;
+                    closeReady = m_queue->TakeCloseLocked();
+                    return false;
                 }
+                SendItem item;
+                while (out.size() < MAX_SEND_BATCH && m_queue->m_sendQueue.pop(item))
+                    out.push_back(std::move(item));
+                ++m_queue->m_inFlight;
+                return true;
+            }
+
+            // 보낼 Overlapped를 얻지 못했을 때 송신 담당을 내려놓는다.
+            // 진행 중인 송신이 없으면 다시 깨울 완료 통지가 없으므로 false를 돌려준다.
+            bool ReleasePosting() {
                 m_queue->m_posting = false;
-                closeReady = m_queue->TakeCloseLocked();
-                return std::nullopt;
+                return m_queue->m_inFlight > 0;
             }
 
             bool Complete(bool& closeReady) {
@@ -100,11 +111,11 @@ export namespace Net
             m_sessionID = sessionID;
         }
 
-        void Clear(OverlappedExPool& overlappedExPool) {
+        void Clear() {
             std::lock_guard<std::mutex> lock(m_mutex);
-            STOverlappedEx* pending = nullptr;
+            SendItem pending;
             while (m_sendQueue.pop(pending))
-                overlappedExPool.Return(pending);
+                pending = SendItem{};
             m_sessionID = 0;
             m_inFlight = 0;
             m_posting = false;

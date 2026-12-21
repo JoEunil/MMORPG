@@ -69,8 +69,12 @@ export namespace Net {
 
 	inline constexpr uint32_t SEND_QUEUE_SIZE = 32;
 	inline constexpr uint8_t MAX_IN_FLIGHT_SENDS = 8;
+	// 제약: SO_SNDBUF=0에서는 WSASend가 완료될 때까지 넘긴 버퍼의 페이지가 잠긴다.
+	//       세션당 잠기는 양을 MAX_SEND_BATCH × MAX_IN_FLIGHT_SENDS 요청으로 제한한다.
+	inline constexpr uint8_t MAX_SEND_BATCH = 8;
 	inline constexpr bool ZERO_COPY_SEND = true;
 	static_assert(MAX_IN_FLIGHT_SENDS > 0);
+	static_assert(MAX_SEND_BATCH > 0);
 
 	inline constexpr uint16_t RECV_BUFFER_SIZE = 128;   
 	inline constexpr uint32_t RING_BUFFER_SIZE_MIN = RECV_BUFFER_SIZE* 256; 

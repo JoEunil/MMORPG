@@ -48,7 +48,7 @@ namespace Net {
             : sessionManager(clientContextPool, sessionSocketPool, clock)
             , perfCollector(sessionManager, packetPoolManager, overlappedExPool, clientContextPool)
             , packetFilter(dispatcherRelay, perfCollector, clock)
-            , clientContextPool(packetFilter, overlappedExPool, sessionManager)
+            , clientContextPool(packetFilter, sessionManager)
             , iocp(overlappedExPool, netHandler, sessionManager, sessionSocketPool, fatalError, cv, perfCollector)
             , netHandler(sessionManager, iocp)
             , pingManager(iocp, sessionManager, iocp, clock, pingWriterRelay) {

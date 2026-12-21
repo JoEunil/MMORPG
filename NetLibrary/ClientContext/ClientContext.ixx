@@ -18,7 +18,6 @@ import Net.ClientContext.RingBuffer;
 import Net.ClientContext.PacketView;
 import Net.Session.IPongReceiver;
 import Net.ClientContext.IReceiveContext;
-import Net.IOCP.Overlapped.Pool;
 import Net.ClientContext.Jitter;
 import Net.ClientContext.AccumulatedBuffer;
 import Net.ClientContext.SendQueue;
@@ -36,7 +35,6 @@ export namespace Net {
     class ClientContext : public IBufferRelease, public IReceiveContext {
         const NetPacketFilter& packetFilter;
         PacketViewPool& packetViewPool;
-        OverlappedExPool& overlappedExPool;
         IPongReceiver& pongReceiver;
 
         uint32_t m_seq = 0;
@@ -68,8 +66,8 @@ export namespace Net {
         void TryNotifyDisconnectLocked();
 
     public:
-        ClientContext(const NetPacketFilter& filter, PacketViewPool& views, OverlappedExPool& overlapped, IPongReceiver& pong)
-            : packetFilter(filter), packetViewPool(views), overlappedExPool(overlapped), pongReceiver(pong),
+        ClientContext(const NetPacketFilter& filter, PacketViewPool& views, IPongReceiver& pong)
+            : packetFilter(filter), packetViewPool(views), pongReceiver(pong),
               m_accumulatedBuf(m_buffer.GetStartPtr()) {
             m_releaseQ.resize(RELEASE_Q_SIZE, { EMPTY_SLOT, EMPTY_SLOT });
         }
@@ -109,7 +107,7 @@ export namespace Net {
                 m_jitter = Jitter{};
                 m_accumulatedBuf.Clear();
             }
-            m_sendQueue.Clear(overlappedExPool);
+            m_sendQueue.Clear();
             m_sendQueue.Open(session);
         }
         void Disconnect() {
