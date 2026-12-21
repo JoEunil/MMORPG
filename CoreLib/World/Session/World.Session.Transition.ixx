@@ -29,7 +29,7 @@ export namespace Core {
         uint64_t characterID = 0;
     };
 
-    // 세션이 어느 Zone에 속하는지 관리한다. SessionManager가 세션 샤드 락을 잡은 채 접근한다.
+    // 동기화: SessionManager가 세션 샤드 락을 잡은 채 접근한다.
     // - ownershipEpoch: 소유 Zone이 바뀔 때마다(로비 진입, Zone 이동 완료, 마을 부활) 1씩 오른다.
     //   클라이언트는 요청마다 마지막으로 받은 epoch을 싣고, 서버는 현재 값과 다르면 오래된 요청으로 본다.
     // - pendingTransfer: Zone 이동이 진행되는 동안 이동 기록을 들고 있다. 이 동안에는 행동 요청을 받지 않는다.

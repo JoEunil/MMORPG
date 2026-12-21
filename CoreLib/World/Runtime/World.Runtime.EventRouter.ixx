@@ -22,6 +22,7 @@ import Core.World.Config;
 import Core.World.ZoneState;
 
 export namespace Core {
+    // 동기화: 다른 스레드는 Zone 상태를 직접 바꾸지 않고, 이 라우터로 해당 Zone 큐에 이벤트를 넣는다.
     class ZoneEventRouter final : public IZonePacketQueue, public IZoneRequestQueue, public IZoneTransfer, public ISessionSnapshotReader {
         struct ZoneEntry {
             ZoneState state;

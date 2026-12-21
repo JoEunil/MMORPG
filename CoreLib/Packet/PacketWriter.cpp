@@ -642,7 +642,7 @@ namespace Core {
         });
     }
 
-    std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteZoneChangeSucess(const ZoneChangeResult& result) {
+    std::unique_ptr<IPacket, PacketDeleter> PacketWriter::WriteZoneChangeSuccess(const ZoneChangeResult& result) {
         return WriteFixedPacket(OP::ZONE_CHANGE_RESPONSE, FLAG_SIMULATION, ZoneChangeResponseBody{
             .resStatus = static_cast<uint8_t>(ZoneChangeStatus::Field),
             .zoneID = result.zoneID,

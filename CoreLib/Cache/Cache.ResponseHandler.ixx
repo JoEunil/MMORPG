@@ -14,6 +14,7 @@ import Core.World.Session.Manager;
 import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 
 export namespace Core {
+    // 정책: 응답을 보내기 전에 세션이 아직 같은 캐릭터로 필드에 있는지 확인하고, 아니면 버린다.
     class CacheResponseHandler {
         LobbyZone& lobbyZone;
         IServerResponseQueue& responses;

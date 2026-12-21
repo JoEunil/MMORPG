@@ -97,8 +97,6 @@ export namespace Core {
         Global,
         Zone,
         Whisper,
-        //Party,
-        //Guild
     };
 
 #pragma pack(push, 1)

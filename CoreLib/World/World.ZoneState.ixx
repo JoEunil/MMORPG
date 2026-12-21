@@ -49,8 +49,8 @@ export namespace Core {
         const Data::GameData& data;
     };
 
-    // 변경 가능한 상태는 Zone 워커만 다룬다. 다른 스레드는 발행된 스냅샷을 읽는다.
-    // 생성과 소멸은 워커가 돌기 전과 멈춘 뒤에 한다.
+    // 동기화: 변경 가능한 상태는 Zone 워커만 다룬다. 다른 스레드는 발행된 스냅샷을 읽는다.
+    // 제약: 생성과 소멸은 워커가 돌기 전과 멈춘 뒤에 한다.
     class ZoneState {
         const uint16_t m_zoneID;
         ZoneArea m_area;

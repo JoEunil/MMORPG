@@ -36,9 +36,6 @@ export namespace Core {
         uint64_t userID = 0;
         uint64_t characterID = 0;
         uint16_t cheatCount = 0;
-        //uint64_t guildID = 0;
-        //uint64_t partyID = 0;
-        // session의 guild, party는 여기서 1차로 관리.
         std::chrono::steady_clock::time_point lastCheatTime;
         bool authenticated = false;
         bool authCompleted = false; // 인증 대기 중과 인증 실패를 구분한다.
@@ -76,6 +73,7 @@ export namespace Core {
         uint64_t chatID = 0;
         uint64_t bootstrapID = 0;
     };
+    // 동기화: 세션 상태는 샤드별 shared_mutex로 보호한다. 리스너 호출도 샤드 락을 잡은 채 한다.
     class SessionManager : public ISessionStatusReader, public ICheatReporter, public ISessionZoneTransfer {
         std::array<SessionShard, SHARD_SIZE> m_shards; // shared_mutex는 이동할 수 없어서 vector 대신 고정 배열을 쓴다.
         std::atomic<bool> m_running = true;

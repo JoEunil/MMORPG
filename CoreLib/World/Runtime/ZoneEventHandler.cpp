@@ -134,7 +134,7 @@ namespace Core {
     }
 
     void ZoneEventHandler::SendZoneChange(uint64_t sessionID, const ZoneChangeResult& transition) {
-        responses.EnqueueZoneChange(sessionID, writer.WriteZoneChangeSucess(transition), transition.zoneID, transition.ownershipEpoch);
+        responses.EnqueueZoneChange(sessionID, writer.WriteZoneChangeSuccess(transition), transition.zoneID, transition.ownershipEpoch);
     }
 
     void ZoneEventHandler::SaveRemainingCharacters(ZoneState& zone) {

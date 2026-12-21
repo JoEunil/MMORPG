@@ -19,7 +19,7 @@ import Core.Interface.ProfileEntry;
 import Core.Packet.Header;
 
 export namespace Core {
-    // 게임 상태와 캐시 응답을 클라이언트 패킷으로 직렬화한다. 판정 로직은 두지 않는다.
+    // 정책: 직렬화만 한다. 판정 로직은 두지 않는다.
     class PacketWriter : public IPingPacketWriter{
         IPacketPoolManager& packetPoolManager;
         const Data::HuntingTable& hunting;
@@ -109,7 +109,7 @@ export namespace Core {
         std::unique_ptr<IPacket, PacketDeleter> WriteWalletDiamondResponse(const MsgDiamondResBody* body);
         std::unique_ptr<IPacket, PacketDeleter> WriteProfileBatchRes(const ProfileEntry* entries, uint16_t count);
         std::unique_ptr<IPacket, PacketDeleter> WriteZoneChangeFailed();
-        std::unique_ptr<IPacket, PacketDeleter> WriteZoneChangeSucess(const ZoneChangeResult& result);
+        std::unique_ptr<IPacket, PacketDeleter> WriteZoneChangeSuccess(const ZoneChangeResult& result);
         std::unique_ptr<IPacket, PacketDeleter> WriteZoneChangeLobby(uint64_t ownershipEpoch);
         std::unique_ptr<IPacket, PacketDeleter>  GetPingPacket(uint64_t rtt,uint64_t nowMs) override;
     };

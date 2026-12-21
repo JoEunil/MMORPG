@@ -13,6 +13,7 @@ import Core.Packet.Writer;
 import Core.PerfCollector;
 
 namespace Core {
+    // 정책: 같은 범위의 메시지는 배치 주기 동안 모아 패킷 하나로 보낸다.
     class ChatEventHandler {
         struct ChatDestKeyHash {
             std::size_t operator()(const ChatDestKey& key) const noexcept {
