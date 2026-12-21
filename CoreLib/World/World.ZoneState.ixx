@@ -132,9 +132,6 @@ export namespace Core {
         void UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version) {
             m_lifecycle.UpdateProfileVersion(sessionID, profileID, version);
         }
-        bool DescribeZoneChange(uint64_t sessionID, uint64_t chatID, uint64_t ownershipEpoch, ZoneChangeResult& result) {
-            return m_lifecycle.DescribeZoneChange(sessionID, chatID, ownershipEpoch, result);
-        }
         bool EnqueueBootstrap(uint64_t sessionID, uint64_t ownershipEpoch, uint64_t bootstrapID) {
             return m_snapshots.EnqueueBootstrap(sessionID, ownershipEpoch, bootstrapID);
         }

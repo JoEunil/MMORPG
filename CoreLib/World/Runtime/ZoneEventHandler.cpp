@@ -117,16 +117,9 @@ namespace Core {
     }
 
     void ZoneEventHandler::ProcessBootstrap(ZoneState& zone, const ZoneBootstrapEvent& request) {
-        const auto info = sessionManager.PrepareZoneBootstrap(ZoneSessionContext{.sessionID = request.sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = request.ownershipEpoch}, request.resendZoneChange);
-        if (!info)
-            return;
-        if (request.resendZoneChange) {
-            ZoneChangeResult transition;
-            if (zone.DescribeZoneChange(request.sessionID, info->chatID, request.ownershipEpoch, transition))
-                SendZoneChange(request.sessionID, transition);
-            return;
-        }
-        zone.EnqueueBootstrap(request.sessionID, request.ownershipEpoch, info->bootstrapID);
+        const auto bootstrapID = sessionManager.PrepareZoneBootstrap(ZoneSessionContext{.sessionID = request.sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = request.ownershipEpoch});
+        if (bootstrapID)
+            zone.EnqueueBootstrap(request.sessionID, request.ownershipEpoch, *bootstrapID);
     }
 
     void ZoneEventHandler::SendZoneChangeFailed(uint64_t sessionID) {

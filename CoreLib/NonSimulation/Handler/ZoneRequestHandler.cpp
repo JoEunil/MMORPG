@@ -22,7 +22,7 @@ namespace Core {
             const auto* body = parseBody<ZoneResyncBody>(p->GetPtr());
             const auto route = sessionManager.GetBootstrapRoute(p->GetSessionID(), body->ownershipEpoch);
             if (route)
-                zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = p->GetSessionID(), .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch}, false);
+                zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = p->GetSessionID(), .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch});
         }
     }
 
@@ -48,8 +48,7 @@ namespace Core {
             const auto route = sessionManager.GetRespawnRoute(session, parseBody<RespawnToTownBody>(p->GetPtr())->ownershipEpoch);
             if (route) {
                 const ZoneSessionContext context{.sessionID = session, .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch};
-                if (route->alreadyPending
-                    || (route->resync ? zoneRequests.TryEnqueueBootstrap(context, true) : zoneRequests.TryEnqueueRespawn(context)))
+                if (route->duplicate || zoneRequests.TryEnqueueRespawn(context))
                     return;
             }
         }

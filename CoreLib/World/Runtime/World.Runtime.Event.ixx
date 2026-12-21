@@ -29,7 +29,6 @@ export namespace Core {
     struct ZoneBootstrapEvent {
         uint64_t sessionID = 0;
         uint64_t ownershipEpoch = 0;
-        bool resendZoneChange = false;
     };
 
     struct ZoneLobbyEntryEvent {

@@ -66,7 +66,7 @@ export namespace Net {
 
         void PostAccept();
         bool PostRecv(SOCKET clientSocket, uint64_t expectedSessionID);
-        void PostSend(SendItem item, uint64_t sessionID);
+        void PostSend(SendItem item, uint64_t sessionID, bool disconnectOnFull);
         void DrainSendQueue(SOCKET sock, uint64_t sessionID);
         SocketPostResult BeginSend(SessionSocket& socket, STOverlappedEx* o);
 

@@ -33,12 +33,9 @@ namespace Core {
         return zoneID;
     }
 
-    std::optional<uint64_t> SessionZoneTransition::PrepareBootstrap(uint16_t expectedZoneID, uint64_t expectedEpoch, bool resendZoneChange) {
+    std::optional<uint64_t> SessionZoneTransition::PrepareBootstrap(uint16_t expectedZoneID, uint64_t expectedEpoch) {
         if (!MatchesOwnership(expectedZoneID, expectedEpoch) || pendingTransfer)
             return std::nullopt;
-        // 0은 Zone 변경 응답만 다시 보내라는 뜻이다. 그 응답을 보낸 뒤 새 번호로 다시 요청된다.
-        if (resendZoneChange)
-            return 0;
         if (bootstrapSequence == std::numeric_limits<uint64_t>::max())
             return std::nullopt;
         return ++bootstrapSequence;
@@ -64,7 +61,7 @@ namespace Core {
             return RespawnRequest::Status::Ignored;
         if (pendingTransfer || expectedEpoch == std::numeric_limits<uint64_t>::max())
             return RespawnRequest::Status::Rejected;
-        // 제약: 같은 epoch의 요청이 둘 이상 들어오면 먼저 처리된 것만 반영한다. 뒤의 것은 응답 없이 버리고, 클라이언트 재요청은 재동기화로 받는다.
+        // 제약: 같은 epoch의 요청이 둘 이상 들어오면 먼저 처리된 것만 반영한다. 뒤의 것은 응답 없이 버린다.
         return ownershipEpoch == expectedEpoch ? RespawnRequest::Status::Ready : RespawnRequest::Status::Ignored;
     }
 
@@ -75,15 +72,8 @@ namespace Core {
         return true;
     }
 
-    bool SessionZoneTransition::CheckAction(uint16_t expectedZoneID, uint64_t expectedEpoch, std::optional<ZoneRequestRoute>& resync) const {
-        resync.reset();
-        if (zoneID == 0 || ownershipEpoch == 0 || pendingTransfer)
-            return false;
-        if (!MatchesOwnership(expectedZoneID, expectedEpoch)) {
-            resync = ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch};
-            return false;
-        }
-        return true;
+    bool SessionZoneTransition::CheckAction(uint16_t expectedZoneID, uint64_t expectedEpoch) const {
+        return zoneID != 0 && ownershipEpoch != 0 && !pendingTransfer && MatchesOwnership(expectedZoneID, expectedEpoch);
     }
 
     bool SessionZoneTransition::BeginTransfer(const std::shared_ptr<ZoneTransfer>& transfer) {
@@ -120,11 +110,11 @@ namespace Core {
         if (pendingTransfer) {
             if (!pendingTransfer->IsRespawn() || expectedEpoch != ownershipEpoch)
                 return std::nullopt;
-            return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch, .alreadyPending = true};
+            return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch, .duplicate = true};
         }
-        // 지난 epoch의 요청은 이미 처리된 부활의 재요청으로 보고, 현재 소유 Zone의 상태를 다시 보낸다.
+        // 지난 epoch의 요청은 Zone 변경 응답을 받기 전에 보낸 재요청이다. 응답은 이미 가는 중이므로 버린다.
         if (ownershipEpoch > expectedEpoch)
-            return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch, .resync = true};
+            return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch, .duplicate = true};
         if (ownershipEpoch != expectedEpoch)
             return std::nullopt;
         return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch};

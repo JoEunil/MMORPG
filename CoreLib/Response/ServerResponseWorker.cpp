@@ -104,7 +104,7 @@ namespace Core {
         if (work.bootstrap) {
             // Zone 변경 응답을 송신 요청한 뒤에만 그 Zone에 bootstrap을 요청한다.
             const auto& request = *work.bootstrap;
-            if (!zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = work.sessionID, .zoneID = request.zoneID, .ownershipEpoch = request.ownershipEpoch}, false))
+            if (!zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = work.sessionID, .zoneID = request.zoneID, .ownershipEpoch = request.ownershipEpoch}))
                 errorLogger->LogWarn("ServerResponseWorker", "bootstrap request rejected", {{"func", __func__}, {"sessionID", work.sessionID}, {"zoneID", request.zoneID}});
         }
     }

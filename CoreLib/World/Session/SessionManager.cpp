@@ -22,17 +22,14 @@ namespace Core {
         return session->zoneTransition.RouteProfileVersion(update.profileID, update.version);
     }
 
-    std::optional<ZoneBootstrapInfo> SessionManager::PrepareZoneBootstrap(const ZoneSessionContext& context, bool resendZoneChange) {
+    std::optional<uint64_t> SessionManager::PrepareZoneBootstrap(const ZoneSessionContext& context) {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
         auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
         std::unique_lock lock(shard.smutex);
         auto* session = FindSessionLocked(shard, sessionID);
         if (!session || session->disconnectQueued)
             return std::nullopt;
-        const auto bootstrapID = session->zoneTransition.PrepareBootstrap(zoneID, ownershipEpoch, resendZoneChange);
-        if (!bootstrapID)
-            return std::nullopt;
-        return ZoneBootstrapInfo{.chatID = session->chatID, .bootstrapID = *bootstrapID};
+        return session->zoneTransition.PrepareBootstrap(zoneID, ownershipEpoch);
     }
 
     std::optional<ParryStatus> SessionManager::GetParryRejection(uint64_t sessionID, uint16_t zoneID, const ParryRequestBody& request) const {
@@ -139,13 +136,12 @@ namespace Core {
         return true;
     }
 
-    bool SessionManager::CheckZoneAction(const ZoneSessionContext& context, std::optional<ZoneRequestRoute>& resync) {
+    bool SessionManager::CheckZoneAction(const ZoneSessionContext& context) {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
-        resync.reset();
         auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
         std::shared_lock lock(shard.smutex);
         const auto* session = FindSessionLocked(shard, sessionID);
-        return CanAct(session) && session->zoneTransition.CheckAction(zoneID, ownershipEpoch, resync);
+        return CanAct(session) && session->zoneTransition.CheckAction(zoneID, ownershipEpoch);
     }
 
     bool SessionManager::BeginZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer) {

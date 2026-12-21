@@ -51,7 +51,7 @@ export namespace Core {
         bool TryEnqueuePacket(uint16_t zoneID, std::unique_ptr<IPacketView, PacketViewDeleter> packet) override;
         bool TryEnqueueLobbyEntry(const ZoneSessionContext& context) override;
         bool TryEnqueueRespawn(const ZoneSessionContext& context) override;
-        bool TryEnqueueBootstrap(const ZoneSessionContext& context, bool resendZoneChange) override;
+        bool TryEnqueueBootstrap(const ZoneSessionContext& context) override;
         bool TryEnqueueProfileVersion(uint16_t zoneID, const ProfileVersionUpdate& update) override;
         bool TryEnqueueDisconnect(const ZoneSessionContext& context) override;
         uint16_t FindDestination(uint16_t sourceZoneID, float x, float y) const override;

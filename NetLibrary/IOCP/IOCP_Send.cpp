@@ -107,7 +107,7 @@ namespace Net {
             CleanUpSocket(sock, sessionID);
     }
 
-    void IOCP::PostSend(SendItem item, uint64_t sessionID) {
+    void IOCP::PostSend(SendItem item, uint64_t sessionID, bool disconnectOnFull) {
         if (!m_isRunning.load(std::memory_order_relaxed))
             return;
         const SOCKET sock = sessionManager.GetSocket(sessionID);
@@ -121,26 +121,33 @@ namespace Net {
         }
         if (status == EnqueueSendResult::Ready)
             DrainSendQueue(sock, sessionID);
-        else if (status == EnqueueSendResult::QueueFull)
-            Core::errorLogger->LogWarn("IOCP", "send queue full, packet dropped", {{"func", __func__}, {"session", sessionID}});
+        else if (status == EnqueueSendResult::QueueFull) {
+            if (disconnectOnFull) {
+                Core::errorLogger->LogWarn("IOCP", "send queue full, disconnect", {{"func", __func__}, {"session", sessionID}});
+                CleanUpSocket(sock, sessionID);
+            }
+            else
+                Core::errorLogger->LogWarn("IOCP", "send queue full, packet dropped", {{"func", __func__}, {"session", sessionID}});
+        }
     }
 
     void IOCP::SendData(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet)
     {
         if (packet)
-            PostSend(SendItem{.shared = std::move(packet)}, sessionID);
+            PostSend(SendItem{.shared = std::move(packet)}, sessionID, false);
     }
 
     void IOCP::SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> header, std::shared_ptr<const Core::PacketChunks> chunks)
     {
         if (header)
-            PostSend(SendItem{.shared = std::move(header), .chunks = std::move(chunks)}, sessionID);
+            PostSend(SendItem{.shared = std::move(header), .chunks = std::move(chunks)}, sessionID, false);
     }
 
     void IOCP::SendDataUnique(uint64_t sessionID, std::unique_ptr<Core::IPacket, Core::PacketDeleter> packet)
     {
+        // 정책: 단일 대상 응답은 클라이언트 상태를 바꾸므로 버리지 않는다. 큐에 넣지 못하면 연결을 끊는다.
         if (packet)
-            PostSend(SendItem{.unique = std::move(packet)}, sessionID);
+            PostSend(SendItem{.unique = std::move(packet)}, sessionID, true);
     }
 
     SocketPostResult IOCP::BeginSend(SessionSocket& socket, STOverlappedEx* pOverlappedEx) {

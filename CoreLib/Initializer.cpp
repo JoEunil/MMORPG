@@ -84,7 +84,7 @@ namespace Core {
             , broadcastPool(networkSender, zoneEventRouter, perfCollector, writer)
             , responses(networkSender, zoneEventRouter)
             , zoneEventHandler(sessionManager, lobbyZone, zoneEventRouter, zoneEventRouter, cacheCommandSender, responses, writer)
-            , zoneHandler(sessionManager, responses, writer, zoneEventRouter, zoneEventRouter, zoneEventHandler)
+            , zoneHandler(sessionManager, responses, writer, zoneEventRouter, zoneEventHandler)
             , sessionLifecycleHandler(sessionManager, lobbyZone, zoneEventRouter, cacheCommandSender, responses, writer)
             , worldEntryHandler(responses, writer, auth, cacheCommandSender, sessionManager)
             , bazaarHandler(responses, writer, cacheCommandSender, sessionManager)

@@ -77,9 +77,9 @@ namespace Core {
         return TryEnqueue(zoneID, event);
     }
 
-    bool ZoneEventRouter::TryEnqueueBootstrap(const ZoneSessionContext& context, bool resendZoneChange) {
+    bool ZoneEventRouter::TryEnqueueBootstrap(const ZoneSessionContext& context) {
         const auto& [sessionID, zoneID, ownershipEpoch] = context;
-        ZoneEvent event = ZoneBootstrapEvent{.sessionID = sessionID, .ownershipEpoch = ownershipEpoch, .resendZoneChange = resendZoneChange};
+        ZoneEvent event = ZoneBootstrapEvent{.sessionID = sessionID, .ownershipEpoch = ownershipEpoch};
         return TryEnqueue(zoneID, event);
     }
 

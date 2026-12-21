@@ -4,7 +4,6 @@
 
 module Core.World.Runtime.Handler;
 import <variant>;
-import <optional>;
 
 import Core.World.Runtime.EventHandler;
 import Core.Response.Worker.IServerResponseQueue;
@@ -13,7 +12,6 @@ import Core.World.ZoneState;
 import Core.LoggerGlobal;
 import Core.Packet.Header;
 import Core.World.Runtime.EventRouter.IZoneRequestQueue;
-import Core.World.Session.Transition;
 
 namespace Core {
     size_t ZoneHandler::ProcessEvent(ZoneState& zone, ZoneEvent& event) {
@@ -58,13 +56,8 @@ namespace Core {
     void ZoneHandler::ProcessAction(ZoneState& zone, const ActionRequestBody& action, uint64_t sessionID) {
         if (!std::isfinite(action.aimAngle) || action.aimAngle < 0 || action.aimAngle >= 360)
             return;
-        std::optional<ZoneRequestRoute> resync;
-        if (!sessionManager.CheckZoneAction(ZoneSessionContext{.sessionID = sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = action.ownershipEpoch}, resync)) {
-            if (resync)
-                zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = sessionID, .zoneID = resync->zoneID, .ownershipEpoch = resync->ownershipEpoch}, true);
-            return;
-        }
-        zone.ApplyAction(sessionID, action, zoneTransfer);
+        if (sessionManager.CheckZoneAction(ZoneSessionContext{.sessionID = sessionID, .zoneID = zone.GetZoneID(), .ownershipEpoch = action.ownershipEpoch}))
+            zone.ApplyAction(sessionID, action, zoneTransfer);
     }
 
     ParryResponseBody ZoneHandler::ProcessParry(ZoneState& zone, uint64_t sessionID, const ParryRequestBody& request) {

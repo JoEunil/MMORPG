@@ -12,7 +12,6 @@ import Core.World.ZoneState;
 import Core.Response.Worker.IServerResponseQueue;
 import Core.Packet.Writer;
 import Core.World.Runtime.EventHandler;
-import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 
 export namespace Core {
     class ZoneHandler {
@@ -20,7 +19,6 @@ export namespace Core {
         PacketWriter& writer;
         SessionManager& sessionManager;
         IZoneTransfer& zoneTransfer;
-        IZoneRequestQueue& zoneRequests;
         ZoneEventHandler& events;
 
         void ProcessAction(ZoneState& zone, const ActionRequestBody& action, uint64_t sessionID);
@@ -43,9 +41,9 @@ export namespace Core {
 
       public:
         ZoneHandler(SessionManager& sessionManager, IServerResponseQueue& responses, PacketWriter& writer,
-            IZoneTransfer& zoneTransfer, IZoneRequestQueue& zoneRequests, ZoneEventHandler& events)
+            IZoneTransfer& zoneTransfer, ZoneEventHandler& events)
             : responses(responses), writer(writer), sessionManager(sessionManager), zoneTransfer(zoneTransfer),
-              zoneRequests(zoneRequests), events(events) {}
+              events(events) {}
 
         size_t ProcessEvent(ZoneState& zone, ZoneEvent& event);
         void SaveRemainingCharacters(ZoneState& zone);

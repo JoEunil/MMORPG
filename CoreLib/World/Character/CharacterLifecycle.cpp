@@ -266,22 +266,6 @@ namespace Core {
         return true;
     }
 
-    bool CharacterLifecycle::DescribeZoneChange(uint64_t sessionID, uint64_t chatID, uint64_t ownershipEpoch, ZoneChangeResult& result) {
-        auto* member = characters.Find(sessionID);
-        if (!member)
-            return false;
-        const auto& character = *member;
-        result = ZoneChangeResult{
-            .zoneID = zoneID,
-            .chatID = chatID,
-            .internalID = character.zoneInternalID,
-            .x = character.x,
-            .y = character.y,
-            .generation = generation,
-            .ownershipEpoch = ownershipEpoch
-        };
-        return true;
-    }
     void CharacterLifecycle::UpdateProfileVersion(uint64_t sessionID, uint32_t profileID, uint32_t version) {
         auto* found = characters.Find(sessionID);
         if (!found)

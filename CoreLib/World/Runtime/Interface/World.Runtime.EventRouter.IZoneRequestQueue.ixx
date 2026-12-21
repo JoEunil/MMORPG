@@ -23,8 +23,7 @@ export namespace Core {
         virtual ~IZoneRequestQueue() = default;
         virtual bool TryEnqueueLobbyEntry(const ZoneSessionContext& context) = 0;
         virtual bool TryEnqueueRespawn(const ZoneSessionContext& context) = 0;
-        // resendZoneChange가 true면 Zone 변경 응답부터 다시 보내고, 그 응답을 보낸 뒤 bootstrap을 요청한다.
-        virtual bool TryEnqueueBootstrap(const ZoneSessionContext& context, bool resendZoneChange) = 0;
+        virtual bool TryEnqueueBootstrap(const ZoneSessionContext& context) = 0;
         virtual bool TryEnqueueProfileVersion(uint16_t zoneID, const ProfileVersionUpdate& update) = 0;
         virtual bool TryEnqueueDisconnect(const ZoneSessionContext& context) = 0;
     };

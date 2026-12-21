@@ -69,10 +69,6 @@ export namespace Core {
         uint32_t profileID = 0;
         uint32_t profileVersion = 0;
     };
-    struct ZoneBootstrapInfo {
-        uint64_t chatID = 0;
-        uint64_t bootstrapID = 0;
-    };
     // 동기화: 세션 상태는 샤드별 shared_mutex로 보호한다. 리스너 호출도 샤드 락을 잡은 채 한다.
     class SessionManager : public ISessionStatusReader, public ICheatReporter, public ISessionZoneTransfer {
         std::array<SessionShard, SHARD_SIZE> m_shards; // shared_mutex는 이동할 수 없어서 vector 대신 고정 배열을 쓴다.
@@ -205,7 +201,7 @@ export namespace Core {
         std::optional<ZoneRequestRoute> GetRespawnRoute(uint64_t sessionID, uint64_t ownershipEpoch) const;
         std::optional<ZoneRequestRoute> GetBootstrapRoute(uint64_t sessionID, uint64_t ownershipEpoch) const;
 
-        bool CheckZoneAction(const ZoneSessionContext& context, std::optional<ZoneRequestRoute>& resync);
+        bool CheckZoneAction(const ZoneSessionContext& context);
         bool BeginZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer) override;
         void CancelZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer) override;
         RespawnRequest CheckRespawnRequest(const ZoneSessionContext& context) const;
@@ -216,7 +212,7 @@ export namespace Core {
         bool CompleteLobbyEntry(const ZoneSessionContext& context, uint32_t profileID, ZoneChangeResult& result);
 
         std::optional<uint16_t> RouteProfileVersion(const ProfileVersionUpdate& update);
-        std::optional<ZoneBootstrapInfo> PrepareZoneBootstrap(const ZoneSessionContext& context, bool resendZoneChange);
+        std::optional<uint64_t> PrepareZoneBootstrap(const ZoneSessionContext& context);
         std::optional<ParryStatus> GetParryRejection(uint64_t sessionID, uint16_t zoneID, const ParryRequestBody& request) const;
 
         void Cheat(uint64_t sessionID, uint16_t cheat, std::chrono::steady_clock::time_point time) override {
