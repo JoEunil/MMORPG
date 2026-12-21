@@ -144,7 +144,7 @@ namespace Net {
     }
 
     SocketPostResult IOCP::BeginSend(SessionSocket& socket, STOverlappedEx* pOverlappedEx) {
-        ZeroMemory(&pOverlappedEx->wsaOverlapped, sizeof(WSAOVERLAPPED));
+        pOverlappedEx->ClearOverlapped();
         pOverlappedEx->totalBytes = 0;
         for (auto& buf : pOverlappedEx->wsaBuf)
             pOverlappedEx->totalBytes += buf.len;

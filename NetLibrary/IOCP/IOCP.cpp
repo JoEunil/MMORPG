@@ -187,7 +187,7 @@ namespace Net {
                 break;
             }
 
-            STOverlappedEx* pOverlappedEx = reinterpret_cast<STOverlappedEx*>(pOverlapped);
+            STOverlappedEx* pOverlappedEx = static_cast<STOverlappedEx*>(pOverlapped);
             SOCKET clientSocket = pOverlappedEx->clientSocket;
 
             if (!m_isRunning.load(std::memory_order_relaxed)) {

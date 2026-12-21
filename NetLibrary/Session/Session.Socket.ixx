@@ -53,7 +53,7 @@ export namespace Net {
             std::lock_guard lock(m_mutex);
             if (!IsOpenLocked(sessionID))
                 return SocketPostResult::Closed;
-            const int result = WSASend(m_socket, work.wsaBuf.data(), static_cast<DWORD>(work.wsaBuf.size()), nullptr, 0, &work.wsaOverlapped, nullptr);
+            const int result = WSASend(m_socket, work.wsaBuf.data(), static_cast<DWORD>(work.wsaBuf.size()), nullptr, 0, &work, nullptr);
             return ToPostResult(result, "WSASend");
         }
 
@@ -63,7 +63,7 @@ export namespace Net {
                 return SocketPostResult::Closed;
             DWORD bytesReceived = 0;
             DWORD flags = 0;
-            const int result = WSARecv(m_socket, work.wsaBuf.data(), 1, &bytesReceived, &flags, &work.wsaOverlapped, nullptr);
+            const int result = WSARecv(m_socket, work.wsaBuf.data(), 1, &bytesReceived, &flags, &work, nullptr);
             return ToPostResult(result, "WSARecv");
         }
 

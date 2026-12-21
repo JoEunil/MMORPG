@@ -67,7 +67,7 @@ namespace Net {
             closesocket(clientSocket);
             return;
         }
-        ZeroMemory(&pOverlappedEx->wsaOverlapped, sizeof(WSAOVERLAPPED));
+        pOverlappedEx->ClearOverlapped();
         pOverlappedEx->op = IOOperation::ACCEPT;
         pOverlappedEx->clientSocket = clientSocket;
         pOverlappedEx->wsaBuf.resize(1);
@@ -89,7 +89,7 @@ namespace Net {
             sizeof(SOCKADDR_IN) + 16,
             sizeof(SOCKADDR_IN) + 16,
             &bytesReceived,
-            (LPOVERLAPPED)pOverlappedEx
+            pOverlappedEx
         );
 
         if (bRet == FALSE) {
