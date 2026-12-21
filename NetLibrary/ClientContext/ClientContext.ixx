@@ -54,8 +54,7 @@ export namespace Net {
 
         mutable std::recursive_mutex m_mutex;
         uint16_t m_releaseIdx = 0;
-        std::vector<std::pair<uint16_t, uint16_t>> m_releaseQ;
-        // sequence % RELEASE_Q_SIZE를 index로 사용해서 ring Queue로 사용
+        std::vector<std::pair<uint16_t, uint16_t>> m_releaseQ; // sequence % RELEASE_Q_SIZE 위치에 반납 구간을 둔다.
 
 		SendQueue m_sendQueue;
 

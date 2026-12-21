@@ -61,8 +61,11 @@ namespace Core {
             return RespawnRequest::Status::Ignored;
         if (pendingTransfer || expectedEpoch == std::numeric_limits<uint64_t>::max())
             return RespawnRequest::Status::Rejected;
-        // 제약: 같은 epoch의 요청이 둘 이상 들어오면 먼저 처리된 것만 반영한다. 뒤의 것은 응답 없이 버린다.
-        return ownershipEpoch == expectedEpoch ? RespawnRequest::Status::Ready : RespawnRequest::Status::Ignored;
+        // 제약: 같은 epoch의 요청이 둘 이상 들어오면 먼저 처리된 것만 반영한다. 뒤의 것은 epoch이 이미 올라 있으므로 응답 없이 버린다.
+        //       지난 epoch의 요청은 클라이언트가 Zone 변경 응답을 받기 전에 보낸 것이다. 응답은 이미 가는 중이다.
+        if (ownershipEpoch > expectedEpoch)
+            return RespawnRequest::Status::Ignored;
+        return ownershipEpoch == expectedEpoch ? RespawnRequest::Status::Ready : RespawnRequest::Status::Rejected;
     }
 
     bool SessionZoneTransition::CompleteTownRespawn(uint64_t expectedEpoch) {
@@ -104,25 +107,9 @@ namespace Core {
         return true;
     }
 
-    std::optional<ZoneRequestRoute> SessionZoneTransition::GetRespawnRoute(uint64_t expectedEpoch) const {
-        if (zoneID == 0 || zoneID > ZONE_COUNT || expectedEpoch == std::numeric_limits<uint64_t>::max())
-            return std::nullopt;
-        if (pendingTransfer) {
-            if (!pendingTransfer->IsRespawn() || expectedEpoch != ownershipEpoch)
-                return std::nullopt;
-            return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch, .duplicate = true};
-        }
-        // 지난 epoch의 요청은 Zone 변경 응답을 받기 전에 보낸 재요청이다. 응답은 이미 가는 중이므로 버린다.
-        if (ownershipEpoch > expectedEpoch)
-            return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch, .duplicate = true};
-        if (ownershipEpoch != expectedEpoch)
-            return std::nullopt;
-        return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = expectedEpoch};
-    }
-
-    std::optional<ZoneRequestRoute> SessionZoneTransition::GetBootstrapRoute(uint64_t expectedEpoch) const {
+    std::optional<uint16_t> SessionZoneTransition::GetBootstrapZone(uint64_t expectedEpoch) const {
         if (zoneID == 0 || ownershipEpoch == 0 || pendingTransfer || ownershipEpoch != expectedEpoch)
             return std::nullopt;
-        return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch};
+        return zoneID;
     }
 }

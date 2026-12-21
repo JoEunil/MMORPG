@@ -12,10 +12,9 @@ export namespace Core {
         uint64_t characterID = 0;
         uint64_t ownershipEpoch = 0;
     };
-    struct ZoneRequestRoute {
+    struct ZoneOwnership {
         uint16_t zoneID = 0;
         uint64_t ownershipEpoch = 0;
-        bool duplicate = false; 
     };
     struct RespawnRequest {
         enum class Status {
@@ -46,7 +45,7 @@ export namespace Core {
         }
 
       public:
-        ZoneRequestRoute GetOwnership() const { return ZoneRequestRoute{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch}; }
+        ZoneOwnership GetOwnership() const { return ZoneOwnership{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch}; }
         void ResetForAuth() { zoneID = 0; }
         std::shared_ptr<ZoneTransfer> TakePendingTransfer();
         std::optional<uint16_t> RouteProfileVersion(uint32_t profileID, uint32_t version);
@@ -60,7 +59,6 @@ export namespace Core {
         void CancelTransfer(const std::shared_ptr<ZoneTransfer>& transfer);
         std::optional<ZoneTransfer> ReadTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t targetZoneID, bool returning) const;
         bool CompleteTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t targetZoneID, bool returning);
-        std::optional<ZoneRequestRoute> GetRespawnRoute(uint64_t expectedEpoch) const;
-        std::optional<ZoneRequestRoute> GetBootstrapRoute(uint64_t expectedEpoch) const;
+        std::optional<uint16_t> GetBootstrapZone(uint64_t expectedEpoch) const;
     };
 }

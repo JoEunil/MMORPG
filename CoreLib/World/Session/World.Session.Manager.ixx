@@ -198,8 +198,8 @@ export namespace Core {
         bool CompleteLobbyDisconnect(uint64_t sessionID, uint64_t ownershipEpoch);
         bool CompleteZoneDisconnect(const ZoneSessionContext& context, std::shared_ptr<ZoneTransfer>& pending);
         std::optional<LobbyEntryRequest> GetLobbyEntry(uint64_t sessionID, uint8_t op) const;
-        std::optional<ZoneRequestRoute> GetRespawnRoute(uint64_t sessionID, uint64_t ownershipEpoch) const;
-        std::optional<ZoneRequestRoute> GetBootstrapRoute(uint64_t sessionID, uint64_t ownershipEpoch) const;
+        std::optional<uint16_t> GetRespawnZone(uint64_t sessionID) const;
+        std::optional<uint16_t> GetBootstrapZone(uint64_t sessionID, uint64_t ownershipEpoch) const;
 
         bool CheckZoneAction(const ZoneSessionContext& context);
         bool BeginZoneTransfer(const std::shared_ptr<ZoneTransfer>& transfer) override;

@@ -19,8 +19,8 @@ export namespace Net {
     class ClientContextPool {
         PacketViewPool m_packetViewPool; // 제약: 컨텍스트들이 PacketView를 반납하므로 컨텍스트보다 먼저 선언해 나중에 소멸시킨다.
         std::vector<std::unique_ptr<ClientContext>> m_ownedContexts;
-        std::vector<ClientContext*> m_contexts; // LIFO
-        Base::RingQueue<ClientContext*, std::bit_ceil(MAX_CLIENT_CONNECTION * 3u)> m_flushQ; // ring queue, FIFO
+        std::vector<ClientContext*> m_contexts;
+        Base::RingQueue<ClientContext*, std::bit_ceil(MAX_CLIENT_CONNECTION * 3u)> m_flushQ;
 
         mutable std::mutex m_mutex;
         void FlushPendingLocked();

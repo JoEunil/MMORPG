@@ -14,9 +14,9 @@ import Core.Interface.INetworkSender;
 export namespace Net {
     enum class IOOperation : uint8_t
     {
-        RECV, // 0
-        SEND, // 1
-        ACCEPT, // 2
+        RECV,
+        SEND,
+        ACCEPT,
     };
 
     // 송신 요청 하나. 단일 패킷이거나, 헤더와 여러 세션이 함께 쓰는 chunk 목록이다.
@@ -44,11 +44,10 @@ export namespace Net {
     //       커널이 포인터를 쥐는 동안은 스마트 포인터 대신 풀이 수명을 관리한다.
     struct alignas(64)  STOverlappedEx : WSAOVERLAPPED {
         int totalBytes = 0;
-        SOCKET          clientSocket = INVALID_SOCKET;     // 클라이언트 소켓
-        IReceiveContext* receiveContext = nullptr; // RECV 버퍼 소유자. completion까지 재사용 금지
+        SOCKET          clientSocket = INVALID_SOCKET;
+        IReceiveContext* receiveContext = nullptr; // RECV 버퍼 소유자. 완료 통지가 올 때까지 재사용하지 않는다.
         uint64_t        sessionID = 0;     // 등록 당시 세션. 소켓/Context 재사용 검증용
-        std::vector<WSABUF> wsaBuf;           // 버퍼 정보를 담는 구조체,
-        //버퍼 크기와 버퍼 포인터를 담고 있음, 버퍼 관리는 send는 PacketPool, recv는 ClientContext에서
+        std::vector<WSABUF> wsaBuf;
 
         IOOperation op = IOOperation::RECV;
         // 제약: WSASend가 완료될 때까지 wsaBuf가 가리키는 패킷을 붙잡아 둔다.

@@ -59,7 +59,7 @@ export namespace Core {
         ZoneMonsterStorage m_monsters{m_cells, m_area};
         CharacterDeltaTracker m_characterDeltas{m_cells, m_characters};
         MonsterDeltaTracker m_monsterDeltas{m_cells, m_monsters};
-        std::vector<std::pair<uint64_t, uint16_t>> m_cheatList;     // Cheat 탐지해서 배치처리하는 용도, stack
+        std::vector<std::pair<uint64_t, uint16_t>> m_cheatList; // 틱 동안 탐지한 치트를 모았다가 FlushCheat에서 한 번에 보고한다.
 
         CharacterLifecycle m_lifecycle;
         ZoneSkillProcessor m_skills;

@@ -20,9 +20,9 @@ namespace Core {
     void ZoneRequestHandler::Resync(IPacketView* p) {
         if (p->GetLength() == sizeof(PacketStruct<ZoneResyncBody>)) {
             const auto* body = parseBody<ZoneResyncBody>(p->GetPtr());
-            const auto route = sessionManager.GetBootstrapRoute(p->GetSessionID(), body->ownershipEpoch);
-            if (route)
-                zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = p->GetSessionID(), .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch});
+            const auto zoneID = sessionManager.GetBootstrapZone(p->GetSessionID(), body->ownershipEpoch);
+            if (zoneID)
+                zoneRequests.TryEnqueueBootstrap(ZoneSessionContext{.sessionID = p->GetSessionID(), .zoneID = *zoneID, .ownershipEpoch = body->ownershipEpoch});
         }
     }
 
@@ -45,12 +45,10 @@ namespace Core {
                                  parseHeader(p->GetPtr())->opcode == OP::RESPAWN_TO_TOWN && parseHeader(p->GetPtr())->length == p->GetLength() &&
                                  !IsSimulationFlag(parseHeader(p->GetPtr())->flags);
         if (validHeader) {
-            const auto route = sessionManager.GetRespawnRoute(session, parseBody<RespawnToTownBody>(p->GetPtr())->ownershipEpoch);
-            if (route) {
-                const ZoneSessionContext context{.sessionID = session, .zoneID = route->zoneID, .ownershipEpoch = route->ownershipEpoch};
-                if (route->duplicate || zoneRequests.TryEnqueueRespawn(context))
-                    return;
-            }
+            const auto zoneID = sessionManager.GetRespawnZone(session);
+            const auto epoch = parseBody<RespawnToTownBody>(p->GetPtr())->ownershipEpoch;
+            if (zoneID && zoneRequests.TryEnqueueRespawn(ZoneSessionContext{.sessionID = session, .zoneID = *zoneID, .ownershipEpoch = epoch}))
+                return;
         }
         responses.Enqueue(session, writer.WriteZoneChangeFailed());
     }

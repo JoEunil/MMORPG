@@ -16,8 +16,8 @@ export namespace Net
     {
         Ready,      // 큐에 적재됨. 호출자가 송신 담당이 되어 TakeBatch로 큐를 비운다
         Queued,     // 큐에 적재됨. 현재 송신 담당이 순서대로 보낸다
-        QueueFull,   // 큐 가득참
-        Failed     // 실패
+        QueueFull,
+        Failed
     };
     // 정책: 큐는 세션 ID가 맞을 때만 Lock으로 열린다. 컨텍스트가 재사용되면 이전 세션의 송신과 완료 처리는 Lock에서 걸러진다.
     // 정책: 큐에는 송신 요청만 담고, Overlapped는 WSASend를 걸 때 받는다. 그래서 Overlapped 수는 진행 중인 송신 수와 같다.

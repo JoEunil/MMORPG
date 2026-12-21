@@ -250,7 +250,7 @@ namespace Core {
         return data.zoneTransition.GetLobbyEntry(data.characterID);
     }
 
-    std::optional<ZoneRequestRoute> SessionManager::GetRespawnRoute(uint64_t sessionID, uint64_t ownershipEpoch) const {
+    std::optional<uint16_t> SessionManager::GetRespawnZone(uint64_t sessionID) const {
         auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
         std::shared_lock lock(shard.smutex);
         const auto found = shard.sessionMap.find(sessionID);
@@ -259,16 +259,19 @@ namespace Core {
         const auto& data = found->second;
         if (data.disconnectQueued || !data.authenticated || !data.authCompleted || data.userID == 0 || data.characterID == INVALID_CHARACTER_ID)
             return std::nullopt;
-        return data.zoneTransition.GetRespawnRoute(ownershipEpoch);
+        const auto zoneID = data.zoneTransition.GetOwnership().zoneID;
+        if (zoneID == 0 || zoneID > ZONE_COUNT)
+            return std::nullopt;
+        return zoneID;
     }
 
-    std::optional<ZoneRequestRoute> SessionManager::GetBootstrapRoute(uint64_t sessionID, uint64_t ownershipEpoch) const {
+    std::optional<uint16_t> SessionManager::GetBootstrapZone(uint64_t sessionID, uint64_t ownershipEpoch) const {
         auto& shard = m_shards[sessionID & SHARD_SIZE_MASK];
         std::shared_lock lock(shard.smutex);
         const auto found = shard.sessionMap.find(sessionID);
         if (found == shard.sessionMap.end() || found->second.disconnectQueued)
             return std::nullopt;
-        return found->second.zoneTransition.GetBootstrapRoute(ownershipEpoch);
+        return found->second.zoneTransition.GetBootstrapZone(ownershipEpoch);
     }
 
     std::optional<DisconnectRequest> SessionManager::BeginDisconnect(uint64_t sessionID) {

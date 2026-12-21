@@ -50,9 +50,9 @@ export namespace Net {
 export namespace Net {
 	inline constexpr uint8_t IOCP_THREADPOOL_SIZE = 8; // IOCP 워커
 	inline constexpr uint16_t MAX_CLIENT_CONNECTION = 5000;
-    inline constexpr const char* LISTEN_ADDRESS = "0.0.0.0"; // allow anywhere
+    inline constexpr const char* LISTEN_ADDRESS = "0.0.0.0"; // 모든 인터페이스에서 접속을 받는다.
 	inline constexpr uint16_t LISTEN_PORT = 19999;
-    inline constexpr uint16_t PREPOSTED_ACCEPTS = 10; //worker threadpool * 2~4
+    inline constexpr uint16_t PREPOSTED_ACCEPTS = 10; // 미리 걸어 두는 AcceptEx 수
 
 	inline constexpr uint32_t NORMAL_PACKET_LENGTH = 512; 
 	inline constexpr uint32_t BIG_PACKET_LENGTH = 32768;  
@@ -61,7 +61,7 @@ export namespace Net {
 
 	inline constexpr uint32_t PACKETPOOL_SIZE = 30000;
 	inline constexpr uint32_t BPACKETPOOL_SIZE = 20000;
-	inline constexpr uint32_t GPACKETPOOL_SIZE = 4096; // 1 GiB, character Full/Delta snapshots
+	inline constexpr uint32_t GPACKETPOOL_SIZE = 4096; // 1 GiB. 캐릭터 Full·Delta 스냅샷과 bootstrap에 쓴다.
 	inline constexpr uint32_t OVERLAPPEDPOOL_SIZE = MAX_CLIENT_CONNECTION * 16;
 	inline constexpr uint32_t PACKETVIEWPOOL_SIZE = 50000;
 

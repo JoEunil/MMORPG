@@ -33,7 +33,8 @@ import Core.World.Character.State;
 
 namespace Core {
     // 제약: 선언 순서대로 생성하고 역순으로 소멸한다. 메시지 풀과 인터페이스로 전달하는 멤버는 받는 멤버보다 먼저 선언한다.
-    //       생성이 늦은 broadcastPool, responses, zoneHandler, nonSimulationDispatcher는 구현 타입의 참조로만 저장한다.
+    //       broadcastPool, responses, zoneHandler, nonSimulationDispatcher는 자신을 받는 멤버보다 늦게 생성된다.
+    //       생성 전 객체를 인터페이스 참조로 바꾸면 정의되지 않은 동작이므로, 받는 쪽은 구현 타입의 참조로 저장한다.
     struct Initializer::Components {
         CoreMessagePool msgPool;
         PacketWriter writer;
