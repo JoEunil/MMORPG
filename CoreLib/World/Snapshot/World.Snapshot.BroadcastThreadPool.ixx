@@ -18,6 +18,24 @@ import Core.Packet.Writer;
 
 export namespace Core {
     class BroadcastThreadPool {
+    public:
+        BroadcastThreadPool(INetworkSender& sender, const ISessionSnapshotReader& snapshots,
+            CorePerfCollector& perfCollector, PacketWriter& writer)
+            : networkSender(sender), sessionSnapshots(snapshots), perfCollector(perfCollector), writer(writer) {}
+
+        void Start();
+        void Stop();
+
+        ~BroadcastThreadPool() {
+            Stop();
+        }
+
+        void EnqueueWork(std::vector<std::shared_ptr<IPacket>> headers, std::vector<std::shared_ptr<IPacket>> chunks, uint16_t zoneID);
+        bool EnqueueBootstrap(uint64_t sessionID, uint16_t zoneID,
+            std::shared_ptr<IPacket> playerHeader, std::shared_ptr<IPacket> playerChunk,
+            std::shared_ptr<IPacket> monsterHeader, std::shared_ptr<IPacket> monsterChunk);
+
+    private:
         struct BroadcastWork {
             std::vector<std::shared_ptr<IPacket>> headers;
             std::vector<std::shared_ptr<IPacket>> chunks;
@@ -44,22 +62,6 @@ export namespace Core {
         const ISessionSnapshotReader& sessionSnapshots;
         CorePerfCollector& perfCollector;
         PacketWriter& writer;
-    public:
-        BroadcastThreadPool(INetworkSender& sender, const ISessionSnapshotReader& snapshots,
-            CorePerfCollector& perfCollector, PacketWriter& writer)
-            : networkSender(sender), sessionSnapshots(snapshots), perfCollector(perfCollector), writer(writer) {}
-
-        void Start();
-        void Stop();
-
-        ~BroadcastThreadPool() {
-            Stop();
-        }
-
-        void EnqueueWork(std::vector<std::shared_ptr<IPacket>> headers, std::vector<std::shared_ptr<IPacket>> chunks, uint16_t zoneID);
-        bool EnqueueBootstrap(uint64_t sessionID, uint16_t zoneID,
-            std::shared_ptr<IPacket> playerHeader, std::shared_ptr<IPacket> playerChunk,
-            std::shared_ptr<IPacket> monsterHeader, std::shared_ptr<IPacket> monsterChunk);
     };
 
 }

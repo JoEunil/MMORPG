@@ -47,12 +47,13 @@ export namespace Data {
 
 
     class ItemTable : public Core::IItemData {
-        const std::unordered_map<uint32_t, ItemData> items;
-
     public:
         explicit ItemTable(const std::filesystem::path& directory);
         std::optional<std::reference_wrapper<const ItemData>> FindItem(uint32_t itemID) const;
         std::optional<ItemType> FindItemType(uint32_t itemID) const override;
         bool CanEquip(EquipmentSlot slot, uint32_t itemID) const override;
+
+    private:
+        const std::unordered_map<uint32_t, ItemData> items;
     };
 }

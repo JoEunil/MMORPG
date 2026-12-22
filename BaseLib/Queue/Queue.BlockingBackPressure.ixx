@@ -17,11 +17,6 @@ export namespace Base
 	// 동기화: 두 큐가 permit을 공유한다. Drain 시 permit 발행은 Stop 전에 끝나야 한다.
 	template <typename T, size_t Size, size_t DeferSize, bool Drain>
 	class BlockingBackPressureQueue {
-		MPMCQueue<T, Size> m_queue;
-		MPMCQueue<T, DeferSize> m_deferQueue;
-		DrainableSemaphore<Drain> m_semaphore;
-		std::function<EnqueueResult(const T&)> m_durableLog;
-
 	public:
 		void SetDurableLog(std::function<EnqueueResult(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
 
@@ -66,5 +61,11 @@ export namespace Base
 			}
 			return true;
 		}
+
+	private:
+		MPMCQueue<T, Size> m_queue;
+		MPMCQueue<T, DeferSize> m_deferQueue;
+		DrainableSemaphore<Drain> m_semaphore;
+		std::function<EnqueueResult(const T&)> m_durableLog;
 	};
 }

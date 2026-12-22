@@ -11,11 +11,6 @@ namespace BenchmarkSupport {
 
     template <typename T>
     class TripleBufferSpinCounter {
-        alignas(std::hardware_destructive_interference_size) T* back1 = nullptr;
-        alignas(std::hardware_destructive_interference_size) T* back2 = nullptr;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint16_t> flag = 0;
-        char padding[std::hardware_destructive_interference_size - sizeof(uint16_t)];
-
     public:
         ~TripleBufferSpinCounter() {
             delete back1;
@@ -82,6 +77,12 @@ namespace BenchmarkSupport {
         void ReadDone() {
             flag.fetch_sub(1, std::memory_order_release);
         }
+
+    private:
+        alignas(std::hardware_destructive_interference_size) T* back1 = nullptr;
+        alignas(std::hardware_destructive_interference_size) T* back2 = nullptr;
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint16_t> flag = 0;
+        char padding[std::hardware_destructive_interference_size - sizeof(uint16_t)];
     };
 
     template <typename T>

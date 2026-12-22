@@ -93,28 +93,10 @@ export namespace Cache {
     // 정책: 변경마다 전체 이미지를 WAL에 남긴다. WAL 기록에 실패해도 메모리 변경과 dirty 등록은 유지하고 DB flush로 저장한다.
     // 정책: 배송은 event_id 링으로 중복을 막고, 링이 가득 차면 CLAIM이 끝날 때까지 배송을 막는다.
     class CacheStorageInventory : public CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>, public Core::IInventoryOperations {
-        using Key = InventoryKey;
-        using KeyHash = InventoryKeyHash;
-        using Result = InventoryCacheItem;
-        const Core::IItemData& items;
-        std::function<uint64_t(uint64_t, const InventoryData&)>  m_walFn;
-
-        struct PendingReward {
-            uint32_t itemID;
-            uint16_t quantity;
-            std::function<void(Core::ItemOperationResult)> completed;
-        };
-        std::array<std::unordered_map<uint64_t, std::vector<PendingReward>>, SHARD_SIZE> pendingRewards;
-        std::array<std::unordered_map<uint64_t, std::vector<std::function<void(Core::EquipmentStateResult)>>>, SHARD_SIZE> pendingEquipmentLoads;
-        Core::ItemOperationResult ChangeItem(Access& entry, uint32_t itemID, int32_t quantity);
-        void AppendInventoryWal(uint64_t characterID, InventoryData& image);
-        void Commit(Access& entry, InventoryData& image);
-        void CompleteLoad(uint16_t shardIndex, Key key, const InventoryData* loaded);
-        InventoryRead GetOrLoad(uint16_t shardIndex, const Key& key);
-        CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
-        CACHE_STATUS StartLoad(uint16_t shardIndex, const Key& key);
-        static Core::EquipmentStateResult EquipmentOf(const InventoryData& inventory);
     public:
+        using Key = InventoryKey;
+        using Result = InventoryCacheItem;
+
         CacheStorageInventory(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock, const Core::IItemData& items)
             : CacheStorage<InventoryKey, InventoryCacheItem, InventoryKeyHash>(worker, clock), items(items) {}
         void SetWalFn(std::function<uint64_t(uint64_t, const InventoryData&)> f) {
@@ -140,5 +122,26 @@ export namespace Cache {
                 oss << std::hex << std::setw(2) << std::setfill('0') << std::to_integer<int>(raw[i]);
             return oss.str();
         }
+
+    private:
+        using KeyHash = InventoryKeyHash;
+        const Core::IItemData& items;
+        std::function<uint64_t(uint64_t, const InventoryData&)>  m_walFn;
+
+        struct PendingReward {
+            uint32_t itemID;
+            uint16_t quantity;
+            std::function<void(Core::ItemOperationResult)> completed;
+        };
+        std::array<std::unordered_map<uint64_t, std::vector<PendingReward>>, SHARD_SIZE> pendingRewards;
+        std::array<std::unordered_map<uint64_t, std::vector<std::function<void(Core::EquipmentStateResult)>>>, SHARD_SIZE> pendingEquipmentLoads;
+        Core::ItemOperationResult ChangeItem(Access& entry, uint32_t itemID, int32_t quantity);
+        void AppendInventoryWal(uint64_t characterID, InventoryData& image);
+        void Commit(Access& entry, InventoryData& image);
+        void CompleteLoad(uint16_t shardIndex, Key key, const InventoryData* loaded);
+        InventoryRead GetOrLoad(uint16_t shardIndex, const Key& key);
+        CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
+        CACHE_STATUS StartLoad(uint16_t shardIndex, const Key& key);
+        static Core::EquipmentStateResult EquipmentOf(const InventoryData& inventory);
     };
 }

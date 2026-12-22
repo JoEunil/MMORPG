@@ -20,19 +20,6 @@ export namespace External {
     //       소멸 시 flush를 요청하고, main은 모든 로거가 소멸한 뒤 공유 스레드풀을 종료한다.
     class Logger : public Core::ILogger
     {
-        std::shared_ptr<spdlog::logger> m_logger;
-        std::atomic<bool> m_running = false;
-        std::shared_ptr<const Core::ILogFormatter> m_formatter;
-
-        void WriteStructured(const Core::LogRecord& record) {
-            // 제약: 큐에 넘기기 전에 LogRecord가 빌린 문자열과 필드를 포맷한다.
-            const auto message = m_formatter->Format(record);
-            switch (record.level) {
-            case Core::LogLevel::Info: LogInfo(message); break;
-            case Core::LogLevel::Warning: LogWarn(message); break;
-            case Core::LogLevel::Error: LogError(message); break;
-            }
-        }
     public:
         explicit Logger(std::shared_ptr<const Core::ILogFormatter> formatter)
             : m_formatter(std::move(formatter)) {
@@ -95,6 +82,21 @@ export namespace External {
         void Flush() override {
             if (m_running.load(std::memory_order_relaxed))  {
                 m_logger->flush();
+            }
+        }
+
+    private:
+        std::shared_ptr<spdlog::logger> m_logger;
+        std::atomic<bool> m_running = false;
+        std::shared_ptr<const Core::ILogFormatter> m_formatter;
+
+        void WriteStructured(const Core::LogRecord& record) {
+            // 제약: 큐에 넘기기 전에 LogRecord가 빌린 문자열과 필드를 포맷한다.
+            const auto message = m_formatter->Format(record);
+            switch (record.level) {
+            case Core::LogLevel::Info: LogInfo(message); break;
+            case Core::LogLevel::Warning: LogWarn(message); break;
+            case Core::LogLevel::Error: LogError(message); break;
             }
         }
     };

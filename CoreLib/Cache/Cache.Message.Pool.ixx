@@ -13,7 +13,6 @@ import Core.Interface.IMessage;
 export namespace Core {
     template<std::size_t PoolSize, uint16_t MessageLength>
     class MessagePool : public IMessagePool {
-        Base::FixedObjectPool<Message, PoolSize> m_fixedPool{ MessageLength };
     public:
         using ScopedMessage = Core::ScopedMessage;
 
@@ -23,6 +22,9 @@ export namespace Core {
         void Return(IMessage* message) noexcept override {
             m_fixedPool.Deallocate(static_cast<Message*>(message));
         }
+
+    private:
+        Base::FixedObjectPool<Message, PoolSize> m_fixedPool{ MessageLength };
     };
 
     using CoreMessagePool = MessagePool<MSGPOOL_SIZE, MESSAGE_LEN>;

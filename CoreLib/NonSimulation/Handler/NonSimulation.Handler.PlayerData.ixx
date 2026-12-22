@@ -13,12 +13,6 @@ import Core.World.Session.Manager;
 
 export namespace Core {
     class PlayerDataRequestHandler {
-        IServerResponseQueue& responses;
-        PacketWriter& writer;
-        const CacheCommandSender& cacheCommands;
-        SessionManager& sessionManager;
-        IProfileCache* const profileCache;
-
     public:
         PlayerDataRequestHandler(IServerResponseQueue& responses, PacketWriter& writer,
             const CacheCommandSender& cacheCommands, SessionManager& sessionManager,
@@ -31,5 +25,12 @@ export namespace Core {
         void WalletRequest(IPacketView* p);
         // false를 반환하면 호출한 디스패처가 세션을 끊는다.
         bool GetProfileBatch(IPacketView* p);
+
+    private:
+        IServerResponseQueue& responses;
+        PacketWriter& writer;
+        const CacheCommandSender& cacheCommands;
+        SessionManager& sessionManager;
+        IProfileCache* const profileCache;
     };
 }

@@ -9,14 +9,15 @@ import Core.Cache.Message.Types;
 
 export namespace Cache {
     class InventoryHandler {
-        CacheResponseSender& responses;
-        CacheStorageInventory& cache_inventory;
-
     public:
         InventoryHandler(CacheResponseSender& sender, CacheStorageInventory& inventory)
             : responses(sender), cache_inventory(inventory) {
         }
         void Request(uint64_t sessionID, Core::MsgInventoryReqBody request);
         void Update(uint64_t sessionID, Core::MsgInventoryUpdateBody request);
+
+    private:
+        CacheResponseSender& responses;
+        CacheStorageInventory& cache_inventory;
     };
 }

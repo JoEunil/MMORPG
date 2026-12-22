@@ -12,12 +12,6 @@ export namespace Base {
     // 동기화: freeList는 spin lock으로 보호한다. 임계 구역이 포인터 하나를 넣고 빼는 정도로 짧아서 mutex보다 spin lock이 낫다.
     template<typename T, size_t Size>
     class FixedObjectPool {
-        struct alignas(T) Slot { unsigned char data[sizeof(T)]; };  // 생성자 호출 없이 메모리만 예약
-        std::unique_ptr<Slot[]> m_storage;
-        std::vector<T*> freeList;
-        alignas(std::hardware_destructive_interference_size) mutable std::atomic_flag lock;
-
-        char padding[std::hardware_destructive_interference_size - sizeof(std::atomic_flag)];
     public:
         template<typename... Args>
         explicit FixedObjectPool(const Args&... args)
@@ -59,5 +53,13 @@ export namespace Base {
             SpinLockGuard lockGuard(lock);
 			return freeList.size();
         }
+
+    private:
+        struct alignas(T) Slot { unsigned char data[sizeof(T)]; };  // 생성자 호출 없이 메모리만 예약
+        std::unique_ptr<Slot[]> m_storage;
+        std::vector<T*> freeList;
+        alignas(std::hardware_destructive_interference_size) mutable std::atomic_flag lock;
+
+        char padding[std::hardware_destructive_interference_size - sizeof(std::atomic_flag)];
     };
 }

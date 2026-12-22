@@ -41,10 +41,6 @@ namespace Cache {
 	}
     // Handler 응답을 캡처하는 Mock 큐
 	export class MockMessageQueue : public Core::IMessageQueue {
-		std::mutex m_mutex;
-		std::condition_variable m_cv;
-		std::queue<Core::Message*> m_received;
-		std::vector<std::unique_ptr<Core::Message>> m_ownedResponses;
 	public:
 		Base::EnqueueResult EnqueueMessage(const Core::IMessage* msg) override {
 			// The handler returns its message to the pool immediately after enqueue.
@@ -67,6 +63,12 @@ namespace Cache {
 			}
 			return nullptr;
 		}
+
+	private:
+		std::mutex m_mutex;
+		std::condition_variable m_cv;
+		std::queue<Core::Message*> m_received;
+		std::vector<std::unique_ptr<Core::Message>> m_ownedResponses;
 	};
 		// 요청 메시지 생성 헬퍼
 	export template<typename BodyType>

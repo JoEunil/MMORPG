@@ -10,10 +10,6 @@ import Core.World.Storage.Character;
 
 export namespace Core {
     class ZoneMovementProcessor {
-        const ZoneArea& area;
-        ZoneCharacterStorage& characters;
-        std::vector<std::pair<uint64_t, uint16_t>>& cheatList;
-
     public:
         ZoneMovementProcessor(const ZoneArea& zoneArea, ZoneCharacterStorage& storage,
             std::vector<std::pair<uint64_t, uint16_t>>& cheats)
@@ -22,5 +18,10 @@ export namespace Core {
         void ReplenishMoveBudget();
         void Move(uint64_t sessionID, uint8_t dir, float x, float y);
         void RestoreMovement(uint64_t sessionID, float x, float y, uint8_t dir, float moveBudget, uint32_t dirtyBit);
+
+    private:
+        const ZoneArea& area;
+        ZoneCharacterStorage& characters;
+        std::vector<std::pair<uint64_t, uint16_t>>& cheatList;
     };
 }

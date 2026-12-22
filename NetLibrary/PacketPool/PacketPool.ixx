@@ -14,10 +14,6 @@ export import :Packet;
 export namespace Net {
     // 정책: PacketPool과 Packet은 파티션에 숨기고, 이 모듈을 가져오는 쪽에는 PacketPoolManager만 보이게 한다.
     class PacketPoolManager : public Core::IPacketPoolManager {
-        PacketPool<PACKETPOOL_SIZE> m_normalPool{ NORMAL_PACKET_LENGTH };
-        PacketPool<BPACKETPOOL_SIZE> m_bigPool{ BIG_PACKET_LENGTH };
-        PacketPool<GPACKETPOOL_SIZE> m_giantPool{ GIANT_PACKET_LENGTH };
-
     public:
         std::shared_ptr<Core::IPacket> Acquire(Core::PacketPoolType type) override {
             switch (type) {
@@ -45,5 +41,10 @@ export namespace Net {
             }
             return 0;
         }
+
+    private:
+        PacketPool<PACKETPOOL_SIZE> m_normalPool{ NORMAL_PACKET_LENGTH };
+        PacketPool<BPACKETPOOL_SIZE> m_bigPool{ BIG_PACKET_LENGTH };
+        PacketPool<GPACKETPOOL_SIZE> m_giantPool{ GIANT_PACKET_LENGTH };
     };
 }

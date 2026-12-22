@@ -12,8 +12,6 @@ export namespace Base {
 	// 동기화: Drain 시 큐 삽입과 permit 발행은 Stop 전에 끝나야 한다.
 	template <typename T, size_t Size, bool Drain>
 	class BlockingQueue {
-		MPMCQueue<T, Size> m_queue;
-		DrainableSemaphore<Drain> m_semaphore;
 	public:
 		BlockingQueue() : m_queue(), m_semaphore() {}
 		bool push(T& item) {
@@ -37,5 +35,9 @@ export namespace Base {
 		void Stop() {
 			m_semaphore.Close();
 		}
+
+	private:
+		MPMCQueue<T, Size> m_queue;
+		DrainableSemaphore<Drain> m_semaphore;
 	};
 }

@@ -52,31 +52,6 @@ export namespace Core {
     // 동기화: 변경 가능한 상태는 Zone 워커만 다룬다. 다른 스레드는 발행된 스냅샷을 읽는다.
     // 제약: 생성과 소멸은 워커가 돌기 전과 멈춘 뒤에 한다.
     class ZoneState {
-        const uint16_t m_zoneID;
-        ZoneArea m_area;
-        ZoneCells m_cells;
-        ZoneCharacterStorage m_characters{m_cells, m_area};
-        ZoneMonsterStorage m_monsters{m_cells, m_area};
-        CharacterDeltaTracker m_characterDeltas{m_cells, m_characters};
-        MonsterDeltaTracker m_monsterDeltas{m_cells, m_monsters};
-        std::vector<std::pair<uint64_t, uint16_t>> m_cheatList; // 틱 동안 탐지한 치트를 모았다가 FlushCheat에서 한 번에 보고한다.
-
-        CharacterLifecycle m_lifecycle;
-        ZoneSkillProcessor m_skills;
-        ZoneMonsterController m_monsterController;
-        ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
-        ZoneSnapshotPublisher m_snapshots;
-        CharacterEquipmentProcessor m_equipment;
-        ItemUseProcessor m_itemUse;
-        CharacterParryProcessor m_parry{m_characters, m_cells};
-        ICheatReporter& cheatReporter;
-
-        CharacterState* FindCharacter(uint64_t sessionID) {
-            return m_characters.Find(sessionID);
-        }
-        void ApplySkillAndAddToDirtyList(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
-        void FlushCheat();
-
       public:
         enum class TickSnapshot {
             None,
@@ -145,5 +120,31 @@ export namespace Core {
         void InitializeMonster() { m_monsterController.InitializeMonster(); }
         bool EmigrateChar(uint64_t sessionID, CharacterState& out) { return m_lifecycle.EmigrateChar(sessionID, out); }
         SessionSnapshotView ReadSessionSnapshot() { return m_snapshots.ReadSessionSnapshot(); }
+
+      private:
+        const uint16_t m_zoneID;
+        ZoneArea m_area;
+        ZoneCells m_cells;
+        ZoneCharacterStorage m_characters{m_cells, m_area};
+        ZoneMonsterStorage m_monsters{m_cells, m_area};
+        CharacterDeltaTracker m_characterDeltas{m_cells, m_characters};
+        MonsterDeltaTracker m_monsterDeltas{m_cells, m_monsters};
+        std::vector<std::pair<uint64_t, uint16_t>> m_cheatList; // 틱 동안 탐지한 치트를 모았다가 FlushCheat에서 한 번에 보고한다.
+
+        CharacterLifecycle m_lifecycle;
+        ZoneSkillProcessor m_skills;
+        ZoneMonsterController m_monsterController;
+        ZoneMovementProcessor m_movement{m_area, m_characters, m_cheatList};
+        ZoneSnapshotPublisher m_snapshots;
+        CharacterEquipmentProcessor m_equipment;
+        ItemUseProcessor m_itemUse;
+        CharacterParryProcessor m_parry{m_characters, m_cells};
+        ICheatReporter& cheatReporter;
+
+        CharacterState* FindCharacter(uint64_t sessionID) {
+            return m_characters.Find(sessionID);
+        }
+        void ApplySkillAndAddToDirtyList(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
+        void FlushCheat();
     };
 }

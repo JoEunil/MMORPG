@@ -18,16 +18,6 @@ import Core.World.Session.ZoneTransfer;
 
 export namespace Core {
     class ZoneEventHandler {
-        SessionManager& sessionManager;
-        LobbyZone& lobbyZone;
-        IZoneTransfer& zoneTransfer;
-        IZoneRequestQueue& zoneRequests;
-        const CacheCommandSender& cacheCommands;
-        IServerResponseQueue& responses;
-        PacketWriter& writer;
-
-        void SendZoneChangeFailed(uint64_t sessionID);
-        void SendZoneChange(uint64_t sessionID, const ZoneChangeResult& transition);
     public:
         ZoneEventHandler(SessionManager& sessionManager, LobbyZone& lobbyZone, IZoneTransfer& zoneTransfer,
             IZoneRequestQueue& zoneRequests, const CacheCommandSender& cacheCommands,
@@ -42,5 +32,17 @@ export namespace Core {
         void ProcessDisconnect(ZoneState& zone, const ZoneDisconnectEvent& request);
         void ProcessBootstrap(ZoneState& zone, const ZoneBootstrapEvent& request);
         void SaveRemainingCharacters(ZoneState& zone);
+
+    private:
+        SessionManager& sessionManager;
+        LobbyZone& lobbyZone;
+        IZoneTransfer& zoneTransfer;
+        IZoneRequestQueue& zoneRequests;
+        const CacheCommandSender& cacheCommands;
+        IServerResponseQueue& responses;
+        PacketWriter& writer;
+
+        void SendZoneChangeFailed(uint64_t sessionID);
+        void SendZoneChange(uint64_t sessionID, const ZoneChangeResult& transition);
     };
 }

@@ -20,22 +20,6 @@ export import :Builder;
 
 export namespace Core {
     class ZoneSnapshotPublisher {
-        ZoneCells& cells;
-        ZoneCharacterStorage& characters;
-        ZoneMonsterStorage& monsterStorage;
-        CharacterDeltaTracker& characterDeltas;
-        MonsterDeltaTracker& monsterDeltas;
-        const CharacterLifecycle& lifecycle;
-        const uint16_t zoneID;
-        uint64_t deltaTickCounter = 0;
-        Base::TripleBuffer<SessionSnapshot> tripleBuffer;
-        SessionSnapshot* sessionSnapshotWriter = nullptr;
-        BroadcastThreadPool& broadcast;
-        PacketWriter& writer;
-        CorePerfCollector& perfCollector;
-
-        void UpdateSessionSnapshot();
-
     public:
         ZoneSnapshotPublisher(ZoneCells& zoneCells, ZoneCharacterStorage& characterStorage, ZoneMonsterStorage& monsters,
             CharacterDeltaTracker& characterTracker, MonsterDeltaTracker& monsterTracker, const CharacterLifecycle& characterLifecycle,
@@ -66,5 +50,22 @@ export namespace Core {
         void DeltaSnapshotMonster();
         void FullSnapshotMonster();
         void ActionSnapshot();
+
+    private:
+        ZoneCells& cells;
+        ZoneCharacterStorage& characters;
+        ZoneMonsterStorage& monsterStorage;
+        CharacterDeltaTracker& characterDeltas;
+        MonsterDeltaTracker& monsterDeltas;
+        const CharacterLifecycle& lifecycle;
+        const uint16_t zoneID;
+        uint64_t deltaTickCounter = 0;
+        Base::TripleBuffer<SessionSnapshot> tripleBuffer;
+        SessionSnapshot* sessionSnapshotWriter = nullptr;
+        BroadcastThreadPool& broadcast;
+        PacketWriter& writer;
+        CorePerfCollector& perfCollector;
+
+        void UpdateSessionSnapshot();
     };
 }

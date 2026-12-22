@@ -14,15 +14,6 @@ import Core.Interface.IPingPacketWriter;
 
 export namespace Net {
     class PingManager {
-        SessionManager& sessionManager;
-        IAbortSocket& abortSocket;
-        Core::INetworkSender& networkSender;
-        Core::ICachedClock& clock;
-        Core::IPingPacketWriter& writer;
-        std::jthread m_pingThread;
-
-        void PingFunc(std::stop_token stop);
-
     public:
         PingManager(IAbortSocket& a, SessionManager& s, Core::INetworkSender& sender, Core::ICachedClock& c, Core::IPingPacketWriter& w)
             : sessionManager(s), abortSocket(a), networkSender(sender), clock(c), writer(w) {
@@ -38,5 +29,15 @@ export namespace Net {
                 m_pingThread.join();
             Core::sysLogger->LogInfo("PingManager", "Ping thread stopped", {{"func", __func__}});
         }
+
+    private:
+        SessionManager& sessionManager;
+        IAbortSocket& abortSocket;
+        Core::INetworkSender& networkSender;
+        Core::ICachedClock& clock;
+        Core::IPingPacketWriter& writer;
+        std::jthread m_pingThread;
+
+        void PingFunc(std::stop_token stop);
     };
 }

@@ -26,15 +26,6 @@ export namespace Net {
     
     // 정책: 이벤트 횟수는 각 컴포넌트가 Collector에 기록, 현재 상태는 Collector가 직접 조회.
     class NetPerfCollector : public IJitterCounter {
-        std::array<PaddedAtomicU64, IOCP_THREADPOOL_SIZE> m_recvCount{};
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> jitter;
-        char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
-        SessionManager& sessionManager;
-        PacketPoolManager& packetPoolManager;
-        OverlappedExPool& overlappedPool;
-        ClientContextPool& contextPool;
-        std::jthread m_thread;
-
     public:
         NetPerfCollector(SessionManager& s, PacketPoolManager& p, OverlappedExPool& o, ClientContextPool& c)
             : sessionManager(s), packetPoolManager(p), overlappedPool(o), contextPool(c) {
@@ -98,6 +89,16 @@ export namespace Net {
         void AddJitterCnt() override {
             jitter.fetch_add(1, std::memory_order_relaxed);
         }
+
+    private:
+        std::array<PaddedAtomicU64, IOCP_THREADPOOL_SIZE> m_recvCount{};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> jitter;
+        char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
+        SessionManager& sessionManager;
+        PacketPoolManager& packetPoolManager;
+        OverlappedExPool& overlappedPool;
+        ClientContextPool& contextPool;
+        std::jthread m_thread;
     };
 
 }

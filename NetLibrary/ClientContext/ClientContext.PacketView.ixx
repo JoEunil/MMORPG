@@ -26,27 +26,6 @@ export namespace Net {
 	// 동기화: 자체 동기화가 없다. 생성과 반납은 ClientContext의 m_mutex 아래에서 일어난다.
 	class PacketView : public Core::IPacketView
 	{
-		uint64_t m_sessionId = 0;
-		IBufferRelease* owner = nullptr;
-		uint8_t m_opcode = 0;
-
-		PacketBufferInfo m_bufferInfo{};
-		std::byte* m_startPtr = nullptr;      // 실제 데이터 포인터 (RingBuffer 내부 OR copiedBuffer)
-		uint16_t m_bufLen = 0;
-
-		bool m_isCopied = false;           // true이면 wrap-around 때문에 memcpy로 생성된 버퍼
-		std::vector<std::byte> m_copiedBuffer;
-
-		void JoinBuffer(std::byte* ptr1, uint16_t length1, std::byte* ptr2, uint16_t length2) {
-			m_copiedBuffer.clear();
-			m_copiedBuffer.reserve(length1 + length2);
-
-			m_copiedBuffer.insert(m_copiedBuffer.end(), ptr1, ptr1 + length1);
-			m_copiedBuffer.insert(m_copiedBuffer.end(), ptr2, ptr2 + length2);
-			m_isCopied = true;
-			m_startPtr = m_copiedBuffer.data();
-			m_bufLen = length1 + length2;
-		}
 	public:
 		PacketView() {
 			m_copiedBuffer.reserve(MAX_REQ_PACKET_LEN);
@@ -89,6 +68,29 @@ export namespace Net {
 			m_bufLen = 0;
 			m_copiedBuffer.clear();
 			owner = nullptr;
+		}
+
+	private:
+		uint64_t m_sessionId = 0;
+		IBufferRelease* owner = nullptr;
+		uint8_t m_opcode = 0;
+
+		PacketBufferInfo m_bufferInfo{};
+		std::byte* m_startPtr = nullptr;      // 실제 데이터 포인터 (RingBuffer 내부 OR copiedBuffer)
+		uint16_t m_bufLen = 0;
+
+		bool m_isCopied = false;           // true이면 wrap-around 때문에 memcpy로 생성된 버퍼
+		std::vector<std::byte> m_copiedBuffer;
+
+		void JoinBuffer(std::byte* ptr1, uint16_t length1, std::byte* ptr2, uint16_t length2) {
+			m_copiedBuffer.clear();
+			m_copiedBuffer.reserve(length1 + length2);
+
+			m_copiedBuffer.insert(m_copiedBuffer.end(), ptr1, ptr1 + length1);
+			m_copiedBuffer.insert(m_copiedBuffer.end(), ptr2, ptr2 + length2);
+			m_isCopied = true;
+			m_startPtr = m_copiedBuffer.data();
+			m_bufLen = length1 + length2;
 		}
 	};
 }

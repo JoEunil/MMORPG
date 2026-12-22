@@ -24,16 +24,6 @@ export namespace Data {
     }
 
     class CsvReader {
-        std::filesystem::path m_path;
-        std::ifstream m_input;
-        std::unordered_map<std::string, std::size_t> m_columns;
-        std::vector<std::string> m_row;
-        std::size_t m_line = 1;
-        std::size_t m_rowLine = 1;
-        bool m_blankRecord = false;
-
-        bool ReadRecord(std::vector<std::string>& fields);
-
     public:
         CsvReader(const std::filesystem::path& path, std::initializer_list<std::string_view> columns);
         bool ReadRow();
@@ -55,5 +45,16 @@ export namespace Data {
             Require(error == std::errc{} && end == text.data() + text.size() && value <= std::numeric_limits<T>::max(), column);
             return static_cast<T>(value);
         }
+
+    private:
+        std::filesystem::path m_path;
+        std::ifstream m_input;
+        std::unordered_map<std::string, std::size_t> m_columns;
+        std::vector<std::string> m_row;
+        std::size_t m_line = 1;
+        std::size_t m_rowLine = 1;
+        bool m_blankRecord = false;
+
+        bool ReadRecord(std::vector<std::string>& fields);
     };
 }

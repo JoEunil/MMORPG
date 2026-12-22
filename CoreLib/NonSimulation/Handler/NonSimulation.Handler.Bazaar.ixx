@@ -12,11 +12,6 @@ import Core.World.Session.Manager;
 
 export namespace Core {
     class BazaarRequestHandler {
-        IServerResponseQueue& responses;
-        PacketWriter& writer;
-        const CacheCommandSender& cacheCommands;
-        SessionManager& sessionManager;
-
     public:
         BazaarRequestHandler(IServerResponseQueue& responses, PacketWriter& writer,
             const CacheCommandSender& cacheCommands, SessionManager& sessionManager)
@@ -30,5 +25,11 @@ export namespace Core {
         void BazaarClaim(IPacketView* p);
         void BazaarMyList(IPacketView* p);
         void BazaarSearch(IPacketView* p);
+
+    private:
+        IServerResponseQueue& responses;
+        PacketWriter& writer;
+        const CacheCommandSender& cacheCommands;
+        SessionManager& sessionManager;
     };
 }

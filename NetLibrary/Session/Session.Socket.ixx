@@ -20,24 +20,6 @@ export namespace Net {
     // 정책: 슬롯은 닫은 직후 재사용한다. 세션 ID는 재사용하지 않으므로, 이전 세션의 작업은 세션 ID 비교에서 걸러진다.
     // 동기화: WSASend·WSARecv 제출과 closesocket을 m_mutex로 직렬화한다. 그래서 닫힌 소켓이나 그 핸들을 재사용한 새 연결에 I/O를 걸지 않는다.
     class SessionSocket {
-        std::mutex m_mutex;
-        SOCKET m_socket = INVALID_SOCKET;
-        uint64_t m_sessionID = 0; // 0이면 닫힘
-
-        bool IsOpenLocked(uint64_t sessionID) const {
-            return m_sessionID != 0 && m_sessionID == sessionID;
-        }
-
-        SocketPostResult ToPostResult(int result, const char* operation) const {
-            if (result != SOCKET_ERROR)
-                return SocketPostResult::Posted;
-            const int error = WSAGetLastError();
-            if (error == WSA_IO_PENDING)
-                return SocketPostResult::Posted;
-            Core::errorLogger->LogWarn("SessionSocket", "socket post failed", {{"func", operation}, {"socket", m_socket}, {"error", error}});
-            return SocketPostResult::Failed;
-        }
-
     public:
         SessionSocket() = default;
         SessionSocket(const SessionSocket&) = delete;
@@ -82,6 +64,24 @@ export namespace Net {
         }
 
     private:
+        std::mutex m_mutex;
+        SOCKET m_socket = INVALID_SOCKET;
+        uint64_t m_sessionID = 0; // 0이면 닫힘
+
+        bool IsOpenLocked(uint64_t sessionID) const {
+            return m_sessionID != 0 && m_sessionID == sessionID;
+        }
+
+        SocketPostResult ToPostResult(int result, const char* operation) const {
+            if (result != SOCKET_ERROR)
+                return SocketPostResult::Posted;
+            const int error = WSAGetLastError();
+            if (error == WSA_IO_PENDING)
+                return SocketPostResult::Posted;
+            Core::errorLogger->LogWarn("SessionSocket", "socket post failed", {{"func", operation}, {"socket", m_socket}, {"error", error}});
+            return SocketPostResult::Failed;
+        }
+
         void CloseLocked() {
             if (!CancelIoEx(reinterpret_cast<HANDLE>(m_socket), nullptr) && GetLastError() != ERROR_NOT_FOUND) // ERROR_NOT_FOUND: 걸린 I/O 없음
                 Core::errorLogger->LogWarn("SessionSocket", "CancelIoEx failed", {{"func", __func__}, {"socket", m_socket}, {"error", GetLastError()}});

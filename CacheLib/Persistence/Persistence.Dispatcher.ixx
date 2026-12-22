@@ -22,50 +22,6 @@ import Core.Interface.ICachedClock;
 export namespace Cache {
     // 정책: 마지막 변경 후 30초가 지난 dirty 항목만 보낸다. 종료할 때는 시간과 상관없이 모두 보내고, 롤백 한도를 넘은 항목은 첫 회차에만 보낸다.
     class FlushDispatcher {
-        Core::ICachedClock& clock;
-        IFlushQueue& flush;
-        CacheStorageInventory& cache_inventory;
-        CacheStorageCurrency& cache_currency;
-        std::thread m_thread;
-        std::mutex m_waitMutex;
-        std::condition_variable m_wake;
-        std::atomic<bool> m_running = false;
-        uint64_t m_minTime; // ms
-
-        bool DirtyFlush5(const InventoryKey& key, InventoryCacheItem& res) {
-            if (m_running.load(std::memory_order_relaxed) && res.lastModified + 30000 > clock.GetTimeMS()) {
-                m_minTime = std::min(m_minTime, res.lastModified + 30000);
-                return false;
-            }
-            return flush.EnqueueFlushQ(cache_inventory.GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
-        }
-
-        bool DirtyFlush7(const CurrencyKey& key, CurrencyCacheItem& res) {
-            if (m_running.load(std::memory_order_relaxed) && res.lastModified + 30000 > clock.GetTimeMS()) {
-                m_minTime = std::min(m_minTime, res.lastModified + 30000);
-                return false;
-            }
-            return flush.EnqueueFlushQ(CacheStorageCurrency::GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
-        }
-
-        void ThreadFunc() {
-            auto tid = std::this_thread::get_id();
-            std::stringstream ss;
-            ss << tid;
-            Core::sysLogger->LogInfo("FlushDispatcher", "dispatcher thread started", {{"func", __func__}, {"threadID", ss.str()}});
-            while (m_running.load(std::memory_order_relaxed)) {
-                m_minTime = clock.GetTimeMS() + 30000;
-                cache_inventory.ForEachDirty([this](const InventoryKey& key, InventoryCacheItem& res) { return DirtyFlush5(key, res); });
-                cache_currency.ForEachDirty([this](const CurrencyKey& key, CurrencyCacheItem& res) { return DirtyFlush7(key, res); });
-                uint64_t now = clock.GetTimeMS();
-                uint64_t sleepDuration = (m_minTime > now) ? (m_minTime - now) : 0;
-                std::unique_lock lock(m_waitMutex);
-                m_wake.wait_for(lock, std::chrono::milliseconds(sleepDuration),
-                    [this] { return !m_running.load(std::memory_order_relaxed); });
-            }
-            Core::sysLogger->LogInfo("FlushDispatcher", "dispatcher thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
-        }
-
     public:
         FlushDispatcher(IFlushQueue& f, CacheStorageInventory& inventory, CacheStorageCurrency& currency, Core::ICachedClock& cl)
             : clock(cl), flush(f), cache_inventory(inventory), cache_currency(currency) {
@@ -124,6 +80,51 @@ export namespace Cache {
 
         ~FlushDispatcher() {
             Stop();
+        }
+
+    private:
+        Core::ICachedClock& clock;
+        IFlushQueue& flush;
+        CacheStorageInventory& cache_inventory;
+        CacheStorageCurrency& cache_currency;
+        std::thread m_thread;
+        std::mutex m_waitMutex;
+        std::condition_variable m_wake;
+        std::atomic<bool> m_running = false;
+        uint64_t m_minTime; // ms
+
+        bool DirtyFlush5(const InventoryKey& key, InventoryCacheItem& res) {
+            if (m_running.load(std::memory_order_relaxed) && res.lastModified + 30000 > clock.GetTimeMS()) {
+                m_minTime = std::min(m_minTime, res.lastModified + 30000);
+                return false;
+            }
+            return flush.EnqueueFlushQ(cache_inventory.GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
+        }
+
+        bool DirtyFlush7(const CurrencyKey& key, CurrencyCacheItem& res) {
+            if (m_running.load(std::memory_order_relaxed) && res.lastModified + 30000 > clock.GetTimeMS()) {
+                m_minTime = std::min(m_minTime, res.lastModified + 30000);
+                return false;
+            }
+            return flush.EnqueueFlushQ(CacheStorageCurrency::GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
+        }
+
+        void ThreadFunc() {
+            auto tid = std::this_thread::get_id();
+            std::stringstream ss;
+            ss << tid;
+            Core::sysLogger->LogInfo("FlushDispatcher", "dispatcher thread started", {{"func", __func__}, {"threadID", ss.str()}});
+            while (m_running.load(std::memory_order_relaxed)) {
+                m_minTime = clock.GetTimeMS() + 30000;
+                cache_inventory.ForEachDirty([this](const InventoryKey& key, InventoryCacheItem& res) { return DirtyFlush5(key, res); });
+                cache_currency.ForEachDirty([this](const CurrencyKey& key, CurrencyCacheItem& res) { return DirtyFlush7(key, res); });
+                uint64_t now = clock.GetTimeMS();
+                uint64_t sleepDuration = (m_minTime > now) ? (m_minTime - now) : 0;
+                std::unique_lock lock(m_waitMutex);
+                m_wake.wait_for(lock, std::chrono::milliseconds(sleepDuration),
+                    [this] { return !m_running.load(std::memory_order_relaxed); });
+            }
+            Core::sysLogger->LogInfo("FlushDispatcher", "dispatcher thread stopped", {{"func", __func__}, {"threadID", ss.str()}});
         }
     };
 }

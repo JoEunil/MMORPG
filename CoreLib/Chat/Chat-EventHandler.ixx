@@ -15,6 +15,20 @@ import Core.PerfCollector;
 namespace Core {
     // 정책: 같은 범위의 메시지는 배치 주기 동안 모아 패킷 하나로 보낸다.
     class ChatEventHandler {
+    public:
+        ChatEventHandler(INetworkSender& sender, PacketWriter& writer, CorePerfCollector& perfCollector)
+            : writer(writer), networkSender(sender), perfCollector(perfCollector) {
+            m_packets.reserve(100);
+        }
+
+        void Process(const ChatSessionAddEvent& event);
+        void Process(const ChatSessionDeleteEvent& event);
+        void Process(const ChatZoneJoinEvent& event);
+        void Process(const ChatZoneLeaveEvent& event);
+        void Process(const ChatMessageEvent& event);
+        void FlushChatBatches();
+
+    private:
         struct ChatDestKeyHash {
             std::size_t operator()(const ChatDestKey& key) const noexcept {
                 std::size_t h1 = std::hash<int>()(static_cast<int>(key.scope));
@@ -34,18 +48,5 @@ namespace Core {
         void SendPacketGroup(ChatDestKey key, std::shared_ptr<IPacket> packet);
         void ProcessChat(const ChatMessageEvent& event, uint64_t chatID, uint32_t profileId);
         void AppendToChatBatch(const ChatMessageEvent& event, uint64_t chatID, uint32_t profileId);
-
-    public:
-        ChatEventHandler(INetworkSender& sender, PacketWriter& writer, CorePerfCollector& perfCollector)
-            : writer(writer), networkSender(sender), perfCollector(perfCollector) {
-            m_packets.reserve(100);
-        }
-
-        void Process(const ChatSessionAddEvent& event);
-        void Process(const ChatSessionDeleteEvent& event);
-        void Process(const ChatZoneJoinEvent& event);
-        void Process(const ChatZoneLeaveEvent& event);
-        void Process(const ChatMessageEvent& event);
-        void FlushChatBatches();
     };
 }

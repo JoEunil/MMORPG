@@ -33,37 +33,6 @@ export namespace Net {
     // 동기화: 송신 큐를 뺀 모든 상태는 m_mutex 아래에서 읽고 쓴다. 잠금 순서는 SessionManager shard 락 → m_mutex다.
     // 동기화: m_mutex가 recursive인 이유는, 디스패치가 실패해 PacketView가 즉시 반납되면 같은 스레드가 ReleaseBuffer에서 다시 잠그기 때문이다.
     class ClientContext : public IBufferRelease, public IReceiveContext {
-        const NetPacketFilter& packetFilter;
-        PacketViewPool& packetViewPool;
-        IPongReceiver& pongReceiver;
-
-        uint32_t m_seq = 0;
-
-        RingBuffer m_buffer{ RING_BUFFER_SIZE };
-        AccumulatedBuffer m_accumulatedBuf;
-        uint64_t m_sessionID = 0;
-
-        Jitter m_jitter{};
-
-        bool m_connected = false;
-        bool m_gameSession = false;
-        enum class DisconnectNotification : uint8_t { Waiting, Sending, Done };
-        DisconnectNotification m_disconnectNotification = DisconnectNotification::Waiting;
-        int16_t m_workingCnt = 0; // buffer 조각(패킷)을 점유하고 있는 작업의 수
-        int16_t m_pendingIOCnt = 0; // Context 내부 버퍼를 참조하는 pending RECV 수
-
-        mutable std::recursive_mutex m_mutex;
-        uint16_t m_releaseIdx = 0;
-        std::vector<std::pair<uint16_t, uint16_t>> m_releaseQ; // sequence % RELEASE_Q_SIZE 위치에 반납 구간을 둔다.
-
-		SendQueue m_sendQueue;
-
-        void BuildPacketViewLocked(PacketView* packet, uint32_t packetLen, uint8_t opcode);
-        bool DequeueRecvQLocked(std::optional<uint64_t>& pongRTT);
-        bool IsValidEnqueueLocked(uint64_t expectedSessionID, std::byte* ptr, size_t len);
-        void EnqueueReleaseQ(PacketBufferInfo info);
-        void TryNotifyDisconnectLocked();
-
     public:
         ClientContext(const NetPacketFilter& filter, PacketViewPool& views, IPongReceiver& pong)
             : packetFilter(filter), packetViewPool(views), pongReceiver(pong),
@@ -121,5 +90,37 @@ export namespace Net {
         bool EnqueueRecvQ(uint64_t expectedSessionID, std::byte* ptr, size_t len) override;
 
         SendQueue::Access LockSendQueue(uint64_t expectedSessionID) { return m_sendQueue.Lock(expectedSessionID); }
+
+    private:
+        const NetPacketFilter& packetFilter;
+        PacketViewPool& packetViewPool;
+        IPongReceiver& pongReceiver;
+
+        uint32_t m_seq = 0;
+
+        RingBuffer m_buffer{ RING_BUFFER_SIZE };
+        AccumulatedBuffer m_accumulatedBuf;
+        uint64_t m_sessionID = 0;
+
+        Jitter m_jitter{};
+
+        bool m_connected = false;
+        bool m_gameSession = false;
+        enum class DisconnectNotification : uint8_t { Waiting, Sending, Done };
+        DisconnectNotification m_disconnectNotification = DisconnectNotification::Waiting;
+        int16_t m_workingCnt = 0; // buffer 조각(패킷)을 점유하고 있는 작업의 수
+        int16_t m_pendingIOCnt = 0; // Context 내부 버퍼를 참조하는 pending RECV 수
+
+        mutable std::recursive_mutex m_mutex;
+        uint16_t m_releaseIdx = 0;
+        std::vector<std::pair<uint16_t, uint16_t>> m_releaseQ; // sequence % RELEASE_Q_SIZE 위치에 반납 구간을 둔다.
+
+		SendQueue m_sendQueue;
+
+        void BuildPacketViewLocked(PacketView* packet, uint32_t packetLen, uint8_t opcode);
+        bool DequeueRecvQLocked(std::optional<uint64_t>& pongRTT);
+        bool IsValidEnqueueLocked(uint64_t expectedSessionID, std::byte* ptr, size_t len);
+        void EnqueueReleaseQ(PacketBufferInfo info);
+        void TryNotifyDisconnectLocked();
     };
 }

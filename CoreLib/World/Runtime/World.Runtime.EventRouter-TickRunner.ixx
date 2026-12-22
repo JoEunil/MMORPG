@@ -11,10 +11,6 @@ import Core.World.Runtime.Event;
 
 namespace Core {
     class ZoneTickRunner {
-        ZoneState& zone;
-        ZoneHandler& handler;
-        CorePerfCollector& perf;
-
     public:
         ZoneTickRunner(ZoneState& state, ZoneHandler& eventHandler, CorePerfCollector& collector)
             : zone(state), handler(eventHandler), perf(collector) {}
@@ -48,5 +44,9 @@ namespace Core {
             return processed;
         }
 
+    private:
+        ZoneState& zone;
+        ZoneHandler& handler;
+        CorePerfCollector& perf;
     };
 }

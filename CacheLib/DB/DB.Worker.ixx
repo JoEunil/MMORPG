@@ -24,9 +24,6 @@ export namespace Cache {
     template<typename T>
         requires requires(T& conn) { conn.Initialize(); }
     class DBConnectionPool {
-        std::vector<T*> m_conns;
-        std::mutex m_mutex;
-
     public:
         explicit DBConnectionPool(size_t connectionCount = DB_CONN_POOL) {
             m_conns.reserve(connectionCount);
@@ -69,6 +66,9 @@ export namespace Cache {
             m_conns.push_back(c);
         }
 
+    private:
+        std::vector<T*> m_conns;
+        std::mutex m_mutex;
     };
 
 }
@@ -80,8 +80,57 @@ export namespace Cache {
             conn.ClearResults();
         }
     class DBWorker : public IDBWorker<T> {
+    public:
         using Work = typename IDBWorker<T>::Work;
         using FailureReason = DBFailureReason;
+
+        DBWorker(DBConnectionPool<T>& pool, size_t threadPoolSize)
+            : m_threadPoolSize(threadPoolSize), connectionPool(pool) {
+        }
+        ~DBWorker() {
+            Stop();
+        }
+
+        void Start() {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            m_threads.resize(m_threadPoolSize);
+            m_running.store(true, std::memory_order_relaxed);
+            for (size_t i = 0; i < m_threadPoolSize; ++i) {
+                m_threads[i] = std::thread(&DBWorker::ThreadFunc, this);
+            }
+        }
+
+        void Stop() {
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                if (!m_running.exchange(false, std::memory_order_relaxed))
+                    return;
+            }
+            // lost wakeup 방지: 워커가 predicate 평가 후 wait 진입하기 전 틈에
+            // notify가 끼면 신호를 놓치고 영원히 잠듦.
+            // 락을 잡고 플래그를 바꾸면 그 틈에 끼어들 수 없음.
+            m_cv.notify_all();
+            for (int i = 0; i < m_threadPoolSize; i++)
+            {
+                if (m_threads[i].joinable())
+                    m_threads[i].join();
+            }
+        }
+
+        DBEnqueueResult Enqueue(Work work, std::function<void(FailureReason)> onFailure) override {
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                if (m_running.load(std::memory_order_relaxed) && m_queue->push(QueuedWork{.work = std::move(work), .onFailure = std::move(onFailure)})) {
+                    m_cv.notify_one();
+                    return DBEnqueueResult::Queued;
+                }
+            }
+
+            Core::errorLogger->LogError("DBWorker", "queue full", {{"func", __func__}});
+            return DBEnqueueResult::Rejected;
+        }
+
+    private:
         struct QueuedWork {
             Work work;
             std::function<void(FailureReason)> onFailure;
@@ -168,54 +217,5 @@ export namespace Cache {
                 Core::errorLogger->LogError("DBWorker", "clear results failed with unknown exception", {{"func", __func__}});
             }
         }
-
-
-    public:
-        DBWorker(DBConnectionPool<T>& pool, size_t threadPoolSize)
-            : m_threadPoolSize(threadPoolSize), connectionPool(pool) {
-        }
-        ~DBWorker() {
-            Stop();
-        }
-
-        void Start() {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_threads.resize(m_threadPoolSize);
-            m_running.store(true, std::memory_order_relaxed);
-            for (size_t i = 0; i < m_threadPoolSize; ++i) {
-                m_threads[i] = std::thread(&DBWorker::ThreadFunc, this);
-            }
-        }
-
-        void Stop() {
-            {
-                std::lock_guard<std::mutex> lock(m_mutex);
-                if (!m_running.exchange(false, std::memory_order_relaxed))
-                    return;
-            }
-            // lost wakeup 방지: 워커가 predicate 평가 후 wait 진입하기 전 틈에
-            // notify가 끼면 신호를 놓치고 영원히 잠듦.
-            // 락을 잡고 플래그를 바꾸면 그 틈에 끼어들 수 없음.
-            m_cv.notify_all();
-            for (int i = 0; i < m_threadPoolSize; i++)
-            {
-                if (m_threads[i].joinable())
-                    m_threads[i].join();
-            }
-        }
-
-        DBEnqueueResult Enqueue(Work work, std::function<void(FailureReason)> onFailure) override {
-            {
-                std::lock_guard<std::mutex> lock(m_mutex);
-                if (m_running.load(std::memory_order_relaxed) && m_queue->push(QueuedWork{.work = std::move(work), .onFailure = std::move(onFailure)})) {
-                    m_cv.notify_one();
-                    return DBEnqueueResult::Queued;
-                }
-            }
-
-            Core::errorLogger->LogError("DBWorker", "queue full", {{"func", __func__}});
-            return DBEnqueueResult::Rejected;
-        }
-
     };
 }

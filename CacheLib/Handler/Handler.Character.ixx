@@ -15,13 +15,6 @@ import Core.LoggerGlobal;
 
 export namespace Cache {
     class CharacterHandler {
-        CacheResponseSender& responses;
-        IDBWorker<DBConnectionGame>& dbWorkerGame;
-        CacheStorageInventory& cache_inventory;
-        ProfileCache& cache_profile;
-
-        static Core::MsgCharacterListResBody ReadCharacterList(IResultReader* result);
-
     public:
         CharacterHandler(CacheResponseSender& sender, IDBWorker<DBConnectionGame>& worker,
             CacheStorageInventory& inventory, ProfileCache& profile)
@@ -31,5 +24,13 @@ export namespace Cache {
         void LoadState(uint64_t sessionID, Core::MsgCharacterStateReqBody request);
         void SaveState(Core::ScopedMessage msg);
         void RenameProfile(uint64_t sessionID, Core::MsgProfileRenameBody request);
+
+    private:
+        CacheResponseSender& responses;
+        IDBWorker<DBConnectionGame>& dbWorkerGame;
+        CacheStorageInventory& cache_inventory;
+        ProfileCache& cache_profile;
+
+        static Core::MsgCharacterListResBody ReadCharacterList(IResultReader* result);
     };
 }

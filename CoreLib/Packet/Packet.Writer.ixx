@@ -21,23 +21,6 @@ import Core.Packet.Header;
 export namespace Core {
     // 정책: 직렬화만 한다. 판정 로직은 두지 않는다.
     class PacketWriter : public IPingPacketWriter{
-        IPacketPoolManager& packetPoolManager;
-        const Data::HuntingTable& hunting;
-
-        std::unique_ptr<IPacket, PacketDeleter> AcquireUniquePacket(PacketPoolType type);
-        std::shared_ptr<IPacket> AcquireSharedPacket(PacketPoolType type);
-
-        template<typename T>
-        std::unique_ptr<IPacket, PacketDeleter> WriteFixedPacket(OP opcode, uint8_t flags, const T& body);
-
-        template<typename T>
-        PacketStruct<T>* InitializePacketHeader(IPacket& packetBuffer, OP opcode, uint8_t flags, uint32_t length = sizeof(PacketStruct<T>)) {
-            auto* packet = reinterpret_cast<PacketStruct<T>*>(packetBuffer.GetBuffer());
-            packet->header = { MAGIC, length, static_cast<uint8_t>(opcode), flags };
-            packetBuffer.SetLength(length);
-            return packet;
-        }
-        
     public:
         PacketWriter(IPacketPoolManager& packetPoolManager, const Data::HuntingTable& hunting)
             : packetPoolManager(packetPoolManager), hunting(hunting) {}
@@ -112,5 +95,23 @@ export namespace Core {
         std::unique_ptr<IPacket, PacketDeleter> WriteZoneChangeSuccess(const ZoneChangeResult& result);
         std::unique_ptr<IPacket, PacketDeleter> WriteZoneChangeLobby(uint64_t ownershipEpoch);
         std::unique_ptr<IPacket, PacketDeleter>  GetPingPacket(uint64_t rtt,uint64_t nowMs) override;
+
+    private:
+        IPacketPoolManager& packetPoolManager;
+        const Data::HuntingTable& hunting;
+
+        std::unique_ptr<IPacket, PacketDeleter> AcquireUniquePacket(PacketPoolType type);
+        std::shared_ptr<IPacket> AcquireSharedPacket(PacketPoolType type);
+
+        template<typename T>
+        std::unique_ptr<IPacket, PacketDeleter> WriteFixedPacket(OP opcode, uint8_t flags, const T& body);
+
+        template<typename T>
+        PacketStruct<T>* InitializePacketHeader(IPacket& packetBuffer, OP opcode, uint8_t flags, uint32_t length = sizeof(PacketStruct<T>)) {
+            auto* packet = reinterpret_cast<PacketStruct<T>*>(packetBuffer.GetBuffer());
+            packet->header = { MAGIC, length, static_cast<uint8_t>(opcode), flags };
+            packetBuffer.SetLength(length);
+            return packet;
+        }
     };
 }

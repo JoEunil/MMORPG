@@ -13,14 +13,6 @@ import Core.LoggerGlobal;
 
 export namespace Cache {
     class BazaarHandler {
-        CacheResponseSender& responses;
-        IDBWorker<DBConnectionBazaar>& dbWorkerBazaar;
-        CacheStorageInventory& cache_inventory;
-        BazaarRegistration& bazaarRegistration;
-
-        template<typename Response, typename Work>
-        void EnqueueQuery(Core::MsgHeader header, const Response& failureBody, const char* queueError, Work work);
-
     public:
         BazaarHandler(CacheResponseSender& sender, IDBWorker<DBConnectionBazaar>& worker,
             CacheStorageInventory& inventory, BazaarRegistration& registration)
@@ -35,5 +27,14 @@ export namespace Cache {
         void Claim(uint64_t sessionID, Core::MsgBazaarClaimBody request);
         void OutboxList(uint64_t sessionID, Core::MsgBazaarOutboxListBody request);
         void CheckOutbox(uint64_t sessionID, Core::MsgBazaarCheckOutboxBody request);
+
+    private:
+        CacheResponseSender& responses;
+        IDBWorker<DBConnectionBazaar>& dbWorkerBazaar;
+        CacheStorageInventory& cache_inventory;
+        BazaarRegistration& bazaarRegistration;
+
+        template<typename Response, typename Work>
+        void EnqueueQuery(Core::MsgHeader header, const Response& failureBody, const char* queueError, Work work);
     };
 }

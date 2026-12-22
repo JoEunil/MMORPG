@@ -41,6 +41,123 @@ export namespace Base {
 	// 동기화: 기록과 회전은 m_mutex, 파일 핸들 수명은 m_syncMutex로 보호한다.
 	//           두 락을 함께 잡을 때는 m_mutex → m_syncMutex 순서다.
 	class WAL {
+	public:
+		WAL() = delete;
+		WAL(std::string f, uint32_t limit, const std::function<void (const WALHeader&, const std::byte* payload)>& a) : m_fileName(f), LIMIT(limit)
+		{
+			auto parent = std::filesystem::path(m_fileName).parent_path();
+			if (!parent.empty())
+				std::filesystem::create_directories(parent);
+			generate_crc_table();
+			auto [seg, offset, hadReplayFailures] = Replay(a);
+			m_segment = seg;
+			m_offset = offset;
+			m_hadReplayFailures = hadReplayFailures;
+
+			if (!OpenSegment(m_segment))
+				throw std::runtime_error("open failed");
+			m_writeBuf.reserve(1000);
+		}
+		~WAL() {
+			std::lock_guard<std::mutex> lock(m_mutex);
+			std::lock_guard<std::mutex> lock2(m_syncMutex);
+			if (m_fp) {
+				fflush(m_fp); // CRT 버퍼를 OS에 넘긴다.
+				FlushFileBuffers(m_handle); // OS 버퍼를 디스크에 기록한다.
+				fclose(m_fp);
+				m_fp = nullptr;
+			}
+		}
+
+		bool HadReplayFailures() const { return m_hadReplayFailures; }
+		uint32_t CurrentSegment() {
+			std::lock_guard<std::mutex> lock(m_mutex);
+			return m_segment;
+		}
+
+		bool Fsync() {
+			// 제약: 앞선 Fsync가 dirty를 내린 직후에도 디스크 flush가 진행 중일 수 있다.
+			std::lock_guard<std::mutex> fsyncLock(m_fsyncMutex);
+			if (!dirty.load(std::memory_order_acquire))
+				return true;
+			{
+				std::lock_guard<std::mutex> lock(m_mutex);
+				if (!m_fp)
+					return false;
+				dirty.store(false, std::memory_order_release);
+			}
+			{
+				std::lock_guard<std::mutex> lock(m_syncMutex);
+				if (!FlushFileBuffers(m_handle)) {
+					dirty.store(true, std::memory_order_release);
+					return false;
+				}
+			}
+			return true;
+		}
+
+		uint64_t Write(const std::byte* payload, size_t len, uint16_t type, uint64_t minimumLsn = 0) {
+			if (len > std::numeric_limits<uint16_t>::max() - sizeof(WALHeader))
+				return 0;
+			std::lock_guard<std::mutex> lock(m_mutex);
+			if (!m_fp) {
+				if (!OpenSegment(m_segment))
+					return 0;
+			}
+			m_writeBuf.resize(sizeof(WALHeader) + len);
+			size_t recordSize = sizeof(WALHeader) + len;
+			if (((static_cast<uint64_t>(m_segment) << 32) | m_offset) <= minimumLsn) {
+				if ((minimumLsn >> 32) >= std::numeric_limits<uint32_t>::max() || !RotateSegmentLocked(static_cast<uint32_t>(minimumLsn >> 32) + 1))
+					return 0;
+			}
+			if (m_offset + recordSize > LIMIT) {
+				if (!RotateSegmentLocked())
+					return 0;
+			}
+
+			WALHeader* header = reinterpret_cast<WALHeader*>(m_writeBuf.data());
+			header->magic = MAGIC;
+			header->type = type;
+			header->length = static_cast<uint16_t>(len);
+			header->lsn = (static_cast<uint64_t>(m_segment) << 32) | m_offset;
+			header->crc = 0;
+
+			std::memcpy(m_writeBuf.data() + sizeof(WALHeader), payload, len);
+			header->crc = calculate_crc32(m_writeBuf.data(), recordSize);
+
+            if (fwrite(m_writeBuf.data(), recordSize, 1, m_fp) != 1 || fflush(m_fp) != 0) {
+                // 제약: fclose가 남은 버퍼를 쓸 수 있으므로 파일을 닫은 뒤 실패한 기록을 잘라낸다.
+                {
+                    std::lock_guard syncLock(m_syncMutex);
+                    fclose(m_fp);
+                    m_fp = nullptr;
+                    m_handle = INVALID_HANDLE_VALUE;
+                }
+                m_tailRepairPending = true;
+                RepairTailLocked();
+                return 0;
+            }
+
+			m_offset += static_cast<uint32_t>(recordSize);
+			dirty.store(true, std::memory_order_release);
+			return header->lsn;
+		}
+
+		void TruncateBefore(uint32_t boundary) {
+			uint32_t limit;
+			{
+				std::lock_guard<std::mutex> lock(m_mutex);
+				limit = (boundary < m_segment) ? boundary : m_segment;
+			}
+			for (auto& [num, path] : FindSegments()) {
+				if (num < limit) {
+					std::error_code ec;
+					std::filesystem::remove(path, ec); // 실패하면 다음 정리에서 다시 시도한다.
+				}
+			}
+		}
+
+	private:
 		std::string m_fileName;
 		FILE* m_fp = nullptr;
 
@@ -257,122 +374,6 @@ export namespace Base {
 
 			m_offset = 0;
 			return true;
-		}
-
-	public:
-		WAL() = delete;
-		WAL(std::string f, uint32_t limit, const std::function<void (const WALHeader&, const std::byte* payload)>& a) : m_fileName(f), LIMIT(limit)
-		{
-			auto parent = std::filesystem::path(m_fileName).parent_path();
-			if (!parent.empty())
-				std::filesystem::create_directories(parent);
-			generate_crc_table();
-			auto [seg, offset, hadReplayFailures] = Replay(a);
-			m_segment = seg;
-			m_offset = offset;
-			m_hadReplayFailures = hadReplayFailures;
-
-			if (!OpenSegment(m_segment))
-				throw std::runtime_error("open failed");
-			m_writeBuf.reserve(1000);
-		}
-		~WAL() {
-			std::lock_guard<std::mutex> lock(m_mutex);
-			std::lock_guard<std::mutex> lock2(m_syncMutex);
-			if (m_fp) {
-				fflush(m_fp); // CRT 버퍼를 OS에 넘긴다.
-				FlushFileBuffers(m_handle); // OS 버퍼를 디스크에 기록한다.
-				fclose(m_fp);
-				m_fp = nullptr;
-			}
-		}
-
-		bool HadReplayFailures() const { return m_hadReplayFailures; }
-		uint32_t CurrentSegment() {
-			std::lock_guard<std::mutex> lock(m_mutex);
-			return m_segment;
-		}
-
-		bool Fsync() {
-			// 제약: 앞선 Fsync가 dirty를 내린 직후에도 디스크 flush가 진행 중일 수 있다.
-			std::lock_guard<std::mutex> fsyncLock(m_fsyncMutex);
-			if (!dirty.load(std::memory_order_acquire))
-				return true;
-			{
-				std::lock_guard<std::mutex> lock(m_mutex);
-				if (!m_fp)
-					return false;
-				dirty.store(false, std::memory_order_release);
-			}
-			{
-				std::lock_guard<std::mutex> lock(m_syncMutex);
-				if (!FlushFileBuffers(m_handle)) {
-					dirty.store(true, std::memory_order_release);
-					return false;
-				}
-			}
-			return true;
-		}
-
-		uint64_t Write(const std::byte* payload, size_t len, uint16_t type, uint64_t minimumLsn = 0) {
-			if (len > std::numeric_limits<uint16_t>::max() - sizeof(WALHeader))
-				return 0;
-			std::lock_guard<std::mutex> lock(m_mutex);
-			if (!m_fp) {
-				if (!OpenSegment(m_segment))
-					return 0;
-			}
-			m_writeBuf.resize(sizeof(WALHeader) + len);
-			size_t recordSize = sizeof(WALHeader) + len;
-			if (((static_cast<uint64_t>(m_segment) << 32) | m_offset) <= minimumLsn) {
-				if ((minimumLsn >> 32) >= std::numeric_limits<uint32_t>::max() || !RotateSegmentLocked(static_cast<uint32_t>(minimumLsn >> 32) + 1))
-					return 0;
-			}
-			if (m_offset + recordSize > LIMIT) {
-				if (!RotateSegmentLocked())
-					return 0;
-			}
-
-			WALHeader* header = reinterpret_cast<WALHeader*>(m_writeBuf.data());
-			header->magic = MAGIC;
-			header->type = type;
-			header->length = static_cast<uint16_t>(len);
-			header->lsn = (static_cast<uint64_t>(m_segment) << 32) | m_offset;
-			header->crc = 0;
-
-			std::memcpy(m_writeBuf.data() + sizeof(WALHeader), payload, len);
-			header->crc = calculate_crc32(m_writeBuf.data(), recordSize);
-
-            if (fwrite(m_writeBuf.data(), recordSize, 1, m_fp) != 1 || fflush(m_fp) != 0) {
-                // 제약: fclose가 남은 버퍼를 쓸 수 있으므로 파일을 닫은 뒤 실패한 기록을 잘라낸다.
-                {
-                    std::lock_guard syncLock(m_syncMutex);
-                    fclose(m_fp);
-                    m_fp = nullptr;
-                    m_handle = INVALID_HANDLE_VALUE;
-                }
-                m_tailRepairPending = true;
-                RepairTailLocked();
-                return 0;
-            }
-
-			m_offset += static_cast<uint32_t>(recordSize);
-			dirty.store(true, std::memory_order_release);
-			return header->lsn;
-		}
-
-		void TruncateBefore(uint32_t boundary) {
-			uint32_t limit;
-			{
-				std::lock_guard<std::mutex> lock(m_mutex);
-				limit = (boundary < m_segment) ? boundary : m_segment;
-			}
-			for (auto& [num, path] : FindSegments()) {
-				if (num < limit) {
-					std::error_code ec;
-					std::filesystem::remove(path, ec); // 실패하면 다음 정리에서 다시 시도한다.
-				}
-			}
 		}
 	};
 }

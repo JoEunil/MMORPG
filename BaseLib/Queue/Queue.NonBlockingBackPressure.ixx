@@ -14,11 +14,6 @@ export namespace Base {
 	//       degraded 상태에서는 기본 큐부터 소비하고, 두 큐에서 꺼낼 작업을 찾지 못하면 정상 상태로 돌아간다.
 	template <typename T, size_t Size, size_t DeferSize>
 	class NonBlockingBackPressureQueue {
-		MPMCQueue<T, Size> m_queue;
-		MPMCQueue<T, DeferSize> m_deferQueue;
-		std::function<EnqueueResult(const T&)> m_durableLog;
-		std::atomic<bool> m_degraded{ false };
-
 	public:
 		void SetDurableLog(std::function<EnqueueResult(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
 
@@ -67,5 +62,11 @@ export namespace Base {
 
 			return m_queue.pop(out);
 		}
+
+	private:
+		MPMCQueue<T, Size> m_queue;
+		MPMCQueue<T, DeferSize> m_deferQueue;
+		std::function<EnqueueResult(const T&)> m_durableLog;
+		std::atomic<bool> m_degraded{ false };
 	};
 }

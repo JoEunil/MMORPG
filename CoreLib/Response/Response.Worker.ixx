@@ -14,6 +14,18 @@ import Core.Interface.IPacket;
 
 export namespace Core {
     class ServerResponseWorker : public IServerResponseQueue {
+      public:
+        ServerResponseWorker(INetworkSender& sender, IZoneRequestQueue& requests);
+
+        void Start();
+        void Stop();
+
+        ~ServerResponseWorker();
+        bool Enqueue(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) override;
+        bool EnqueueThenClose(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) override;
+        bool EnqueueZoneChange(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet, uint16_t zoneID, uint64_t ownershipEpoch) override;
+
+      private:
         struct Work;
         // 정책: Work 노드를 그대로 이어 대기열로 쓴다. 용량 제한이 없어서 이미 확정된 응답을 버리지 않는다.
         std::atomic<Work*> m_pending = nullptr; // 생산자가 앞에 쌓는 스택
@@ -28,16 +40,5 @@ export namespace Core {
         void ThreadFunc();
         void Process(Work& work);
         bool EnqueueWork(std::unique_ptr<Work> work);
-
-      public:
-        ServerResponseWorker(INetworkSender& sender, IZoneRequestQueue& requests);
-
-        void Start();
-        void Stop();
-
-        ~ServerResponseWorker();
-        bool Enqueue(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) override;
-        bool EnqueueThenClose(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet) override;
-        bool EnqueueZoneChange(uint64_t sessionID, std::unique_ptr<IPacket, PacketDeleter> packet, uint16_t zoneID, uint64_t ownershipEpoch) override;
     };
 }

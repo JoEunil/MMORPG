@@ -29,20 +29,6 @@ export namespace Core {
     const uint16_t CHAT_WORKER_SIZE = 1;
 
     class ChatThreadPool : public ISessionLifecycleListener {
-        ChatEventHandler m_handler;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_chatIdGenerater{1};
-        char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
-
-        Base::NonBlockingBackPressureQueue<ChatEvent, CHAT_QUEUE_SIZE, CHAT_DEFER_QUEUE_SIZE> m_chatQueue;
-
-        // 제약: NonBlockingBackPressureQueue는 기본 큐와 지연 큐를 합친 순서를 보장하지 않는다.
-        //       세션별 최신 Zone 전환 sequence를 두고, 그보다 오래된 전환 이벤트는 버린다.
-        std::mutex m_zoneSequenceMutex;
-        std::unordered_map<uint64_t, uint64_t> m_currentZoneSequence;
-
-        std::vector<std::thread> m_workerThreadPool;
-        std::atomic<bool> m_running = false;
-
       public:
         ChatThreadPool(INetworkSender& sender, PacketWriter& writer, CorePerfCollector& perfCollector)
             : m_handler(sender, writer, perfCollector) {
@@ -67,7 +53,28 @@ export namespace Core {
             }
         }
 
+        bool EnqueueChat(ChatEvent& event, Base::Priority priority = Base::Priority::Droppable) {
+            if (!m_running.load(std::memory_order_relaxed))
+                return false;
+
+            return m_chatQueue.Enqueue(event, priority) != Base::EnqueueResult::Rejected;
+        }
+
       private:
+        ChatEventHandler m_handler;
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_chatIdGenerater{1};
+        char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
+
+        Base::NonBlockingBackPressureQueue<ChatEvent, CHAT_QUEUE_SIZE, CHAT_DEFER_QUEUE_SIZE> m_chatQueue;
+
+        // 제약: NonBlockingBackPressureQueue는 기본 큐와 지연 큐를 합친 순서를 보장하지 않는다.
+        //       세션별 최신 Zone 전환 sequence를 두고, 그보다 오래된 전환 이벤트는 버린다.
+        std::mutex m_zoneSequenceMutex;
+        std::unordered_map<uint64_t, uint64_t> m_currentZoneSequence;
+
+        std::vector<std::thread> m_workerThreadPool;
+        std::atomic<bool> m_running = false;
+
         void ThreadFunc();
         bool ProcessQueuedEvent();
         template<typename ZoneEvent>
@@ -95,15 +102,6 @@ export namespace Core {
             EnqueueChat(e);
         }
 
-      public:
-        bool EnqueueChat(ChatEvent& event, Base::Priority priority = Base::Priority::Droppable) {
-            if (!m_running.load(std::memory_order_relaxed))
-                return false;
-
-            return m_chatQueue.Enqueue(event, priority) != Base::EnqueueResult::Rejected;
-        }
-
-      private:
         template<typename ZoneEvent>
         void EnqueueZoneTransition(ZoneEvent& event) {
             const uint64_t session = event.senderSessionID;

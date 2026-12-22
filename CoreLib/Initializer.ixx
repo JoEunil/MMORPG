@@ -15,9 +15,6 @@ import Core.Interface.IPingPacketWriter;
 
 export namespace Core {
     class Initializer {
-        struct Components;
-        std::unique_ptr<Components> m;
-
     public:
         Initializer(INetworkSender& networkSender, IPacketPoolManager& packetPoolManager, ISessionAuth& auth,
             IMessageQueue& sendMQ, const Data::GameData& data, IProfileCache* profileCache, IInventoryOperations* inventory = nullptr);
@@ -29,5 +26,9 @@ export namespace Core {
         IMessageQueue* GetMessageQueue();
         void StopProducers();
         void FinishShutdown();
+
+    private:
+        struct Components;
+        std::unique_ptr<Components> m;
     };
 }

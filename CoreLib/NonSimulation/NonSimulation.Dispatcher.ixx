@@ -14,6 +14,16 @@ import Core.NonSimulation.Handler.Chat;
 
 export namespace Core {
     class NonSimulationDispatcher {
+    public:
+        NonSimulationDispatcher(WorldEntryHandler& worldEntry, BazaarRequestHandler& bazaar, ZoneRequestHandler& zone,
+            PlayerDataRequestHandler& playerData, ChatRequestHandler& chatRequests,
+            SessionLifecycleHandler& lifecycle)
+            : worldEntry(worldEntry), bazaar(bazaar), zone(zone), playerData(playerData),
+              chatRequests(chatRequests), lifecycle(lifecycle) {}
+
+        void Process(NonSimulationEvent& event);
+
+    private:
         struct EventVisitor {
             NonSimulationDispatcher& dispatcher;
             void operator()(NonSimulationWorkEvent& event) const;
@@ -28,13 +38,5 @@ export namespace Core {
         SessionLifecycleHandler& lifecycle;
 
         void ProcessPacket(std::unique_ptr<IPacketView, PacketViewDeleter> packet);
-    public:
-        NonSimulationDispatcher(WorldEntryHandler& worldEntry, BazaarRequestHandler& bazaar, ZoneRequestHandler& zone,
-            PlayerDataRequestHandler& playerData, ChatRequestHandler& chatRequests,
-            SessionLifecycleHandler& lifecycle)
-            : worldEntry(worldEntry), bazaar(bazaar), zone(zone), playerData(playerData),
-              chatRequests(chatRequests), lifecycle(lifecycle) {}
-
-        void Process(NonSimulationEvent& event);
     };
 }

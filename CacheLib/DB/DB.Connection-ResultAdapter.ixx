@@ -14,13 +14,6 @@ import Cache.DB.IResultReader;
 namespace Cache {
     // 정책: sql::ResultSet을 소유하고 IResultReader로 감싸, Cache 코드가 MySQL 드라이버 타입에 의존하지 않게 한다.
     class MySQLResultAdapter final : public IResultReader {
-        std::unique_ptr<sql::ResultSet> result_;
-
-        static sql::SQLString Label(std::string_view column) {
-            // 제약: 빈 string_view의 data()는 null일 수 있어 SQLString에 바로 넘기지 않는다.
-            return sql::SQLString(column.empty() ? "" : column.data(), column.size());
-        }
-
     public:
         explicit MySQLResultAdapter(std::unique_ptr<sql::ResultSet> result)
             : result_(std::move(result)) {
@@ -38,6 +31,14 @@ namespace Cache {
         std::string getString(std::string_view column) const override { return result_->getString(Label(column)).asStdString(); }
         std::unique_ptr<std::istream> getBlob(std::string_view column) const override {
             return std::unique_ptr<std::istream>(result_->getBlob(Label(column)));
+        }
+
+    private:
+        std::unique_ptr<sql::ResultSet> result_;
+
+        static sql::SQLString Label(std::string_view column) {
+            // 제약: 빈 string_view의 data()는 null일 수 있어 SQLString에 바로 넘기지 않는다.
+            return sql::SQLString(column.empty() ? "" : column.data(), column.size());
         }
     };
 }

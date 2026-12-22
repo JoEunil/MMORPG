@@ -15,6 +15,18 @@ import Core.World.Runtime.EventHandler;
 
 export namespace Core {
     class ZoneHandler {
+      public:
+        ZoneHandler(SessionManager& sessionManager, IServerResponseQueue& responses, PacketWriter& writer,
+            IZoneTransfer& zoneTransfer, ZoneEventHandler& events)
+            : responses(responses), writer(writer), sessionManager(sessionManager), zoneTransfer(zoneTransfer),
+              events(events) {}
+
+        size_t ProcessEvent(ZoneState& zone, ZoneEvent& event);
+        void SaveRemainingCharacters(ZoneState& zone);
+        void Process(ZoneState& zone, IPacketView* p);
+        void ProcessDisconnect(ZoneState& zone, const ZoneDisconnectEvent& request);
+
+      private:
         IServerResponseQueue& responses;
         PacketWriter& writer;
         SessionManager& sessionManager;
@@ -38,17 +50,5 @@ export namespace Core {
             size_t operator()(const ZoneLobbyEntryEvent& event) const;
             size_t operator()(const ZoneRespawnEvent& event) const;
         };
-
-      public:
-        ZoneHandler(SessionManager& sessionManager, IServerResponseQueue& responses, PacketWriter& writer,
-            IZoneTransfer& zoneTransfer, ZoneEventHandler& events)
-            : responses(responses), writer(writer), sessionManager(sessionManager), zoneTransfer(zoneTransfer),
-              events(events) {}
-
-        size_t ProcessEvent(ZoneState& zone, ZoneEvent& event);
-        void SaveRemainingCharacters(ZoneState& zone);
-        void Process(ZoneState& zone, IPacketView* p);
-        void ProcessDisconnect(ZoneState& zone, const ZoneDisconnectEvent& request);
-
     };
 }

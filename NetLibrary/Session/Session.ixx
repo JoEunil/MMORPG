@@ -56,17 +56,6 @@ export namespace Net{
     // 동기화: 잠금 순서는 shard 락 → SessionSocketPool 락 → ClientContextPool 락 → ClientContext 락이다.
     // 동기화: shard 락은 맵 조회와 등록·해제에만 쓴다. 송신 큐는 SendQueue, I/O 제출과 소켓 닫기는 SessionSocket의 세션별 락이 맡으므로 다른 세션끼리는 경합하지 않는다.
     class SessionManager : public IPongReceiver {
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_connectionCnt = 0;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_sessionGenerator = 1;
-        char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
-        std::array<SessionShard, SESSION_SHARD_SIZE> m_sessionShard;
-        std::array<ReverseShard, SESSION_SHARD_SIZE> m_reverseShard;
-        // AddSession과 Disconnect에 의해서만 추가, 제거가 처리됨.
-        // 외부에서 절대 참조할 수 없도록 해야함
-
-        ClientContextPool& contextPool;
-        SessionSocketPool& socketPool;
-        Core::ICachedClock& clock;
     public:
         SessionManager(ClientContextPool& c, SessionSocketPool& sp, Core::ICachedClock& cl) : contextPool(c), socketPool(sp), clock(cl) {
             for (auto& shard : m_sessionShard)
@@ -137,5 +126,18 @@ export namespace Net{
                 return {};
             return session->context.LockSendQueue(expectedSessionID);
         }
+
+    private:
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_connectionCnt = 0;
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_sessionGenerator = 1;
+        char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
+        std::array<SessionShard, SESSION_SHARD_SIZE> m_sessionShard;
+        std::array<ReverseShard, SESSION_SHARD_SIZE> m_reverseShard;
+        // AddSession과 Disconnect에 의해서만 추가, 제거가 처리됨.
+        // 외부에서 절대 참조할 수 없도록 해야함
+
+        ClientContextPool& contextPool;
+        SessionSocketPool& socketPool;
+        Core::ICachedClock& clock;
     };
 }

@@ -17,19 +17,6 @@ import Core.World.Character.State;
 
 export namespace Core {
     class CharacterLifecycle {
-        const ZoneArea& area;
-        ZoneCells& cells;
-        ZoneCharacterStorage& characters;
-        const uint16_t zoneID;
-        uint64_t generation = 0; // 캐릭터 등록에 성공할 때마다 올린다. Zone 변경 응답과 스냅샷 헤더에 zoneGeneration으로 실린다.
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> internalIdGenerator = 1;
-        ISessionZoneTransfer& sessionTransfers;
-
-        std::optional<uint32_t> ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const;
-        CharacterState PrepareCharacterForEntry(uint64_t sessionID, uint32_t internalID, const CharacterState& state) const;
-        bool AdmitZoneTransfer(const ZoneTransfer& transfer);
-        bool RestoreZoneTransfer(const CharacterState& original);
-
     public:
         CharacterLifecycle(const ZoneArea& zoneArea, ZoneCells& zoneCells, ZoneCharacterStorage& storage, uint16_t id,
             ISessionZoneTransfer& sessionTransfers)
@@ -45,5 +32,19 @@ export namespace Core {
         bool TryResolveZoneTransfer(const ZoneTransfer& transfer, bool returning, ZoneChangeResult& result);
         bool EmigrateChar(uint64_t sessionID, CharacterState& out);
         bool TakeCharacter(CharacterState& out);
+
+    private:
+        const ZoneArea& area;
+        ZoneCells& cells;
+        ZoneCharacterStorage& characters;
+        const uint16_t zoneID;
+        uint64_t generation = 0; // 캐릭터 등록에 성공할 때마다 올린다. Zone 변경 응답과 스냅샷 헤더에 zoneGeneration으로 실린다.
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint32_t> internalIdGenerator = 1;
+        ISessionZoneTransfer& sessionTransfers;
+
+        std::optional<uint32_t> ValidateCharacterEntry(uint64_t sessionID, const CharacterState& state) const;
+        CharacterState PrepareCharacterForEntry(uint64_t sessionID, uint32_t internalID, const CharacterState& state) const;
+        bool AdmitZoneTransfer(const ZoneTransfer& transfer);
+        bool RestoreZoneTransfer(const CharacterState& original);
     };
 }

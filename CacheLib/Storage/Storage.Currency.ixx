@@ -44,9 +44,21 @@ export namespace Cache {
     };
 
     class CacheStorageCurrency : public CacheStorage<CurrencyKey, CurrencyCacheItem, CurrencyKeyHash> {
+    public:
         using Key = CurrencyKey;
-        using KeyHash = CurrencyKeyHash;
         using Result = CurrencyCacheItem;
+
+        CacheStorageCurrency(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock)
+            : CacheStorage<CurrencyKey, CurrencyCacheItem, CurrencyKeyHash>(worker, clock) {
+        }
+        CurrencyRead Getter(uint64_t characterID);
+        void GrantCurrency(uint64_t characterID, uint64_t gold, std::function<void(CurrencyResult)> completed);
+        CurrencyResult DepositCurrency(uint64_t characterID, uint64_t deposit);
+        CurrencyResult TryWithdrawCurrency(uint64_t characterID, uint64_t withdraw);
+        static std::unique_ptr<FlushCommand> GetFlushCommand(Key key, Result result);
+
+    private:
+        using KeyHash = CurrencyKeyHash;
         CurrencyRead GetOrLoad(uint16_t shardIndex, const Key& key);
         CACHE_STATUS LoadFromDB(uint16_t shardIndex, const Key& key);
         CACHE_STATUS StartLoad(uint16_t shardIndex, const Key& key);
@@ -57,14 +69,5 @@ export namespace Cache {
         std::array<std::unordered_map<uint64_t, std::vector<PendingDeposit>>, SHARD_SIZE> pendingDeposits;
         static CurrencyResult Deposit(Access& entry, uint64_t gold);
         void CompleteLoad(uint16_t index, Key key, const CurrencyData* loaded);
-    public:
-        CacheStorageCurrency(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& clock)
-            : CacheStorage<CurrencyKey, CurrencyCacheItem, CurrencyKeyHash>(worker, clock) {
-        }
-        CurrencyRead Getter(uint64_t characterID);
-        void GrantCurrency(uint64_t characterID, uint64_t gold, std::function<void(CurrencyResult)> completed);
-        CurrencyResult DepositCurrency(uint64_t characterID, uint64_t deposit);
-        CurrencyResult TryWithdrawCurrency(uint64_t characterID, uint64_t withdraw);
-        static std::unique_ptr<FlushCommand> GetFlushCommand(Key key, Result result);
     };
 }

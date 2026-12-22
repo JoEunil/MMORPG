@@ -37,7 +37,36 @@ export namespace Cache {
 namespace Cache {
     // 정책: 등록 실패가 확정된 경우만 보상을 시도하고, 결과가 불명확하면 보상하지 않는다.
     class RegistrationOperation : public std::enable_shared_from_this<RegistrationOperation> {
+    public:
         using Completion = std::function<void(BazaarRegistrationStatus)>;
+
+        RegistrationOperation(CacheStorageInventory& items, CacheStorageCurrency& gold,
+            IDBWorker<DBConnectionBazaar>& dbWorker, BazaarRegistrationRequest registration,
+            uint32_t selectedItemID, std::optional<Data::ItemType> selectedItemType, uint64_t registrationFee,
+            Completion completion)
+            : inventory(items), currency(gold), worker(dbWorker), request(registration), itemID(selectedItemID),
+              itemType(selectedItemType), fee(registrationFee), completed(std::move(completion)) {}
+
+        void Start() {
+            const auto failure = !itemType ? std::optional<BazaarRegistrationStatus>{BazaarRegistrationStatus::InvalidRequest} : DeductCosts();
+            if (failure) {
+                if (*failure == BazaarRegistrationStatus::Unknown)
+                    ReportUnknown();
+                completed(*failure);
+                return;
+            }
+            // 제약: DB 콜백 처리 완료까지 요청 객체의 수명을 유지한다.
+            const auto operation = shared_from_this();
+            const auto outcome = worker.Enqueue([operation](DBConnectionBazaar* conn) {
+                operation->InsertListing(*conn);
+            }, [operation](IDBWorker<DBConnectionBazaar>::FailureReason reason) {
+                operation->HandleDatabaseFailure(reason);
+            });
+            if (outcome != DBEnqueueResult::Queued)
+                CompleteFailed();
+        }
+
+    private:
         CacheStorageInventory& inventory;
         CacheStorageCurrency& currency;
         IDBWorker<DBConnectionBazaar>& worker;
@@ -110,33 +139,6 @@ namespace Cache {
                 CompleteFailed();
             else
                 CompleteUnknown();
-        }
-
-    public:
-        RegistrationOperation(CacheStorageInventory& items, CacheStorageCurrency& gold,
-            IDBWorker<DBConnectionBazaar>& dbWorker, BazaarRegistrationRequest registration,
-            uint32_t selectedItemID, std::optional<Data::ItemType> selectedItemType, uint64_t registrationFee,
-            Completion completion)
-            : inventory(items), currency(gold), worker(dbWorker), request(registration), itemID(selectedItemID),
-              itemType(selectedItemType), fee(registrationFee), completed(std::move(completion)) {}
-
-        void Start() {
-            const auto failure = !itemType ? std::optional<BazaarRegistrationStatus>{BazaarRegistrationStatus::InvalidRequest} : DeductCosts();
-            if (failure) {
-                if (*failure == BazaarRegistrationStatus::Unknown)
-                    ReportUnknown();
-                completed(*failure);
-                return;
-            }
-            // 제약: DB 콜백 처리 완료까지 요청 객체의 수명을 유지한다.
-            const auto operation = shared_from_this();
-            const auto outcome = worker.Enqueue([operation](DBConnectionBazaar* conn) {
-                operation->InsertListing(*conn);
-            }, [operation](IDBWorker<DBConnectionBazaar>::FailureReason reason) {
-                operation->HandleDatabaseFailure(reason);
-            });
-            if (outcome != DBEnqueueResult::Queued)
-                CompleteFailed();
         }
     };
 }

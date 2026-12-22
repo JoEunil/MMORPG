@@ -8,13 +8,14 @@ import Core.Packet.Types;
 
 export namespace Core {
     class CharacterParryProcessor {
-        ZoneCharacterStorage& characters;
-        ZoneCells& cells;
-
     public:
         CharacterParryProcessor(ZoneCharacterStorage& storage, ZoneCells& zoneCells)
             : characters(storage), cells(zoneCells) {}
 
         ParryResponseBody Process(uint64_t sessionID, const ParryRequestBody& request);
+
+    private:
+        ZoneCharacterStorage& characters;
+        ZoneCells& cells;
     };
 }

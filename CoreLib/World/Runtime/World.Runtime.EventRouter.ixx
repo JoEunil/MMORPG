@@ -24,23 +24,6 @@ import Core.World.ZoneState;
 export namespace Core {
     // 동기화: 다른 스레드는 Zone 상태를 직접 바꾸지 않고, 이 라우터로 해당 Zone 큐에 이벤트를 넣는다.
     class ZoneEventRouter final : public IZonePacketQueue, public IZoneRequestQueue, public IZoneTransfer, public ISessionSnapshotReader {
-        struct ZoneEntry {
-            ZoneState state;
-            ZoneTickRunner tickRunner;
-            ZoneThread worker;
-
-            ZoneEntry(uint16_t zoneID, const ZoneStateDependencies& deps, ZoneHandler& handler)
-                : state(zoneID, deps), tickRunner(state, handler, deps.perfCollector),
-                  worker(zoneID, state, tickRunner, handler, deps.perfCollector) {}
-        };
-        std::array<std::unique_ptr<ZoneEntry>, ZONE_COUNT> zones;
-        std::atomic<bool> acceptingTransfers = false;
-
-        ILobbyReturnQueue& lobbyReturns;
-
-        bool TryEnqueue(uint16_t zoneID, ZoneEvent& event);
-        bool TryEnqueueDeferred(uint16_t zoneID, ZoneEvent& event);
-
     public:
         void Start();
         void Stop();
@@ -58,5 +41,23 @@ export namespace Core {
         bool TryEnqueueTransfer(uint16_t destinationID, const std::shared_ptr<ZoneTransfer>& transfer) override;
         bool TryEnqueueTransferRejected(const std::shared_ptr<ZoneTransfer>& transfer) override;
         void EnqueueLobbyReturn(const std::shared_ptr<ZoneTransfer>& transfer) override;
+
+    private:
+        struct ZoneEntry {
+            ZoneState state;
+            ZoneTickRunner tickRunner;
+            ZoneThread worker;
+
+            ZoneEntry(uint16_t zoneID, const ZoneStateDependencies& deps, ZoneHandler& handler)
+                : state(zoneID, deps), tickRunner(state, handler, deps.perfCollector),
+                  worker(zoneID, state, tickRunner, handler, deps.perfCollector) {}
+        };
+        std::array<std::unique_ptr<ZoneEntry>, ZONE_COUNT> zones;
+        std::atomic<bool> acceptingTransfers = false;
+
+        ILobbyReturnQueue& lobbyReturns;
+
+        bool TryEnqueue(uint16_t zoneID, ZoneEvent& event);
+        bool TryEnqueueDeferred(uint16_t zoneID, ZoneEvent& event);
     };
 }

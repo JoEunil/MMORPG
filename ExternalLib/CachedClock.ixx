@@ -9,13 +9,6 @@ import Core.Interface.ICachedClock;
 
 export namespace External {
     class CachedClock final : public Core::ICachedClock {
-        std::atomic<uint64_t> m_timeCache;
-        std::jthread m_thread;
-
-        static uint64_t NowMS() {
-            return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
-        }
-
     public:
         CachedClock() : 
             m_timeCache(NowMS()), 
@@ -40,6 +33,14 @@ export namespace External {
 
         uint64_t GetTimeMS() const override {
             return m_timeCache.load(std::memory_order_relaxed);
+        }
+
+    private:
+        std::atomic<uint64_t> m_timeCache;
+        std::jthread m_thread;
+
+        static uint64_t NowMS() {
+            return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
         }
     };
 }

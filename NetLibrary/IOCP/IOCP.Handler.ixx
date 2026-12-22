@@ -13,9 +13,6 @@ import Core.LoggerGlobal;
 
 export namespace Net {
     class NetHandler {
-        SessionManager& sessionManager;
-        IAbortSocket& abortSocket;
-
     public:
         NetHandler(SessionManager& s, IAbortSocket& a) : sessionManager(s), abortSocket(a)
         {}
@@ -38,5 +35,9 @@ export namespace Net {
         bool OnDisconnect(SOCKET sock, uint64_t expectedSessionID) const {
             return sessionManager.Disconnect(sock, expectedSessionID);
         }
+
+    private:
+        SessionManager& sessionManager;
+        IAbortSocket& abortSocket;
     };
 }

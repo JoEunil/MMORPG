@@ -15,18 +15,6 @@ export namespace Base {
 	template<typename T, size_t QSize>
 		requires (QSize >= 2 && std::has_single_bit(QSize) && std::is_nothrow_move_assignable_v<T>)
 	class MPMCQueue {
-		struct alignas(std::hardware_destructive_interference_size) Cell {
-			std::atomic<uint64_t> seq;
-			T data;
-		};
-		std::unique_ptr <Cell[]> m_queue;
-
-		alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_head;
-		alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_tail;
-		char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
-
-		size_t m_mask;
-
 	public:
 		using value_type = T;
 
@@ -88,5 +76,18 @@ export namespace Base {
 				}
 			}
 		}
+
+	private:
+		struct alignas(std::hardware_destructive_interference_size) Cell {
+			std::atomic<uint64_t> seq;
+			T data;
+		};
+		std::unique_ptr <Cell[]> m_queue;
+
+		alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_head;
+		alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> m_tail;
+		char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
+
+		size_t m_mask;
 	};
 }

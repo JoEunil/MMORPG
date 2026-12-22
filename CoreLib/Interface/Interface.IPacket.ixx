@@ -6,7 +6,6 @@ export module Core.Interface.IPacket;
 
 export namespace Core {
     class IPacket {
-        size_t m_count = 0;
     public:
         virtual ~IPacket() = default;
         virtual std::byte* GetBuffer() = 0;
@@ -25,6 +24,9 @@ export namespace Core {
         void Clear() {
             m_count = 0;
         }
+
+    private:
+        size_t m_count = 0;
     };
     struct PacketDeleter {
         void operator()(IPacket* p) const {

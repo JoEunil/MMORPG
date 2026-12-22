@@ -23,6 +23,18 @@ export namespace Core {
 
 namespace Core {
     class alignas(std::hardware_destructive_interference_size) ZoneThread {
+    public:
+        ZoneThread(uint16_t zoneID, ZoneState& zone, ZoneTickRunner& tickRunner, ZoneHandler& handler,
+            CorePerfCollector& perfCollector)
+            : zoneID(zoneID), handler(handler), zone(zone), tickRunner(tickRunner), perfCollector(perfCollector) {}
+        ~ZoneThread();
+        void Start();
+        void Stop();
+        bool Enqueue(ZoneEvent& event);
+        bool EnqueueDeferred(ZoneEvent& event);
+        bool EnqueueDisconnect(ZoneDisconnectEvent event);
+
+    private:
         std::thread thread;
         ZoneEventQueue workQueue;
         ZoneDisconnectQueue disconnects;
@@ -35,15 +47,5 @@ namespace Core {
 
         bool CanEnqueue(const ZoneEvent& event) const;
         void WorkerFunc();
-    public:
-        ZoneThread(uint16_t zoneID, ZoneState& zone, ZoneTickRunner& tickRunner, ZoneHandler& handler,
-            CorePerfCollector& perfCollector)
-            : zoneID(zoneID), handler(handler), zone(zone), tickRunner(tickRunner), perfCollector(perfCollector) {}
-        ~ZoneThread();
-        void Start();
-        void Stop();
-        bool Enqueue(ZoneEvent& event);
-        bool EnqueueDeferred(ZoneEvent& event);
-        bool EnqueueDisconnect(ZoneDisconnectEvent event);
     };
 }

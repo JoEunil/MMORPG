@@ -58,9 +58,6 @@ namespace Test {
     // MockMessageQueue
     // ----------------------------------------------------------------
     class MockMessageQueue : public Core::IMessageQueue {
-        std::mutex                 m_mutex;
-        std::condition_variable    m_cv;
-        std::queue<ScopedMessage> m_received;
     public:
         Base::EnqueueResult EnqueueMessage(const Core::IMessage* msg) override {
             auto copy = g_msgPool().AcquireScoped();
@@ -83,6 +80,11 @@ namespace Test {
             }
             return nullptr;
         }
+
+    private:
+        std::mutex                 m_mutex;
+        std::condition_variable    m_cv;
+        std::queue<ScopedMessage> m_received;
     };
 
     // ----------------------------------------------------------------

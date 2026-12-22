@@ -47,32 +47,7 @@ export namespace Core {
         uint32_t wanderSeed;
         float wanderTargetX, wanderTargetY;
         uint8_t wanderPauseTicks;
-        
-    private:
-        void ResetForSpawn() {
-            hp = data->maxHp;
-            x = spawnX;
-            y = spawnY;
-            aggro = 0;
-            aggroTick = 0;
-            aggroX = x;
-            aggroY = y;
-            behavior = MonsterBehavior::Wandering;
-            respawnTick = data->respawn;
-            attacked = 0;
-            tick = 0;
-            skillStep = 0;
-            phase = 0;
-            wanderSeed = 0x9E3779B9u ^ (static_cast<uint32_t>(internalID) + 1u) * 0x85EBCA6Bu ^
-                (static_cast<uint32_t>(cellX) << 16) ^ cellY;
-            if (wanderSeed == 0)
-                wanderSeed = 0xA341316Cu;
-            wanderTargetX = x;
-            wanderTargetY = y;
-            wanderPauseTicks = 0;
-        }
 
-    public:
         void Initialize(const Data::MonsterData& monsterData, uint16_t id, float posX, float posY, uint8_t spawnCellX, uint8_t spawnCellY) {
             data = &monsterData;
             internalID = id;
@@ -98,6 +73,30 @@ export namespace Core {
             ResetForSpawn();
             dir = 1;
             dirtyBit = MonsterDirty::All;
+        }
+
+    private:
+        void ResetForSpawn() {
+            hp = data->maxHp;
+            x = spawnX;
+            y = spawnY;
+            aggro = 0;
+            aggroTick = 0;
+            aggroX = x;
+            aggroY = y;
+            behavior = MonsterBehavior::Wandering;
+            respawnTick = data->respawn;
+            attacked = 0;
+            tick = 0;
+            skillStep = 0;
+            phase = 0;
+            wanderSeed = 0x9E3779B9u ^ (static_cast<uint32_t>(internalID) + 1u) * 0x85EBCA6Bu ^
+                (static_cast<uint32_t>(cellX) << 16) ^ cellY;
+            if (wanderSeed == 0)
+                wanderSeed = 0xA341316Cu;
+            wanderTargetX = x;
+            wanderTargetY = y;
+            wanderPauseTicks = 0;
         }
     };
 }

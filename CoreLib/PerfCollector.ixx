@@ -28,24 +28,6 @@ export namespace Core {
     };
 
     class CorePerfCollector {
-        std::array<ZonePerfData,ZONE_COUNT> zones;
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> chatSendCnt{0};
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastEnqueueCnt{0};
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastPopCnt{0};
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastSendCnt{0};
-        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastDropCnt{0};
-        char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
-
-        std::jthread m_thread;
-
-        ZonePerfData* FindZone(uint16_t zoneID, const char* func) {
-            if (zoneID == 0 || zoneID > ZONE_COUNT) {
-                errorLogger->LogError("CorePerfCollector", "zoneID out of bound", {{"func", func}, {"zoneID", zoneID}});
-                return nullptr;
-            }
-            return &zones[zoneID - 1];
-        }
-
     public:
         void Start() {
             m_thread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
@@ -158,6 +140,25 @@ export namespace Core {
             errorLogger->Flush();
             perfLogger->Flush();
             gameLogger->Flush();
+        }
+
+    private:
+        std::array<ZonePerfData,ZONE_COUNT> zones;
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> chatSendCnt{0};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastEnqueueCnt{0};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastPopCnt{0};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastSendCnt{0};
+        alignas(std::hardware_destructive_interference_size) std::atomic<uint64_t> broadcastDropCnt{0};
+        char padding[std::hardware_destructive_interference_size - sizeof(uint64_t)];
+
+        std::jthread m_thread;
+
+        ZonePerfData* FindZone(uint16_t zoneID, const char* func) {
+            if (zoneID == 0 || zoneID > ZONE_COUNT) {
+                errorLogger->LogError("CorePerfCollector", "zoneID out of bound", {{"func", func}, {"zoneID", zoneID}});
+                return nullptr;
+            }
+            return &zones[zoneID - 1];
         }
     };
 }

@@ -25,11 +25,6 @@ export namespace Cache {
     //       이름 조회는 캐시에서만 수행하고, 이름 변경은 DB 성공 후 반영한다(write-through).
     // 동기화: 읽기 비중이 높아 shared_mutex을 사용한다.
     class ProfileCache : public Core::IProfileCache {
-        IDBWorker<DBConnectionGame>& dbWorker;
-
-        std::unordered_map<uint32_t, ProfileData> m_profiles;
-        std::shared_mutex m_mutex;
-
     public:
         explicit ProfileCache(IDBWorker<DBConnectionGame>& worker) : dbWorker(worker) {
             m_profiles.reserve(Core::MAX_USER_CAPACITY);
@@ -38,5 +33,11 @@ export namespace Cache {
         void Load(uint32_t profileId, uint32_t version, const std::string& name);
         void Unload(uint32_t profileId);
         void Rename(uint32_t profileId, const std::string& name, std::function<void(bool, uint32_t)> onDone);
+
+    private:
+        IDBWorker<DBConnectionGame>& dbWorker;
+
+        std::unordered_map<uint32_t, ProfileData> m_profiles;
+        std::shared_mutex m_mutex;
     };
 }

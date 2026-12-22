@@ -14,13 +14,6 @@ import Core.World.Session.Manager;
 
 export namespace Core {
     class ZoneRequestHandler {
-        IServerResponseQueue& responses;
-        PacketWriter& writer;
-        SessionManager& sessionManager;
-        LobbyZone& lobbyZone;
-        IZonePacketQueue& zonePackets;
-        IZoneRequestQueue& zoneRequests;
-
     public:
         ZoneRequestHandler(IServerResponseQueue& responses, PacketWriter& writer, SessionManager& sessionManager,
             LobbyZone& lobbyZone, IZonePacketQueue& zonePackets, IZoneRequestQueue& zoneRequests)
@@ -31,5 +24,13 @@ export namespace Core {
         void RespawnToTown(IPacketView* p);
         void ForwardZoneRequest(std::unique_ptr<IPacketView, PacketViewDeleter> packet);
         void Resync(IPacketView* p);
+
+    private:
+        IServerResponseQueue& responses;
+        PacketWriter& writer;
+        SessionManager& sessionManager;
+        LobbyZone& lobbyZone;
+        IZonePacketQueue& zonePackets;
+        IZoneRequestQueue& zoneRequests;
     };
 }

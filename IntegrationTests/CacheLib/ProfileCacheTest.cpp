@@ -44,10 +44,6 @@ namespace {
     };
 
     class MockMessageQueue : public Core::IMessageQueue {
-        std::mutex m_mutex;
-        std::condition_variable m_cv;
-        std::queue<Core::Message*> m_received;
-        std::vector<std::unique_ptr<Core::Message>> m_ownedResponses;
     public:
         Base::EnqueueResult EnqueueMessage(const Core::IMessage* msg) override {
             auto copy = std::make_unique<Core::Message>(msg->GetLength());
@@ -68,6 +64,12 @@ namespace {
             }
             return nullptr;
         }
+
+    private:
+        std::mutex m_mutex;
+        std::condition_variable m_cv;
+        std::queue<Core::Message*> m_received;
+        std::vector<std::unique_ptr<Core::Message>> m_ownedResponses;
     };
 
     template<typename BodyType>

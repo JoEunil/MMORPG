@@ -9,15 +9,6 @@ import Net.Session.ISessionSocketCloser;
 export namespace Net {
     // 정책: 슬롯은 서버가 도는 동안 해제하지 않고 재사용한다. 종료할 때는 열려 있는 슬롯을 모두 닫아 남은 I/O를 취소한다.
     class SessionSocketPool : public ISessionSocketCloser {
-        std::array<SessionSocket, MAX_CLIENT_CONNECTION> m_sockets;
-        std::vector<SessionSocket*> m_free;
-        std::mutex m_mutex;
-
-        void CloseSockets() override {
-            for (SessionSocket& socket : m_sockets)
-                socket.CloseIfOpen();
-        }
-
     public:
         SessionSocketPool() {
             m_free.reserve(m_sockets.size());
@@ -39,6 +30,16 @@ export namespace Net {
         void Return(SessionSocket* socket) {
             std::lock_guard lock(m_mutex);
             m_free.push_back(socket);
+        }
+
+    private:
+        std::array<SessionSocket, MAX_CLIENT_CONNECTION> m_sockets;
+        std::vector<SessionSocket*> m_free;
+        std::mutex m_mutex;
+
+        void CloseSockets() override {
+            for (SessionSocket& socket : m_sockets)
+                socket.CloseIfOpen();
         }
     };
 }

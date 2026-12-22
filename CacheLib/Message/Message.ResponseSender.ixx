@@ -9,9 +9,6 @@ import Core.Interface.IMessage;
 
 export namespace Cache {
     class CacheResponseSender {
-        Core::IMessageQueue& messageQ;
-        const Core::ICacheResponseWriter& writer;
-
     public:
         CacheResponseSender(Core::IMessageQueue& queue, const Core::ICacheResponseWriter& responseWriter)
             : messageQ(queue), writer(responseWriter)
@@ -33,5 +30,9 @@ export namespace Cache {
             }
             return Result::Rejected;
         }
+
+    private:
+        Core::IMessageQueue& messageQ;
+        const Core::ICacheResponseWriter& writer;
     };
 }

@@ -12,6 +12,14 @@ import Core.World.Cell;
 
 export namespace Core {
     class CharacterDeltaTracker {
+    public:
+        CharacterDeltaTracker(ZoneCells& zoneCells, ZoneCharacterStorage& storage);
+        void Build(PacketWriter& writer, uint16_t zoneID, uint64_t generation);
+        void ReleasePackets();
+        const auto& Headers() const { return headers; }
+        const auto& CellChunks() const { return cellChunks; }
+
+    private:
         static constexpr size_t CellCount = CELLS_X * CELLS_Y;
         ZoneCells& cells;
         ZoneCharacterStorage& actors;
@@ -23,12 +31,5 @@ export namespace Core {
         bool AcquireChunk(PacketWriter& writer, size_t cell);
         bool WriteAdd(PacketWriter& writer, size_t cell, uint32_t id);
         bool WriteRemove(PacketWriter& writer, size_t cell, uint32_t id);
-
-    public:
-        CharacterDeltaTracker(ZoneCells& zoneCells, ZoneCharacterStorage& storage);
-        void Build(PacketWriter& writer, uint16_t zoneID, uint64_t generation);
-        void ReleasePackets();
-        const auto& Headers() const { return headers; }
-        const auto& CellChunks() const { return cellChunks; }
     };
 }

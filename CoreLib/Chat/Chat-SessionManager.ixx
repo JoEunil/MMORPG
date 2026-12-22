@@ -16,12 +16,6 @@ namespace Core {
 
     // 동기화: 채팅 워커만 접근한다. SessionManager와 별개로 채팅 이벤트로만 갱신한다.
     class ChatSessionManager {
-        std::unordered_map<uint64_t, ChatUserInfo> m_sessionChatIdMap;
-        std::unordered_map<uint64_t, uint64_t> m_chatIdSessionMap;
-        std::vector<std::set<uint64_t>> m_zoneMembers;
-
-        void RemoveFromZone(uint64_t sessionID, uint16_t zoneID);
-
     public:
         ChatSessionManager();
         ChatSessionManager(const ChatSessionManager&) = delete;
@@ -38,5 +32,12 @@ namespace Core {
         const std::unordered_map<uint64_t, ChatUserInfo>& GetSessions() const {
             return m_sessionChatIdMap;
         }
+
+    private:
+        std::unordered_map<uint64_t, ChatUserInfo> m_sessionChatIdMap;
+        std::unordered_map<uint64_t, uint64_t> m_chatIdSessionMap;
+        std::vector<std::set<uint64_t>> m_zoneMembers;
+
+        void RemoveFromZone(uint64_t sessionID, uint16_t zoneID);
     };
 }

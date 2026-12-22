@@ -35,6 +35,28 @@ export namespace Net {
     //         CleanUp은 CloseSockets로 모든 SessionSocket을 닫은 뒤 m_pendingIO가 0이 될 때까지 기다리므로, 그 뒤에는 새 I/O가 제출되지 않는다.
     //         Accept 제출과 listen 소켓 닫기는 m_listenLock으로 맞춘다.
     class IOCP : public Core::INetworkSender, public IAbortSocket {
+    public:
+        IOCP(OverlappedExPool& o, NetHandler& n, SessionManager& s, ISessionSocketCloser& sc,
+            std::atomic<bool>& f, std::condition_variable& c, NetPerfCollector& p)
+            : fatalError(f), cv(c), overlappedExPool(o), netHandler(n), sessionManager(s),
+              sessionSocketCloser(sc), perfCollector(p)
+        {}
+        ~IOCP() {
+            CleanUp();
+        }
+        bool Start();
+        void StopReceive() {
+            m_receiving.store(false);
+        }
+        void CleanUp();
+        void SendData(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet) override;
+        void SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> header, std::shared_ptr<const Core::PacketChunks> chunks) override;
+        void SendDataUnique(uint64_t sessionID, std::unique_ptr<Core::IPacket, Core::PacketDeleter> packet) override;
+        void CloseAfterSend(uint64_t sessionID) override;
+
+        void AbortSocket(SOCKET sock, uint64_t expectedSessionID) override;
+
+    private:
         HANDLE m_hIOCP = nullptr;
         std::vector<std::thread> m_threads;
         SOCKET m_listenSock = INVALID_SOCKET;
@@ -69,26 +91,5 @@ export namespace Net {
         void PostSend(SendItem item, uint64_t sessionID, bool disconnectOnFull);
         void DrainSendQueue(SOCKET sock, uint64_t sessionID);
         SocketPostResult BeginSend(SessionSocket& socket, STOverlappedEx* o);
-
-    public:
-        IOCP(OverlappedExPool& o, NetHandler& n, SessionManager& s, ISessionSocketCloser& sc,
-            std::atomic<bool>& f, std::condition_variable& c, NetPerfCollector& p)
-            : fatalError(f), cv(c), overlappedExPool(o), netHandler(n), sessionManager(s),
-              sessionSocketCloser(sc), perfCollector(p)
-        {}
-        ~IOCP() {
-            CleanUp();
-        }
-        bool Start();
-        void StopReceive() {
-            m_receiving.store(false);
-        }
-        void CleanUp();
-        void SendData(uint64_t sessionID, std::shared_ptr<Core::IPacket> packet) override;
-        void SendDataChunks(uint64_t sessionID, std::shared_ptr<Core::IPacket> header, std::shared_ptr<const Core::PacketChunks> chunks) override;
-        void SendDataUnique(uint64_t sessionID, std::unique_ptr<Core::IPacket, Core::PacketDeleter> packet) override;
-        void CloseAfterSend(uint64_t sessionID) override;
-
-        void AbortSocket(SOCKET sock, uint64_t expectedSessionID) override;
     };
 }

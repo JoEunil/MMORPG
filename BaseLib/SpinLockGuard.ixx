@@ -4,7 +4,6 @@ import <atomic>;
 export namespace Base {
 	// 정책: 락을 얻을 때까지 스핀하고, 스코프를 벗어나면 락을 해제한다.
 	class SpinLockGuard {
-		std::atomic_flag& lock;
 	public:
 		SpinLockGuard(const SpinLockGuard&) = delete;
 		SpinLockGuard& operator=(const SpinLockGuard&) = delete;
@@ -20,5 +19,7 @@ export namespace Base {
 			lock.clear(std::memory_order_release);
 		}
 
+	private:
+		std::atomic_flag& lock;
 	};
 }

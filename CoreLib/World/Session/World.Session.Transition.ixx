@@ -33,17 +33,6 @@ export namespace Core {
     // - pendingTransfer: Zone 이동이 진행되는 동안 이동 기록을 들고 있다. 이 동안에는 행동 요청을 받지 않는다.
     // - bootstrapSequence: bootstrap 스냅샷마다 올리는 번호. 스냅샷에 bootstrapID로 실어 어느 요청의 응답인지 구분하게 한다.
     class SessionZoneTransition {
-        uint16_t zoneID = 0;
-        uint64_t ownershipEpoch = 0;
-        std::shared_ptr<ZoneTransfer> pendingTransfer;
-        uint64_t bootstrapSequence = 0;
-
-        void UpdateOwnership(uint16_t destinationID);
-        bool MatchesTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t targetZoneID, bool returning) const;
-        bool MatchesOwnership(uint16_t expectedZoneID, uint64_t expectedEpoch) const {
-            return zoneID == expectedZoneID && ownershipEpoch == expectedEpoch;
-        }
-
       public:
         ZoneOwnership GetOwnership() const { return ZoneOwnership{.zoneID = zoneID, .ownershipEpoch = ownershipEpoch}; }
         void ResetForAuth() { zoneID = 0; }
@@ -60,5 +49,17 @@ export namespace Core {
         std::optional<ZoneTransfer> ReadTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t targetZoneID, bool returning) const;
         bool CompleteTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t targetZoneID, bool returning);
         std::optional<uint16_t> GetBootstrapZone(uint64_t expectedEpoch) const;
+
+      private:
+        uint16_t zoneID = 0;
+        uint64_t ownershipEpoch = 0;
+        std::shared_ptr<ZoneTransfer> pendingTransfer;
+        uint64_t bootstrapSequence = 0;
+
+        void UpdateOwnership(uint16_t destinationID);
+        bool MatchesTransfer(const std::shared_ptr<ZoneTransfer>& transfer, uint16_t targetZoneID, bool returning) const;
+        bool MatchesOwnership(uint16_t expectedZoneID, uint64_t expectedEpoch) const {
+            return zoneID == expectedZoneID && ownershipEpoch == expectedEpoch;
+        }
     };
 }

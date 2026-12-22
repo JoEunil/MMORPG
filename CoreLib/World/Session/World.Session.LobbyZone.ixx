@@ -21,14 +21,6 @@ import Core.World.Session.ZoneTransfer;
 
 export namespace Core {
     class LobbyZone {
-        // 월드 진입 전, DB에서 비동기로 읽은 캐릭터를 보관한다.
-        std::unordered_map<uint64_t, CharacterState> m_chars;
-        std::mutex m_mutex;
-
-        SessionManager& sessionManager;
-        static uint16_t EntryZone(const CharacterState& character) { return character.lastZone == 0 ? TOWN_ZONE_ID : character.lastZone; }
-
-
       public:
         explicit LobbyZone(SessionManager& sessionManager) : sessionManager(sessionManager) {
             m_chars.reserve(MAX_USER_CAPACITY);
@@ -133,6 +125,14 @@ export namespace Core {
             m_chars.erase(it);
             return true;
         }
+
+      private:
+        // 월드 진입 전, DB에서 비동기로 읽은 캐릭터를 보관한다.
+        std::unordered_map<uint64_t, CharacterState> m_chars;
+        std::mutex m_mutex;
+
+        SessionManager& sessionManager;
+        static uint16_t EntryZone(const CharacterState& character) { return character.lastZone == 0 ? TOWN_ZONE_ID : character.lastZone; }
     };
 
 }

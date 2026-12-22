@@ -21,8 +21,6 @@ namespace TestSupport {
 
 namespace {
     class Inventory final : public Core::IInventoryOperations {
-        const Core::EquipmentOperationStatus status;
-
     public:
         explicit Inventory(Core::EquipmentOperationStatus status) : status(status) {}
 
@@ -37,6 +35,9 @@ namespace {
         void GrantItem(uint64_t, uint32_t, uint16_t, std::function<void(Core::ItemOperationResult)> completed) override {
             completed({Core::ItemOperationStatus::StorageFailure});
         }
+
+    private:
+        const Core::EquipmentOperationStatus status;
     };
 }
 

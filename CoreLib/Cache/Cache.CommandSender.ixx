@@ -12,12 +12,6 @@ import Core.World.Character.State;
 
 export namespace Core {
     class CacheCommandSender {
-        IMessageQueue& queue;
-        const MessageWriter& writer;
-
-        template<typename Body>
-        Base::EnqueueResult Enqueue(uint64_t sessionID, uint16_t messageType, const Body& body) const;
-
     public:
         CacheCommandSender(IMessageQueue& queue, const MessageWriter& writer)
             : queue(queue), writer(writer) {}
@@ -38,5 +32,12 @@ export namespace Core {
         Base::EnqueueResult EnqueueBazaarClaim(const CharacterRequestContext& context, uint64_t listingID) const;
         Base::EnqueueResult EnqueueBazaarMyList(const CharacterRequestContext& context) const;
         Base::EnqueueResult EnqueueBazaarSearch(uint64_t sessionID, uint32_t requestID, uint16_t itemType, uint16_t page) const;
+
+    private:
+        IMessageQueue& queue;
+        const MessageWriter& writer;
+
+        template<typename Body>
+        Base::EnqueueResult Enqueue(uint64_t sessionID, uint16_t messageType, const Body& body) const;
     };
 }

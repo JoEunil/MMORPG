@@ -13,12 +13,6 @@ export namespace Core {
     using ZoneCells = std::array<std::array<Cell, CELLS_X>, CELLS_Y>;
 
     class ZoneCharacterStorage {
-        ZoneCells& m_cells;
-        const ZoneArea& m_area;
-        std::vector<CharacterState> m_chars;
-        std::unordered_map<uint64_t, uint16_t> m_sessionToIndex;
-        std::unordered_map<uint32_t, uint16_t> m_InternalIDToIndex;
-
     public:
         ZoneCharacterStorage(ZoneCells& cells, const ZoneArea& area);
 
@@ -38,5 +32,12 @@ export namespace Core {
         bool Empty() const { return m_chars.empty(); }
         CharacterState& Last() { return m_chars.back(); }
         std::span<CharacterState> All() { return m_chars; }
+
+    private:
+        ZoneCells& m_cells;
+        const ZoneArea& m_area;
+        std::vector<CharacterState> m_chars;
+        std::unordered_map<uint64_t, uint16_t> m_sessionToIndex;
+        std::unordered_map<uint32_t, uint16_t> m_InternalIDToIndex;
     };
 }

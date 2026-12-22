@@ -15,13 +15,8 @@ export import :Relay; // :Relay exports no declarations; the relays stay hidden
 export namespace Net {
     // 정책: 컴포넌트는 구현 단위의 Components에 모아 감추고 힙에 둔다. main은 공개 API에만 의존하고 main의 스택을 쓰지 않는다.
     class Initializer {
-        struct Components;
-        std::unique_ptr<Components> m;
-
     public:
         class Winsock {
-            int startupError;
-
         public:
             Winsock() {
                 WSADATA data{};
@@ -36,6 +31,9 @@ export namespace Net {
             Winsock& operator=(const Winsock&) = delete;
 
             int GetStartupError() const { return startupError; }
+
+        private:
+            int startupError;
         };
 
         explicit Initializer(Core::ICachedClock& clock);
@@ -50,5 +48,9 @@ export namespace Net {
         bool CheckReady() const;
         // True for a requested shutdown, false if the network reports a fatal error.
         bool WaitCloseSignal();
+
+    private:
+        struct Components;
+        std::unique_ptr<Components> m;
     };
 }

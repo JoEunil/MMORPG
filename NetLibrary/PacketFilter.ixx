@@ -21,13 +21,6 @@ export namespace Net {
         Complete
     };
     class NetPacketFilter {
-        Core::IPacketDispatcher& packetDispatcher;
-        IJitterCounter& jitterCounter;
-        Core::ICachedClock& clock;
-
-        static PacketHeader ParseHeader(const AccumulatedBuffer& accumulatedBuf);
-        static bool CheckPacketValid(const AccumulatedBuffer& accumulatedBuf, const PacketHeader& header, uint64_t sessionID);
-
     public:
         NetPacketFilter(Core::IPacketDispatcher& p, IJitterCounter& j, Core::ICachedClock& c)
             : packetDispatcher(p), jitterCounter(j), clock(c) {
@@ -38,6 +31,14 @@ export namespace Net {
         void Disconnect(uint64_t sessionID) const {
             packetDispatcher.Disconnect(sessionID);
         }
+
+    private:
+        Core::IPacketDispatcher& packetDispatcher;
+        IJitterCounter& jitterCounter;
+        Core::ICachedClock& clock;
+
+        static PacketHeader ParseHeader(const AccumulatedBuffer& accumulatedBuf);
+        static bool CheckPacketValid(const AccumulatedBuffer& accumulatedBuf, const PacketHeader& header, uint64_t sessionID);
     };
 
 }

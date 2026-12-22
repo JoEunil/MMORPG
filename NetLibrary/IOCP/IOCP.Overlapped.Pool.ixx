@@ -15,13 +15,6 @@ import Core.LoggerGlobal;
 
 export namespace Net {
     class OverlappedExPool {
-        Base::FixedObjectPool<STOverlappedEx, OVERLAPPEDPOOL_SIZE> m_fixedPool;
-        std::atomic<bool> m_exhausted = false;
-        // 정책: accept 버퍼는 소유 목록과 빌려줄 목록을 나눈다. 빌려준 채 돌아오지 않은 버퍼도 풀이 소멸할 때 해제한다.
-        std::vector<std::unique_ptr<char[]>> m_ownedAcceptBuffers; // storage
-        std::vector<char*> m_acceptBuffers;  // free list
-        std::mutex m_mutex;
-
     public:
         ~OverlappedExPool();
 
@@ -52,5 +45,13 @@ export namespace Net {
         size_t GetPoolSize() const {
             return m_fixedPool.GetPoolSize();
 		}
+
+    private:
+        Base::FixedObjectPool<STOverlappedEx, OVERLAPPEDPOOL_SIZE> m_fixedPool;
+        std::atomic<bool> m_exhausted = false;
+        // 정책: accept 버퍼는 소유 목록과 빌려줄 목록을 나눈다. 빌려준 채 돌아오지 않은 버퍼도 풀이 소멸할 때 해제한다.
+        std::vector<std::unique_ptr<char[]>> m_ownedAcceptBuffers; // storage
+        std::vector<char*> m_acceptBuffers;  // free list
+        std::mutex m_mutex;
     };
 }

@@ -106,6 +106,23 @@ export namespace Cache {
     // 동기화: 샤드마다 자기 mutex로 보호한다.
     template<typename Key, typename Result, typename KeyHash>
     class CacheStorage {
+    public:
+        CacheStorage(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& cachedClock, size_t maxEntries = MAX_CACHE_SIZE)
+            : clock(cachedClock), dbWorker(worker), m_shards(SHARD_SIZE), m_maxEntries(maxEntries) {
+        }
+        virtual ~CacheStorage() = default;
+
+        void SetFlushFn(std::function<FlushEnqueueResult(const Key&, Result&)> f) {
+            m_flushFn = f;
+        }
+        void ForEachDirty(std::function<bool(const Key&, Result&)> fn);
+        void Rollback(uint16_t shardIndex, const Key& key, uint64_t generation);
+        void WriteDone(uint16_t shardIndex, const Key& key, uint64_t generation, bool retryClaim = false);
+
+        virtual std::string ResultToString(const Key& key, const Result& result) {
+            return "null";
+        }
+
     protected:
         using Shard = CacheShard<Key, Result, KeyHash>;
         using Value = decltype(Result::data);
@@ -173,23 +190,6 @@ export namespace Cache {
         template<typename Submit>
         bool SubmitFlushLocked(Shard& shard, const Key& key, Result& result, Submit&& submit);
         bool QueueFlushLocked(Shard& shard, const Key& key, Result& result);
-
-    public:
-        CacheStorage(IDBWorker<DBConnectionGame>& worker, Core::ICachedClock& cachedClock, size_t maxEntries = MAX_CACHE_SIZE)
-            : clock(cachedClock), dbWorker(worker), m_shards(SHARD_SIZE), m_maxEntries(maxEntries) {
-        }
-        virtual ~CacheStorage() = default;
-
-        void SetFlushFn(std::function<FlushEnqueueResult(const Key&, Result&)> f) {
-            m_flushFn = f;
-        }
-        void ForEachDirty(std::function<bool(const Key&, Result&)> fn);
-        void Rollback(uint16_t shardIndex, const Key& key, uint64_t generation);
-        void WriteDone(uint16_t shardIndex, const Key& key, uint64_t generation, bool retryClaim = false);
-
-        virtual std::string ResultToString(const Key& key, const Result& result) {
-            return "null";
-        }
     };
 
 }

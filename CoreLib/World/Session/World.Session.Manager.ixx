@@ -71,22 +71,6 @@ export namespace Core {
     };
     // 동기화: 세션 상태는 샤드별 shared_mutex로 보호한다. 리스너 호출도 샤드 락을 잡은 채 한다.
     class SessionManager : public ISessionStatusReader, public ICheatReporter, public ISessionZoneTransfer {
-        std::array<SessionShard, SHARD_SIZE> m_shards; // shared_mutex는 이동할 수 없어서 vector 대신 고정 배열을 쓴다.
-        std::atomic<bool> m_running = true;
-
-        ISessionLifecycleListener& lifecycleListener;
-
-
-
-        static SessionData* FindSessionLocked(SessionShard& shard, uint64_t sessionID) {
-            const auto found = shard.sessionMap.find(sessionID);
-            return found != shard.sessionMap.end() ? &found->second : nullptr;
-        }
-        static bool CanAct(const SessionData* session) {
-            return session && !session->disconnectQueued && session->authenticated && session->authCompleted;
-        }
-
-
       public:
         explicit SessionManager(ISessionLifecycleListener& listener) : lifecycleListener(listener) {
             for (auto& shard : m_shards)
@@ -227,6 +211,22 @@ export namespace Core {
                 }
                 it->second.cheatCount += cheat;
             }
+        }
+
+      private:
+        std::array<SessionShard, SHARD_SIZE> m_shards; // shared_mutex는 이동할 수 없어서 vector 대신 고정 배열을 쓴다.
+        std::atomic<bool> m_running = true;
+
+        ISessionLifecycleListener& lifecycleListener;
+
+
+
+        static SessionData* FindSessionLocked(SessionShard& shard, uint64_t sessionID) {
+            const auto found = shard.sessionMap.find(sessionID);
+            return found != shard.sessionMap.end() ? &found->second : nullptr;
+        }
+        static bool CanAct(const SessionData* session) {
+            return session && !session->disconnectQueued && session->authenticated && session->authCompleted;
         }
     };
 

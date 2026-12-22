@@ -13,7 +13,6 @@ import Core.LoggerGlobal;
 namespace Net {
     // 정책: Core는 Net보다 늦게 만들어지므로, 내부 컴포넌트는 중계 객체를 받고 실제 대상은 InjectDependencies에서 연결한다.
     class PacketDispatcherRelay : public Core::IPacketDispatcher {
-        Core::IPacketDispatcher* m_target = nullptr;
     public:
         void Bind(Core::IPacketDispatcher* target) { m_target = target; }
         bool IsBound() const {
@@ -32,10 +31,12 @@ namespace Net {
         uint8_t HealthCheck(uint64_t sessionID) override {
             return m_target->HealthCheck(sessionID);
         }
+
+    private:
+        Core::IPacketDispatcher* m_target = nullptr;
     };
 
     class PingPacketWriterRelay : public Core::IPingPacketWriter {
-        Core::IPingPacketWriter* m_target = nullptr;
     public:
         void Bind(Core::IPingPacketWriter* target) { m_target = target; }
         bool IsBound() const {
@@ -48,5 +49,8 @@ namespace Net {
         std::unique_ptr<Core::IPacket, Core::PacketDeleter> GetPingPacket(uint64_t rtt, uint64_t nowMs) override {
             return m_target->GetPingPacket(rtt, nowMs);
         }
+
+    private:
+        Core::IPingPacketWriter* m_target = nullptr;
     };
 }

@@ -10,14 +10,15 @@ import Core.LoggerGlobal;
 
 export namespace Cache {
     class CurrencyHandler {
-        CacheResponseSender& responses;
-        CacheStorageCurrency& cache_currency;
-
     public:
         CurrencyHandler(CacheResponseSender& sender, CacheStorageCurrency& currency)
             : responses(sender), cache_currency(currency) {
         }
         void Request(uint64_t sessionID, Core::MsgCurrencyReqBody request);
         void Deposit(uint64_t sessionID, Core::MsgCurrencyDepositBody request);
+
+    private:
+        CacheResponseSender& responses;
+        CacheStorageCurrency& cache_currency;
     };
 }

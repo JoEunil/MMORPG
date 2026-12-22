@@ -7,10 +7,6 @@ import Net.Config;
 export namespace Net {
 	// 정책: 수신 횟수와 수신 바이트를 각각 토큰 버킷으로 제한하고, 어느 한쪽이라도 모자라면 Flood로 판정한다.
 	class TrafficFloodDetector {
-
-		uint64_t m_recvTokens = RECV_TOKEN_CAPACITY; // tiny packet 방지, recv/s 제한
-		uint64_t m_bytesTokens = BYTES_TOKEN_CAPACITY;   // big packet 방지, bytes/s 제한
-		uint64_t m_lastRefill = 0;
 	public:
 		bool ByteReceived(uint32_t receivedBytes, uint64_t now) {
 			uint64_t elapsed = now - m_lastRefill;
@@ -28,5 +24,10 @@ export namespace Net {
 			m_recvTokens -= RECV_UNIT;
 			return false;
 		}
+
+	private:
+		uint64_t m_recvTokens = RECV_TOKEN_CAPACITY; // tiny packet 방지, recv/s 제한
+		uint64_t m_bytesTokens = BYTES_TOKEN_CAPACITY;   // big packet 방지, bytes/s 제한
+		uint64_t m_lastRefill = 0;
 	};
 }

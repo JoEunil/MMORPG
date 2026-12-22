@@ -14,7 +14,6 @@ export namespace Base {
 	template <bool Drain>
 	class alignas(std::hardware_destructive_interference_size) DrainableSemaphore
 	{
-		std::atomic<uint64_t> m_semaphore{ 0 }; // 최상위 1비트는 종료 플래그, 하위 63비트는 permit 수
 	public:
 		void Close() {
 			while (true)
@@ -76,5 +75,8 @@ export namespace Base {
 				}
 			}
 		}
+
+	private:
+		std::atomic<uint64_t> m_semaphore{ 0 }; // 최상위 1비트는 종료 플래그, 하위 63비트는 permit 수
 	};
 }

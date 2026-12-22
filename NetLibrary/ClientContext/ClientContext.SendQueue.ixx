@@ -23,32 +23,8 @@ export namespace Net
     // 정책: 큐에는 송신 요청만 담고, Overlapped는 WSASend를 걸 때 받는다. 그래서 Overlapped 수는 진행 중인 송신 수와 같다.
     // 동기화: 큐 상태는 세션별 m_mutex로 보호하고, Access가 락을 쥐고 있는 동안에만 바꾼다. 다른 세션과는 락을 공유하지 않는다.
     class SendQueue {
-        Base::RingQueue<SendItem, SEND_QUEUE_SIZE> m_sendQueue;
-        std::mutex m_mutex;
-        uint64_t m_sessionID = 0; // 0이면 사용하는 세션 없음
-        uint8_t m_inFlight = 0;
-        bool m_posting = false;
-        bool m_closing = false;
-        bool m_closeTaken = false;
-
-        bool ClaimPosting() {
-            if (m_posting || m_inFlight >= MAX_IN_FLIGHT_SENDS || m_sendQueue.empty())
-                return false;
-            m_posting = true;
-            return true;
-        }
-
-        bool TakeCloseLocked() {
-            if (!m_closing || m_closeTaken || m_posting || m_inFlight > 0 || !m_sendQueue.empty())
-                return false;
-            m_closeTaken = true;
-            return true;
-        }
-
     public:
         class Access {
-            std::unique_lock<std::mutex> m_lock;
-            SendQueue* m_queue = nullptr;
         public:
             Access() = default;
             Access(std::unique_lock<std::mutex> lock, SendQueue& queue) : m_lock(std::move(lock)), m_queue(&queue) {}
@@ -97,6 +73,10 @@ export namespace Net
                 m_queue->m_closing = true;
                 return m_queue->TakeCloseLocked();
             }
+
+        private:
+            std::unique_lock<std::mutex> m_lock;
+            SendQueue* m_queue = nullptr;
         };
 
         Access Lock(uint64_t expectedSessionID) {
@@ -121,6 +101,29 @@ export namespace Net
             m_posting = false;
             m_closing = false;
             m_closeTaken = false;
+        }
+
+    private:
+        Base::RingQueue<SendItem, SEND_QUEUE_SIZE> m_sendQueue;
+        std::mutex m_mutex;
+        uint64_t m_sessionID = 0; // 0이면 사용하는 세션 없음
+        uint8_t m_inFlight = 0;
+        bool m_posting = false;
+        bool m_closing = false;
+        bool m_closeTaken = false;
+
+        bool ClaimPosting() {
+            if (m_posting || m_inFlight >= MAX_IN_FLIGHT_SENDS || m_sendQueue.empty())
+                return false;
+            m_posting = true;
+            return true;
+        }
+
+        bool TakeCloseLocked() {
+            if (!m_closing || m_closeTaken || m_posting || m_inFlight > 0 || !m_sendQueue.empty())
+                return false;
+            m_closeTaken = true;
+            return true;
         }
     };
 }

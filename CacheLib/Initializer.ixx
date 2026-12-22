@@ -19,9 +19,6 @@ export import :Relay;
 export namespace Cache {
     // 정책: 컴포넌트는 구현 단위의 Components에 모아 감추고 힙에 둔다. 생성 시 DB에 연결하고 WAL을 재생한다.
     class Initializer {
-        struct Components;
-        std::unique_ptr<Components> m;
-
     public:
         // durableLogger가 없으면 CheckReady()가 실패한다. CheckReady()를 부르지 않는 테스트만 생략한다.
         Initializer(Core::ICachedClock& clock, Core::IMessagePool& messagePool,
@@ -36,5 +33,9 @@ export namespace Cache {
         Core::IMessageQueue* GetMessageQueue();
         Core::IInventoryOperations* GetInventoryOperations();
         Core::IProfileCache* GetProfileCache();
+
+    private:
+        struct Components;
+        std::unique_ptr<Components> m;
     };
 }

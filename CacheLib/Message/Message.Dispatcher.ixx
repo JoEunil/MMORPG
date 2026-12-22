@@ -17,6 +17,14 @@ import Core.Interface.IMessage;
 
 export namespace Cache {
     class MessageDispatcher {
+    public:
+        MessageDispatcher(BazaarHandler& bazaarHandler, CurrencyHandler& currencyHandler,
+            DiamondHandler& diamondHandler, InventoryHandler& inventoryHandler, CharacterHandler& characterHandler)
+            : bazaar(bazaarHandler), currency(currencyHandler), diamond(diamondHandler), inventory(inventoryHandler), character(characterHandler) 
+        {}
+        void Process(Core::ScopedMessage msg);
+
+    private:
         BazaarHandler& bazaar;
         CurrencyHandler& currency;
         DiamondHandler& diamond;
@@ -36,12 +44,5 @@ export namespace Cache {
             msg.reset();
             return request;
         }
-
-    public:
-        MessageDispatcher(BazaarHandler& bazaarHandler, CurrencyHandler& currencyHandler,
-            DiamondHandler& diamondHandler, InventoryHandler& inventoryHandler, CharacterHandler& characterHandler)
-            : bazaar(bazaarHandler), currency(currencyHandler), diamond(diamondHandler), inventory(inventoryHandler), character(characterHandler) 
-        {}
-        void Process(Core::ScopedMessage msg);
     };
 }

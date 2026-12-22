@@ -16,12 +16,6 @@ export namespace Base {
 	// 동기화: 포인터 교환 권한을 flag로 직렬화한다. 권한을 가진 스레드가 선점되면 다른 Read와 Write는 대기한다.
 	template <typename T>
 	class TripleBuffer {
-		alignas(std::hardware_destructive_interference_size) T* back1 = nullptr;
-		alignas(std::hardware_destructive_interference_size) T* back2 = nullptr;
-		// 0x8000은 포인터 교환 중, 0x4000은 back2가 최신, 하위 14비트는 reader 수다.
-		alignas(std::hardware_destructive_interference_size) std::atomic<uint16_t> flag = 0;
-		char padding[std::hardware_destructive_interference_size - sizeof(uint16_t)];
-
 	public:
 		~TripleBuffer() {
 			delete back1;
@@ -91,15 +85,18 @@ export namespace Base {
 		void ReadDone() {
 			flag.fetch_sub(1, std::memory_order_release);
 		}
+
+	private:
+		alignas(std::hardware_destructive_interference_size) T* back1 = nullptr;
+		alignas(std::hardware_destructive_interference_size) T* back2 = nullptr;
+		// 0x8000은 포인터 교환 중, 0x4000은 back2가 최신, 하위 14비트는 reader 수다.
+		alignas(std::hardware_destructive_interference_size) std::atomic<uint16_t> flag = 0;
+		char padding[std::hardware_destructive_interference_size - sizeof(uint16_t)];
 	};
 
 	// 정책: 읽기 권한을 보유한 동안 스냅샷의 재사용을 막는다.
 	template <typename T>
 	class BufferReader {
-		friend class TripleBuffer<T>;
-		TripleBuffer<T>* owner;
-		BufferReader(const T* ptr, TripleBuffer<T>* o) : owner(o), data(ptr) {}
-
 	public:
 		const T* data;
 		~BufferReader() {
@@ -110,7 +107,7 @@ export namespace Base {
 		BufferReader& operator=(const BufferReader&) = delete;
 
 		BufferReader(BufferReader&& other) noexcept // std::optional에 넘길 때 사용한다.
-			: owner(other.owner), data(other.data) {
+			: data(other.data), owner(other.owner) {
 			other.owner = nullptr;
 			other.data = nullptr;
 		}
@@ -128,5 +125,10 @@ export namespace Base {
 			}
 			return *this;
 		}
+
+	private:
+		friend class TripleBuffer<T>;
+		TripleBuffer<T>* owner;
+		BufferReader(const T* ptr, TripleBuffer<T>* o) : data(ptr), owner(o) {}
 	};
 }

@@ -14,13 +14,6 @@ import Core.World.Session.ZoneTransfer;
 
 export namespace Core {
     class SessionLifecycleHandler {
-        SessionManager& sessionManager;
-        LobbyZone& lobbyZone;
-        IZoneRequestQueue& zoneRequests;
-        const CacheCommandSender& cacheCommands;
-        IServerResponseQueue& responses;
-        PacketWriter& writer;
-
     public:
         SessionLifecycleHandler(SessionManager& sessionManager, LobbyZone& lobbyZone, IZoneRequestQueue& zoneRequests,
             const CacheCommandSender& cacheCommands, IServerResponseQueue& responses,
@@ -30,5 +23,13 @@ export namespace Core {
 
         void Disconnect(uint64_t sessionID);
         void ReturnToLobby(const std::shared_ptr<ZoneTransfer>& transfer);
+
+    private:
+        SessionManager& sessionManager;
+        LobbyZone& lobbyZone;
+        IZoneRequestQueue& zoneRequests;
+        const CacheCommandSender& cacheCommands;
+        IServerResponseQueue& responses;
+        PacketWriter& writer;
     };
 }

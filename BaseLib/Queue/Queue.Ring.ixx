@@ -11,8 +11,6 @@ export namespace Base {
 	template <typename T, uint32_t SIZE>
 		requires (SIZE >= 2 && std::has_single_bit(SIZE))
 	class RingQueue {
-		std::array<T, SIZE> queue;
-		uint32_t front = 0, rear = 0;
 	public:
 		bool push(const T& data) {
 			if (full())
@@ -49,5 +47,9 @@ export namespace Base {
 				return SIZE - front + rear;
 			}
 		}
+
+	private:
+		std::array<T, SIZE> queue;
+		uint32_t front = 0, rear = 0;
 	};
 }

@@ -11,9 +11,6 @@ import Core.World.Runtime.EventRouter.IZonePacketQueue;
 
 export namespace Core {
     class PacketDispatcher : public IPacketDispatcher {
-        INonSimulationQueue& nonSimulationQueue;
-        IZonePacketQueue& zonePackets;
-        const ISessionStatusReader& sessions;
     public:
         PacketDispatcher(INonSimulationQueue& nonSimulationQueue, IZonePacketQueue& zonePackets,
             const ISessionStatusReader& sessions)
@@ -24,5 +21,10 @@ export namespace Core {
         uint8_t HealthCheck(uint64_t sessionID) override {
             return sessions.HealthCheck(sessionID);
         }
+
+    private:
+        INonSimulationQueue& nonSimulationQueue;
+        IZonePacketQueue& zonePackets;
+        const ISessionStatusReader& sessions;
     };
 }

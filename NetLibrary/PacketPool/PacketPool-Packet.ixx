@@ -8,11 +8,6 @@ import Core.Interface.IPacket;
 import Core.Interface.IPacketPool;
 namespace Net {
     class Packet : public Core::IPacket {
-        std::byte* m_buffer;
-        uint32_t m_length; 
-        uint32_t m_capacity;
-        Core::IPacketPool& owner;
-
     public:
         Packet(const Packet&) = delete;
         Packet& operator=(const Packet&) = delete;
@@ -34,5 +29,11 @@ namespace Net {
         uint32_t GetLength() const override { return m_length; }
         uint32_t GetCapacity() const override { return m_capacity; }
         void SetLength(uint32_t len) override { m_length = len; }
+
+    private:
+        std::byte* m_buffer;
+        uint32_t m_length; 
+        uint32_t m_capacity;
+        Core::IPacketPool& owner;
     };
 }

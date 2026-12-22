@@ -29,6 +29,19 @@ export namespace Cache {
     // 정책: 실패한 기록은 같은 세대로 롤백해 캐시가 다시 보내게 한다. 인벤토리는 저장이 끝난 뒤 outbox CLAIM을 하고, 실패한 CLAIM은 다음 flush에서 다시 한다.
     // 동기화: m_mutex가 큐와 m_inFlight를 보호한다. DB 쓰기는 락 밖에서 한다.
     class CacheFlush : public IFlushQueue {
+    public:
+        // invFlushedFn(characterID, flushedLsn): 인벤토리 저장이 끝나면 WAL에 알린다.
+        CacheFlush(DBConnectionPool<DBConnectionGame>& pg, DBConnectionPool<DBConnectionBazaar>& pb,
+            CacheStorageInventory& inventory, CacheStorageCurrency& currency,
+            const Core::IItemData& items, std::function<void(uint64_t, uint64_t)> invFlushedFn)
+            : m_invFlushedFn(std::move(invFlushedFn)), connectionPoolGame(pg), connectionPoolBazaar(pb),
+              cache_inventory(inventory), cache_currency(currency), items(items) {}
+        void Start();
+        void Stop();
+        FlushEnqueueResult EnqueueFlushQ(std::unique_ptr<FlushCommand> c) override;
+        void WaitUntilDrained() override;
+
+    private:
         std::vector<std::thread> m_threads;
         std::mutex m_mutex;
         std::condition_variable m_cv;
@@ -86,16 +99,5 @@ export namespace Cache {
 
         void ExecuteWrite(FlushCommand* command);
         void ThreadFunc();
-    public:
-        // invFlushedFn(characterID, flushedLsn): 인벤토리 저장이 끝나면 WAL에 알린다.
-        CacheFlush(DBConnectionPool<DBConnectionGame>& pg, DBConnectionPool<DBConnectionBazaar>& pb,
-            CacheStorageInventory& inventory, CacheStorageCurrency& currency,
-            const Core::IItemData& items, std::function<void(uint64_t, uint64_t)> invFlushedFn)
-            : m_invFlushedFn(std::move(invFlushedFn)), connectionPoolGame(pg), connectionPoolBazaar(pb),
-              cache_inventory(inventory), cache_currency(currency), items(items) {}
-        void Start();
-        void Stop();
-        FlushEnqueueResult EnqueueFlushQ(std::unique_ptr<FlushCommand> c) override;
-        void WaitUntilDrained() override;
     };
 }

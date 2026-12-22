@@ -12,6 +12,12 @@ import Core.Data.Skill;
 
 export namespace Data {
     class HuntingTable {
+    public:
+        HuntingTable(const std::filesystem::path& directory, const SkillTable& skills);
+        uint16_t HuntingSpeciesID(uint16_t zoneID, uint16_t monsterType) const;
+        const MonsterData& GetHuntingMonsterData(uint16_t zoneID, uint16_t monsterType) const;
+
+    private:
         struct ZoneMonsters {
             std::array<MonsterData, MONSTER_ARCHETYPE_COUNT> monsters;
             std::array<uint16_t, MONSTER_ARCHETYPE_COUNT> speciesIDs{};
@@ -23,10 +29,5 @@ export namespace Data {
         void ApplySkillOverrides(const std::filesystem::path& path, std::size_t monsterSkillCount);
         void LoadSpecies(const std::filesystem::path& path);
         bool HasMonster(uint16_t zoneID, uint16_t monsterType) const;
-
-    public:
-        HuntingTable(const std::filesystem::path& directory, const SkillTable& skills);
-        uint16_t HuntingSpeciesID(uint16_t zoneID, uint16_t monsterType) const;
-        const MonsterData& GetHuntingMonsterData(uint16_t zoneID, uint16_t monsterType) const;
     };
 }

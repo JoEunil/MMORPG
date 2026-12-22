@@ -16,6 +16,15 @@ import Core.World.Runtime.EventRouter.IZoneRequestQueue;
 export namespace Core {
     // 정책: 응답을 보내기 전에 세션이 아직 같은 캐릭터로 필드에 있는지 확인하고, 아니면 버린다.
     class CacheResponseHandler {
+    public:
+        CacheResponseHandler(IServerResponseQueue& responses, PacketWriter& writer, LobbyZone& lobbyZone,
+            SessionManager& sessionManager, IZoneRequestQueue& zoneRequests) noexcept
+            : lobbyZone(lobbyZone), responses(responses), writer(writer), sessionManager(sessionManager),
+              zoneRequests(zoneRequests) {}
+
+        void Process(IMessage* m);
+
+    private:
         LobbyZone& lobbyZone;
         IServerResponseQueue& responses;
         PacketWriter& writer;
@@ -34,13 +43,5 @@ export namespace Core {
         void CharacterStateResponse(uint64_t sessionID, const MsgCharacterStateResBody* body);
         void GoldDepositResponse(uint64_t sessionID, const MsgCurrencyDepositResBody* body);
         void ProfileRenameResponse(uint64_t sessionID, const MsgProfileRenameResBody* body);
-
-    public:
-        CacheResponseHandler(IServerResponseQueue& responses, PacketWriter& writer, LobbyZone& lobbyZone,
-            SessionManager& sessionManager, IZoneRequestQueue& zoneRequests) noexcept
-            : lobbyZone(lobbyZone), responses(responses), writer(writer), sessionManager(sessionManager),
-              zoneRequests(zoneRequests) {}
-
-        void Process(IMessage* m);
     };
 }

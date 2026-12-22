@@ -10,9 +10,6 @@ import Core.Interface.IMessage;
 
 export namespace Core {
     class Message : public IMessage {
-        std::byte* m_buffer;
-        uint16_t m_length;
-        uint16_t m_capacity;
     public:
         Message() = delete;
         Message(const Message&) = delete;
@@ -35,19 +32,26 @@ export namespace Core {
         uint16_t GetLength() const override { return m_length; }
         uint16_t GetCapacity() const override { return m_capacity; }
         void SetLength(uint16_t len) override { m_length = len; };
+
+    private:
+        std::byte* m_buffer;
+        uint16_t m_length;
+        uint16_t m_capacity;
     };
 
     // 큐에 넣을 때까지만 쓰는 송신용 메시지. 큐가 내용을 자기 메시지로 복사한다.
     template<std::size_t Size>
         requires (Size <= std::numeric_limits<uint16_t>::max())
     class StackMessage : public IMessage {
-        std::array<std::byte, Size> m_buffer;
-        uint16_t m_length = 0;
     public:
         std::byte* GetBuffer() override { return m_buffer.data(); }
         const std::byte* GetBuffer() const override { return m_buffer.data(); }
         uint16_t GetLength() const override { return m_length; }
         uint16_t GetCapacity() const override { return static_cast<uint16_t>(Size); }
         void SetLength(uint16_t len) override { m_length = len; }
+
+    private:
+        std::array<std::byte, Size> m_buffer;
+        uint16_t m_length = 0;
     };
 }

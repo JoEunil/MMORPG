@@ -37,6 +37,74 @@ export namespace Cache {
 		INVENTORY = EQUIPMENT_INVENTORY_WAL_TYPE
 	};
 	class WALManager {
+	public:
+		// 생성 시 기존 WAL을 재생해 복구 대상을 모으고, 인벤토리 저장소에 WAL 기록 함수를 연결한다.
+		WALManager(CacheStorageInventory& inventory, DBConnectionPool<DBConnectionGame>& pool, const Core::IItemData& items,
+			std::chrono::milliseconds fsyncInterval = DEFAULT_WAL_FSYNC_INTERVAL, std::string prefix = "redo")
+			: m_fsyncInterval(fsyncInterval), m_prefix(std::move(prefix)), cache_inventory(inventory),
+			  connectionPoolGame(pool), items(items) {
+			if (m_fsyncInterval.count() <= 0)
+				throw std::invalid_argument("WAL fsync interval must be greater than zero");
+			if (m_prefix.empty())
+				throw std::invalid_argument("WAL prefix must not be empty");
+			m_wal.emplace(m_prefix, 1000000, [this](const Base::WALHeader& h, const std::byte* p) { Collect(h, p); });
+			if (m_wal->HadReplayFailures()) {
+				// 손상 파일은 새 세그먼트에서 재개한다.
+				// 유실 범위는 "flush 안 된 변경분"으로 한정되고 DB 반영분은 무사하므로 로그를 남기고 서비스는 진행한다.
+				Core::errorLogger->LogError("WALManager",
+					"closed WAL segment corrupted on replay - quarantined, resuming on a fresh segment", {{"func", __func__}});
+			}
+			cache_inventory.SetWalFn([this](uint64_t id, const InventoryData& d) {
+				return this->WriteInventory(id, d);
+				});
+		}
+
+		void Start() {
+			Restore(); // 복구 중 eviction은 먼저 시작한 flush 워커가 처리한다.
+			m_fsyncThread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
+		}
+		void Stop() {
+			if (!m_fsyncThread.joinable())
+				return;
+
+			m_fsyncThread.request_stop();
+			m_fsyncThread.join();
+		}
+		~WALManager()
+		{
+			Stop();
+		}
+		// 반환 LSN은 append·fflush 성공 결과다. 요청별 디스크 fsync 완료를 기다리지 않는다.
+		uint64_t WriteInventory(uint64_t characterID, const InventoryData& data) {
+			// Keep append and reference registration indivisible with respect to truncate.
+			// Otherwise another writer can rotate the just-written segment before it is pinned.
+			std::lock_guard<std::mutex> lock(m_mutex);
+            const auto record = EncodeInventoryWal(characterID, data, items);
+            const uint64_t lsn = Write(record.data(), record.size(), WalType::INVENTORY, data.lastLsn);
+
+			if (lsn != 0) {
+				auto it = m_unflushedInventory.find(characterID);
+				if (it != m_unflushedInventory.end())
+					m_segRefCnt[static_cast<uint32_t>(it->second >> 32)]--;
+				m_unflushedInventory[characterID] = lsn;
+				m_segRefCnt[static_cast<uint32_t>(lsn >> 32)]++;
+			}
+			return lsn;
+		}
+		void OnInventoryFlushed(uint64_t characterID, uint64_t flushedLsn) {
+			std::lock_guard<std::mutex> lock(m_mutex);
+			auto it = m_unflushedInventory.find(characterID);
+			if (it == m_unflushedInventory.end())
+				return;                    // 이미 정산됨
+			if (it->second > flushedLsn)
+				return;					// flush 중 재수정
+
+			uint32_t seg = static_cast<uint32_t>(it->second >> 32);
+			m_unflushedInventory.erase(it);
+			m_segRefCnt[seg]--;
+		}
+
+	private:
 		// cache flush, flush dispatcher 뒤에 초기화.
 		std::optional<Base::WAL> m_wal; // 생성 지연
 		std::jthread m_fsyncThread;
@@ -174,72 +242,6 @@ export namespace Cache {
 					it = (it->first < boundary) ? m_segRefCnt.erase(it) : std::next(it);
 			}
 			m_wal->TruncateBefore(boundary);
-		}
-	public:
-		// 생성 시 기존 WAL을 재생해 복구 대상을 모으고, 인벤토리 저장소에 WAL 기록 함수를 연결한다.
-		WALManager(CacheStorageInventory& inventory, DBConnectionPool<DBConnectionGame>& pool, const Core::IItemData& items,
-			std::chrono::milliseconds fsyncInterval = DEFAULT_WAL_FSYNC_INTERVAL, std::string prefix = "redo")
-			: m_fsyncInterval(fsyncInterval), m_prefix(std::move(prefix)), cache_inventory(inventory),
-			  connectionPoolGame(pool), items(items) {
-			if (m_fsyncInterval.count() <= 0)
-				throw std::invalid_argument("WAL fsync interval must be greater than zero");
-			if (m_prefix.empty())
-				throw std::invalid_argument("WAL prefix must not be empty");
-			m_wal.emplace(m_prefix, 1000000, [this](const Base::WALHeader& h, const std::byte* p) { Collect(h, p); });
-			if (m_wal->HadReplayFailures()) {
-				// 손상 파일은 새 세그먼트에서 재개한다.
-				// 유실 범위는 "flush 안 된 변경분"으로 한정되고 DB 반영분은 무사하므로 로그를 남기고 서비스는 진행한다.
-				Core::errorLogger->LogError("WALManager",
-					"closed WAL segment corrupted on replay - quarantined, resuming on a fresh segment", {{"func", __func__}});
-			}
-			cache_inventory.SetWalFn([this](uint64_t id, const InventoryData& d) {
-				return this->WriteInventory(id, d);
-				});
-		}
-
-		void Start() {
-			Restore(); // 복구 중 eviction은 먼저 시작한 flush 워커가 처리한다.
-			m_fsyncThread = std::jthread([this](std::stop_token stop) { ThreadFunc(stop); });
-		}
-		void Stop() {
-			if (!m_fsyncThread.joinable())
-				return;
-
-			m_fsyncThread.request_stop();
-			m_fsyncThread.join();
-		}
-		~WALManager()
-		{
-			Stop();
-		}
-		// 반환 LSN은 append·fflush 성공 결과다. 요청별 디스크 fsync 완료를 기다리지 않는다.
-		uint64_t WriteInventory(uint64_t characterID, const InventoryData& data) {
-			// Keep append and reference registration indivisible with respect to truncate.
-			// Otherwise another writer can rotate the just-written segment before it is pinned.
-			std::lock_guard<std::mutex> lock(m_mutex);
-            const auto record = EncodeInventoryWal(characterID, data, items);
-            const uint64_t lsn = Write(record.data(), record.size(), WalType::INVENTORY, data.lastLsn);
-
-			if (lsn != 0) {
-				auto it = m_unflushedInventory.find(characterID);
-				if (it != m_unflushedInventory.end())
-					m_segRefCnt[static_cast<uint32_t>(it->second >> 32)]--;
-				m_unflushedInventory[characterID] = lsn;
-				m_segRefCnt[static_cast<uint32_t>(lsn >> 32)]++;
-			}
-			return lsn;
-		}
-		void OnInventoryFlushed(uint64_t characterID, uint64_t flushedLsn) {
-			std::lock_guard<std::mutex> lock(m_mutex);
-			auto it = m_unflushedInventory.find(characterID);
-			if (it == m_unflushedInventory.end())
-				return;                    // 이미 정산됨
-			if (it->second > flushedLsn)
-				return;					// flush 중 재수정
-
-			uint32_t seg = static_cast<uint32_t>(it->second >> 32);
-			m_unflushedInventory.erase(it);
-			m_segRefCnt[seg]--;
 		}
 	};
 }
