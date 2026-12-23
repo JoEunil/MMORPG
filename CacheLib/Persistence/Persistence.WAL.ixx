@@ -8,6 +8,7 @@ import <stop_token>;
 import <thread>;
 import <atomic>;
 import <chrono>;
+import <exception>;
 import <map>;
 import <optional>;
 import <stdexcept>;
@@ -241,7 +242,13 @@ export namespace Cache {
 				for (auto it = m_segRefCnt.begin(); it != m_segRefCnt.end(); )
 					it = (it->first < boundary) ? m_segRefCnt.erase(it) : std::next(it);
 			}
-			m_wal->TruncateBefore(boundary);
+			// 정책: 세그먼트 목록을 읽지 못해도 서버를 멈추지 않고, 다음 주기에 다시 정리한다.
+			try {
+				m_wal->TruncateBefore(boundary);
+			}
+			catch (const std::exception& e) {
+				Core::errorLogger->LogError("WALManager", "segment truncate failed", {{"func", __func__}, {"msg", e.what()}});
+			}
 		}
 	};
 }
