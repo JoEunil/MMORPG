@@ -12,23 +12,23 @@ TEST(ZoneEventQueueTest, FullQueueRejectsTransferButDefersProfile) {
     auto queue = std::make_unique<Core::ZoneEventQueue>();
     for (uint32_t index = 0; index < Core::ZONE_QUEUE_SIZE; ++index) {
         Core::ZoneEvent event = Core::ZoneTransferRejectedEvent{};
-        ASSERT_EQ(queue->Enqueue(event), Base::EnqueueResult::Queued);
+        ASSERT_EQ(queue->Enqueue(std::move(event)), Base::EnqueueResult::Queued);
     }
 
     Core::ZoneEvent transfer = Core::ZoneTransferEvent{std::make_shared<Core::ZoneTransfer>()};
     const auto* original = std::get<Core::ZoneTransferEvent>(transfer).transfer.get();
-    EXPECT_EQ(queue->Enqueue(transfer), Base::EnqueueResult::Rejected);
+    EXPECT_EQ(queue->Enqueue(std::move(transfer)), Base::EnqueueResult::Rejected);
     ASSERT_EQ(std::get<Core::ZoneTransferEvent>(transfer).transfer.get(), original);
 
     Core::ZoneEvent profile = Core::ZoneProfileVersionEvent{};
-    ASSERT_EQ(queue->EnqueueDeferred(profile), Base::EnqueueResult::Queued);
+    ASSERT_EQ(queue->EnqueueDeferred(std::move(profile)), Base::EnqueueResult::Queued);
     for (uint32_t index = 1; index < Core::ZONE_DEFER_QUEUE_SIZE; ++index) {
         Core::ZoneEvent update = Core::ZoneProfileVersionEvent{};
-        ASSERT_EQ(queue->EnqueueDeferred(update), Base::EnqueueResult::Queued);
+        ASSERT_EQ(queue->EnqueueDeferred(std::move(update)), Base::EnqueueResult::Queued);
     }
 
     Core::ZoneEvent overflow = Core::ZoneProfileVersionEvent{};
-    EXPECT_EQ(queue->EnqueueDeferred(overflow), Base::EnqueueResult::Rejected);
+    EXPECT_EQ(queue->EnqueueDeferred(std::move(overflow)), Base::EnqueueResult::Rejected);
 
     uint32_t received = 0, receivedProfiles = 0;
     Core::ZoneEvent event;
@@ -38,7 +38,7 @@ TEST(ZoneEventQueueTest, FullQueueRejectsTransferButDefersProfile) {
     }
     EXPECT_EQ(received, Core::ZONE_QUEUE_SIZE + Core::ZONE_DEFER_QUEUE_SIZE);
     EXPECT_EQ(receivedProfiles, Core::ZONE_DEFER_QUEUE_SIZE);
-    ASSERT_EQ(queue->Enqueue(transfer), Base::EnqueueResult::Queued);
+    ASSERT_EQ(queue->Enqueue(std::move(transfer)), Base::EnqueueResult::Queued);
     EXPECT_EQ(std::get<Core::ZoneTransferEvent>(transfer).transfer, nullptr);
     ASSERT_TRUE(queue->Dequeue(event));
     EXPECT_EQ(std::get<Core::ZoneTransferEvent>(event).transfer.get(), original);

@@ -28,7 +28,12 @@ export namespace Base {
 			}
 		}
 
-		bool push(T& item) {
+		bool push(const T& item) requires std::is_copy_constructible_v<T> {
+			return push(T(item));
+		}
+
+		// 정책: 큐가 가득 차 실패하면 item을 이동하지 않는다.
+		bool push(T&& item) {
 			while (true)
 			{
  				auto tail = m_tail.load(std::memory_order_relaxed);
@@ -49,10 +54,6 @@ export namespace Base {
 					return false;
 				}
 			}
-		}
-
-		bool push(T&& item) {
-			return push(item);
 		}
 
 		bool pop(T& out) {

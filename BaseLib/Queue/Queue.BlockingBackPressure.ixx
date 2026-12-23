@@ -5,6 +5,7 @@ export module Base.Queue.BlockingBackPressure;
 import <bit>;
 import <functional>;
 import <thread>;
+import <type_traits>;
 import <utility>;
 import Base.Queue.BackPressurePolicy;
 import Base.Queue.MPMC;
@@ -24,12 +25,13 @@ export namespace Base
 			m_semaphore.Close();
 		}
 
-		EnqueueResult Enqueue(T&& item, Priority priority) {
-			return Enqueue(item, priority);
+		EnqueueResult Enqueue(const T& item, Priority priority) requires std::is_copy_constructible_v<T> {
+			return Enqueue(T(item), priority);
 		}
 
-		EnqueueResult Enqueue(T& item, Priority priority) {
-			if (m_queue.push(item)) {
+		// 정책: 큐에 넣지 못하면 item을 이동하지 않는다.
+		EnqueueResult Enqueue(T&& item, Priority priority) {
+			if (m_queue.push(std::move(item))) {
 				m_semaphore.Release();
 				return EnqueueResult::Queued;
 			}
@@ -37,7 +39,7 @@ export namespace Base
 			if (priority == Priority::Droppable) {
 				return EnqueueResult::Rejected;
 			}
-			if (!m_deferQueue.push(item)) {
+			if (!m_deferQueue.push(std::move(item))) {
 				return priority == Priority::DurableOnOverflow && m_durableLog
 					? m_durableLog(item) : EnqueueResult::Rejected;
 			}

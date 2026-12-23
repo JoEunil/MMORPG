@@ -54,7 +54,7 @@ namespace Core {
             return;
 
         NonSimulationEvent event = NonSimulationWorkEvent{std::move(packet)};
-        if (m_eventQueue.Enqueue(event, Base::Priority::Droppable) == Base::EnqueueResult::Rejected)
+        if (m_eventQueue.Enqueue(std::move(event), Base::Priority::Droppable) == Base::EnqueueResult::Rejected)
             errorLogger->LogWarn("NonSimulationThreadPool", "work queue full", {{"func", __func__}});
     }
 
@@ -64,7 +64,7 @@ namespace Core {
             return;
 
         NonSimulationEvent event = NonSimulationLobbyReturnEvent{transfer};
-        if (m_eventQueue.Enqueue(event, Base::Priority::Important) == Base::EnqueueResult::Rejected) {
+        if (m_eventQueue.Enqueue(std::move(event), Base::Priority::Important) == Base::EnqueueResult::Rejected) {
             errorLogger->LogWarn("NonSimulationThreadPool", "lobby return queue overflow", {{"func", __func__}});
             dispatcher.Process(event);
         }
@@ -75,7 +75,7 @@ namespace Core {
             return;
 
         NonSimulationEvent event = NonSimulationDisconnectEvent{sessionID};
-        if (m_eventQueue.Enqueue(event, Base::Priority::Important) == Base::EnqueueResult::Rejected) {
+        if (m_eventQueue.Enqueue(std::move(event), Base::Priority::Important) == Base::EnqueueResult::Rejected) {
             errorLogger->LogError("NonSimulationThreadPool", "disconnect queue overflow", {{"func", __func__}, {"session", sessionID}});
             dispatcher.Process(event);
         }

@@ -4,6 +4,8 @@
 export module Base.Queue.Blocking;
 import <atomic>;
 import <thread>;
+import <type_traits>;
+import <utility>;
 import Base.Queue.MPMC;
 import Base.DrainableSemaphore;
 
@@ -14,15 +16,15 @@ export namespace Base {
 	class BlockingQueue {
 	public:
 		BlockingQueue() : m_queue(), m_semaphore() {}
-		bool push(T& item) {
-			if (!m_queue.push(item)) {
+		bool push(const T& item) requires std::is_copy_constructible_v<T> {
+			return push(T(item));
+		}
+		bool push(T&& item) {
+			if (!m_queue.push(std::move(item))) {
 				return false;
 			}
 			m_semaphore.Release();
 			return true;
-		}
-		bool push(T&& item) {
-			return push(item);
 		}
 		bool pop(T& item) {
 			if (!m_semaphore.Acquire())

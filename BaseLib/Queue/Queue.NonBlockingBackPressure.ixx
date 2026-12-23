@@ -5,6 +5,7 @@ export module Base.Queue.NonBlockingBackPressure;
 import <atomic>;
 import <bit>;
 import <functional>;
+import <type_traits>;
 import <utility>;
 import Base.Queue.BackPressurePolicy;
 import Base.Queue.MPMC;
@@ -17,16 +18,17 @@ export namespace Base {
 	public:
 		void SetDurableLog(std::function<EnqueueResult(const T&)> durableLog) { m_durableLog = std::move(durableLog); }
 
-		EnqueueResult EnqueueDeferred(T& item) { return Enqueue(item, Priority::Important); }
-		EnqueueResult EnqueueDeferred(T&& item) { return Enqueue(item, Priority::Important); }
+		EnqueueResult EnqueueDeferred(const T& item) requires std::is_copy_constructible_v<T> { return Enqueue(item, Priority::Important); }
+		EnqueueResult EnqueueDeferred(T&& item) { return Enqueue(std::move(item), Priority::Important); }
 
-		EnqueueResult Enqueue(T&& item, Priority priority = Priority::Droppable) {
-			return Enqueue(item, priority);
+		EnqueueResult Enqueue(const T& item, Priority priority = Priority::Droppable) requires std::is_copy_constructible_v<T> {
+			return Enqueue(T(item), priority);
 		}
 
-		EnqueueResult Enqueue(T& item, Priority priority = Priority::Droppable) {
+		// 정책: 큐에 넣지 못하면 item을 이동하지 않는다.
+		EnqueueResult Enqueue(T&& item, Priority priority = Priority::Droppable) {
 			if (!m_degraded.load(std::memory_order_relaxed)) {
-				if (m_queue.push(item)) {
+				if (m_queue.push(std::move(item))) {
 					return EnqueueResult::Queued;
 				}
 				m_degraded.store(true, std::memory_order_relaxed);
@@ -35,7 +37,7 @@ export namespace Base {
 			if (priority == Priority::Droppable) {
 				return EnqueueResult::Rejected;
 			}
-			if (!m_deferQueue.push(item)) {
+			if (!m_deferQueue.push(std::move(item))) {
 				return priority == Priority::DurableOnOverflow && m_durableLog
 					? m_durableLog(item) : EnqueueResult::Rejected;
 			}

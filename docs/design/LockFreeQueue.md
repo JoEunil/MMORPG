@@ -160,9 +160,9 @@ Producer는 tail CAS로 slot을 예약한 뒤 데이터를 기록하고 sequence
 
 아래 전제로 하나의 템플릿으로 통합했다.
 - T는 nothrow-move-assignable이어야 한다. (`static_assert`로 강제)
-- push는 슬롯 확보에 성공할 때만 `item`을 move해 간다 (consume-on-success).
-  - `bool push(T& item)` : 실패(full) 시 `item`을 건드리지 않으므로 move-only도 유실 없이 재시도 가능.
-  - `bool push(T&& item)` : 임시/rvalue 편의 오버로드.
+- push는 복사와 이동을 오버로드로 구분한다.
+  - `bool push(const T& item)` : 복사해서 넣고 원본은 유지한다. 복사 가능한 타입에만 제공하며, 복사 중 예외가 나도 예약된 슬롯이 남지 않도록 슬롯 예약 전에 복사한다. 따라서 큐가 가득 차 실패해도 복사 비용이 든다.
+  - `bool push(T&& item)` : 슬롯 확보에 성공할 때만 `item`을 move해 간다 (consume-on-success). 실패(full) 시 `item`을 건드리지 않으므로 move-only도 유실 없이 재시도 가능.
 - pop은 out 파라미터로 move-out한다. `bool pop(T& out)`.
   - move-out으로 슬롯이 자동으로 비므로(unique_ptr/shared_ptr ref 해제) shared_ptr용 수동 clear가 불필요.
   - nullptr 센티넬이 필요 없어 값 타입도 그대로 사용 가능.

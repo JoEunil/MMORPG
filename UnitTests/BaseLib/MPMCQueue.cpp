@@ -112,16 +112,26 @@ TEST(MPMCQueueUPTest, PushConsumesOnlyOnSuccess) {
     auto first = std::make_unique<Dummy>(Dummy{ 1 });
     auto second = std::make_unique<Dummy>(Dummy{ 2 });
     auto overflow = std::make_unique<Dummy>(Dummy{ 3 });
-    EXPECT_TRUE(q.push(first));
-    EXPECT_TRUE(q.push(second));
+    EXPECT_TRUE(q.push(std::move(first)));
+    EXPECT_TRUE(q.push(std::move(second)));
     EXPECT_EQ(first, nullptr);
-    EXPECT_FALSE(q.push(overflow));
+    EXPECT_FALSE(q.push(std::move(overflow)));
     ASSERT_NE(overflow, nullptr);
     EXPECT_EQ(overflow->v, 3);
 
     std::unique_ptr<Dummy> out;
     ASSERT_TRUE(q.pop(out));
     EXPECT_EQ(out->v, 1);
+}
+
+TEST(MPMCQueueSPTest, LvaluePushCopiesAndKeepsSource) {
+    Base::MPMCQueue<std::shared_ptr<Dummy>, 2> q;
+    const auto source = std::make_shared<Dummy>(Dummy{ 1 });
+    EXPECT_TRUE(q.push(source));
+    EXPECT_EQ(source.use_count(), 2);
+    std::shared_ptr<Dummy> out;
+    ASSERT_TRUE(q.pop(out));
+    EXPECT_EQ(out, source);
 }
 
 // shared_ptr

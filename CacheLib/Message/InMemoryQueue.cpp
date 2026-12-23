@@ -101,7 +101,7 @@ namespace Cache {
 
         std::memcpy(cacheMsg->GetBuffer(), msg->GetBuffer(), msg->GetLength());
         cacheMsg->SetLength(msg->GetLength());
-        return {m_workQueue.Enqueue(cacheMsg, priority), "queue full"};
+        return {m_workQueue.Enqueue(std::move(cacheMsg), priority), "queue full"};
     }
 
     void InMemoryQueue::LogRejected(const Core::IMessage* msg, Base::Priority priority, const char* reason) const {

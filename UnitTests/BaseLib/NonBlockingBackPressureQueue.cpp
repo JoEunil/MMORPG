@@ -46,11 +46,11 @@ TEST(NonBlockingBackPressureQueueTest, FixedDeferPreservesMoveOnlyWorkAndRecover
 	Base::NonBlockingBackPressureQueue<std::unique_ptr<int>, 2, 32> queue;
 	for (int value = 0; value < 34; ++value) {
 		auto item = std::make_unique<int>(value);
-		ASSERT_EQ(queue.EnqueueDeferred(item), Base::EnqueueResult::Queued);
+		ASSERT_EQ(queue.EnqueueDeferred(std::move(item)), Base::EnqueueResult::Queued);
 		EXPECT_EQ(item, nullptr);
 	}
 	auto rejected = std::make_unique<int>(99);
-	EXPECT_EQ(queue.Enqueue(rejected), Base::EnqueueResult::Rejected);
+	EXPECT_EQ(queue.Enqueue(std::move(rejected)), Base::EnqueueResult::Rejected);
 	ASSERT_NE(rejected, nullptr);
 	EXPECT_EQ(*rejected, 99);
 
@@ -60,7 +60,7 @@ TEST(NonBlockingBackPressureQueueTest, FixedDeferPreservesMoveOnlyWorkAndRecover
 	std::sort(received.begin(), received.end());
 	ASSERT_EQ(received.size(), 34);
 	for (int value = 0; value < 34; ++value) EXPECT_EQ(received[value], value);
-	ASSERT_EQ(queue.Enqueue(rejected), Base::EnqueueResult::Queued);
+	ASSERT_EQ(queue.Enqueue(std::move(rejected)), Base::EnqueueResult::Queued);
 	ASSERT_TRUE(queue.Dequeue(item));
 	EXPECT_EQ(*item, 99);
 }
