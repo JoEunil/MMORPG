@@ -20,6 +20,7 @@ import <iostream>;
 import <optional>;
 import <filesystem>;
 import <format>;
+import <new>;
 import <stdexcept>;
 
 import Net.Initializer;
@@ -202,6 +203,9 @@ static ServerRunResult RunServer(const char* executablePath) {
 }
 
 int main(int, char* argv[]) {
+    // 정책: 할당에 실패하면 bad_alloc을 던지지 않고, 어느 스레드든 그 위치에서 abort해 덤프를 남긴다.
+    std::set_new_handler([] { std::abort(); });
+
     const auto result = RunServer(argv[0]);
 
 #ifdef _DEBUG
