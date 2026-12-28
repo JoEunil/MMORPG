@@ -21,7 +21,6 @@ export namespace Cache {
         void MyList(uint64_t sessionID, Core::MsgBazaarMyListBody request);
         void Search(uint64_t sessionID, Core::MsgBazaarSearchBody request);
         void Register(uint64_t sessionID, Core::MsgBazaarRegisterBody request);
-        void Cancel(uint64_t sessionID, Core::MsgBazaarCancelBody request);
         void Buy(uint64_t sessionID, Core::MsgBazaarBuyBody request);
         void CancelListing(uint64_t sessionID, Core::MsgBazaarCancelListingBody request);
         void Claim(uint64_t sessionID, Core::MsgBazaarClaimBody request);

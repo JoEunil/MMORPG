@@ -80,28 +80,6 @@ namespace Cache {
         }, finish);
     }
 
-    void BazaarHandler::Cancel(uint64_t sessionID, Core::MsgBazaarCancelBody request) {
-
-        // Cancellation and its return event commit together in the Bazaar DB.
-        // Inventory capacity/cache availability can delay delivery, but cannot lose the item.
-        dbWorkerBazaar.Enqueue([this, sessionID, request](DBConnectionBazaar* conn) {
-            uint64_t characterID = request.characterID;
-            auto res = conn->ExecuteSelect(StatementId::CancelBazaarListing, request.listingID, characterID);
-            uint8_t result = 0;
-            if (res && res->next()) {
-                result = static_cast<uint8_t>(res->getUInt("result"));
-                if (result == 1 && res->getUInt("delivery_pending") != 0) {
-                    auto status = cache_inventory.DeliverItem(characterID, res->getUInt64("event_id"),
-                        res->getUInt("item_id"), res->getUInt("quantity"));
-                    if (status != CACHE_STATUS::AVAILABLE && status != CACHE_STATUS::DUPLICATED)
-                        Core::gameLogger->LogInfo("BazaarHandler", "cancel return pending in outbox", {{"func", __func__}, {"char_id", characterID}});
-                }
-            }
-            const Core::MsgBazaarCancelResBody response{.resStatus = static_cast<uint8_t>(result == 1)};
-            responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_BAZAAR_CANCEL_RES}, response);
-        });
-    }
-
     void BazaarHandler::Buy(uint64_t sessionID, Core::MsgBazaarBuyBody request) {
 
         const auto completed = std::make_shared<std::atomic_bool>(false);

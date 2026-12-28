@@ -28,7 +28,6 @@ namespace Cache {
             case Core::MSG_BAZAAR_SEARCH:
             case Core::MSG_DIAMOND_DEPOSIT:
             case Core::MSG_BAZAAR_REGISTER:
-            case Core::MSG_BAZAAR_CANCEL:
             case Core::MSG_BAZAAR_BUY:
             case Core::MSG_BAZAAR_CLAIM:
             case Core::MSG_BAZAAR_CHECK_OUTBOX:

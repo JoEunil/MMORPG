@@ -68,10 +68,6 @@ namespace Cache {
             if (const auto request = ReadRequest<Core::MsgBazaarRegisterBody>(msg))
                 bazaar.Register(sessionID, *request);
             break;
-        case Core::MSG_BAZAAR_CANCEL:
-            if (const auto request = ReadRequest<Core::MsgBazaarCancelBody>(msg))
-                bazaar.Cancel(sessionID, *request);
-            break;
         case Core::MSG_BAZAAR_BUY:
             if (const auto request = ReadRequest<Core::MsgBazaarBuyBody>(msg))
                 bazaar.Buy(sessionID, *request);

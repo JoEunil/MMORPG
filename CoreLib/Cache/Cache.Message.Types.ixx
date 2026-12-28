@@ -36,8 +36,6 @@ export namespace Core {
         MSG_BAZAAR_SEARCH_RES = 21, 
         MSG_BAZAAR_REGISTER = 22,
         MSG_BAZAAR_REGISTER_RES = 23,
-        MSG_BAZAAR_CANCEL = 24,
-        MSG_BAZAAR_CANCEL_RES = 25,
         MSG_BAZAAR_BUY = 26,
         MSG_BAZAAR_BUY_RES = 27,
         MSG_BAZAAR_CLAIM = 28,
@@ -255,15 +253,6 @@ export namespace Core {
         uint8_t  resStatus; // 0: 실패(보상 완료), 1: 성공, 2: 아이템 수량 부족, 3: 골드 부족, 4: 유효하지 않은 아이템, 5: 결과/보상 미확인(자동 재시도 금지)
         uint32_t requestID;
         uint64_t characterID;
-    };
-
-    struct MsgBazaarCancelBody {
-        uint64_t characterID;
-        uint64_t listingID;
-    };
-
-    struct MsgBazaarCancelResBody {
-        uint8_t  resStatus;
     };
 
     struct MsgBazaarBuyBody {
