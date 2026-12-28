@@ -37,6 +37,9 @@
     <ClCompile Include="CacheLib\HandlerFailureResponseTest.cpp">
       <Filter>CacheLib</Filter>
     </ClCompile>
+    <ClCompile Include="CacheLib\BazaarPurchaseTest.cpp">
+      <Filter>CacheLib</Filter>
+    </ClCompile>
     <ClCompile Include="ExternalLib\CachedClock.cpp">
       <Filter>ExternalLib</Filter>
     </ClCompile>
