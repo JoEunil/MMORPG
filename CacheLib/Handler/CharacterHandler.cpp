@@ -41,14 +41,20 @@ namespace Cache {
     }
 
     void CharacterHandler::List(uint64_t sessionID, Core::MsgCharacterListReqBody request) {
-
-        dbWorkerGame.Enqueue([this, sessionID, request](DBConnectionGame* conn) {
+        const auto finish = [this, sessionID](const Core::MsgCharacterListResBody& response) {
+            if (responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_LIST_RES}, response) == CacheResponseSender::Result::Rejected)
+                Core::errorLogger->LogError("CharacterHandler", "character list response queue rejected", {{"func", __func__}, {"sessionID", sessionID}});
+        };
+        const auto failed = [finish] { finish(Core::MsgCharacterListResBody{}); };
+        const auto outcome = dbWorkerGame.Enqueue([finish, sessionID, request](DBConnectionGame* conn) {
             auto res = conn->ExecuteSelect(StatementId::SelectCharacterList, request.userID, request.channelID);
             const auto response = ReadCharacterList(res.get());
             if (!response.resStatus)
                 Core::gameLogger->LogInfo("CharacterHandler", "character list read failed", {{"func", __func__}, {"sessionID", sessionID}, {"user_id", request.userID}, {"channel_id", request.channelID}});
-            responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CHARACTER_LIST_RES}, response);
-            });
+            finish(response);
+        }, failed);
+        if (outcome != DBEnqueueResult::Queued)
+            failed();
     }
 
     void CharacterHandler::LoadState(uint64_t sessionID, Core::MsgCharacterStateReqBody request) {

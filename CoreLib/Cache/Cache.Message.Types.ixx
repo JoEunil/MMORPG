@@ -197,7 +197,7 @@ export namespace Core {
     };
 
     struct MsgDiamondDepositResBody {
-        uint8_t resStatus;
+        uint8_t resStatus; // 0: 실패, 1: 성공, 2: 입금 후 잔액 조회 실패, 5: 결과 미확인
         uint64_t diamond;
     };
 
