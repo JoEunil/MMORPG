@@ -63,6 +63,12 @@
     <ClCompile Include="CoreLib\CharacterEquipmentProcessor.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="CoreLib\ZoneMovementProcessor.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="CoreLib\ZoneSkillProcessor.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
     <ClCompile Include="NetLib\TrafficFloodDetector.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>

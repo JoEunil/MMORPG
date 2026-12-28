@@ -28,7 +28,7 @@ namespace Core {
             return;
         }
         auto* found = characters.Find(sessionID);
-        if (!found) {
+        if (!found || found->hp <= 0) {
             return;
         }
         auto& character = *found;
@@ -109,7 +109,7 @@ namespace Core {
     bool ZoneSkillProcessor::TryResolveSkillCaster(ActiveSkill& skill, std::optional<std::reference_wrapper<CharacterState>>& caster) {
         if (skill.casterType == 0) {
             auto* character = characters.Find(skill.sessionId);
-            if (character == nullptr)
+            if (character == nullptr || character->hp <= 0)
                 return false;
             caster = *character;
             skill.x = character->x;

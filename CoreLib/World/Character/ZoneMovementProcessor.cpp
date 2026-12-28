@@ -25,7 +25,7 @@ namespace Core {
 
     void ZoneMovementProcessor::Move(uint64_t sessionID, uint8_t dir, float x, float y) {
         auto* found = characters.Find(sessionID);
-        if (!found) {
+        if (!found || found->hp <= 0) {
             return;
         }
         auto& character = *found;
