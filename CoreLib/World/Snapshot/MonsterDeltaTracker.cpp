@@ -64,7 +64,7 @@ namespace Core {
                     return false;
                 continue;
             }
-            if ((actor.dirtyBit & MonsterDirty::All) == 0 && actor.attacked == 0)
+            if ((actor.dirtyBit & MonsterDirty::All) == 0)
                 continue;
             if (!AcquireChunk(writer, cell) || writer.WriteMonsterDeltaFields(cellChunks[cell], actor) == 0)
                 return false;

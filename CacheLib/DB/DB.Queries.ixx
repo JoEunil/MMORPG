@@ -7,7 +7,6 @@ import Cache.DB.StatementId;
 
 export namespace Cache {
     inline constexpr const char* GAME_QUERY_1 = "SELECT  * FROM v_user_characters WHERE user_id = ? and channel_id = ?";
-    inline constexpr const char* GAME_QUERY_2 = "INSERT INTO characters (user_id, channel_id, profile_id, zone_id, deleted_at) VALUES (?, ?, ?, ?, NULL);";
     inline constexpr const char* GAME_QUERY_3 =
         "SELECT c.char_id, c.profile_id, p.version AS profile_version, p.name, "
         "c.attack, c.level, c.exp, c.hp, c.mp, c.max_hp, c.max_mp, c.dir, c.zone_id, c.last_pos_x, c.last_pos_y "
@@ -20,8 +19,6 @@ export namespace Cache {
     inline constexpr const char* GAME_QUERY_7 = "SELECT gold FROM characters_currency WHERE char_id=?";
     inline constexpr const char* GAME_QUERY_8 = "INSERT INTO characters_currency (gold,char_id) VALUES (?,?) ON DUPLICATE KEY UPDATE gold=VALUES(gold)";
 
-    inline constexpr const char* GAME_QUERY_9 = "INSERT INTO profile (name) VALUES (?)";
-    inline constexpr const char* GAME_QUERY_10 = "SELECT profile_id, version, name FROM profile WHERE profile_id = ?";
     inline constexpr const char* GAME_QUERY_11 = "UPDATE profile SET name = ?, version = version + 1 WHERE profile_id = ?";
 
     inline constexpr const char* BAZAAR_QUERY_1 = "SELECT diamond, total_earned, total_spent FROM characters_diamond WHERE char_id = ?";
@@ -50,7 +47,6 @@ export namespace Cache {
         "INSERT INTO bazaar (item_id, seller_id, item_type, quantity, price, status, listed_at) "
         "VALUES(?, ?, ?, ?, ?, 'TRADING', NOW())";
     inline constexpr const char* BAZAAR_QUERY_6 = "CALL sp_bazaar_cancel(?, ?)";
-    inline constexpr const char* BAZAAR_QUERY_7 = "SELECT item_id, quantity FROM bazaar WHERE listing_id = ?";
     inline constexpr const char* BAZAAR_QUERY_8 = "CALL sp_bazaar_buy(?, ?)";
     inline constexpr const char* BAZAAR_QUERY_9 = "CALL sp_bazaar_claim(?, ?)";
     inline constexpr const char* BAZAAR_QUERY_10 =
@@ -72,15 +68,12 @@ export namespace Cache {
 
     inline constexpr StatementDefinition GAME_QUERIES[] = {
         { StatementId::SelectCharacterList, GAME_QUERY_1 },
-        { StatementId::InsertCharacter, GAME_QUERY_2 },
         { StatementId::SelectCharacterState, GAME_QUERY_3 },
         { StatementId::UpdateCharacterState, GAME_QUERY_4 },
         { StatementId::SelectInventory, GAME_QUERY_5 },
         { StatementId::UpdateInventory, GAME_QUERY_6 },
         { StatementId::SelectCurrency, GAME_QUERY_7 },
         { StatementId::UpsertCurrency, GAME_QUERY_8 },
-        { StatementId::InsertProfile, GAME_QUERY_9 },
-        { StatementId::SelectProfile, GAME_QUERY_10 },
         { StatementId::RenameProfile, GAME_QUERY_11 },
     };
 
@@ -91,7 +84,6 @@ export namespace Cache {
         { StatementId::SearchBazaar, BAZAAR_QUERY_4 },
         { StatementId::InsertBazaarListing, BAZAAR_QUERY_5 },
         { StatementId::CancelBazaarListing, BAZAAR_QUERY_6 },
-        { StatementId::SelectBazaarListingItem, BAZAAR_QUERY_7 },
         { StatementId::BuyBazaarListing, BAZAAR_QUERY_8 },
         { StatementId::ClaimBazaarProceeds, BAZAAR_QUERY_9 },
         { StatementId::SelectBuyerOutbox, BAZAAR_QUERY_10 },

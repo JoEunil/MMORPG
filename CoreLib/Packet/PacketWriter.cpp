@@ -246,7 +246,6 @@ namespace Core {
             {MonsterDirty::Y, MonsterField::Y, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.y); }},
             {MonsterDirty::Dir, MonsterField::Dir, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.dir); }},
             {0, MonsterField::MaxHp, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.data->maxHp); }},
-            {0, MonsterField::Attacked, [](const MonsterState& s, uint16_t, const Data::HuntingTable&) { return ToFieldValue(s.attacked); }},
             {0, MonsterField::Type, [](const MonsterState& s, uint16_t zoneID, const Data::HuntingTable& hunting) {
                 return ToFieldValue(hunting.HuntingSpeciesID(zoneID, s.data->id));
             }},
@@ -282,15 +281,13 @@ namespace Core {
 
     int PacketWriter::WriteMonsterDeltaFields(const std::shared_ptr<IPacket>& packet, const MonsterState& state) {
         const auto bit = state.dirtyBit;
-        const int count = std::popcount(static_cast<uint32_t>(bit & MonsterDirty::All)) + (state.attacked != 0 ? 1 : 0);
+        const int count = std::popcount(static_cast<uint32_t>(bit & MonsterDirty::All));
         if (!CanWriteDelta(packet, count, sizeof(MonsterDeltaField))) return 0;
         int written = 0;
         for (const auto& field : MonsterFields) {
             if ((bit & field.dirty) && WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(field.id), field.read(state, 0, hunting)))
                 ++written;
         }
-        if (state.attacked != 0 && WriteMonsterDeltaField(packet, state.internalID, static_cast<uint16_t>(MonsterField::Attacked), state.attacked))
-            ++written;
         return written;
     }
 
@@ -421,7 +418,6 @@ namespace Core {
         slot.dir = state.dir;
         slot.x = state.x;
         slot.y = state.y;
-        slot.attacked = state.attacked;
         slot.monsterId = hunting.HuntingSpeciesID(zoneID, state.data->id);
         return true;
     }

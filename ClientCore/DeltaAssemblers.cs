@@ -190,7 +190,6 @@ namespace ClientCore
                     case 2: candidate.State.y = DeltaValue.Float(value); break;
                     case 3: if (value > 3) return false; candidate.State.dir = (byte)value; break;
                     case DeltaControlFields.MonsterMaxHp: candidate.State.maxHp = unchecked((int)value); break;
-                    case DeltaControlFields.MonsterAttacked: candidate.State.attacked = value; break;
                     case DeltaControlFields.MonsterType: if (value > ushort.MaxValue) return false; candidate.State.monsterId = (ushort)value; break;
                     default: continue;
                 }

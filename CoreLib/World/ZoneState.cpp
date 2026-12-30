@@ -82,17 +82,7 @@ namespace Core {
             return;
         }
 
-        ApplySkillAndAddToDirtyList(sessionID, action.skillSlot, action.aimAngle);
-    }
-
-    void ZoneState::ApplySkillAndAddToDirtyList(uint64_t sessionID, uint8_t skillSlot, float aimAngle) {
-        m_skills.Skill(sessionID, skillSlot, aimAngle);
-        auto* found = FindCharacter(sessionID);
-        if (!found) {
-            return;
-        }
-        auto& character = *found;
-        m_characters.AddToDirtyList(character);
+        m_skills.Skill(sessionID, action.skillSlot, action.aimAngle);
     }
 
     void ZoneState::FlushCheat() {

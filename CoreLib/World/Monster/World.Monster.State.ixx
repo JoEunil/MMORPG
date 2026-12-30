@@ -29,7 +29,6 @@ export namespace Core {
         int hp;
         float x, y;
         uint8_t dir;
-        uint32_t attacked;
         uint8_t dirtyBit = 0; 
 
 
@@ -86,7 +85,6 @@ export namespace Core {
             aggroY = y;
             behavior = MonsterBehavior::Wandering;
             respawnTick = data->respawn;
-            attacked = 0;
             tick = 0;
             skillStep = 0;
             phase = 0;

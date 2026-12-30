@@ -16,7 +16,6 @@ namespace ClientCore.PacketHelper
         public const ushort Remove = 0xFF01;
         public const ushort CharacterProfileId = 10;
         public const ushort MonsterMaxHp = 4;
-        public const ushort MonsterAttacked = 5;
         public const ushort MonsterType = 6;
     }
 
@@ -43,7 +42,6 @@ namespace ClientCore.PacketHelper
         ZONE_CHANGE = 16,
         ZONE_CHANGE_RESPONSE = 17,
 
-        INVENTORY_UPDATE = 18,
         INVENTORY_UPDATE_RES = 19,
         INVENTORY_REQ = 20,
         INVENTORY_RES = 21,
@@ -347,7 +345,6 @@ namespace ClientCore.PacketHelper
         public ushort internalId;
         public int hp;
         public int maxHp;
-        public uint attacked;
         public float x;
         public float y;
         public byte dir;

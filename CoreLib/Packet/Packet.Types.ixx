@@ -14,7 +14,6 @@ import Core.Config;
 
 export namespace Core {
     constexpr inline const uint8_t FLAG_SIMULATION = 0x01;
-    constexpr inline const uint16_t FIELD_COUNT = 6;
     constexpr inline const uint16_t MAX_DEFINED_OPCODE = 55;
 
     enum OP : uint16_t {
@@ -39,7 +38,6 @@ export namespace Core {
         ZONE_CHANGE = 16,
         ZONE_CHANGE_RESPONSE = 17,
 
-        INVENTORY_UPDATE = 18,
         INVENTORY_UPDATE_RES = 19,
         INVENTORY_REQ = 20,
         INVENTORY_RES = 21,
@@ -409,7 +407,7 @@ export namespace Core {
     };
 
     enum class CharacterField : uint16_t { Hp, Mp, MaxHp, MaxMp, Exp, Level, Dir, X, Y, ProfileVersion, ProfileId };
-    enum class MonsterField : uint16_t { Hp, X, Y, Dir, MaxHp, Attacked, Type };
+    enum class MonsterField : uint16_t { Hp, X, Y, Dir, MaxHp, Type = 6 };
 
     struct DeltaUpdateField {
         uint32_t zoneInternalID;   
@@ -466,7 +464,6 @@ export namespace Core {
         uint16_t internalId;
         int hp;
         int maxHp;
-        uint32_t attacked; // 피격 데미지(UI 용)
         float x, y;
         uint8_t dir;
         uint16_t monsterId;

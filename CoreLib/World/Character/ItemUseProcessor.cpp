@@ -15,10 +15,7 @@ namespace Core {
         auto* character = characters.Find(sessionID);
         if (!character)
             return std::nullopt;
-        const auto outcome = Apply(*character, request);
-        if (outcome.changed)
-            characters.AddToDirtyList(*character);
-        return outcome.response;
+        return Apply(*character, request).response;
     }
 
     ItemUseOutcome ItemUseProcessor::Apply(CharacterState& character, const ItemUseRequestBody& request) {

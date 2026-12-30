@@ -132,12 +132,12 @@ namespace Core {
         const auto [x, y] = GetCell(TOWN_SPAWN_X, TOWN_SPAWN_Y, area);
         auto& destination = cells[y][x];
         const bool movedCell = character.cellX != x || character.cellY != y;
-        try {
-            if (movedCell)
+        if (movedCell) {
+            try {
                 destination.charSessions.reserve(destination.charSessions.size() + 1);
-            destination.dirtyChar.reserve(destination.dirtyChar.size() + 1);
-        } catch (const std::bad_alloc&) {
-            return false;
+            } catch (const std::bad_alloc&) {
+                return false;
+            }
         }
         characters.ClearEffects(sessionID, character.zoneInternalID);
         if (movedCell)
@@ -152,7 +152,6 @@ namespace Core {
         character.dirtyBit |= RESPAWN_DIRTY_FIELDS;
         if (movedCell)
             characters.AddToCell(character, x, y);
-        destination.dirtyChar.push_back(character.zoneInternalID);
 
         result = ZoneChangeResult{
             .zoneID = zoneID,
@@ -233,14 +232,10 @@ namespace Core {
 
         incoming.hp = incoming.maxHp;
         incoming.mp = incoming.maxMp;
-        const auto [x, y] = GetCell(incoming.x, incoming.y, area);
-        auto& dirty = cells[y][x].dirtyChar;
-        dirty.reserve(dirty.size() + 1);
         if (ImmigrateChar(incoming.sessionID, incoming) == INVALID_ZONE_INTERNAL_ID)
             return false;
         auto& entered = characters.Last();
         entered.dirtyBit = RESPAWN_DIRTY_FIELDS;
-        dirty.push_back(entered.zoneInternalID);
         return true;
     }
 
@@ -274,7 +269,6 @@ namespace Core {
         if (!character.UpdateProfileVersion(profileID, version))
             return;
         character.dirtyBit |= CharacterDirty::ProfileVersion;
-        characters.AddToDirtyList(character);
     }
 
 

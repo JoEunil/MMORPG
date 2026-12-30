@@ -14,13 +14,10 @@ import Core.World.Map;
 
 export namespace Core {
     inline constexpr float ZONE_SIZE = WorldMap::ZoneCoreSize;
-    inline constexpr int ZONE_HORIZON = WorldMap::ZoneColumns;
-    inline constexpr int ZONE_VERTICAL = WorldMap::ZoneRows;
     inline constexpr float TRANSITION_BUFFER = WorldMap::TransitionMargin;
 
     inline constexpr float CELL_SIZE = WorldMap::Zones[0].aoiCellSize;
     static_assert(CELL_SIZE > 0 && ZONE_SIZE > 0 && TRANSITION_BUFFER >= 0);
-    inline constexpr float ZONE_SPAN = WorldMap::Zones[0].span;
     // 맵 형식 1은 이동 타일과 별개로 항상 5x5 AOI 구역을 내보낸다.
     inline constexpr int CELLS_X = 5;
     inline constexpr int CELLS_Y = 5;
@@ -64,7 +61,6 @@ export namespace Core {
     struct Cell {
         std::vector<uint64_t> charSessions;
         std::vector<uint16_t> monsterIndexes;
-        std::vector<uint32_t> dirtyChar;   // Cell 단위 dirty list
         std::vector< ActionResult> actionResults; // 스킬 이펙트 처리
         std::vector<ActiveSkill> activeSkills; // 시전 중인 스킬 리스트, timeline에 의해 이펙트 처리 요청 및 데미지 적용.
         CellArea area{};
@@ -87,7 +83,6 @@ export namespace Core {
         void ClearCharacterEffects(uint64_t sessionID, uint32_t internalID) {
             std::erase_if(activeSkills, [sessionID](const ActiveSkill& skill) { return skill.casterType == 0 && skill.sessionId == sessionID; });
             std::erase_if(actionResults, [internalID](const ActionResult& result) { return result.casterType == 0 && result.zoneInternalId == internalID; });
-            std::erase(dirtyChar, internalID);
         }
     };
 
@@ -151,7 +146,6 @@ export namespace Core {
 
                 cell.charSessions.reserve(CELL_CAPACITY);
                 cell.monsterIndexes.reserve(CELL_CAPACITY);
-                cell.dirtyChar.reserve(CELL_CAPACITY);
                 cell.actionResults.reserve(CELL_CAPACITY);
             }
         }

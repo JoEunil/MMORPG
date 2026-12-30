@@ -144,7 +144,6 @@ export namespace Core {
         CharacterState* FindCharacter(uint64_t sessionID) {
             return m_characters.Find(sessionID);
         }
-        void ApplySkillAndAddToDirtyList(uint64_t sessionID, uint8_t skillSlot, float aimAngle);
         void FlushCheat();
     };
 }

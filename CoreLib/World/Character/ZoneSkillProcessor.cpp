@@ -246,7 +246,6 @@ namespace Core {
             // 정책: 마지막 타격자만 보상을 받는다. 보스 보상을 기여도에 따라 나누는 처리는 아직 없다.
             caster.AddExperience(target.data->reward.exp, growthTable);
             if (target.data->id <= 1) GrantMonsterReward(caster, target.data->reward.gold);
-            characters.AddToDirtyList(caster);
         }
         target.SetAggro(caster.zoneInternalID);
         target.dirtyBit |= MonsterDirty::Hp;
@@ -327,7 +326,6 @@ namespace Core {
         else
             caster.aggroTick = 0; // 공격시에도 어그로 틱 초기화.
         character.dirtyBit |= CharacterDirty::Hp;
-        characters.AddToDirtyList(character);
         return CharacterHitResult::Damaged;
     }
 

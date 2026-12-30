@@ -21,7 +21,6 @@ export namespace Core {
         void RemoveFromCell(CharacterState& character);
         void AddToCell(CharacterState& character, uint8_t x, uint8_t y);
         void ClearEffects(uint64_t sessionID, uint32_t internalID);
-        void AddToDirtyList(const CharacterState& character);
 
         CharacterState& AtSession(uint64_t sessionID) { return m_chars[m_sessionToIndex.at(sessionID)]; }
         CharacterState* Find(uint64_t sessionID);

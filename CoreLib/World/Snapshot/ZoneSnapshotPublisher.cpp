@@ -92,8 +92,6 @@ namespace Core {
         broadcast.EnqueueWork(characterDeltas.Headers(), characterDeltas.CellChunks(), zoneID);
         characterDeltas.ReleasePackets();
         for (auto& character : characters.All()) character.dirtyBit = 0;
-        for (auto& row : cells)
-            for (auto& cell : row) cell.dirtyChar.clear();
     }
 
     void ZoneSnapshotPublisher::FullSnapshot() {
@@ -106,7 +104,6 @@ namespace Core {
         for (int i = 0; i < CELLS_Y; i++) {
             for (int j = 0; j < CELLS_X; j++) {
                 auto& cell = cells[i][j];
-                cell.dirtyChar.clear();
                 int idx = i * CELLS_X + j;
                 if (!snapshot.HasCell(idx))
                     continue;
@@ -127,7 +124,6 @@ namespace Core {
         monsterDeltas.ReleasePackets();
         for (auto& monster : monsterStorage.All()) {
             monster.dirtyBit = 0;
-            monster.attacked = 0;
         }
     }
 
@@ -149,7 +145,6 @@ namespace Core {
                     if (!snapshot.AppendMonsterFull(idx, monster)) {
                         continue;
                     }
-                    monster.attacked = 0;
                     monster.dirtyBit = 0;
                 }
             }
