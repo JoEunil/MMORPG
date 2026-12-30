@@ -250,7 +250,7 @@ namespace Core {
 
         // HP phase는 공격 패턴이며 행동 상태와 별개다. HP가 다음 phase의 기준값보다 낮아지면 넘어간다.
         const auto nextPhase = static_cast<size_t>(monster.phase) + 1;
-        if (nextPhase < monster.data->phasesCnt && monster.hp < monster.data->phases[nextPhase].hpThresholdAbs) {
+        if (nextPhase < monster.data->phasesCnt && std::cmp_less(monster.hp, monster.data->phases[nextPhase].hpThresholdAbs)) {
             AdvanceCombatPhase(monster);
             return false;
         }

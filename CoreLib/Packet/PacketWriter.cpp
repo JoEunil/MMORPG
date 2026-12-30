@@ -8,6 +8,7 @@ import <bit>;
 import <limits>;
 import <type_traits>;
 import <string>;
+import <utility>;
 import <memory>;
 
 import Core.Data.HuntingZone;
@@ -178,7 +179,7 @@ namespace Core {
         auto* packet = reinterpret_cast<PacketStruct<ChatBatchNotifyBody>*>(packetPtr->GetBuffer());
         const auto payloadOffset = sizeof(PacketStruct<ChatBatchNotifyBody>) + packet->body.totalMessageLength;
         if (packet->body.chatCnt >= MAX_CHAT_PACKET
-            || message.size() > static_cast<size_t>(std::numeric_limits<uint16_t>::max() - packet->body.totalMessageLength)
+            || std::cmp_greater(message.size(), std::numeric_limits<uint16_t>::max() - packet->body.totalMessageLength)
             || payloadOffset + message.size() > packetPtr->GetCapacity())
             return 0;
 

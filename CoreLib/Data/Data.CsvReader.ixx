@@ -12,11 +12,12 @@ import <stdexcept>;
 import <string>;
 import <string_view>;
 import <unordered_map>;
+import <utility>;
 import <vector>;
 
 export namespace Data {
     inline constexpr bool FitsInt32(uint64_t value) {
-        return value <= static_cast<uint64_t>(std::numeric_limits<int32_t>::max());
+        return std::cmp_less_equal(value, std::numeric_limits<int32_t>::max());
     }
 
     inline bool IsValidName(std::string_view name) {

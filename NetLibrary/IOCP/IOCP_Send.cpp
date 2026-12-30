@@ -21,7 +21,7 @@ namespace Net {
     void IOCP::HandleSendCompletion(STOverlappedEx* work, DWORD bytesTransferred) {
         const SOCKET sock = work->clientSocket;
         const uint64_t sessionID = work->sessionID;
-        if (static_cast<int>(bytesTransferred) < work->totalBytes) {
+        if (std::cmp_less(bytesTransferred, work->totalBytes)) {
             Core::errorLogger->LogWarn("IOCP", "partial send completion, disconnect", {{"func", __func__}, {"session", sessionID},
                 {"sent", bytesTransferred}, {"total", work->totalBytes}});
             overlappedExPool.Return(work);

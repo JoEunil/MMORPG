@@ -319,7 +319,7 @@ namespace Core {
             return CharacterHitResult::Parried;
         }
         damage = character.DamageAfterDefense(damage, items);
-        character.hp = damage >= static_cast<uint64_t>(character.hp) ? 0 : character.hp - static_cast<int>(damage);
+        character.hp = std::cmp_greater_equal(damage, character.hp) ? 0 : character.hp - static_cast<int>(damage);
         if (character.hp <= 0) {
             character.hp = 0;
             character.parryWindowTicks = 0;
