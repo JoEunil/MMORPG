@@ -98,8 +98,8 @@ namespace Cache {
         }
 
     private:
-        std::map<StatementId, std::unique_ptr<sql::PreparedStatement>> m_stmts;
         std::unique_ptr<sql::Connection> m_conn;
+        std::map<StatementId, std::unique_ptr<sql::PreparedStatement>> m_stmts;
         std::unique_ptr<std::istringstream> m_blobStream;
 
         void Connect(const sql::SQLString& host, const sql::SQLString& user,

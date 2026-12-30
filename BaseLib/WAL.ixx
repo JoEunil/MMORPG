@@ -43,6 +43,10 @@ export namespace Base {
 	class WAL {
 	public:
 		WAL() = delete;
+		WAL(const WAL&) = delete;
+		WAL& operator=(const WAL&) = delete;
+		WAL(WAL&&) = delete;
+		WAL& operator=(WAL&&) = delete;
 		WAL(std::string f, uint32_t limit, const std::function<void (const WALHeader&, const std::byte* payload)>& a) : m_fileName(f), LIMIT(limit)
 		{
 			auto parent = std::filesystem::path(m_fileName).parent_path();

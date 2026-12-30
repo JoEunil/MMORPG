@@ -29,6 +29,11 @@ export namespace Base {
             }
         }
 
+        FixedObjectPool(const FixedObjectPool&) = delete;
+        FixedObjectPool& operator=(const FixedObjectPool&) = delete;
+        FixedObjectPool(FixedObjectPool&&) = delete;
+        FixedObjectPool& operator=(FixedObjectPool&&) = delete;
+
         ~FixedObjectPool() {
             // 제약: Slot 주소를 캐스트한 포인터는 표준상 여전히 바이트 배열을 가리키므로, launder로 그 자리의 T를 가리키게 한 뒤 소멸자를 부른다.
             for (size_t i = 0; i < Size; i++)

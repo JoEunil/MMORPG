@@ -17,6 +17,11 @@ export namespace Base {
 	template <typename T>
 	class TripleBuffer {
 	public:
+		TripleBuffer() = default;
+		TripleBuffer(const TripleBuffer&) = delete;
+		TripleBuffer& operator=(const TripleBuffer&) = delete;
+		TripleBuffer(TripleBuffer&&) = delete;
+		TripleBuffer& operator=(TripleBuffer&&) = delete;
 		~TripleBuffer() {
 			delete back1;
 			delete back2;

@@ -46,6 +46,10 @@ export namespace Cache {
         };
         using ScopedConnection = std::unique_ptr<T, ReturnToPool>;
         ScopedConnection AcquireScoped() { return ScopedConnection(Acquire(), ReturnToPool{ this }); }
+        DBConnectionPool(const DBConnectionPool&) = delete;
+        DBConnectionPool& operator=(const DBConnectionPool&) = delete;
+        DBConnectionPool(DBConnectionPool&&) = delete;
+        DBConnectionPool& operator=(DBConnectionPool&&) = delete;
         ~DBConnectionPool() {
             for (auto* c : m_conns)
                 delete c;

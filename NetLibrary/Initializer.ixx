@@ -10,7 +10,7 @@ import Core.Interface.IPacketPoolManager;
 import Core.Interface.ICachedClock;
 import Core.Interface.IPingPacketWriter;
 import Core.Interface.IPacketDispatcher;
-export import :Relay; // :Relay exports no declarations; the relays stay hidden
+export import :Relay; // :Relay는 선언을 export하지 않아 내부 릴레이가 외부에 노출되지 않는다.
 
 export namespace Net {
     // 정책: 컴포넌트는 구현 단위의 Components에 모아 감추고 힙에 둔다. main은 공개 API에만 의존하고 main의 스택을 쓰지 않는다.
@@ -46,7 +46,7 @@ export namespace Net {
         Core::INetworkSender* GetNetworkSender();
         Core::IPacketPoolManager* GetPacketPoolManager();
         bool CheckReady() const;
-        // True for a requested shutdown, false if the network reports a fatal error.
+        // 정상 종료 요청이면 true, 네트워크 치명적 오류면 false를 반환한다.
         bool WaitCloseSignal();
 
     private:

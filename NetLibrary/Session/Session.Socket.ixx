@@ -24,6 +24,9 @@ export namespace Net {
         SessionSocket() = default;
         SessionSocket(const SessionSocket&) = delete;
         SessionSocket& operator=(const SessionSocket&) = delete;
+        SessionSocket(SessionSocket&&) = delete;
+        SessionSocket& operator=(SessionSocket&&) = delete;
+        ~SessionSocket() { CloseIfOpen(); }
 
         void Open(SOCKET sock, uint64_t sessionID) {
             std::lock_guard lock(m_mutex);

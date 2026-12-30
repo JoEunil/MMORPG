@@ -77,8 +77,8 @@ export namespace Cache {
 		}
 		// 반환 LSN은 append·fflush 성공 결과다. 요청별 디스크 fsync 완료를 기다리지 않는다.
 		uint64_t WriteInventory(uint64_t characterID, const InventoryData& data) {
-			// Keep append and reference registration indivisible with respect to truncate.
-			// Otherwise another writer can rotate the just-written segment before it is pinned.
+			// append와 참조 등록을 truncate에 대해 원자적으로 묶는다.
+			// 그렇지 않으면 방금 기록한 세그먼트가 고정되기 전에 다른 writer가 회전할 수 있다.
 			std::lock_guard<std::mutex> lock(m_mutex);
             const auto record = EncodeInventoryWal(characterID, data, items);
             const uint64_t lsn = Write(record.data(), record.size(), WalType::INVENTORY, data.lastLsn);
@@ -237,8 +237,8 @@ export namespace Cache {
 				for (auto& [seg, cnt] : m_segRefCnt)
 					if (cnt > 0 && seg < boundary)
 						boundary = seg;
-				// Pin the current segment while capturing the boundary. Future writes
-				// cannot reference an earlier segment, so slow deletion can run unlocked.
+				// boundary를 계산하는 동안 현재 세그먼트를 고정한다.
+				// 이후 write는 이전 세그먼트를 참조할 수 없으므로, 느린 삭제 작업은 락 밖에서 수행한다.
 				for (auto it = m_segRefCnt.begin(); it != m_segRefCnt.end(); )
 					it = (it->first < boundary) ? m_segRefCnt.erase(it) : std::next(it);
 			}
