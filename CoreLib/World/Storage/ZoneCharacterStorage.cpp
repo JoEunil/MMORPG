@@ -40,6 +40,7 @@ namespace Core {
         const auto id = incoming.zoneInternalID;
         const auto index = static_cast<uint16_t>(m_chars.size());
         const auto [x, y] = GetCell(incoming.x, incoming.y, m_area);
+        // 제약: 이후 반영 구간에서 예외가 나지 않도록 먼저 용량을 확보한다.
         auto& cellSessions = m_cells[y][x].charSessions;
         cellSessions.reserve(cellSessions.size() + 1);
         const auto [sessionEntry, inserted] = m_sessionToIndex.emplace(sessionID, index);
@@ -74,6 +75,7 @@ namespace Core {
         }
     }
 
+    // 제약: 호출자가 sessionID의 존재를 보장한다.
     void ZoneCharacterStorage::Remove(uint64_t sessionID) {
         auto it = m_sessionToIndex.find(sessionID);
         auto& character = m_chars[it->second];

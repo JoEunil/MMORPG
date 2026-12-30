@@ -13,6 +13,8 @@ import Base.Queue.MPMC;
 export namespace Base {
 	// 정책: 기본 큐가 포화되면 degraded 상태로 전환해 중요 작업을 defer 큐에 넣는다.
 	//       degraded 상태에서는 기본 큐부터 소비하고, 두 큐에서 꺼낼 작업을 찾지 못하면 정상 상태로 돌아간다.
+	// 동기화: m_degraded는 relaxed로 읽고 쓴다. 전환이 늦게 보여도 일시적 drop·defer만 발생할 뿐 정합성은 깨지지 않으며,
+	//         두 큐가 모두 빌 때까지 유지해 빈번한 상태 진동을 막는다.
 	template <typename T, size_t Size, size_t DeferSize>
 	class NonBlockingBackPressureQueue {
 	public:

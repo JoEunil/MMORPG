@@ -37,7 +37,7 @@ export namespace Base {
 			while (true)
 			{
 				uint16_t old_flag = flag.load(std::memory_order_relaxed);
-				uint16_t flagNotUsing = old_flag & (0x8000 - 1);
+				uint16_t flagNotUsing = old_flag & (0x8000 - 1); // 정책: 교환 락(0x8000)이 해제된 상태일 때만 진입한다.
 				uint16_t flagUsing = old_flag | 0x8000;
 				if (flag.compare_exchange_weak(flagNotUsing, flagUsing, std::memory_order_acq_rel, std::memory_order_relaxed))
 					break;
@@ -82,6 +82,7 @@ export namespace Base {
 
 			if (new_flag == 0x8000) {
 				std::swap(back1, back2);
+				// 정책: 0x8000 락을 잡았고 진입 시 reader가 0이었으므로 다른 Write·Read와 경합하지 않아 store로 충분하다.
 				flag.store(0x4000 + 1, std::memory_order_release);
 			}
 

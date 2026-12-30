@@ -35,7 +35,7 @@ export namespace Base {
 			{
 				uint64_t oldValue = m_semaphore.load(std::memory_order_acquire);
 
-				if (count > COUNT_MASK - (oldValue & COUNT_MASK))
+				if (count > COUNT_MASK - (oldValue & COUNT_MASK)) // permit 수가 최상위 CLOSING_FLAG 비트를 침범하지 않도록 방어한다.
 					return;
 
 				if (CLOSING_FLAG & oldValue) {
@@ -66,6 +66,7 @@ export namespace Base {
 					if (!Drain && oldValue & CLOSING_FLAG) {
 						return false;
 					}
+					// 동기화: Release의 acq_rel과 happens-before를 만들어 큐 데이터를 안전하게 읽는다.
 					if (m_semaphore.compare_exchange_weak(oldValue, oldValue - 1, std::memory_order_acquire, std::memory_order_relaxed)) {
 						return true;
 					}
