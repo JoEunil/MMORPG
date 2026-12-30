@@ -119,7 +119,7 @@ export namespace Cache {
         void Rollback(uint16_t shardIndex, const Key& key, uint64_t generation);
         void WriteDone(uint16_t shardIndex, const Key& key, uint64_t generation, bool retryClaim = false);
 
-        virtual std::string ResultToString(const Key& key, const Result& result) {
+        virtual std::string ResultToString(const Key&, const Result&) {
             return "null";
         }
 

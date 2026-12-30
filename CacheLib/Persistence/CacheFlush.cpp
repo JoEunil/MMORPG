@@ -125,7 +125,8 @@ namespace Cache {
                 return FlushEnqueueResult::Queued;
             }
         }
-        if (command != nullptr) Core::errorLogger->LogError("CacheFlush", "queue full", {{"func", __func__}, {"stmtID", static_cast<uint16_t>(command->stmtID)}});
+        if (command) 
+            Core::errorLogger->LogError("CacheFlush", "queue full", {{"func", __func__}, {"stmtID", static_cast<uint16_t>(command->stmtID)}});
         return FlushEnqueueResult::Failed;
     }
 }

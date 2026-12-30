@@ -16,7 +16,7 @@ import Core.Interface.ProfileEntry;
 
 export namespace Cache {
     struct ProfileData {
-        uint32_t version;
+        uint32_t version = 0;
         std::string name;
         bool renaming = false;
     };

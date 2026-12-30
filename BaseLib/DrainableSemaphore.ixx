@@ -63,8 +63,9 @@ export namespace Base {
 				m_semaphore.wait(0, std::memory_order_relaxed); // permit이 없고 종료 전일 때만 대기한다.
 				uint64_t oldValue = m_semaphore.load(std::memory_order_acquire);
 				if ((oldValue & COUNT_MASK) > 0) {
-					if (!Drain && oldValue & CLOSING_FLAG) {
-						return false;
+					if constexpr (!Drain) {
+						if (oldValue & CLOSING_FLAG)
+							return false;
 					}
 					// 동기화: Release의 acq_rel과 happens-before를 만들어 큐 데이터를 안전하게 읽는다.
 					if (m_semaphore.compare_exchange_weak(oldValue, oldValue - 1, std::memory_order_acquire, std::memory_order_relaxed)) {

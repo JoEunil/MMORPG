@@ -14,7 +14,7 @@ namespace Net {
 	uint16_t RingBuffer::HasSpace() const
 	{
 		if (m_tail == m_head)
-			return m_last_op == RELEASE ? std::min<uint16_t>(m_capacity, m_capacity - m_tail) : 0;
+			return m_last_op == RELEASE ? std::min<uint16_t>(static_cast<uint16_t>(m_capacity), static_cast<uint16_t>(m_capacity - m_tail)) : 0;
 		if (m_tail < m_head)
 			return std::min<uint16_t>(static_cast<uint16_t>(m_capacity), static_cast<uint16_t>(m_head - m_tail));
 		return std::min<uint16_t>(static_cast<uint16_t>(m_capacity), static_cast<uint16_t>(m_capacity - m_tail));
@@ -39,9 +39,9 @@ namespace Net {
 			return false;
 		uint16_t used;
 		if (m_tail == m_head)
-			used = (m_last_op == ACQUIRE) ? m_capacity : 0;
+			used = (m_last_op == ACQUIRE) ? static_cast<uint16_t>(m_capacity) : 0;
 		else
-			used = (m_tail > m_head) ? (m_tail - m_head) : (m_capacity - m_head + m_tail);
+			used = (m_tail > m_head) ? static_cast<uint16_t>(m_tail - m_head) : static_cast<uint16_t>(m_capacity - m_head + m_tail);
 
 		uint16_t releaseLen = ((rear - front) & m_mask) + 1;
 		if (releaseLen > used)

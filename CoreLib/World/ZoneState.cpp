@@ -62,8 +62,8 @@ namespace Core {
         const uint32_t previousDirty = character.dirtyBit;
 
         m_movement.Move(sessionID, action.dir, action.x, action.y);
-        const auto destination =
-            action.ownershipEpoch == std::numeric_limits<uint64_t>::max() ? 0 : zoneTransfer.FindDestination(m_zoneID, character.x, character.y);
+        const uint16_t destination =
+            action.ownershipEpoch == std::numeric_limits<uint64_t>::max() ? uint16_t{0} : zoneTransfer.FindDestination(m_zoneID, character.x, character.y);
         if (destination != 0) {
             const float x = character.x, y = character.y, moveBudget = character.moveBudget;
             const uint8_t dir = character.dir;

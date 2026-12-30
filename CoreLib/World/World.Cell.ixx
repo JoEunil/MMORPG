@@ -57,8 +57,8 @@ export namespace Core {
     };
 
     struct CellArea {
-        float x_min, x_max;
-        float y_min, y_max;
+        float x_min = 0.0f, x_max = 0.0f;
+        float y_min = 0.0f, y_max = 0.0f;
     };
 
     struct Cell {
@@ -67,7 +67,7 @@ export namespace Core {
         std::vector<uint32_t> dirtyChar;   // Cell 단위 dirty list
         std::vector< ActionResult> actionResults; // 스킬 이펙트 처리
         std::vector<ActiveSkill> activeSkills; // 시전 중인 스킬 리스트, timeline에 의해 이펙트 처리 요청 및 데미지 적용.
-        CellArea area;
+        CellArea area{};
 
         uint16_t AddCharacter(uint64_t sessionID) {
             charSessions.push_back(sessionID);

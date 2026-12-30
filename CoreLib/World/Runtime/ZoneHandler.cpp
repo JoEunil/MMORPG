@@ -124,7 +124,6 @@ namespace Core {
     }
 
     void ZoneHandler::Process(ZoneState& zone, IPacketView* p) {
-        PacketHeader* h = parseHeader(p->GetPtr());
         switch (p->GetOpcode()) {
         case OP::ITEM_USE:
             ProcessItemUse(zone, p);

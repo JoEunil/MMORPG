@@ -36,8 +36,8 @@ namespace Cache {
                 };
                 if (status != CACHE_STATUS::AVAILABLE)
                     Core::errorLogger->LogWarn("CurrencyHandler", "currency deposit failed", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});
-                if (const auto result = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CURRENCY_DEPOSIT_RES}, response);
-                result == CacheResponseSender::Result::Rejected)
+                if (const auto sendResult = responses.Send(Core::MsgHeader{.sessionID = sessionID, .messageType = Core::MSG_CURRENCY_DEPOSIT_RES}, response);
+                sendResult == CacheResponseSender::Result::Rejected)
                     Core::errorLogger->LogError("CurrencyHandler", "currency deposit response rejected", {{"func", __func__}, {"characterID", request.characterID}, {"status", status}});
             });
     }

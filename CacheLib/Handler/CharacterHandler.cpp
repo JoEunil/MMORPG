@@ -34,7 +34,7 @@ namespace Cache {
             info.characterID = result->getUInt64("char_id");
             const std::string name = result->getString("name");
             std::memcpy(info.name, name.c_str(), std::min(name.size(), sizeof(info.name) - 1));
-            info.level = result->getUInt("level");
+            info.level = static_cast<uint16_t>(result->getUInt("level"));
             ++response.count;
         } while (result->next());
         return response;
@@ -79,15 +79,15 @@ namespace Cache {
             response.profileVersion = res->getUInt("profile_version");
             std::memcpy(response.name, name.c_str(), std::min(name.size(), sizeof(response.name) - 1));
             cache_profile.Load(response.profileId, response.profileVersion, name);
-            response.attack = res->getUInt("attack");
-            response.level = res->getUInt("level");
+            response.attack = static_cast<uint16_t>(res->getUInt("attack"));
+            response.level = static_cast<uint16_t>(res->getUInt("level"));
             response.exp = res->getUInt("exp");
             response.hp = res->getInt("hp");
             response.mp = res->getInt("mp");
             response.maxHp = res->getInt("max_hp");
             response.maxMp = res->getInt("max_mp");
-            response.dir = res->getInt("dir");
-            response.currentZone = res->getUInt("zone_id");
+            response.dir = static_cast<uint8_t>(res->getInt("dir"));
+            response.currentZone = static_cast<uint8_t>(res->getUInt("zone_id"));
             response.startX = static_cast<float>(res->getDouble("last_pos_x"));
             response.startY = static_cast<float>(res->getDouble("last_pos_y"));
             cache_inventory.LoadEquipmentState(response.charID, [finish, response](Core::EquipmentStateResult equipment) mutable {
@@ -124,7 +124,6 @@ namespace Cache {
             }
         });
         if (outcome != DBEnqueueResult::Queued) {
-            const auto* header = Core::parseMsgHeader(msg->GetBuffer());
             std::vector<std::byte> binary(msg->GetLength());
             std::memcpy(binary.data(), msg->GetBuffer(), msg->GetLength());
             Core::errorLogger->LogError("CharacterHandler", "character state update queue rejected",

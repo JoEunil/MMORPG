@@ -167,15 +167,15 @@ namespace Core {
         static_assert(Data::MONSTER_TOWN_ZONE_ID == TOWN_ZONE_ID, "Town spawn authoring must match server ownership.");
         if (zoneID == TOWN_ZONE_ID) return;
         const int zoneIndex = zoneID - 1;
-        int uniqueId = 0;
+        uint16_t uniqueId = 0;
 
         // Unity에서 작성한 Zone별 몬스터 수를 그대로 쓴다. 몬스터 행동은 바꾸지 않는다.
-        for (int i = 0; i < CELLS_Y; i++)
+        for (uint8_t i = 0; i < CELLS_Y; i++)
         {
-            for (int j = 0; j < CELLS_X; j++)
+            for (uint8_t j = 0; j < CELLS_X; j++)
             {
                 auto& cell = cells[i][j];
-                auto& area = cell.area;
+                auto& cellArea = cell.area;
                 const int cellIndex = i * CELLS_X + j;
 
                 if (i == 2 && j == 2)
@@ -185,7 +185,7 @@ namespace Core {
                 const int regularCount = Data::MONSTER_REGULAR_COUNTS[zoneIndex][cellIndex];
                 for (int k = 0; k < regularCount; k++)
                 {
-                    const auto [spawnX, spawnY] = ChooseSpawn(area);
+                    const auto [spawnX, spawnY] = ChooseSpawn(cellArea);
 
                     uint16_t monsterType = 0;
 
@@ -199,7 +199,7 @@ namespace Core {
                 const int strongCount = Data::MONSTER_STRONG_COUNTS[zoneIndex][cellIndex];
                 for (int k = 0; k < strongCount; k++)
                 {
-                    const auto [spawnX, spawnY] = ChooseSpawn(area);
+                    const auto [spawnX, spawnY] = ChooseSpawn(cellArea);
 
                     uint16_t monsterType = 1;
 
@@ -217,10 +217,10 @@ namespace Core {
             int i = 2;
             int j = 2;
             auto& cell = cells[i][j];
-            auto& area = cell.area;
+            auto& cellArea = cell.area;
 
-            const float spawnX = (area.x_min + area.x_max) / 2.0f;
-            const float spawnY = (area.y_min + area.y_max) / 2.0f;
+            const float spawnX = (cellArea.x_min + cellArea.x_max) / 2.0f;
+            const float spawnY = (cellArea.y_min + cellArea.y_max) / 2.0f;
 
             if (!WorldMap::CanTraverse(spawnX, spawnY, spawnX, spawnY))
                 throw std::runtime_error("World map blocks the authored boss spawn.");
@@ -249,7 +249,7 @@ namespace Core {
         }
 
         // HP phase는 공격 패턴이며 행동 상태와 별개다. HP가 다음 phase의 기준값보다 낮아지면 넘어간다.
-        const auto nextPhase = monster.phase + 1;
+        const auto nextPhase = static_cast<size_t>(monster.phase) + 1;
         if (nextPhase < monster.data->phasesCnt && monster.hp < monster.data->phases[nextPhase].hpThresholdAbs) {
             AdvanceCombatPhase(monster);
             return false;

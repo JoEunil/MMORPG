@@ -20,12 +20,12 @@ namespace Net {
     }
 
     void AccumulatedBuffer::Pop(uint32_t len) {
-        m_front = AdvancePosition(m_front, len);
+        m_front = AdvancePosition(m_front, static_cast<uint16_t>(len));
         m_last_op = RELEASE;
     }
 
     uint16_t AccumulatedBuffer::Push(uint32_t len) {
-        uint16_t rear = AdvancePosition(m_rear, len);
+        uint16_t rear = AdvancePosition(m_rear, static_cast<uint16_t>(len));
         m_rear = rear;
         m_last_op = ACQUIRE;
         return rear;

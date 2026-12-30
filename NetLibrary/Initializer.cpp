@@ -116,7 +116,7 @@ namespace Net {
             }
 
             if (_kbhit()) {
-                char ch = _getch();
+                int ch = _getch();
                 if (ch == 'q' || ch == 'Q') {
                     Core::sysLogger->LogWarn("Initializer", "Close signal received", {{"func", __func__}});
                     return true;

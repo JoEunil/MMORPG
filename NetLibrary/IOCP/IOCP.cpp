@@ -137,11 +137,13 @@ namespace Net {
         for (auto pending = m_pendingIO.load(); pending != 0; pending = m_pendingIO.load())
             m_pendingIO.wait(pending);
 
-        bool portClosed = false;
         for (const auto& thread : m_threads) {
             if (thread.joinable() && !PostQueuedCompletionStatus(m_hIOCP, 0, 0, nullptr)) {
                 Core::errorLogger->LogError("IOCP", "Failed to post worker shutdown completion", {{"func", __func__}, {"error", GetLastError()}});
-                portClosed = CloseHandle(m_hIOCP) != FALSE;
+                if (m_hIOCP != nullptr) {
+                    CloseHandle(m_hIOCP);
+                    m_hIOCP = nullptr;
+                }
                 break;
             }
         }
@@ -151,9 +153,10 @@ namespace Net {
             }
             Core::sysLogger->LogInfo("IOCP", "iocp worker threads stopped", {{"func", __func__}});
         }
-        if (m_hIOCP != nullptr && !portClosed)
+        if (m_hIOCP != nullptr) {
             CloseHandle(m_hIOCP);
-        m_hIOCP = nullptr;
+            m_hIOCP = nullptr;
+        }
         // 제약: 워커가 모두 끝난 뒤에 지워야, accept 완료 처리가 읽는 m_listenSock과 겹치지 않는다.
         m_listenSock = INVALID_SOCKET;
     }
