@@ -61,13 +61,13 @@ export namespace Cache {
                 size_t queued = 0;
                 cache_inventory.ForEachDirty([&](auto& key, auto& res) {
                     if (!firstPass && res.flush.rollbackCnt >= FLUSH_ROLLBACK_LIMIT) return false;
-                    bool accepted = DirtyFlush5(key, res);
+                    bool accepted = DirtyFlushInventory(key, res);
                     queued += accepted;
                     return accepted;
                 });
                 cache_currency.ForEachDirty([&](auto& key, auto& res) {
                     if (!firstPass && res.flush.rollbackCnt >= FLUSH_ROLLBACK_LIMIT) return false;
-                    bool accepted = DirtyFlush7(key, res);
+                    bool accepted = DirtyFlushCurrency(key, res);
                     queued += accepted;
                     return accepted;
                 });
@@ -91,9 +91,9 @@ export namespace Cache {
         std::mutex m_waitMutex;
         std::condition_variable m_wake;
         std::atomic<bool> m_running = false;
-        uint64_t m_minTime; // ms
+        uint64_t m_minTime = 0; // ms
 
-        bool DirtyFlush5(const InventoryKey& key, InventoryCacheItem& res) {
+        bool DirtyFlushInventory(const InventoryKey& key, InventoryCacheItem& res) {
             if (m_running.load(std::memory_order_relaxed) && res.lastModified + 30000 > clock.GetTimeMS()) {
                 m_minTime = std::min(m_minTime, res.lastModified + 30000);
                 return false;
@@ -101,7 +101,7 @@ export namespace Cache {
             return flush.EnqueueFlushQ(cache_inventory.GetFlushCommand(key, res)) != FlushEnqueueResult::Failed;
         }
 
-        bool DirtyFlush7(const CurrencyKey& key, CurrencyCacheItem& res) {
+        bool DirtyFlushCurrency(const CurrencyKey& key, CurrencyCacheItem& res) {
             if (m_running.load(std::memory_order_relaxed) && res.lastModified + 30000 > clock.GetTimeMS()) {
                 m_minTime = std::min(m_minTime, res.lastModified + 30000);
                 return false;
@@ -116,8 +116,8 @@ export namespace Cache {
             Core::sysLogger->LogInfo("FlushDispatcher", "dispatcher thread started", {{"func", __func__}, {"threadID", ss.str()}});
             while (m_running.load(std::memory_order_relaxed)) {
                 m_minTime = clock.GetTimeMS() + 30000;
-                cache_inventory.ForEachDirty([this](const InventoryKey& key, InventoryCacheItem& res) { return DirtyFlush5(key, res); });
-                cache_currency.ForEachDirty([this](const CurrencyKey& key, CurrencyCacheItem& res) { return DirtyFlush7(key, res); });
+                cache_inventory.ForEachDirty([this](const InventoryKey& key, InventoryCacheItem& res) { return DirtyFlushInventory(key, res); });
+                cache_currency.ForEachDirty([this](const CurrencyKey& key, CurrencyCacheItem& res) { return DirtyFlushCurrency(key, res); });
                 uint64_t now = clock.GetTimeMS();
                 uint64_t sleepDuration = (m_minTime > now) ? (m_minTime - now) : 0;
                 std::unique_lock lock(m_waitMutex);
