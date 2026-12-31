@@ -22,11 +22,11 @@ BEGIN
 
     START TRANSACTION;
 
-    -- 리스팅 행 잠금 (동시 구매 직렬화)
+    -- 리스팅 행 잠금 (동시 구매 직렬화, 본인 매물 구매 차단)
     SELECT seller_id, item_id, item_type, quantity, price, 1
     INTO   v_seller_id, v_item_id, v_item_type, v_quantity, v_price, v_found
     FROM   bazaar
-    WHERE  listing_id = p_listing_id AND status = 'TRADING' 
+    WHERE  listing_id = p_listing_id AND status = 'TRADING' AND seller_id != p_buyer_id
     FOR UPDATE;
 
     IF v_found = 0 THEN

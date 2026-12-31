@@ -69,7 +69,7 @@
 
 ## 4. BUY 처리 상세 (sp_bazaar_buy)
 
-1. listing 행 잠금 + 조회 (`status = 'TRADING'`, FOR UPDATE — 롤백 낭비 방지)  
+1. listing 행 잠금 + 조회 (`status = 'TRADING'`, `seller_id != p_buyer_id`, FOR UPDATE — 롤백 낭비 및 본인 매물 구매 방지)  
 2. 구매자 diamond 차감 (`diamond >= price` 조건으로 원자적 처리)  
 3. bazaar CAS: `TRADING → SOLD` (`ROW_COUNT() = 0`이면 rollback)  
 4. bazaar_log INSERT (append-only 감사 로그)  

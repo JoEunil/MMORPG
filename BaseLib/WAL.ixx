@@ -92,7 +92,7 @@ export namespace Base {
 			}
 			{
 				std::lock_guard<std::mutex> lock(m_syncMutex);
-				if (!FlushFileBuffers(m_handle)) {
+				if (m_handle == INVALID_HANDLE_VALUE || !FlushFileBuffers(m_handle)) {
 					dirty.store(true, std::memory_order_release);
 					return false;
 				}

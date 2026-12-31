@@ -47,7 +47,8 @@ namespace Core {
                 return ZoneState::TickSnapshot::None;
             });
 
-            const auto tickElapsed = std::chrono::steady_clock::now() - lastTick;
+            const auto now = std::chrono::steady_clock::now();
+            const auto tickElapsed = now - lastTick;
             const auto delay = tickElapsed - GAME_TICK;
             if (delay > std::chrono::milliseconds(50)) {
                 sysLogger->LogWarn("ZoneThread", "tick delayed", {{"func", __func__}, {"zoneID", zoneID},
@@ -58,7 +59,10 @@ namespace Core {
             if (sleepDur > std::chrono::milliseconds(15))
                 std::this_thread::sleep_for(sleepDur);
 
-            lastTick += GAME_TICK; // 틱 지연 보정
+            if (delay > GAME_TICK)
+                lastTick = now; // 큰 지연 뒤 연속 틱 폭주(catch-up burst) 방지
+            else
+                lastTick += GAME_TICK; // 작은 틱 지연 보정
         }
         // 남은 일반 이벤트는 버리고, Disconnect는 처리해 캐릭터를 저장한다.
         ZoneEvent event;
