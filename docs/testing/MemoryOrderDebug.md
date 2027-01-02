@@ -39,7 +39,7 @@ if (!m_connected.load(relaxed) && m_workingCnt.load(relaxed) == 0)
 
 m_connected와 m_workingCnt는 둘 다 atomic 변수이고, 어떤 자원을 잠그는 용도가 아니어서 memory_order_relaxed를 사용했다.
 
-ReleaseBuffer()의 fetch_sub()보다 m_connected.load()가 먼저 실행될 수 있고, 이로 인해 조건문이 잘못 평가되는 race condition이 발생할 수 있다.
+C++ 메모리 모델상 `relaxed`에서는 두 함수 모두 쓰기 뒤의 읽기가 먼저 관측될 수 있고(x86에서는 특히 `Disconnect()`의 `m_connected.store`가 Store Buffer에 머무는 동안 `m_workingCnt.load`가 먼저 실행됨), 이로 인해 두 스레드가 서로의 변경을 놓치는 동기화 오류(SB 패턴)가 발생할 수 있다.
 
 ## 4. 1차 해결 (잘못된 방법)
 
@@ -75,7 +75,7 @@ if (!m_connected.load(seq_cst) && m_workingCnt.load(seq_cst) == 0)
 
 즉 이 구조는 서로 다른 두 atomic을 교차로 store-then-load 하는 SB 리트머스 테스트와 같은 관측 문제를 가진다. 이때 선택한 해결책은 관련 연산을 seq_cst로 바꾸어 단일 순서 제약을 두는 것이었다.
 
-x86에서 acquire/release는 relaxed와 같은 명령으로 컴파일되므로, 1차 해결도 Disconnect 쪽 store 뒤의 load가 먼저 실행되는 재배치를 막지 못한다. 이 재배치가 한쪽에서만 일어나도 두 스레드가 모두 상대의 변경을 놓칠 수 있다. 따라서 1차 해결이 테스트를 통과한 것은 타이밍에 따른 우연이며, 원래 코드와 같은 결함이 남아 있었다.
+x86에서 acquire/release는 relaxed와 같은 `MOV` 명령으로 컴파일되므로, 1차 해결도 Disconnect 쪽 store 뒤의 load가 먼저 실행되는 하드웨어 재배치(Store Buffering)를 막지 못한다. 이 재배치가 한쪽에서만 일어나도 두 스레드가 모두 상대의 변경을 놓칠 수 있다. 그럼에도 1차 해결에서 재현이 멈춘 것은, 컴파일러 배리어 유무나 `<atomic>` 내부 분기·주변 코드 변화로 실행 타이밍이 수 ns만 달라져도 Store Buffer 경합 창을 빗겨갈 수 있기 때문이다. 따라서 테스트 통과는 타이밍에 따른 우연이며, 원래 코드와 같은 결함이 남아 있었다.
 
 ## 6. Note
 
